@@ -30,18 +30,21 @@
 - READMEに載っている `tmp_esm_uc`（「桜の樹の下には」）は GitHub 上だけでなく、
   **`../tmp_esm_uc`（このリポジトリの1つ上の階層）にローカルでも存在する**。
   GitHub API を叩く前に、まずローカルを見ること。
-- `package.json` の `dependencies` で `"@famibee/skynovel_esm": "file:../skynovel_esm"`
-  として、このリポジトリを相対パス参照している。
+- **本体の参照方法（公開版か、このリポジトリの `file:` 参照か）は時期によって切り替わる**。
+  思い込まず、確認の前に `../tmp_esm_uc/package.json` の `@famibee/skynovel_esm` の指定と、
+  `node_modules` 側の中身が手元の `dist/` と一致するか（`cmp` 等）を見る。
+  手元の修正を試したいのに公開版を参照している場合は、`tmp_esm_uc` を直接書き換えず、
+  一時ディレクトリへコピーしてそちらの指定を `file:` に変えて `bun install` する。
 - シナリオ本体は `../tmp_esm_uc/doc/prj/` 配下（`script/*.sn`, `theme/*.sn`,
   `frames/*.sn` など）。`src/prj_base/` は空（配布/雛形用で中身が無いことがある）。
-- 起動: `../tmp_esm_uc` で `npm run web`（vite dev server）。
-  vite が `@fs/.../skynovel_esm/dist/*.js` を直接参照するので、
-  **このリポジトリの `dist/` をビルドし直すだけで tmp_esm_uc 側の再インストール無しに反映される**。
+- 起動: `../tmp_esm_uc` で `npm run web`（Web版、vite dev server）/ `npm run app`（アプリ版）。
 - **`src/sn/*.ts` を直したら必ず `bun run build`（= `bun src/build.ts`）**。
-  tmp_esm_uc が読むのは `dist/`（Web版）と `dist_app/`（アプリ版）であって `src/` ではない。
+  利用側が読むのは `dist/`（Web版）と `dist_app/`（アプリ版）であって `src/` ではない。
   ビルドを忘れると「直したのに直らない」になる。`bun run watch` で監視も可。
-  反映確認は `dist/` 側の minify 済みコードを grep する（例: `grep -o "capture[^,;)]*" dist/EventMng.js`）。
+  反映確認は利用側 `node_modules/@famibee/skynovel_esm/` の minify 済みコードを grep する
+  （例: `grep -o "capture[^,;)]*" dist/EventMng.js`）。
   minify で記号やスペースが変わるので、grep パターンは緩めにすること。
+  反映されていなければ、利用側の再インストールや Vite のキャッシュ（`node_modules/.vite`）を疑う。
 - 初回アクセス時、Vite の依存最適化（optimize deps）の再読み込みが挟まると
   シナリオの `.sn` 逐次ロードが一部止まって見えることがある（`ext_fg.sn` 等が
   リクエストされないまま stall する）。1〜2回 reload すると解消するので、
