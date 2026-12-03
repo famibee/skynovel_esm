@@ -1,5 +1,5 @@
 import { p as e } from "./CmnLib.js";
-//#region src/sn/PropParser.ts
+// src/sn/PropParser.ts
 var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i = /^(0|[1-9][0-9]*)/, a = /^(true|false)/, o = /^[A-Za-z_][A-Za-z0-9_]*/, s = (e) => Object.prototype.toString.call(e) === "[object String]", c = (e) => Object.prototype.toString.call(e) === "[object Number]", l = {
 	"**": {
 		bp: 13,
@@ -115,22 +115,17 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 				continue;
 			}
 			let h = o.exec(u);
-			if (h && u.charAt(h[0].length) === "(") {
-				s.push({
-					t: "FUNC",
-					v: h[0]
-				}), c += h[0].length;
-				continue;
-			}
-			if (d = this.#n.exec(u)) {
+			if (h && u.charAt(h[0].length) === "(") s.push({
+				t: "FUNC",
+				v: h[0]
+			}), c += h[0].length;
+			else if (d = this.#n.exec(u)) {
 				let e = d[0];
 				u.slice(e.length, e.length + 4) === "@str" && (e += "@str"), s.push({
 					t: "VAR",
 					v: e
 				}), c += e.length;
-				continue;
-			}
-			throw Error(`(PropParser)不明な文字【${m}】です`);
+			} else throw Error(`(PropParser)不明な文字【${m}】です`);
 		}
 		return s;
 	}
@@ -162,15 +157,9 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 			let e = i();
 			for (;;) {
 				let t = r()?.t;
-				if (t === "++") {
-					++n, e = ["PostfixInc", e];
-					continue;
-				}
-				if (t === "--") {
-					++n, e = ["PostfixDec", e];
-					continue;
-				}
-				break;
+				if (t === "++") ++n, e = ["PostfixInc", e];
+				else if (t === "--") ++n, e = ["PostfixDec", e];
+				else break;
 			}
 			return e;
 		}, o = () => {
@@ -329,7 +318,6 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 		return r;
 	}
 };
-//#endregion
 export { u as PropParser };
 
 //# sourceMappingURL=PropParser.js.map

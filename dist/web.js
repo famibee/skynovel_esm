@@ -1,8 +1,8 @@
-import { l as e, s as t, t as n, u as r } from "./CmnLib.js";
-import { t as i } from "./SysBase.js";
+import { t as e } from "./SysBase.js";
+import { l as t, s as n, t as r, u as i } from "./CmnLib.js";
 import { t as a } from "./Layer.js";
 import { t as o } from "./PlgLayer.js";
-//#region src/sn/localStore.ts
+// src/sn/localStore.ts
 var s = {
 	get(e) {
 		let t = localStorage.getItem(e);
@@ -24,9 +24,8 @@ function f() {
 	e !== d && (d = e, e && u.dispatchEvent(new Event("open")));
 }
 globalThis.addEventListener("resize", f, { passive: !0 }), setInterval(f, l);
-//#endregion
-//#region src/sn/SysWeb.ts
-var p = class a extends i {
+// src/sn/SysWeb.ts
+var p = class a extends e {
 	static #e(e, t) {
 		let n = document.createElement("a");
 		n.href = e, n.download = t, n.click();
@@ -41,24 +40,24 @@ var p = class a extends i {
 		let n = t.cur.split("/");
 		this.#t = n.length > 2 ? n.slice(0, -2).join("/") + "/" : "", this.loaded(e, t);
 	}
-	async loaded(...[r, i]) {
-		await super.loaded(r, i), document.querySelectorAll("[data-prj]").forEach((e) => {
+	async loaded(...[e, i]) {
+		await super.loaded(e, i), document.querySelectorAll("[data-prj]").forEach((e) => {
 			let t = e.attributes.getNamedItem("data-prj");
 			t && e.addEventListener("click", () => {
 				this.runSN(t.value);
 			}, { passive: !0 });
 		}), document.querySelectorAll("[data-reload]").forEach((e) => e.addEventListener("click", () => {
 			this.run();
-		}, { passive: !0 })), i.dip && (n.hDip = JSON.parse(i.dip));
+		}, { passive: !0 })), i.dip && (r.hDip = JSON.parse(i.dip));
 		let a = new URLSearchParams(location.search), o = a.get("dip");
-		if (o && (n.hDip = {
-			...n.hDip,
+		if (o && (r.hDip = {
+			...r.hDip,
 			...JSON.parse(o.replaceAll("%2C", ","))
-		}), !t(n.hDip, "oninit_run", !0)) return;
-		t(n.hDip, "dbg", !1) && (n.isDbg = !0, this.fetch = (e, t) => fetch(e, {
+		}), !n(r.hDip, "oninit_run", !0)) return;
+		n(r.hDip, "dbg", !1) && (r.isDbg = !0, this.fetch = (e, t) => fetch(e, {
 			...t,
 			mode: "cors"
-		})), this.extPort = e(n.hDip, "port", this.extPort);
+		})), this.extPort = t(r.hDip, "port", this.extPort);
 		let s = a.get("cur");
 		s && (i.cur = this.#t + s + "/"), await this.run();
 	}
@@ -121,8 +120,8 @@ var p = class a extends i {
 			sys: this.data.sys,
 			mark: this.data.mark,
 			kidoku: this.data.kidoku
-		}), t = this.arg.crypto ? await this.enc(e) : e, i = new Blob([t], { type: "text/json" });
-		a.#e(URL.createObjectURL(i), (this.arg.crypto ? "" : "no_crypto_") + this.cfg.headNs + r("-", "_", "") + ".swpd"), n.debugLog && console.log("プレイデータをエクスポートしました"), setTimeout(() => this.fire("sn:exported", new MouseEvent("click")), 10);
+		}), t = this.arg.crypto ? await this.enc(e) : e, n = new Blob([t], { type: "text/json" });
+		a.#e(URL.createObjectURL(n), (this.arg.crypto ? "" : "no_crypto_") + this.cfg.headNs + i("-", "_", "") + ".swpd"), r.debugLog && console.log("プレイデータをエクスポートしました"), setTimeout(() => this.fire("sn:exported", new MouseEvent("click")), 10);
 	})(), !1);
 	_import = () => (new Promise((e, t) => {
 		let n = document.createElement("input");
@@ -131,12 +130,8 @@ var p = class a extends i {
 			r ? e(r) : t(/* @__PURE__ */ Error("ファイル選択に失敗しました"));
 		}, n.click();
 	}).then(async (e) => {
-		let t = await e.text(), r = JSON.parse(this.arg.crypto ? await this.dec("json", t) : t);
-		if (r.sys["const.sn.cfg.ns"] !== this.cfg.oCfg.save_ns) {
-			console.error(`別のゲーム【プロジェクト名=${r.sys["const.sn.cfg.ns"]}】のプレイデータです`);
-			return;
-		}
-		this.setData(r), this.flush(), this.val.updateData(r), n.debugLog && console.log("プレイデータをインポートしました"), this.fire("sn:imported", new MouseEvent("click"));
+		let t = await e.text(), n = JSON.parse(this.arg.crypto ? await this.dec("json", t) : t);
+		n.sys["const.sn.cfg.ns"] === this.cfg.oCfg.save_ns ? (this.setData(n), this.flush(), this.val.updateData(n), r.debugLog && console.log("プレイデータをインポートしました"), this.fire("sn:imported", new MouseEvent("click"))) : console.error(`別のゲーム【プロジェクト名=${n.sys["const.sn.cfg.ns"]}】のプレイデータです`);
 	}).catch((e) => console.error(`異常なプレイデータです ${String(e)}`)), !1);
 	navigate_to = (e) => {
 		let { url: t } = e;
@@ -149,7 +144,7 @@ var p = class a extends i {
 		});
 	}
 	async savePic(e, t) {
-		a.#e(t, e), n.debugLog && console.log("画像ファイルをダウンロードします");
+		a.#e(t, e), r.debugLog && console.log("画像ファイルをダウンロードします");
 	}
 	#r = {};
 	async appendFile(e, t) {
@@ -160,7 +155,6 @@ var p = class a extends i {
 		a.#e(URL.createObjectURL(new Blob([t], { type: "text/json" })), e);
 	}
 };
-//#endregion
-export { n as CmnLib, a as Layer, o as PlgLayer, p as SysWeb, t as argChk_Boolean, e as argChk_Num };
+export { r as CmnLib, a as Layer, o as PlgLayer, p as SysWeb, n as argChk_Boolean, t as argChk_Num };
 
 //# sourceMappingURL=web.js.map

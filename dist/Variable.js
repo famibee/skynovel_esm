@@ -1,9 +1,9 @@
 import { g as e, l as t, p as n, s as r } from "./CmnLib.js";
-import { n as i, r as a, t as o } from "./CmnInterface.js";
-import { n as s } from "./Reading.js";
+import { n as i } from "./CallStack.js";
+import { n as a, r as o, t as s } from "./CmnInterface.js";
 import { PropParser as c } from "./PropParser.js";
-import { n as l } from "./CallStack.js";
-//#region src/sn/Areas.ts
+import { n as l } from "./Reading.js";
+// src/sn/Areas.ts
 var u = class e {
 	#e = {};
 	clear() {
@@ -25,20 +25,13 @@ var u = class e {
 				String(e + 1) in this.#e ? (this.#e[t] = this.#e[e + 1], delete this.#e[e + 1]) : this.#e[t] = e;
 				return;
 			}
-			if (String(e + 1) in this.#e) {
-				this.#e[e] = this.#e[e + 1], delete this.#e[e + 1];
-				return;
-			}
-			this.#e[e] = e;
+			String(e + 1) in this.#e ? (this.#e[e] = this.#e[e + 1], delete this.#e[e + 1]) : this.#e[e] = e;
 		}
 	}
 	erase(e) {
 		if (this.search(e)) {
-			if (String(e) in this.#e) {
-				this.#e[e] > e && (this.#e[e + 1] = this.#e[e]), delete this.#e[e];
-				return;
-			}
-			for (let [t, n] of Object.entries(this.#e)) if (!(e < parseInt(t) || n < e)) {
+			if (String(e) in this.#e) this.#e[e] > e && (this.#e[e + 1] = this.#e[e]), delete this.#e[e];
+			else for (let [t, n] of Object.entries(this.#e)) if (!(e < parseInt(t) || n < e)) {
 				if (this.#e[t] === e) {
 					this.#e[t] = e - 1;
 					return;
@@ -59,8 +52,8 @@ var u = class e {
 }, d = class d {
 	sys;
 	cfg;
-	#e = o();
-	#t = a();
+	#e = s();
+	#t = o();
 	#n = {
 		sys: {},
 		save: this.#e,
@@ -95,16 +88,16 @@ var u = class e {
 		sessionStorage.clear();
 		let t = this.cfg.headNs;
 		this.flush = () => {
-			let r = i();
+			let r = a();
 			for (let [e, t] of Object.entries(this.#i)) t instanceof Function || (r[e] = t);
 			sessionStorage[t + "sys"] = JSON.stringify(r);
-			let s = o();
-			for (let [e, t] of Object.entries(this.#e)) s[e] = t;
-			sessionStorage[t + "save"] = JSON.stringify(s);
-			let c = a();
-			for (let [e, t] of Object.entries(this.#t)) c[e] = t instanceof Function ? t() : t;
-			sessionStorage[t + "tmp"] = JSON.stringify(c);
-			let u = l();
+			let c = s();
+			for (let [e, t] of Object.entries(this.#e)) c[e] = t;
+			sessionStorage[t + "save"] = JSON.stringify(c);
+			let l = o();
+			for (let [e, t] of Object.entries(this.#t)) l[e] = t instanceof Function ? t() : t;
+			sessionStorage[t + "tmp"] = JSON.stringify(l);
+			let u = i();
 			for (let [e, t] of Object.entries(this.#n.mp)) u[e] = t;
 			sessionStorage[t + "mp"] = JSON.stringify(u);
 			let d = {};
@@ -113,7 +106,7 @@ var u = class e {
 		};
 	}
 	#c() {
-		s.playbackPage(String(this.getVal("sys:const.sn.aPageLog", "[]")), String(this.getVal("save:const.sn.styPaging", s.INI_STYPAGE)));
+		l.playbackPage(String(this.getVal("sys:const.sn.aPageLog", "[]")), String(this.getVal("save:const.sn.styPaging", l.INI_STYPAGE)));
 	}
 	#l = {
 		auth: (e, t) => this.#u(t.hBreakpoint.aData),
@@ -247,14 +240,14 @@ var u = class e {
 		return e.text = e.len === "all" ? (e.text ?? "").slice(r) : (e.text ?? "").slice(r, r + n(t(e, "len", 1))), this.#m(e), !1;
 	}
 	#C(e = !1) {
-		let n = this.#i = this.#n.sys = this.#r.sys = i();
+		let n = this.#i = this.#n.sys = this.#r.sys = a();
 		typeof process < "u" || (this.setVal_Nochk("sys", "const.sn.window.x", 0), this.setVal_Nochk("sys", "const.sn.window.y", 0)), this.setVal_Nochk("sys", "sn.tagCh.msecWait", this.cfg.oCfg.init.tagch_msecwait), this.setVal_Nochk("sys", "sn.tagCh.msecWait_Kidoku", this.cfg.oCfg.init.tagch_msecwait), this.setVal_Nochk("sys", "sn.auto.msecPageWait", t(n, "sn.auto.msecPageWait", this.cfg.oCfg.init.auto_msecpagewait)), this.setVal_Nochk("sys", "sn.auto.msecPageWait_Kidoku", t(n, "sn.auto.msecPageWait", this.cfg.oCfg.init.auto_msecpagewait));
 		for (let e of Object.values(this.#a)) e.clear();
 		return this.#n.mark = this.#r.mark = {}, e || this.#c(), this.flush(), !1;
 	}
 	#w() {
 		let e = this.#e["const.sn.mesLayer"], t = this.#e["sn.doRecLog"], n = this.#e["const.sn.sLog"], r = this.#e["const.sn.styPaging"];
-		return this.#e = this.#n.save = o(), this.setVal_Nochk("save", "const.sn.mesLayer", e), this.setVal_Nochk("save", "sn.doRecLog", t), this.setVal_Nochk("save", "const.sn.sLog", n), this.setVal_Nochk("save", "const.sn.styPaging", r), !1;
+		return this.#e = this.#n.save = s(), this.setVal_Nochk("save", "const.sn.mesLayer", e), this.setVal_Nochk("save", "sn.doRecLog", t), this.setVal_Nochk("save", "const.sn.sLog", n), this.setVal_Nochk("save", "const.sn.styPaging", r), !1;
 	}
 	#T(e, t, n = !0) {
 		if (!e) throw "[変数に値セット] nameは必須です";
@@ -395,7 +388,6 @@ var u = class e {
 		return r(this.#e, e, !0);
 	}
 };
-//#endregion
 export { d as Variable };
 
 //# sourceMappingURL=Variable.js.map

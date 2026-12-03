@@ -1,9 +1,9 @@
-import { _ as e, r as t, x as n, y as r } from "./pixi.js";
-import { d as i, h as a, s as o, t as s } from "./CmnLib.js";
-import { n as c, t as l } from "./ConfigBase.js";
-import { t as u } from "./DebugMng.js";
-//#region src/sn/Config.ts
-var d = "userdata:/", f = "downloads:/", p = class e extends l {
+import { d as e, h as t, s as n, t as r } from "./CmnLib.js";
+import { t as i } from "./DebugMng.js";
+import { n as a, t as o } from "./ConfigBase.js";
+import { _ as s, r as c, x as l, y as u } from "./pixi.js";
+// src/sn/Config.ts
+var d = "userdata:/", f = "downloads:/", p = class e extends o {
 	sys;
 	static async generate(t) {
 		let n = new e(t), r = t.arg.cur + "prj.json", i = await t.fetch(r);
@@ -23,14 +23,13 @@ var d = "userdata:/", f = "downloads:/", p = class e extends l {
 		return e.window ??= {
 			width: 300,
 			height: 300
-		}, s.stageW = e.window.width, s.stageH = e.window.height, s.debugLog = e.debug.debugLog, s.init(), super.load(e);
+		}, r.stageW = e.window.width, r.stageH = e.window.height, r.debugLog = e.debug.debugLog, r.init(), super.load(e);
 	}
-	searchPath(e, t = c.DEFAULT) {
+	searchPath(e, t = a.DEFAULT) {
 		return e.startsWith("downloads:/") ? this.sys.path_downloads + e.slice(11) : e.startsWith("userdata:/") ? this.sys.path_userdata + "storage/" + e.slice(10) : super.searchPath(e, t);
 	}
 };
-//#endregion
-//#region src/sn/AnalyzeTagArg.ts
+// src/sn/AnalyzeTagArg.ts
 function m(e, t, n = 0, r = 0, i = 0) {
 	let a = e.slice(0, t).split("\n"), o = a.length;
 	return {
@@ -175,24 +174,24 @@ var E = class {
 	}
 	#a = /^\[(call|loadplugin)\s/;
 	#o = /\bfn\s*=\s*[^\s\]]+/;
-	#s(e) {
-		for (let t = e.len - 1; t >= 0; --t) {
-			let n = e.aToken[t];
-			if (!this.#a.test(n)) continue;
-			let [r, a] = C(n);
-			this.#c.parse(a);
-			let o = this.#c.hPrm.fn;
-			if (!o) continue;
-			let { val: s } = o;
-			if (!s.endsWith("*")) continue;
-			e.aToken.splice(t, 1, "	", "; " + n), e.aLNum.splice(t, 1, NaN, NaN);
-			let l = r === "loadplugin" ? c.CSS : c.SN, u = this.cfg.matchPath("^" + s.slice(0, -1) + ".*", l);
-			for (let r of u) {
-				let a = n.replace(this.#o, "fn=" + decodeURIComponent(i(r[l])));
-				e.aToken.splice(t, 0, a), e.aLNum.splice(t, 0, NaN);
+	#s(t) {
+		for (let n = t.len - 1; n >= 0; --n) {
+			let r = t.aToken[n];
+			if (!this.#a.test(r)) continue;
+			let [i, o] = C(r);
+			this.#c.parse(o);
+			let s = this.#c.hPrm.fn;
+			if (!s) continue;
+			let { val: c } = s;
+			if (!c.endsWith("*")) continue;
+			t.aToken.splice(n, 1, "	", "; " + r), t.aLNum.splice(n, 1, NaN, NaN);
+			let l = i === "loadplugin" ? a.CSS : a.SN, u = this.cfg.matchPath("^" + c.slice(0, -1) + ".*", l);
+			for (let i of u) {
+				let a = r.replace(this.#o, "fn=" + decodeURIComponent(e(i[l])));
+				t.aToken.splice(n, 0, a), t.aLNum.splice(n, 0, NaN);
 			}
 		}
-		e.len = e.aToken.length;
+		t.len = t.aToken.length;
 	}
 	#c = new h();
 	testTagLetml(e) {
@@ -222,14 +221,14 @@ var E = class {
 	testNoTxt(e) {
 		return this.#u.test(e);
 	}
-}, D = /* @__PURE__ */ n({ Main: () => k }), O = "skynovel", k = class n {
+}, D = /* @__PURE__ */ l({ Main: () => k }), O = "skynovel", k = class e {
 	sys;
-	static async generate(e) {
-		r();
-		let t = new n(e);
-		return await t.#a().catch((t) => {
-			console.error("Main.generate err e:%o", t), e.setTitleInfo(t instanceof Error ? t.message : String(t));
-		}), t;
+	static async generate(t) {
+		u();
+		let n = new e(t);
+		return await n.#a().catch((e) => {
+			console.error("Main.generate err e:%o", e), t.setTitleInfo(e instanceof Error ? e.message : String(e));
+		}), n;
 	}
 	cvs;
 	#e = Object.create(null);
@@ -241,32 +240,32 @@ var E = class {
 		this.sys = e;
 	}
 	async #a() {
-		let n = await p.generate(this.sys);
-		this.sys.setMain(this, n);
-		let r = {
-			width: n.oCfg.window.width,
-			height: n.oCfg.window.height,
-			backgroundColor: a(String(n.oCfg.init.bg_color)),
+		let e = await p.generate(this.sys);
+		this.sys.setMain(this, e);
+		let n = {
+			width: e.oCfg.window.width,
+			height: e.oCfg.window.height,
+			backgroundColor: t(String(e.oCfg.init.bg_color)),
 			resolution: globalThis.devicePixelRatio
-		}, i = document.getElementById(O);
-		if (i) {
-			let e = i.cloneNode(!0);
-			e.id = O, r.view = i;
-			let t = i.parentNode;
+		}, a = document.getElementById(O);
+		if (a) {
+			let e = a.cloneNode(!0);
+			e.id = O, n.view = a;
+			let t = a.parentNode;
 			this.#i.defer(() => t.appendChild(e));
 		} else {
 			let e = document.createElement("canvas");
-			e.id = O, r.view = e, document.body.appendChild(e), this.#i.defer(() => document.body.removeChild(e));
+			e.id = O, n.view = e, document.body.appendChild(e), this.#i.defer(() => document.body.removeChild(e));
 		}
-		let o = new t(r);
+		let o = new c(n);
 		this.#i.defer(() => {
-			e(), this.sys.destroy(), o.destroy(!1);
-		}), this.cvs = o.view, this.cvs.id = O + "_act", i || document.body.appendChild(this.cvs);
-		let c = getComputedStyle(this.cvs);
-		c.position === "static" && (this.cvs.style.position = "relative"), c.zIndex === "auto" && (this.cvs.style.zIndex = "0");
-		let l = document.createElement("canvas").getContext("2d");
-		if (!l) throw "#init cc err";
-		s.cc4ColorName = l;
+			s(), this.sys.destroy(), o.destroy(!1);
+		}), this.cvs = o.view, this.cvs.id = O + "_act", a || document.body.appendChild(this.cvs);
+		let l = getComputedStyle(this.cvs);
+		l.position === "static" && (this.cvs.style.position = "relative"), l.zIndex === "auto" && (this.cvs.style.zIndex = "0");
+		let u = document.createElement("canvas").getContext("2d");
+		if (!u) throw "#init cc err";
+		r.cc4ColorName = u;
 		let [{ Variable: d }, { PropParser: f }, { SoundMng: m }, { ScriptIterator: h }, { LayerMng: g }, { EventMng: _ }, { Button: v }] = await Promise.all([
 			import("./Variable.js"),
 			import("./PropParser.js"),
@@ -276,15 +275,15 @@ var E = class {
 			import("./EventMng.js"),
 			import("./Button.js")
 		]);
-		v.init(n);
-		let y = new d(this.sys, n, this.#e), b = new f(y, n.oCfg.init.escape);
+		v.init(e);
+		let y = new d(this.sys, e, this.#e), b = new f(y, e.oCfg.init.escape);
 		this.#o = (e, t, n, r) => y.setVal_Nochk(e, t, n, r), this.#l = (e) => b.getValAmpersand(e), this.#u = (e) => b.parse(e), await Promise.allSettled(this.sys.init(this.#e, o, y));
-		let x = new m(n, this.#e, y, this, this.sys);
-		this.#i.defer(() => x.destroy()), this.#t = new h(n, this.#e, this, y, b, x, this.sys), this.#i.defer(() => this.#t.destroy());
-		let S = new u(this.sys, this.#e, this.#t);
+		let x = new m(e, this.#e, y, this, this.sys);
+		this.#i.defer(() => x.destroy()), this.#t = new h(e, this.#e, this, y, b, x, this.sys), this.#i.defer(() => this.#t.destroy());
+		let S = new i(this.sys, this.#e, this.#t);
 		this.#i.defer(() => S.destroy()), this.errScript = (e, t) => {
-			if (this.stop(), u.myTrace(e), s.debugLog && console.log("🍜 SKYNovel err!"), t) throw e;
-		}, this.#n = new g(n, this.#e, o, y, this, this.#t, this.sys, x, b), this.#i.defer(() => this.#n.destroy()), this.#r = new _(n, this.#e, o, this, this.#n, y, x, this.#t, this.sys), this.#i.defer(() => this.#r.destroy()), this.#i.defer(() => {
+			if (this.stop(), i.myTrace(e), r.debugLog && console.log("🍜 SKYNovel err!"), t) throw e;
+		}, this.#n = new g(e, this.#e, o, y, this, this.#t, this.sys, x, b), this.#i.defer(() => this.#n.destroy()), this.#r = new _(e, this.#e, o, this, this.#n, y, x, this.#t, this.sys), this.#i.defer(() => this.#r.destroy()), this.#i.defer(() => {
 			this.stop(), this.#s = !1;
 			let e = () => !0;
 			for (let t in this.#e) this.#e[t] = e;
@@ -295,14 +294,13 @@ var E = class {
 	}
 	errScript = (e, t = !0) => {};
 	resumeByJumpOrCall(e) {
-		if (e.url) {
-			this.#e.navigate_to(e), this.#t.jumpJustBefore();
-			return;
+		if (e.url) this.#e.navigate_to(e), this.#t.jumpJustBefore();
+		else {
+			if (this.#o("tmp", "sn.eventArg", String(e.arg ?? "")), this.#o("tmp", "sn.eventLabel", e.label ?? ""), n(e, "call", !1)) {
+				if (this.#t.subIdxToken(), this.#e.call(e)) return;
+			} else if (this.#e.clear_event({}), this.#e.jump(e)) return;
+			this.resume();
 		}
-		if (this.#o("tmp", "sn.eventArg", String(e.arg ?? "")), this.#o("tmp", "sn.eventLabel", e.label ?? ""), o(e, "call", !1)) {
-			if (this.#t.subIdxToken(), this.#e.call(e)) return;
-		} else if (this.#e.clear_event({}), this.#e.jump(e)) return;
-		this.resume();
 	}
 	#o = (e, t, n, r = !1) => {};
 	resume() {
@@ -325,11 +323,8 @@ var E = class {
 				if (!t) return;
 				let n = t.charCodeAt(0);
 				if (n !== 9) {
-					if (n === 10) {
-						this.#t.addLineNum(t.length);
-						continue;
-					}
-					if (n === 91) {
+					if (n === 10) this.#t.addLineNum(t.length);
+					else if (n === 91) {
 						if (e = "タグ開始", this.#t.isBreak(t)) return;
 						let [n, r] = C(t);
 						e = `[${n}]例外`;
@@ -338,20 +333,20 @@ var E = class {
 							this.stop();
 							return;
 						}
-						continue;
+					} else {
+						if (n === 38) {
+							if (!t.endsWith("&")) {
+								if (e = "変数計算", this.#t.isBreak(t)) return;
+								let n = T(t.slice(1));
+								n.name = this.#l(n.name), n.text = String(this.#u(n.text)), this.#e.let(n);
+								continue;
+							}
+							if (e = "変数操作", t.charAt(1) === "&") throw Error("「&表示&」書式では「&」指定が不要です");
+							t = String(this.#u(t.slice(1, -1)));
+						} else if (n === 59) continue;
+						else if (n === 42 && t.length > 1) continue;
+						e = "文字表示", this.#n.setNormalChWait(), this.#n.currentTxtlayForeNeedErr.tagCh(t);
 					}
-					if (n === 38) {
-						if (!t.endsWith("&")) {
-							if (e = "変数計算", this.#t.isBreak(t)) return;
-							let n = T(t.slice(1));
-							n.name = this.#l(n.name), n.text = String(this.#u(n.text)), this.#e.let(n);
-							continue;
-						}
-						if (e = "変数操作", t.charAt(1) === "&") throw Error("「&表示&」書式では「&」指定が不要です");
-						t = String(this.#u(t.slice(1, -1)));
-					} else if (n === 59) continue;
-					else if (n === 42 && t.length > 1) continue;
-					e = "文字表示", this.#n.setNormalChWait(), this.#n.currentTxtlayForeNeedErr.tagCh(t);
 				}
 			}
 		} catch (t) {
@@ -361,7 +356,6 @@ var E = class {
 	#l = (e) => "";
 	#u;
 };
-//#endregion
 export { k as Main, C as a, d as c, w as i, E as n, h as o, S as r, f as s, D as t };
 
 //# sourceMappingURL=Main.js.map

@@ -1,4 +1,4 @@
-//#region src/sn/CallStack.ts
+// src/sn/CallStack.ts
 function e() {
 	return {
 		"const.sn.macro": "{}",
@@ -21,7 +21,6 @@ var n = class {
 	}
 	toString = () => `[fn:${this.fn}, idx:${String(this.idx)}, csArg:${JSON.stringify(this.csArg)}]`;
 };
-//#endregion
 export { t as n, e as r, n as t };
 
 //# sourceMappingURL=CallStack.js.map

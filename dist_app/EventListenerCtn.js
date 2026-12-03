@@ -1,5 +1,5 @@
 import { v as e } from "./pixi.js";
-//#region src/sn/EventListenerCtn.ts
+// src/sn/EventListenerCtn.ts
 var t = class {
 	#e = /* @__PURE__ */ new Set();
 	add(t, n, r, i = {}) {
@@ -20,7 +20,6 @@ var t = class {
 		return this.#e.size === 0;
 	}
 };
-//#endregion
 export { t };
 
 //# sourceMappingURL=EventListenerCtn.js.map

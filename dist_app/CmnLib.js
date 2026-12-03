@@ -1,4 +1,4 @@
-//#region src/sn/SndCtx.ts
+// src/sn/SndCtx.ts
 var e = {
 	mp3: "audio/mpeg",
 	mpeg: "audio/mpeg",
@@ -64,8 +64,7 @@ var e = {
 		return r;
 	}
 };
-//#endregion
-//#region src/sn/CmnLib.ts
+// src/sn/CmnLib.ts
 function n(e) {
 	return parseInt(String(e), 10);
 }
@@ -155,7 +154,6 @@ var b = class {
 	static isDarkMode = !1;
 	static cc4ColorName;
 };
-//#endregion
 export { t as _, d as a, h as c, y as d, o as f, r as g, m as h, u as i, f as l, _ as m, c as n, s as o, n as p, l as r, p as s, b as t, i as u };
 
 //# sourceMappingURL=CmnLib.js.map

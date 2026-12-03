@@ -1,6 +1,6 @@
 import { t as e } from "./CmnLib.js";
 import { n as t, t as n } from "./ConfigBase.js";
-//#region src/sn/Config.ts
+// src/sn/Config.ts
 var r = "userdata:/", i = "downloads:/", a = class r extends n {
 	sys;
 	static async generate(e) {
@@ -27,7 +27,6 @@ var r = "userdata:/", i = "downloads:/", a = class r extends n {
 		return e.startsWith("downloads:/") ? this.sys.path_downloads + e.slice(11) : e.startsWith("userdata:/") ? this.sys.path_userdata + "storage/" + e.slice(10) : super.searchPath(e, n);
 	}
 };
-//#endregion
 export { i as n, r, a as t };
 
 //# sourceMappingURL=Config.js.map

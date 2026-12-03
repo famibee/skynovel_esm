@@ -1,7 +1,7 @@
-import { b as e, f as t, o as n, t as r } from "./pixi.js";
-import { g as i, l as a, p as o, s, t as c } from "./CmnLib.js";
-//#region src/sn/Layer.ts
-var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = r, f = class r {
+import { g as e, l as t, p as n, s as r, t as i } from "./CmnLib.js";
+import { b as a, f as o, o as s, t as c } from "./pixi.js";
+// src/sn/Layer.ts
+var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = c, f = class c {
 	layname = "";
 	name_ = "";
 	set name(e) {
@@ -10,7 +10,7 @@ var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = r, f = class r {
 	get name() {
 		return this.name_;
 	}
-	ctn = new n(t.EMPTY);
+	ctn = new s(o.EMPTY);
 	get alpha() {
 		return this.ctn.alpha;
 	}
@@ -57,54 +57,54 @@ var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = r, f = class r {
 	procSetY(e) {}
 	destroy() {}
 	lay(e) {
-		let t = this.ctn;
-		return "alpha" in e && (t.alpha = a(e, "alpha", 1)), r.setBlendmode(t, e), ("pivot_x" in e || "pivot_y" in e) && t.pivot.set(a(e, "pivot_x", t.pivot.x), a(e, "pivot_y", t.pivot.y)), "rotation" in e && (t.angle = a(e, "rotation", 0)), ("scale_x" in e || "scale_y" in e) && t.scale.set(a(e, "scale_x", t.scale.x), a(e, "scale_y", t.scale.y)), "visible" in e && (t.visible = s(e, "visible", !0)), "filter" in e && (t.filters = [r.bldFilters(e)], this.aFltHArg = [e]), !1;
+		let n = this.ctn;
+		return "alpha" in e && (n.alpha = t(e, "alpha", 1)), c.setBlendmode(n, e), ("pivot_x" in e || "pivot_y" in e) && n.pivot.set(t(e, "pivot_x", n.pivot.x), t(e, "pivot_y", n.pivot.y)), "rotation" in e && (n.angle = t(e, "rotation", 0)), ("scale_x" in e || "scale_y" in e) && n.scale.set(t(e, "scale_x", n.scale.x), t(e, "scale_y", n.scale.y)), "visible" in e && (n.visible = r(e, "visible", !0)), "filter" in e && (n.filters = [c.bldFilters(e)], this.aFltHArg = [e]), !1;
 	}
 	aFltHArg = [];
 	static bldFilters(e) {
-		let { filter: t = "" } = e, n = r.hBldFilter[t];
+		let { filter: t = "" } = e, n = c.hBldFilter[t];
 		if (!n) throw "filter が異常です";
 		let i = n(e);
-		i.enabled = s(e, "enable_filter", !0);
+		i.enabled = r(e, "enable_filter", !0);
 		let { blendmode: a } = e;
-		return a && (i.blendMode = r.getBlendmodeNum(a)), i;
+		return a && (i.blendMode = c.getBlendmodeNum(a)), i;
 	}
 	static hBldFilter = {
-		blur: (e) => {
-			let t = new l(a(e, "strength", 8), a(e, "quality", 4), "resolution" in e ? a(e, "resolution", 0) : void 0, a(e, "kernel_size", 5));
-			return t.blurX = i(a(e, "blur_x", 2)), t.blurY = i(a(e, "blur_y", 2)), t.repeatEdgePixels = s(e, "repeat_edge_pixels", !1), t;
+		blur: (n) => {
+			let i = new l(t(n, "strength", 8), t(n, "quality", 4), "resolution" in n ? t(n, "resolution", 0) : void 0, t(n, "kernel_size", 5));
+			return i.blurX = e(t(n, "blur_x", 2)), i.blurY = e(t(n, "blur_y", 2)), i.repeatEdgePixels = r(n, "repeat_edge_pixels", !1), i;
 		},
-		noise: (e) => new d(a(e, "noise", .5), "seed" in e ? a(e, "seed", 0) : void 0),
-		color_matrix: (e) => {
-			let t = new u();
-			t.alpha = i(a(e, "alpha", 1));
-			let { matrix: n = "" } = e;
-			if (n) {
-				let e = n.split(","), r = e.length;
-				if (r !== 20) throw `matrix の個数（${String(r)}）が 20 ではありません`;
-				for (let n = 0; n < r; ++n) t.matrix[n] = i(e[n]);
-			} else t.matrix[0] = i(a(e, "rtor", 1)), t.matrix[1] = i(a(e, "gtor", 0)), t.matrix[2] = i(a(e, "btor", 0)), t.matrix[3] = i(a(e, "ator", 0)), t.matrix[4] = i(a(e, "pr", 0)), t.matrix[5] = i(a(e, "rtog", 0)), t.matrix[6] = i(a(e, "gtog", 1)), t.matrix[7] = i(a(e, "btog", 0)), t.matrix[8] = i(a(e, "atog", 0)), t.matrix[9] = i(a(e, "pg", 0)), t.matrix[10] = i(a(e, "rtob", 0)), t.matrix[11] = i(a(e, "gtob", 0)), t.matrix[12] = i(a(e, "btob", 1)), t.matrix[13] = i(a(e, "atob", 0)), t.matrix[14] = i(a(e, "pb", 0)), t.matrix[15] = i(a(e, "rtoa", 0)), t.matrix[16] = i(a(e, "gtoa", 0)), t.matrix[17] = i(a(e, "btoa", 0)), t.matrix[18] = i(a(e, "atoa", 1)), t.matrix[19] = i(a(e, "pa", 0));
-			return t;
+		noise: (e) => new d(t(e, "noise", .5), "seed" in e ? t(e, "seed", 0) : void 0),
+		color_matrix: (n) => {
+			let r = new u();
+			r.alpha = e(t(n, "alpha", 1));
+			let { matrix: i = "" } = n;
+			if (i) {
+				let t = i.split(","), n = t.length;
+				if (n !== 20) throw `matrix の個数（${String(n)}）が 20 ではありません`;
+				for (let i = 0; i < n; ++i) r.matrix[i] = e(t[i]);
+			} else r.matrix[0] = e(t(n, "rtor", 1)), r.matrix[1] = e(t(n, "gtor", 0)), r.matrix[2] = e(t(n, "btor", 0)), r.matrix[3] = e(t(n, "ator", 0)), r.matrix[4] = e(t(n, "pr", 0)), r.matrix[5] = e(t(n, "rtog", 0)), r.matrix[6] = e(t(n, "gtog", 1)), r.matrix[7] = e(t(n, "btog", 0)), r.matrix[8] = e(t(n, "atog", 0)), r.matrix[9] = e(t(n, "pg", 0)), r.matrix[10] = e(t(n, "rtob", 0)), r.matrix[11] = e(t(n, "gtob", 0)), r.matrix[12] = e(t(n, "btob", 1)), r.matrix[13] = e(t(n, "atob", 0)), r.matrix[14] = e(t(n, "pb", 0)), r.matrix[15] = e(t(n, "rtoa", 0)), r.matrix[16] = e(t(n, "gtoa", 0)), r.matrix[17] = e(t(n, "btoa", 0)), r.matrix[18] = e(t(n, "atoa", 1)), r.matrix[19] = e(t(n, "pa", 0));
+			return r;
 		},
-		black_and_white: r.#e((e, t) => e.blackAndWhite(s(t, "multiply", !1))),
-		brightness: r.#e((e, t) => e.brightness(a(t, "b", .5), s(t, "multiply", !1))),
-		browni: r.#e((e, t) => e.browni(s(t, "multiply", !0))),
-		color_tone: r.#e((e, t) => e.colorTone(a(t, "desaturation", .5), a(t, "toned", .5), a(t, "light_color", 16770432), a(t, "dark_color", 16770432), s(t, "multiply", !1))),
-		contrast: r.#e((e, t) => e.contrast(a(t, "amount", .5), s(t, "multiply", !1))),
-		grayscale: r.#e((e, t) => e.grayscale(a(t, "scale", .5), s(t, "multiply", !1))),
-		hue: r.#e((e, t) => e.hue(a(t, "f_rotation", 90), s(t, "multiply", !1))),
-		kodachrome: r.#e((e, t) => e.kodachrome(s(t, "multiply", !0))),
-		lsd: r.#e((e, t) => e.lsd(s(t, "multiply", !1))),
-		negative: r.#e((e, t) => e.negative(s(t, "multiply", !1))),
-		night: r.#e((e, t) => e.night(a(t, "intensity", .5), s(t, "multiply", !1))),
-		polaroid: r.#e((e, t) => e.polaroid(s(t, "multiply", !1))),
-		predator: r.#e((e, t) => e.predator(a(t, "amount", .5), s(t, "multiply", !1))),
-		saturate: r.#e((e, t) => e.saturate(a(t, "amount", .5), s(t, "multiply", !1))),
-		sepia: r.#e((e, t) => e.sepia(s(t, "multiply", !1))),
-		technicolor: r.#e((e, t) => e.technicolor(s(t, "multiply", !0))),
-		tint: r.#e((e, t) => e.tint(a(t, "f_color", 8947848), s(t, "multiply", !1))),
-		to_bgr: r.#e((e, t) => e.toBGR(s(t, "multiply", !1))),
-		vintage: r.#e((e, t) => e.vintage(s(t, "multiply", !0)))
+		black_and_white: c.#e((e, t) => e.blackAndWhite(r(t, "multiply", !1))),
+		brightness: c.#e((e, n) => e.brightness(t(n, "b", .5), r(n, "multiply", !1))),
+		browni: c.#e((e, t) => e.browni(r(t, "multiply", !0))),
+		color_tone: c.#e((e, n) => e.colorTone(t(n, "desaturation", .5), t(n, "toned", .5), t(n, "light_color", 0xffe580), t(n, "dark_color", 0xffe580), r(n, "multiply", !1))),
+		contrast: c.#e((e, n) => e.contrast(t(n, "amount", .5), r(n, "multiply", !1))),
+		grayscale: c.#e((e, n) => e.grayscale(t(n, "scale", .5), r(n, "multiply", !1))),
+		hue: c.#e((e, n) => e.hue(t(n, "f_rotation", 90), r(n, "multiply", !1))),
+		kodachrome: c.#e((e, t) => e.kodachrome(r(t, "multiply", !0))),
+		lsd: c.#e((e, t) => e.lsd(r(t, "multiply", !1))),
+		negative: c.#e((e, t) => e.negative(r(t, "multiply", !1))),
+		night: c.#e((e, n) => e.night(t(n, "intensity", .5), r(n, "multiply", !1))),
+		polaroid: c.#e((e, t) => e.polaroid(r(t, "multiply", !1))),
+		predator: c.#e((e, n) => e.predator(t(n, "amount", .5), r(n, "multiply", !1))),
+		saturate: c.#e((e, n) => e.saturate(t(n, "amount", .5), r(n, "multiply", !1))),
+		sepia: c.#e((e, t) => e.sepia(r(t, "multiply", !1))),
+		technicolor: c.#e((e, t) => e.technicolor(r(t, "multiply", !0))),
+		tint: c.#e((e, n) => e.tint(t(n, "f_color", 8947848), r(n, "multiply", !1))),
+		to_bgr: c.#e((e, t) => e.toBGR(r(t, "multiply", !1))),
+		vintage: c.#e((e, t) => e.vintage(r(t, "multiply", !0)))
 	};
 	static #e(e) {
 		return (t) => {
@@ -113,26 +113,26 @@ var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = r, f = class r {
 		};
 	}
 	static setBlendmode(e, t) {
-		let { blendmode: i } = t;
-		if (!i) return;
-		let a = r.getBlendmodeNum(i);
-		e instanceof n && (e.blendMode = a);
-		for (let t of e.children) t instanceof n && (t.blendMode = a);
+		let { blendmode: n } = t;
+		if (!n) return;
+		let r = c.getBlendmodeNum(n);
+		e instanceof s && (e.blendMode = r);
+		for (let t of e.children) t instanceof s && (t.blendMode = r);
 	}
-	static getBlendmodeNum(t) {
-		if (!t) return e.NORMAL;
-		let n = r.#t[t];
-		if (n !== void 0) return n;
-		throw `${t} はサポートされない blendmode です`;
+	static getBlendmodeNum(e) {
+		if (!e) return a.NORMAL;
+		let t = c.#t[e];
+		if (t !== void 0) return t;
+		throw `${e} はサポートされない blendmode です`;
 	}
 	static #t = {
-		normal: e.NORMAL,
-		add: e.ADD,
-		multiply: e.MULTIPLY,
-		screen: e.SCREEN
+		normal: a.NORMAL,
+		add: a.ADD,
+		multiply: a.MULTIPLY,
+		screen: a.SCREEN
 	};
 	static getNum2Blendmode(e) {
-		return r.#n[e] ?? "normal";
+		return c.#n[e] ?? "normal";
 	}
 	static #n = {
 		0: "normal",
@@ -155,8 +155,8 @@ var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = r, f = class r {
 	setDomZ(e) {}
 	transBake() {}
 	transUnbake() {}
-	clearLay(t) {
-		this.ctn.alpha = 1, this.ctn.blendMode = e.NORMAL, this.ctn.pivot.set(0, 0), this.ctn.angle = 0, this.ctn.scale.set(1, 1), s(t, "clear_filter", !1) && (this.ctn.filters = null, this.aFltHArg = []);
+	clearLay(e) {
+		this.ctn.alpha = 1, this.ctn.blendMode = a.NORMAL, this.ctn.pivot.set(0, 0), this.ctn.angle = 0, this.ctn.scale.set(1, 1), r(e, "clear_filter", !1) && (this.ctn.filters = null, this.aFltHArg = []);
 	}
 	copy(e, t) {
 		let n = this.name_;
@@ -180,7 +180,7 @@ var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = r, f = class r {
 		};
 	}
 	playback(e, t) {
-		this.name = e.name, this.clearLay({ clear_filter: !0 }), this.ctn.alpha = e.alpha, this.ctn.blendMode = e.blendMode, this.ctn.angle = e.rotation, this.ctn.scale.set(e.scale_x, e.scale_y), this.ctn.pivot.set(e.pivot_x, e.pivot_y), this.ctn.position.set(e.x, e.y), this.ctn.visible = e.visible, this.aFltHArg = e.aFltHArg ?? [], this.ctn.filters = this.aFltHArg.length === 0 ? null : this.aFltHArg.map((e) => r.bldFilters(e));
+		this.name = e.name, this.clearLay({ clear_filter: !0 }), this.ctn.alpha = e.alpha, this.ctn.blendMode = e.blendMode, this.ctn.angle = e.rotation, this.ctn.scale.set(e.scale_x, e.scale_y), this.ctn.pivot.set(e.pivot_x, e.pivot_y), this.ctn.position.set(e.x, e.y), this.ctn.visible = e.visible, this.aFltHArg = e.aFltHArg ?? [], this.ctn.filters = this.aFltHArg.length === 0 ? null : this.aFltHArg.map((e) => c.bldFilters(e));
 	}
 	snapshot(e, t) {
 		e.render(this.ctn, { clear: !1 }), t();
@@ -202,27 +202,26 @@ var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = r, f = class r {
 			b_height: i === 1 ? n.height : n.height * i
 		};
 	}
-	static setXY(e, t, n, i = !1, s = !1) {
-		if (t.pos) {
-			r.setXYByPos(e, t.pos, n);
+	static setXY(e, r, a, o = !1, s = !1) {
+		if (r.pos) {
+			c.setXYByPos(e, r.pos, a);
 			return;
 		}
-		let { b_width: l, b_height: u } = r.#r(e, n), d = n.x;
-		"left" in t ? (d = a(t, "left", 0), d > -1 && d < 1 && (d *= c.stageW)) : "center" in t ? (d = a(t, "center", 0), d > -1 && d < 1 && (d *= c.stageW), d -= (s ? l / 3 : l) / 2) : "right" in t ? (d = a(t, "right", 0), d > -1 && d < 1 && (d *= c.stageW), d -= s ? l / 3 : l) : "s_right" in t && (d = a(t, "s_right", 0), d > -1 && d < 1 && (d *= c.stageW), d = c.stageW - d - (s ? l / 3 : l)), n.x = o(n.scale.x < 0 ? d + (s ? l / 3 : l) : d);
-		let f = n.y;
-		"top" in t ? (f = a(t, "top", 0), f > -1 && f < 1 && (f *= c.stageH)) : "middle" in t ? (f = a(t, "middle", 0), f > -1 && f < 1 && (f *= c.stageH), f -= u / 2) : "bottom" in t ? (f = a(t, "bottom", 0), f > -1 && f < 1 && (f *= c.stageH), f -= u) : "s_bottom" in t && (f = a(t, "s_bottom", 0), f > -1 && f < 1 && (f *= c.stageH), f = c.stageH - f - u), n.y = o(n.scale.y < 0 ? f + u : f), i && !("left" in t) && !("center" in t) && !("right" in t) && !("s_right" in t) && !("top" in t) && !("middle" in t) && !("bottom" in t) && !("s_bottom" in t) && r.setXYByPos(e, "c", n);
+		let { b_width: l, b_height: u } = c.#r(e, a), d = a.x;
+		"left" in r ? (d = t(r, "left", 0), d > -1 && d < 1 && (d *= i.stageW)) : "center" in r ? (d = t(r, "center", 0), d > -1 && d < 1 && (d *= i.stageW), d -= (s ? l / 3 : l) / 2) : "right" in r ? (d = t(r, "right", 0), d > -1 && d < 1 && (d *= i.stageW), d -= s ? l / 3 : l) : "s_right" in r && (d = t(r, "s_right", 0), d > -1 && d < 1 && (d *= i.stageW), d = i.stageW - d - (s ? l / 3 : l)), a.x = n(a.scale.x < 0 ? d + (s ? l / 3 : l) : d);
+		let f = a.y;
+		"top" in r ? (f = t(r, "top", 0), f > -1 && f < 1 && (f *= i.stageH)) : "middle" in r ? (f = t(r, "middle", 0), f > -1 && f < 1 && (f *= i.stageH), f -= u / 2) : "bottom" in r ? (f = t(r, "bottom", 0), f > -1 && f < 1 && (f *= i.stageH), f -= u) : "s_bottom" in r && (f = t(r, "s_bottom", 0), f > -1 && f < 1 && (f *= i.stageH), f = i.stageH - f - u), a.y = n(a.scale.y < 0 ? f + u : f), o && ("left" in r || "center" in r || "right" in r || "s_right" in r || "top" in r || "middle" in r || "bottom" in r || "s_bottom" in r || c.setXYByPos(e, "c", a));
 	}
-	static setXYByPos(e, t, n) {
+	static setXYByPos(e, t, r) {
 		if (t === "stay") return;
-		let { b_width: i, b_height: a } = r.#r(e, n), s = 0;
-		s = !t || t === "c" ? c.stageW * .5 : t === "r" ? c.stageW - i * .5 : t === "l" ? i * .5 : o(t), n.x = o(s - i * .5), n.y = c.stageH - a, n.scale.x < 0 && (n.x += i), n.scale.y < 0 && (n.y += a);
+		let { b_width: a, b_height: o } = c.#r(e, r), s = 0;
+		s = !t || t === "c" ? i.stageW * .5 : t === "r" ? i.stageW - a * .5 : t === "l" ? a * .5 : n(t), r.x = n(s - a * .5), r.y = i.stageH - o, r.scale.x < 0 && (r.x += a), r.scale.y < 0 && (r.y += o);
 	}
 	static setXYCenter(e) {
 		let t = e.getBounds();
-		e.x = (c.stageW - t.width) * .5, e.y = (c.stageH - t.height) * .5;
+		e.x = (i.stageW - t.width) * .5, e.y = (i.stageH - t.height) * .5;
 	}
 };
-//#endregion
 export { f as t };
 
 //# sourceMappingURL=Layer.js.map

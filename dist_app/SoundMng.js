@@ -1,6 +1,6 @@
 import { _ as e, s as t } from "./CmnLib.js";
 import { n, r, t as i } from "./SndBuf.js";
-//#region src/sn/SoundMng.ts
+// src/sn/SoundMng.ts
 var a = class {
 	val;
 	#e = {};
@@ -111,7 +111,6 @@ var a = class {
 		this.#d();
 	}
 };
-//#endregion
 export { a as SoundMng };
 
 //# sourceMappingURL=SoundMng.js.map

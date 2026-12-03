@@ -1,5 +1,5 @@
 import { t as e, u as t } from "./CmnLib.js";
-//#region src/sn/DebugMng.ts
+// src/sn/DebugMng.ts
 var n = class n {
 	sys;
 	static #e;
@@ -89,7 +89,6 @@ var n = class n {
 		n.#r.innerHTML += `<span style='${r}'>${e}</span><br/>`, n.#r.hidden = !1;
 	};
 };
-//#endregion
 export { n as t };
 
 //# sourceMappingURL=DebugMng.js.map

@@ -1,10 +1,10 @@
-import { b as e, c as t, f as n, g as r, h as i, l as a, n as o, o as s } from "./pixi.js";
-import { d as c, l, p as u, s as d } from "./CmnLib.js";
-import { n as f } from "./ConfigBase.js";
-import { t as p } from "./Layer.js";
-import { t as m } from "./DebugMng.js";
-import { t as h } from "./Reading.js";
-//#region src/sn/SpritesMng.ts
+import { d as e, l as t, p as n, s as r } from "./CmnLib.js";
+import { t as i } from "./DebugMng.js";
+import { n as a } from "./ConfigBase.js";
+import { t as o } from "./Layer.js";
+import { t as s } from "./Reading.js";
+import { b as c, c as l, f as u, g as d, h as f, l as p, n as m, o as h } from "./pixi.js";
+// src/sn/SpritesMng.ts
 var g = class g {
 	csvFn;
 	ctn;
@@ -56,49 +56,49 @@ var g = class g {
 		}
 		g.#y = {};
 	}
-	static #l(n, i, o, c) {
-		if (!n) return !1;
-		let l = !1;
-		if (n.startsWith("data:")) {
-			let e = () => {
-				let e = s.from(n);
-				c(e), i(e), o(l);
+	static #l(e, t, n, r) {
+		if (!e) return !1;
+		let i = !1;
+		if (e.startsWith("data:")) {
+			let a = () => {
+				let a = h.from(e);
+				r(a), t(a), n(i);
 			};
-			return n in r ? e() : (l = !0, new t().add(n, n).load(e)), l;
+			return e in d ? a() : (i = !0, new l().add(e, e).load(a)), i;
 		}
-		let u = [], d = new t();
-		for (let i of n.split(",")) {
-			if (!i) throw "face属性に空要素が含まれます";
-			let { dx: n, dy: o, blendmode: s, fn: c } = g.#u[i] ?? {
-				fn: i,
+		let o = [], s = new l();
+		for (let t of e.split(",")) {
+			if (!t) throw "face属性に空要素が含まれます";
+			let { dx: e, dy: n, blendmode: r, fn: u } = g.#u[t] ?? {
+				fn: t,
 				dx: 0,
 				dy: 0,
-				blendmode: e.NORMAL
+				blendmode: c.NORMAL
 			};
-			if (u.push({
-				fn: c,
-				fnc: (e) => {
-					e.transform && (e.x = n, e.y = o, e.blendMode = s);
+			if (o.push({
+				fn: u,
+				fnc: (t) => {
+					t.transform && (t.x = e, t.y = n, t.blendMode = r);
 				}
-			}), c in g.#d || c in r || c in t.shared.resources) continue;
-			l = !0;
-			let p = g.#e.searchPath(c, f.SP_GSM), m = this.#n.arg.crypto ? { xhrType: p.endsWith(".json") ? a.XHR_RESPONSE_TYPE.TEXT : a.XHR_RESPONSE_TYPE.BUFFER } : {};
-			d.add({
+			}), u in g.#d || u in d || u in l.shared.resources) continue;
+			i = !0;
+			let f = g.#e.searchPath(u, a.SP_GSM), m = this.#n.arg.crypto ? { xhrType: f.endsWith(".json") ? p.XHR_RESPONSE_TYPE.TEXT : p.XHR_RESPONSE_TYPE.BUFFER } : {};
+			s.add({
 				...m,
-				name: c,
-				url: p
+				name: u,
+				url: f
 			});
 		}
-		let p = u.at(0);
-		p && (p.fnc = i);
-		let m = (e, t) => {
-			for (let { fn: e, fnc: n } of u) {
-				let r = g.#v(e, t);
-				r.name = e, c(r), n(r);
+		let u = o.at(0);
+		u && (u.fnc = t);
+		let f = (e, t) => {
+			for (let { fn: e, fnc: n } of o) {
+				let i = g.#v(e, t);
+				i.name = e, r(i), n(i);
 			}
-			o(l);
+			n(i);
 		};
-		return l ? d.use((e, t) => {
+		return i ? s.use((e, t) => {
 			try {
 				if (e.extension === "json") {
 					this.#n.dec("json", e.data).then((n) => g.#g(n, e, t));
@@ -109,13 +109,13 @@ var g = class g {
 				let n = `画像/動画ロード失敗です fn:${e.name} ${String(t)}`;
 				g.#o.isSkipping ? console.warn(n) : console.error("%c" + n, "color:#FF3300;");
 			}
-		}).load(m) : queueMicrotask(() => m(0, {})), l;
+		}).load(f) : queueMicrotask(() => f(0, {})), i;
 	}
 	static #u = {};
 	static #d = {};
 	static #f = (e, { type: t, name: n, data: r }, i) => {
 		switch (t) {
-			case a.TYPE.VIDEO: {
+			case p.TYPE.VIDEO: {
 				let e = r;
 				e.volume = g.#a, g.#y[n] = g.#h(e);
 			}
@@ -125,75 +125,67 @@ var g = class g {
 	static #p(e) {
 		let t = /([^\d]+)\d+\.(\w+)/.exec(e[0] ?? "");
 		if (!t) return [];
-		let [, n = "", r = ""] = t, i = n.length, a = -r.length - 1;
-		return e.sort((e, t) => u(e.slice(i, a)) > u(t.slice(i, a)) ? 1 : -1);
+		let [, r = "", i = ""] = t, a = r.length, o = -i.length - 1;
+		return e.sort((e, t) => n(e.slice(a, o)) > n(t.slice(a, o)) ? 1 : -1);
 	}
-	static #m(e, t, r) {
-		if (t.data = e, t.extension !== "bin" && r(), e instanceof HTMLImageElement) {
-			n.fromLoader(e, t.url, t.name).then((n) => {
-				t.texture = n, t.type = a.TYPE.IMAGE, r(), URL.revokeObjectURL(e.src);
-			});
-			return;
-		}
-		e instanceof HTMLVideoElement && (e.volume = g.#a, g.#y[t.name] = g.#h(e), t.type = a.TYPE.VIDEO), r();
+	static #m(e, t, n) {
+		t.data = e, t.extension !== "bin" && n(), e instanceof HTMLImageElement ? u.fromLoader(e, t.url, t.name).then((r) => {
+			t.texture = r, t.type = p.TYPE.IMAGE, n(), URL.revokeObjectURL(e.src);
+		}) : (e instanceof HTMLVideoElement && (e.volume = g.#a, g.#y[t.name] = g.#h(e), t.type = p.TYPE.VIDEO), n());
 	}
 	static #h(e) {
-		return g.#t.getVal("const.sn.needClick2Play") && (m.trace_beforeNew(`[lay系] ${m.strPos()}未クリック状態で動画を自動再生します。音声はミュートされます`, "W"), e.muted = !0), e.setAttribute("playsinline", ""), e;
+		return g.#t.getVal("const.sn.needClick2Play") && (i.trace_beforeNew(`[lay系] ${i.strPos()}未クリック状態で動画を自動再生します。音声はミュートされます`, "W"), e.muted = !0), e.setAttribute("playsinline", ""), e;
 	}
-	static #g = (e, { type: t, spritesheet: r, name: i, data: o }, s) => {
+	static #g = (e, { type: t, spritesheet: n, name: r, data: i }, a) => {
 		switch (t) {
-			case a.TYPE.JSON: {
-				let e = r._frameKeys;
-				g.#p(e), g.#d[i] = {
-					aTex: e.map((e) => n.from(e)),
-					meta: o.meta
+			case p.TYPE.JSON: {
+				let e = n._frameKeys;
+				g.#p(e), g.#d[r] = {
+					aTex: e.map((e) => u.from(e)),
+					meta: i.meta
 				};
 			}
 		}
-		s();
+		a();
 	};
-	static #_(e, r, o) {
-		let { meta: s, frames: l } = r.data = JSON.parse(e);
-		if (r.type = a.TYPE.JSON, !s?.image) {
-			o();
+	static #_(t, n, r) {
+		let { meta: i, frames: o } = n.data = JSON.parse(t);
+		if (n.type = p.TYPE.JSON, !i?.image) {
+			r();
 			return;
 		}
-		let u = c(s.image), d = g.#e.searchPath(u, f.SP_GSM);
-		new t().use((e, t) => {
+		let s = e(i.image), c = g.#e.searchPath(s, a.SP_GSM);
+		new l().use((e, t) => {
 			this.#n.decAB(e.data).then((n) => {
-				if (e.data = n, n instanceof HTMLImageElement) {
-					e.type = a.TYPE.IMAGE, t(), URL.revokeObjectURL(n.src);
-					return;
-				}
-				t();
+				e.data = n, n instanceof HTMLImageElement ? (e.type = p.TYPE.IMAGE, t(), URL.revokeObjectURL(n.src)) : t();
 			}).catch((t) => this.#r.errScript(`画像/動画ロード失敗です dec2res4Cripto fn:${e.name} ${String(t)}`, !1));
 		}).add({
-			name: u,
-			url: d,
-			xhrType: a.XHR_RESPONSE_TYPE.BUFFER
+			name: s,
+			url: c,
+			xhrType: p.XHR_RESPONSE_TYPE.BUFFER
 		}).load((e, t) => {
 			for (let { data: t } of Object.values(e.resources)) {
-				let { baseTexture: e } = n.from(t), a = Object.values(l);
-				g.#d[r.name] = {
-					aTex: a.map(({ frame: { x: t, y: r, w: a, h: o } }) => new n(e, new i(t, r, a, o))),
-					meta: s,
+				let { baseTexture: e } = u.from(t), r = Object.values(o);
+				g.#d[n.name] = {
+					aTex: r.map(({ frame: { x: t, y: n, w: r, h: i } }) => new u(e, new f(t, n, r, i))),
+					meta: i,
 					own: !0
 				};
 			}
-			o();
+			r();
 		});
 	}
 	static #v(e, t) {
 		let n = g.#d[e];
 		if (n) {
-			let e = new o(n.aTex);
+			let e = new m(n.aTex);
 			return e.animationSpeed = n.meta.animationSpeed ?? 1, e.play(), e;
 		}
-		if (e in r) return s.from(e);
-		let i = g.#y[e];
-		if (i) return s.from(i);
-		let a = t[e];
-		return a ? new s(a.texture) : new s();
+		if (e in d) return h.from(e);
+		let r = g.#y[e];
+		if (r) return h.from(r);
+		let i = t[e];
+		return i ? new h(i.texture) : new h();
 	}
 	static #y = {};
 	static getHFn2VElm(e) {
@@ -205,10 +197,10 @@ var g = class g {
 		let n = g.#y[t];
 		if (!n || n.loop) return !1;
 		if (g.#o.isSkipping || n.ended) return g.stopVideo(t), !1;
-		let r = "wv fn:" + t, i = d(e, "stop", !0), a = () => {
-			i && g.stopVideo(t);
+		let i = "wv fn:" + t, a = r(e, "stop", !0), o = () => {
+			a && g.stopVideo(t);
 		};
-		return h.beginProc(r, a, !0, d(e, "canskip", !0) ? a : void 0), n.addEventListener("ended", () => h.notifyEndProc(r), {
+		return s.beginProc(i, o, !0, r(e, "canskip", !0) ? o : void 0), n.addEventListener("ended", () => s.notifyEndProc(i), {
 			once: !0,
 			passive: !0
 		}), !0;
@@ -218,19 +210,18 @@ var g = class g {
 		t && (delete g.#y[e], t.pause(), t.currentTime = t.duration);
 	}
 	static add_face(e) {
-		let { name: t } = e;
-		if (!t) throw "nameは必須です";
-		if (t in g.#u) throw "一つのname（" + t + "）に対して同じ画像を複数割り当てられません";
-		let { fn: n = t } = e;
-		return g.#u[t] = {
-			fn: n,
-			dx: l(e, "dx", 0),
-			dy: l(e, "dy", 0),
-			blendmode: p.getBlendmodeNum(e.blendmode ?? "")
+		let { name: n } = e;
+		if (!n) throw "nameは必須です";
+		if (n in g.#u) throw "一つのname（" + n + "）に対して同じ画像を複数割り当てられません";
+		let { fn: r = n } = e;
+		return g.#u[n] = {
+			fn: r,
+			dx: t(e, "dx", 0),
+			dy: t(e, "dy", 0),
+			blendmode: o.getBlendmodeNum(e.blendmode ?? "")
 		}, !1;
 	}
 };
-//#endregion
 export { g as t };
 
 //# sourceMappingURL=SpritesMng.js.map

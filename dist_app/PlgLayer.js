@@ -1,8 +1,8 @@
-import { f as e, o as t } from "./pixi.js";
-import { t as n } from "./CmnLib.js";
-import { t as r } from "./Layer.js";
-//#region src/sn/PlgLayer.ts
-var i = class i extends r {
+import { t as e } from "./Layer.js";
+import { t } from "./CmnLib.js";
+import { f as n, o as r } from "./pixi.js";
+// src/sn/PlgLayer.ts
+var i = class i extends e {
 	static #e;
 	static #t;
 	static #n = () => !0;
@@ -13,7 +13,7 @@ var i = class i extends r {
 	constructor() {
 		super();
 		let e = this.htm.style;
-		e.position = "absolute", e.left = e.top = "0", e.width = `${String(n.stageW)}px`, e.height = `${String(n.stageH)}px`, e.pointerEvents = "none", e.overflow = "visible", i.#e.view.parentElement.appendChild(this.htm), i.#e.ticker.add(this.#u, this);
+		e.position = "absolute", e.left = e.top = "0", e.width = `${String(t.stageW)}px`, e.height = `${String(t.stageH)}px`, e.pointerEvents = "none", e.overflow = "visible", i.#e.view.parentElement.appendChild(this.htm), i.#e.ticker.add(this.#u, this);
 	}
 	#r = "";
 	#i = "";
@@ -50,12 +50,12 @@ var i = class i extends r {
 	get #d() {
 		return this.plgCvs ?? this.htm.querySelector("canvas");
 	}
-	#f(n) {
-		let r = e.from(n);
-		r.baseTexture.update();
-		let i = new t(r), a = this.htm.style, o = a.transform, s = a.display;
+	#f(e) {
+		let t = n.from(e);
+		t.baseTexture.update();
+		let i = new r(t), a = this.htm.style, o = a.transform, s = a.display;
 		a.transform = "none", a.display = "";
-		let c = n.getBoundingClientRect(), l = this.htm.getBoundingClientRect();
+		let c = e.getBoundingClientRect(), l = this.htm.getBoundingClientRect();
 		return a.transform = o, a.display = s, i.position.set(c.left - l.left, c.top - l.top), i.width = c.width, i.height = c.height, this.ctn.addChild(i), i;
 	}
 	#p;
@@ -76,7 +76,6 @@ var i = class i extends r {
 		this.#m = !1, this.#h &&= (this.ctn.removeChild(this.#h), this.#h.destroy(), void 0), this.#u();
 	}
 };
-//#endregion
 export { i as t };
 
 //# sourceMappingURL=PlgLayer.js.map

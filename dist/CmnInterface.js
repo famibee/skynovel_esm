@@ -1,5 +1,5 @@
 import { t as e, u as t } from "./CmnLib.js";
-//#region src/sn/CmnInterface.ts
+// src/sn/CmnInterface.ts
 function n() {
 	return {
 		"sn.userFnTail": "",
@@ -87,7 +87,6 @@ function i() {
 		"sn.tagL.enabled": !0
 	};
 }
-//#endregion
 export { r as n, i as r, n as t };
 
 //# sourceMappingURL=CmnInterface.js.map

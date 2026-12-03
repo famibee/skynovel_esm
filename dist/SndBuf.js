@@ -84,9 +84,9 @@ var g = class h {
 			return e.arrayBuffer();
 		}), M = A ? () => j().then((e) => h.#t.decAB(e)).then((e) => e) : j;
 		e.decode(D, M).then((e) => {
-			this.#n(), !this.#i && this.#u(e);
+			this.#n(), this.#i || this.#u(e);
 		}).catch((e) => {
-			this.#n(), !this.#i && (c(`SndBuf 音声のデコードに失敗しました fn:${o} ${String(e)}`, !1), this.unload());
+			this.#n(), this.#i || (c(`SndBuf 音声のデコードに失敗しました fn:${o} ${String(e)}`, !1), this.unload());
 		});
 	}
 	#n = () => {};
@@ -204,11 +204,7 @@ var g = class h {
 		let o = a * Number(s.getVal("sys:" + i, 1)), c = n(e, "stop", a === 0);
 		c && p(r), s.flush();
 		let l = t(e, "time", NaN), d = t(e, "delay", 0), { sb: f } = this;
-		if (l === 0 && d === 0 || u.isSkipping) {
-			f.volume = o, c && (f.stt = new S(f));
-			return;
-		}
-		f.stt = new b(f, c), f.startFade(o, l, d, () => f.stt.onfade());
+		l === 0 && d === 0 || u.isSkipping ? (f.volume = o, c && (f.stt = new S(f))) : (f.stt = new b(f, c), f.startFade(o, l, d, () => f.stt.onfade()));
 	}
 	wf = () => !1;
 }, y = class {
@@ -284,7 +280,6 @@ var g = class h {
 	fade() {}
 	wf = () => !1;
 };
-//#endregion
 export { m as n, h as r, g as t };
 
 //# sourceMappingURL=SndBuf.js.map

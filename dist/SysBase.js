@@ -1,8 +1,8 @@
-import { i as e, s as t, t as n } from "./CmnLib.js";
-import { n as r } from "./CmnInterface.js";
+import { n as e } from "./CmnInterface.js";
+import { i as t, s as n, t as r } from "./CmnLib.js";
 import { t as i } from "./EventListenerCtn.js";
 import { n as a } from "./ConfigBase.js";
-//#region src/sn/SysBase.ts
+// src/sn/SysBase.ts
 var o = class o {
 	hPlg;
 	arg;
@@ -49,8 +49,8 @@ var o = class o {
 	async run() {
 		let [{ Main: e }, { TxtLayer: t }, { GrpLayer: n }] = await Promise.all([
 			import("./Main.js").then((e) => e.t),
-			import("./TxtLayer.js"),
-			import("./GrpLayer.js")
+			import("./TxtLayer.js").then((e) => e.t),
+			import("./GrpLayer.js").then((e) => e.t)
 		]);
 		this.hFactoryCls = {
 			grp: () => new n(),
@@ -64,7 +64,7 @@ var o = class o {
 	}
 	fetch = (e, t) => fetch(e, t);
 	data = {
-		sys: r(),
+		sys: e(),
 		mark: {},
 		kidoku: {}
 	};
@@ -73,25 +73,21 @@ var o = class o {
 		this.data.sys = e.sys, this.data.mark = e.mark, this.data.kidoku = e.kidoku;
 	}
 	flush() {
-		if (this.#e) {
-			this.#t = !0;
-			return;
-		}
-		this.flushSub(), this.#e = setTimeout(() => {
+		this.#e ? this.#t = !0 : (this.flushSub(), this.#e = setTimeout(() => {
 			this.#e = void 0, this.#t && (this.#t = !1, this.flush());
-		}, 500);
+		}, 500));
 	}
 	#e = void 0;
 	#t = !1;
 	flushSub() {}
 	val;
-	init(e, t, r) {
+	init(e, t, n) {
 		let i = [];
-		this.val = r;
+		this.val = n;
 		let o = "";
-		return i.push(r.init().then(() => {
-			o = "sys", o += String(r.getVal("sys:TextLayer.Back.Alpha", 1)), o = "kidoku", r.saveKidoku();
-		}).catch((e) => console.error(`セーブデータ（${o}）が壊れています。一度クリアする必要があります(b) %o`, e))), e.close = (e) => this.close(e), e.export = (e) => this._export(e), e.import = (e) => this._import(e), e.navigate_to = (e) => this.navigate_to(e), e.title = (e) => this.title(e), e.toggle_full_screen = (e) => this.#h(e), e.update_check = (e) => this.update_check(e), e.window = (e) => this.window(e), e.title({ text: this.cfg.oCfg.book.title || "SKYNovel" }), r.defTmp("const.sn.isApp", () => this.isApp), r.defTmp("const.sn.isDbg", () => n.isDbg), r.defTmp("const.sn.isPackaged", () => n.isPackaged), r.defTmp("const.sn.needClick2Play", () => n.needClick2Play()), r.defTmp("const.sn.displayState", () => this.isFullScr), r.setVal_Nochk("sys", "const.sn.cfg.ns", this.cfg.oCfg.save_ns), r.flush(), n.isDbg && this.attach_debug(this.main), [...i, ...Object.values(this.hPlg).map((n) => n.init({
+		return i.push(n.init().then(() => {
+			o = "sys", o += String(n.getVal("sys:TextLayer.Back.Alpha", 1)), o = "kidoku", n.saveKidoku();
+		}).catch((e) => console.error(`セーブデータ（${o}）が壊れています。一度クリアする必要があります(b) %o`, e))), e.close = (e) => this.close(e), e.export = (e) => this._export(e), e.import = (e) => this._import(e), e.navigate_to = (e) => this.navigate_to(e), e.title = (e) => this.title(e), e.toggle_full_screen = (e) => this.#h(e), e.update_check = (e) => this.update_check(e), e.window = (e) => this.window(e), e.title({ text: this.cfg.oCfg.book.title || "SKYNovel" }), n.defTmp("const.sn.isApp", () => this.isApp), n.defTmp("const.sn.isDbg", () => r.isDbg), n.defTmp("const.sn.isPackaged", () => r.isPackaged), n.defTmp("const.sn.needClick2Play", () => r.needClick2Play()), n.defTmp("const.sn.displayState", () => this.isFullScr), n.setVal_Nochk("sys", "const.sn.cfg.ns", this.cfg.oCfg.save_ns), n.flush(), r.isDbg && this.attach_debug(this.main), [...i, ...Object.values(this.hPlg).map((r) => r.init({
 			getInfo: this.#n,
 			addTag: (t, n) => {
 				if (t in e) throw `すでに定義済みのタグ[${t}]です`;
@@ -102,7 +98,7 @@ var o = class o {
 				this.hFactoryCls[e] = t;
 			},
 			searchPath: (e, t = a.DEFAULT) => this.cfg.searchPath(e, t),
-			getVal: (e, t) => r.getVal(e, t),
+			getVal: (e, t) => n.getVal(e, t),
 			resume: () => this.main?.resume(),
 			render: (e, n, r = !1) => t.renderer.render(e, {
 				...n ? { renderTexture: n } : {},
@@ -116,8 +112,8 @@ var o = class o {
 		}))];
 	}
 	#n = () => ({ window: {
-		width: n.stageW,
-		height: n.stageH
+		width: r.stageW,
+		height: r.stageH
 	} });
 	#r = 0;
 	#i = 0;
@@ -150,27 +146,27 @@ var o = class o {
 	isFullScr = !1;
 	cvsResize() {
 		if (!this.main) return;
-		let e = globalThis.innerWidth, r = globalThis.innerHeight, i = this.main.cvs, a = i.parentElement !== document.body;
+		let e = globalThis.innerWidth, t = globalThis.innerHeight, i = this.main.cvs, a = i.parentElement !== document.body;
 		if (a) {
-			let t = globalThis.getComputedStyle(i);
-			e = parseFloat(t.width), r = parseFloat(t.height);
+			let n = globalThis.getComputedStyle(i);
+			e = parseFloat(n.width), t = parseFloat(n.height);
 		}
-		if (n.isMobile) {
-			let t = screen.orientation.angle % 180 == 0;
-			(t && e > r || !t && e < r) && ([e, r] = [r, e]);
+		if (r.isMobile) {
+			let n = screen.orientation.angle % 180 == 0;
+			(n && e > t || !n && e < t) && ([e, t] = [t, e]);
 		}
 		let o = i.getBoundingClientRect();
-		if (t(n.hDip, "expanding", !0) || a || n.stageW > e || n.stageH > r) {
-			if (n.stageW / n.stageH <= e / r ? (this.#i = r, this.#r = n.stageW / n.stageH * r) : (this.#r = e, this.#i = n.stageH / n.stageW * e), this.#a = this.#r / n.stageW, a) this.#c = 0, this.#l = 0;
+		if (n(r.hDip, "expanding", !0) || a || r.stageW > e || r.stageH > t) {
+			if (r.stageW / r.stageH <= e / t ? (this.#i = t, this.#r = r.stageW / r.stageH * t) : (this.#r = e, this.#i = r.stageH / r.stageW * e), this.#a = this.#r / r.stageW, a) this.#c = 0, this.#l = 0;
 			else {
-				let t = 1 - this.#a;
-				n.isMobile ? (this.#c = (e - this.#r) / 2 * t, this.#l = (r - this.#i) / 2 * t) : (this.#c = o.left * t, this.#l = o.top * t);
+				let n = 1 - this.#a;
+				r.isMobile ? (this.#c = (e - this.#r) / 2 * n, this.#l = (t - this.#i) / 2 * n) : (this.#c = o.left * n, this.#l = o.top * n);
 			}
-		} else this.#r = n.stageW, this.#i = n.stageH, this.#a = 1, this.#c = 0, this.#l = 0;
+		} else this.#r = r.stageW, this.#i = r.stageH, this.#a = 1, this.#c = 0, this.#l = 0;
 		let s = i.parentElement.style;
 		a || (s.position = "relative", s.width = `${String(this.#r)}px`, s.height = `${String(this.#i)}px`);
 		let c = i.style;
-		c.width = s.width, c.height = s.height, a ? (this.#o = o.left, this.#s = o.top) : (this.#o = 0, this.#s = 0), this.isFullScr && (this.#o += (e - this.#r) / 2, this.#s += (r - this.#i) / 2);
+		c.width = s.width, c.height = s.height, a ? (this.#o = o.left, this.#s = o.top) : (this.#o = 0, this.#s = 0), this.isFullScr && (this.#o += (e - this.#r) / 2, this.#s += (t - this.#i) / 2);
 	}
 	use4ViteElectron(e, t, n, r) {
 		return !1;
@@ -192,11 +188,7 @@ var o = class o {
 	#u = void 0;
 	#d = {
 		auth: (e) => {
-			if (e.t !== this.cfg.oCfg.debuger_token) {
-				this.end();
-				return;
-			}
-			this.toast("接続");
+			e.t === this.cfg.oCfg.debuger_token ? this.toast("接続") : this.end();
 		},
 		continue: () => this.toast("再生"),
 		disconnect: () => this.toast("切断"),
@@ -217,16 +209,16 @@ var o = class o {
 		if (!this.main) return;
 		let t = document.body;
 		for (let e of [...Array.from(t.getElementsByClassName("sn_BounceIn")), ...Array.from(t.getElementsByClassName("sn_HopIn"))]) e.remove();
-		let r = document.createElement("img"), i = o.#f[e];
+		let n = document.createElement("img"), i = o.#f[e];
 		if (!i) throw Error(`toast 名ミス=${e}`);
-		r.src = `data:image/svg+xml;base64,${i.dat}`;
-		let a = Math.min(n.stageW, n.stageH) / 4 * this.#a;
-		r.width = r.height = a, r.style.cssText = `position: absolute;
-left: ${String((n.stageW - a) / 2 * this.#a + a * (i.dx ?? 0))}px;
-top: ${String((n.stageH - a) / 2 * this.#a + a * (i.dy ?? 0))}px;`, r.classList.add("sn_toast", i.ease ?? "sn_BounceInOut"), i.ease || r.addEventListener("animationend", () => t.removeChild(r), {
+		n.src = `data:image/svg+xml;base64,${i.dat}`;
+		let a = Math.min(r.stageW, r.stageH) / 4 * this.#a;
+		n.width = n.height = a, n.style.cssText = `position: absolute;
+left: ${String((r.stageW - a) / 2 * this.#a + a * (i.dx ?? 0))}px;
+top: ${String((r.stageH - a) / 2 * this.#a + a * (i.dy ?? 0))}px;`, n.classList.add("sn_toast", i.ease ?? "sn_BounceInOut"), i.ease || n.addEventListener("animationend", () => t.removeChild(n), {
 			once: !0,
 			passive: !0
-		}), t.insertBefore(r, this.main.cvs);
+		}), t.insertBefore(n, this.main.cvs);
 	}
 	static #f = {
 		接続: {
@@ -283,10 +275,10 @@ top: ${String((n.stageH - a) / 2 * this.#a + a * (i.dy ?? 0))}px;`, r.classList.
 	};
 	#m = "";
 	titleSub(e) {}
-	#h = (t) => {
-		if (!t.key) return this.tglFlscr_sub().catch((e) => o.tglFlscr_HdrErr(e)), !1;
-		let n = t.key.toLowerCase();
-		return this.elc.add(document, e, (e) => {
+	#h = (e) => {
+		if (!e.key) return this.tglFlscr_sub().catch((e) => o.tglFlscr_HdrErr(e)), !1;
+		let n = e.key.toLowerCase();
+		return this.elc.add(document, t, (e) => {
 			o.modKey(e) + e.key.toLowerCase() === n && (e.stopPropagation(), this.tglFlscr_sub().catch((e) => o.tglFlscr_HdrErr(e)));
 		}, { passive: !0 }), !1;
 	};
@@ -372,7 +364,6 @@ top: ${String((n.stageH - a) / 2 * this.#a + a * (i.dy ?? 0))}px;`, r.classList.
 	async appendFile(e, t) {}
 	async outputFile(e, t) {}
 };
-//#endregion
 export { o as t };
 
 //# sourceMappingURL=SysBase.js.map

@@ -1,10 +1,10 @@
-import { d as e, n as t, o as n } from "./pixi.js";
-import { l as r, s as i, t as a } from "./CmnLib.js";
-import { t as o } from "./Layer.js";
-import { t as s } from "./Reading.js";
-import { t as c } from "./SpritesMng.js";
-//#region src/sn/DesignCast.ts
-var l = class {
+import { t as e } from "./Layer.js";
+import { l as t, s as n, t as r } from "./CmnLib.js";
+import { t as i } from "./SpritesMng.js";
+import { t as a } from "./Reading.js";
+import { d as o, n as s, o as c, x as l } from "./pixi.js";
+// src/sn/DesignCast.ts
+var u = class {
 	bg_col;
 	isLay;
 	static init(e, t, n, r, i, a) {}
@@ -29,22 +29,22 @@ var l = class {
 	cvsResize() {}
 	make() {}
 	static replaceToken(e) {}
-}, u = class extends l {
+}, d = class extends u {
 	constructor(e, t) {
 		super("#29e", !0);
 	}
 	setSp(e) {}
-}, d = class l extends o {
+}, f = /* @__PURE__ */ l({ GrpLayer: () => p }), p = class l extends e {
 	static #e;
-	static init(e, t, n, r, i, a) {
-		l.#e = n, c.init(t, a, r, e, i);
+	static init(e, t, n, r, a, o) {
+		l.#e = n, i.init(t, o, r, e, a);
 	}
 	static destroy() {
-		c.destroy();
+		i.destroy();
 	}
-	#t = new u(this.ctn, this);
+	#t = new d(this.ctn, this);
 	constructor() {
-		super(), a.isDbg && (this.#n = (e) => this.#t.setSp(e), this.cvsResize = () => {
+		super(), r.isDbg && (this.#n = (e) => this.#t.setSp(e), this.cvsResize = () => {
 			super.cvsResize(), this.#t.cvsResize();
 		});
 	}
@@ -53,20 +53,20 @@ var l = class {
 	#i = "";
 	#a = "";
 	lay = (e) => {
-		let t = s.procID + `GrpLayer lay name:${this.name_}`, n = this.#o(e, (e) => {
-			e && s.endProc(t);
+		let t = a.procID + `GrpLayer lay name:${this.name_}`, n = this.#o(e, (e) => {
+			e && a.endProc(t);
 		});
-		return n && s.beginProc(t), n;
+		return n && a.beginProc(t), n;
 	};
-	#o(e, t) {
-		let { fn: n, face: a = "" } = e;
-		if (this.#t.sethArg(e), !n) return super.lay(e), this.ctn.children.length > 0 && this.setPos(e), this.#i = "", this.#r = this.#a = a, t(!1), !1;
-		let s = "fn" in e, l = "face" in e;
-		return this.clearLay({ clear_filter: i(e, "clear_filter", !0) }), s && (this.#i = n), l && (this.#a = a), super.lay(e), e.dx = 0, e.dy = 0, this.#s.destroy(), this.#s = new c(this.#r = n + (a ? "," + a : ""), this.ctn, (t) => {
-			("width" in e || "height" in e) && (t.width = r(e, "width", 0), t.height = r(e, "height", 0)), this.#c = t.width, this.#l = t.height, o.setXY(t, e, this.ctn, !0), o.setBlendmode(this.ctn, e), this.#n(t);
-		}, (e) => t(e)), this.#s.ret;
+	#o(r, a) {
+		let { fn: o, face: s = "" } = r;
+		if (this.#t.sethArg(r), !o) return super.lay(r), this.ctn.children.length > 0 && this.setPos(r), this.#i = "", this.#r = this.#a = s, a(!1), !1;
+		let c = "fn" in r, l = "face" in r;
+		return this.clearLay({ clear_filter: n(r, "clear_filter", !0) }), c && (this.#i = o), l && (this.#a = s), super.lay(r), r.dx = 0, r.dy = 0, this.#s.destroy(), this.#s = new i(this.#r = o + (s ? "," + s : ""), this.ctn, (n) => {
+			("width" in r || "height" in r) && (n.width = t(r, "width", 0), n.height = t(r, "height", 0)), this.#c = n.width, this.#l = n.height, e.setXY(n, r, this.ctn, !0), e.setBlendmode(this.ctn, r), this.#n(n);
+		}, (e) => a(e)), this.#s.ret;
 	}
-	#s = new c();
+	#s = new i();
 	#c = 0;
 	#l = 0;
 	get width() {
@@ -75,14 +75,14 @@ var l = class {
 	get height() {
 		return this.#l;
 	}
-	renderStart(e) {
-		if (e) {
+	renderStart(t) {
+		if (t) {
 			let e = this.ctn.alpha;
 			this.ctn.alpha = 1, this.ctn.alpha = e;
 			return;
 		}
-		this.#d = new n(this.#u), this.#d.visible = !1, this.ctn.addChildAt(this.#d, 0), this.#d.position.set(-this.ctn.x, -this.ctn.y);
-		let t = o.renderGate(() => {
+		this.#d = new c(this.#u), this.#d.visible = !1, this.ctn.addChildAt(this.#d, 0), this.#d.position.set(-this.ctn.x, -this.ctn.y);
+		let n = e.renderGate(() => {
 			let e = this.ctn.alpha;
 			this.ctn.alpha = 1;
 			for (let e of this.ctn.children) e.visible = !0;
@@ -90,30 +90,30 @@ var l = class {
 			for (let e of this.ctn.children) e.visible = !1;
 		}, this.containMovement);
 		this.#f = () => {
-			t(), this.#d.visible = !0;
+			n(), this.#d.visible = !0;
 		}, l.#e.ticker.add(this.#f);
 	}
-	#u = e.create({
-		width: a.stageW,
-		height: a.stageH
+	#u = o.create({
+		width: r.stageW,
+		height: r.stageH
 	});
-	#d = new n();
+	#d = new c();
 	#f = () => {};
 	renderEnd() {
 		l.#e.ticker.remove(this.#f), this.ctn.removeChild(this.#d);
 		for (let e of this.ctn.children) e.visible = !0;
-		this.#d.destroy(!0), this.#u = e.create({
-			width: a.stageW,
-			height: a.stageH
+		this.#d.destroy(!0), this.#u = o.create({
+			width: r.stageW,
+			height: r.stageH
 		});
 	}
-	setPos(e) {
-		o.setXY(this.ctn.children[0] ?? this.ctn, e, this.ctn, !0);
+	setPos(t) {
+		e.setXY(this.ctn.children[0] ?? this.ctn, t, this.ctn, !0);
 	}
 	get containMovement() {
 		if (this.#r === "") return !1;
 		let e = this.ctn.children;
-		return this.#r.split(",").some((n, r) => e[r] instanceof t || c.getHFn2VElm(n));
+		return this.#r.split(",").some((t, n) => e[n] instanceof s || i.getHFn2VElm(t));
 	}
 	clearLay(e) {
 		super.clearLay(e), this.#s.destroy(), this.#i = "", this.#a = "", this.#r = "";
@@ -123,23 +123,19 @@ var l = class {
 		sBkFn: this.#i,
 		sBkFace: this.#a
 	});
-	playback(e, t) {
-		if (super.playback(e, t), e.sBkFn === "" && e.sBkFace === "") {
-			this.#i = "", this.#a = "";
-			return;
-		}
-		t.push(new Promise((t) => this.#o({
-			fn: e.sBkFn,
-			face: e.sBkFace,
-			left: e.x,
-			top: e.y,
-			alpha: e.alpha,
-			blendmode: o.getNum2Blendmode(e.blendMode),
-			rotation: e.rotation,
-			scale_x: e.scale_x,
-			scale_y: e.scale_y
-		}, (n) => {
-			this.ctn.position.set(e.x, e.y), t();
+	playback(t, n) {
+		super.playback(t, n), t.sBkFn === "" && t.sBkFace === "" ? (this.#i = "", this.#a = "") : n.push(new Promise((n) => this.#o({
+			fn: t.sBkFn,
+			face: t.sBkFace,
+			left: t.x,
+			top: t.y,
+			alpha: t.alpha,
+			blendmode: e.getNum2Blendmode(t.blendMode),
+			rotation: t.rotation,
+			scale_x: t.scale_x,
+			scale_y: t.scale_y
+		}, (e) => {
+			this.ctn.position.set(t.x, t.y), n();
 		})));
 	}
 	makeDesignCast(e) {
@@ -153,7 +149,6 @@ var l = class {
 	}
 	dump = () => super.dump() + `, "pic":"${this.#r}"`;
 };
-//#endregion
-export { d as GrpLayer, l as t };
+export { p as GrpLayer, u as n, f as t };
 
 //# sourceMappingURL=GrpLayer.js.map

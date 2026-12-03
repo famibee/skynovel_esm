@@ -1,9 +1,9 @@
-import { _ as e, r as t, x as n, y as r } from "./pixi.js";
-import { d as i, h as a, s as o, t as s } from "./CmnLib.js";
-import { n as c } from "./ConfigBase.js";
-import { t as l } from "./DebugMng.js";
-import { t as u } from "./Config.js";
-//#region src/sn/AnalyzeTagArg.ts
+import { d as e, h as t, s as n, t as r } from "./CmnLib.js";
+import { t as i } from "./DebugMng.js";
+import { t as a } from "./Config.js";
+import { n as o } from "./ConfigBase.js";
+import { _ as s, r as c, x as l, y as u } from "./pixi.js";
+// src/sn/AnalyzeTagArg.ts
 function d(e, t, n = 0, r = 0, i = 0) {
 	let a = e.slice(0, t).split("\n"), o = a.length;
 	return {
@@ -148,24 +148,24 @@ var C = class {
 	}
 	#a = /^\[(call|loadplugin)\s/;
 	#o = /\bfn\s*=\s*[^\s\]]+/;
-	#s(e) {
-		for (let t = e.len - 1; t >= 0; --t) {
-			let n = e.aToken[t];
-			if (!this.#a.test(n)) continue;
-			let [r, a] = b(n);
+	#s(t) {
+		for (let n = t.len - 1; n >= 0; --n) {
+			let r = t.aToken[n];
+			if (!this.#a.test(r)) continue;
+			let [i, a] = b(r);
 			this.#c.parse(a);
-			let o = this.#c.hPrm.fn;
-			if (!o) continue;
-			let { val: s } = o;
-			if (!s.endsWith("*")) continue;
-			e.aToken.splice(t, 1, "	", "; " + n), e.aLNum.splice(t, 1, NaN, NaN);
-			let l = r === "loadplugin" ? c.CSS : c.SN, u = this.cfg.matchPath("^" + s.slice(0, -1) + ".*", l);
-			for (let r of u) {
-				let a = n.replace(this.#o, "fn=" + decodeURIComponent(i(r[l])));
-				e.aToken.splice(t, 0, a), e.aLNum.splice(t, 0, NaN);
+			let s = this.#c.hPrm.fn;
+			if (!s) continue;
+			let { val: c } = s;
+			if (!c.endsWith("*")) continue;
+			t.aToken.splice(n, 1, "	", "; " + r), t.aLNum.splice(n, 1, NaN, NaN);
+			let l = i === "loadplugin" ? o.CSS : o.SN, u = this.cfg.matchPath("^" + c.slice(0, -1) + ".*", l);
+			for (let i of u) {
+				let a = r.replace(this.#o, "fn=" + decodeURIComponent(e(i[l])));
+				t.aToken.splice(n, 0, a), t.aLNum.splice(n, 0, NaN);
 			}
 		}
-		e.len = e.aToken.length;
+		t.len = t.aToken.length;
 	}
 	#c = new f();
 	testTagLetml(e) {
@@ -195,14 +195,14 @@ var C = class {
 	testNoTxt(e) {
 		return this.#u.test(e);
 	}
-}, w = /* @__PURE__ */ n({ Main: () => E }), T = "skynovel", E = class n {
+}, w = /* @__PURE__ */ l({ Main: () => E }), T = "skynovel", E = class e {
 	sys;
-	static async generate(e) {
-		r();
-		let t = new n(e);
-		return await t.#a().catch((t) => {
-			console.error("Main.generate err e:%o", t), e.setTitleInfo(t instanceof Error ? t.message : String(t));
-		}), t;
+	static async generate(t) {
+		u();
+		let n = new e(t);
+		return await n.#a().catch((e) => {
+			console.error("Main.generate err e:%o", e), t.setTitleInfo(e instanceof Error ? e.message : String(e));
+		}), n;
 	}
 	cvs;
 	#e = Object.create(null);
@@ -214,32 +214,32 @@ var C = class {
 		this.sys = e;
 	}
 	async #a() {
-		let n = await u.generate(this.sys);
-		this.sys.setMain(this, n);
-		let r = {
-			width: n.oCfg.window.width,
-			height: n.oCfg.window.height,
-			backgroundColor: a(String(n.oCfg.init.bg_color)),
+		let e = await a.generate(this.sys);
+		this.sys.setMain(this, e);
+		let n = {
+			width: e.oCfg.window.width,
+			height: e.oCfg.window.height,
+			backgroundColor: t(String(e.oCfg.init.bg_color)),
 			resolution: globalThis.devicePixelRatio
-		}, i = document.getElementById(T);
-		if (i) {
-			let e = i.cloneNode(!0);
-			e.id = T, r.view = i;
-			let t = i.parentNode;
+		}, o = document.getElementById(T);
+		if (o) {
+			let e = o.cloneNode(!0);
+			e.id = T, n.view = o;
+			let t = o.parentNode;
 			this.#i.defer(() => t.appendChild(e));
 		} else {
 			let e = document.createElement("canvas");
-			e.id = T, r.view = e, document.body.appendChild(e), this.#i.defer(() => document.body.removeChild(e));
+			e.id = T, n.view = e, document.body.appendChild(e), this.#i.defer(() => document.body.removeChild(e));
 		}
-		let o = new t(r);
+		let l = new c(n);
 		this.#i.defer(() => {
-			e(), this.sys.destroy(), o.destroy(!1);
-		}), this.cvs = o.view, this.cvs.id = T + "_act", i || document.body.appendChild(this.cvs);
-		let c = getComputedStyle(this.cvs);
-		c.position === "static" && (this.cvs.style.position = "relative"), c.zIndex === "auto" && (this.cvs.style.zIndex = "0");
+			s(), this.sys.destroy(), l.destroy(!1);
+		}), this.cvs = l.view, this.cvs.id = T + "_act", o || document.body.appendChild(this.cvs);
+		let u = getComputedStyle(this.cvs);
+		u.position === "static" && (this.cvs.style.position = "relative"), u.zIndex === "auto" && (this.cvs.style.zIndex = "0");
 		let d = document.createElement("canvas").getContext("2d");
 		if (!d) throw "#init cc err";
-		s.cc4ColorName = d;
+		r.cc4ColorName = d;
 		let [{ Variable: f }, { PropParser: p }, { SoundMng: m }, { ScriptIterator: h }, { LayerMng: g }, { EventMng: _ }, { Button: v }] = await Promise.all([
 			import("./Variable.js"),
 			import("./PropParser.js"),
@@ -249,15 +249,15 @@ var C = class {
 			import("./EventMng.js"),
 			import("./Button.js")
 		]);
-		v.init(n);
-		let y = new f(this.sys, n, this.#e), b = new p(y, n.oCfg.init.escape);
-		this.#o = (e, t, n, r) => y.setVal_Nochk(e, t, n, r), this.#l = (e) => b.getValAmpersand(e), this.#u = (e) => b.parse(e), await Promise.allSettled(this.sys.init(this.#e, o, y));
-		let x = new m(n, this.#e, y, this, this.sys);
-		this.#i.defer(() => x.destroy()), this.#t = new h(n, this.#e, this, y, b, x, this.sys), this.#i.defer(() => this.#t.destroy());
-		let S = new l(this.sys, this.#e, this.#t);
+		v.init(e);
+		let y = new f(this.sys, e, this.#e), b = new p(y, e.oCfg.init.escape);
+		this.#o = (e, t, n, r) => y.setVal_Nochk(e, t, n, r), this.#l = (e) => b.getValAmpersand(e), this.#u = (e) => b.parse(e), await Promise.allSettled(this.sys.init(this.#e, l, y));
+		let x = new m(e, this.#e, y, this, this.sys);
+		this.#i.defer(() => x.destroy()), this.#t = new h(e, this.#e, this, y, b, x, this.sys), this.#i.defer(() => this.#t.destroy());
+		let S = new i(this.sys, this.#e, this.#t);
 		this.#i.defer(() => S.destroy()), this.errScript = (e, t) => {
-			if (this.stop(), l.myTrace(e), s.debugLog && console.log("🍜 SKYNovel err!"), t) throw e;
-		}, this.#n = new g(n, this.#e, o, y, this, this.#t, this.sys, x, b), this.#i.defer(() => this.#n.destroy()), this.#r = new _(n, this.#e, o, this, this.#n, y, x, this.#t, this.sys), this.#i.defer(() => this.#r.destroy()), this.#i.defer(() => {
+			if (this.stop(), i.myTrace(e), r.debugLog && console.log("🍜 SKYNovel err!"), t) throw e;
+		}, this.#n = new g(e, this.#e, l, y, this, this.#t, this.sys, x, b), this.#i.defer(() => this.#n.destroy()), this.#r = new _(e, this.#e, l, this, this.#n, y, x, this.#t, this.sys), this.#i.defer(() => this.#r.destroy()), this.#i.defer(() => {
 			this.stop(), this.#s = !1;
 			let e = () => !0;
 			for (let t in this.#e) this.#e[t] = e;
@@ -268,14 +268,13 @@ var C = class {
 	}
 	errScript = (e, t = !0) => {};
 	resumeByJumpOrCall(e) {
-		if (e.url) {
-			this.#e.navigate_to(e), this.#t.jumpJustBefore();
-			return;
+		if (e.url) this.#e.navigate_to(e), this.#t.jumpJustBefore();
+		else {
+			if (this.#o("tmp", "sn.eventArg", String(e.arg ?? "")), this.#o("tmp", "sn.eventLabel", e.label ?? ""), n(e, "call", !1)) {
+				if (this.#t.subIdxToken(), this.#e.call(e)) return;
+			} else if (this.#e.clear_event({}), this.#e.jump(e)) return;
+			this.resume();
 		}
-		if (this.#o("tmp", "sn.eventArg", String(e.arg ?? "")), this.#o("tmp", "sn.eventLabel", e.label ?? ""), o(e, "call", !1)) {
-			if (this.#t.subIdxToken(), this.#e.call(e)) return;
-		} else if (this.#e.clear_event({}), this.#e.jump(e)) return;
-		this.resume();
 	}
 	#o = (e, t, n, r = !1) => {};
 	resume() {
@@ -298,11 +297,8 @@ var C = class {
 				if (!t) return;
 				let n = t.charCodeAt(0);
 				if (n !== 9) {
-					if (n === 10) {
-						this.#t.addLineNum(t.length);
-						continue;
-					}
-					if (n === 91) {
+					if (n === 10) this.#t.addLineNum(t.length);
+					else if (n === 91) {
 						if (e = "タグ開始", this.#t.isBreak(t)) return;
 						let [n, r] = b(t);
 						e = `[${n}]例外`;
@@ -311,20 +307,20 @@ var C = class {
 							this.stop();
 							return;
 						}
-						continue;
+					} else {
+						if (n === 38) {
+							if (!t.endsWith("&")) {
+								if (e = "変数計算", this.#t.isBreak(t)) return;
+								let n = S(t.slice(1));
+								n.name = this.#l(n.name), n.text = String(this.#u(n.text)), this.#e.let(n);
+								continue;
+							}
+							if (e = "変数操作", t.charAt(1) === "&") throw Error("「&表示&」書式では「&」指定が不要です");
+							t = String(this.#u(t.slice(1, -1)));
+						} else if (n === 59) continue;
+						else if (n === 42 && t.length > 1) continue;
+						e = "文字表示", this.#n.setNormalChWait(), this.#n.currentTxtlayForeNeedErr.tagCh(t);
 					}
-					if (n === 38) {
-						if (!t.endsWith("&")) {
-							if (e = "変数計算", this.#t.isBreak(t)) return;
-							let n = S(t.slice(1));
-							n.name = this.#l(n.name), n.text = String(this.#u(n.text)), this.#e.let(n);
-							continue;
-						}
-						if (e = "変数操作", t.charAt(1) === "&") throw Error("「&表示&」書式では「&」指定が不要です");
-						t = String(this.#u(t.slice(1, -1)));
-					} else if (n === 59) continue;
-					else if (n === 42 && t.length > 1) continue;
-					e = "文字表示", this.#n.setNormalChWait(), this.#n.currentTxtlayForeNeedErr.tagCh(t);
 				}
 			}
 		} catch (t) {
@@ -334,7 +330,6 @@ var C = class {
 	#l = (e) => "";
 	#u;
 };
-//#endregion
 export { E as Main, b as a, x as i, C as n, f as o, y as r, w as t };
 
 //# sourceMappingURL=Main.js.map

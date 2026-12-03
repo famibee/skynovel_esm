@@ -1,4 +1,4 @@
-//#region src/sn/RubySpliter.ts
+// src/sn/RubySpliter.ts
 var e = /^\w+｜{"/, t = /^\*.?$/, n = class n {
 	static #e = "ヽ";
 	static setting(e) {
@@ -22,19 +22,10 @@ var e = /^\w+｜{"/, t = /^\*.?$/, n = class n {
 	putTxt(e) {
 		for (let { groups: t } of e.matchAll(n.#n)) {
 			let { ruby: e, kan_ruby: n, kan: r = "", ce: i, txt: a = "", str: o = "" } = t;
-			if (e) {
-				this.putTxtRb(decodeURIComponent(o), e);
-				continue;
-			}
-			if (n) {
-				this.putTxtRb(r, n);
-				continue;
-			}
-			if (i) {
-				this.#t(i.slice(1), "");
-				continue;
-			}
-			for (let e of Array.from(a)) this.#t(e, "");
+			if (e) this.putTxtRb(decodeURIComponent(o), e);
+			else if (n) this.putTxtRb(r, n);
+			else if (i) this.#t(i.slice(1), "");
+			else for (let e of Array.from(a)) this.#t(e, "");
 		}
 	}
 	putTxtRb(r, i) {
@@ -56,7 +47,6 @@ var e = /^\w+｜{"/, t = /^\*.?$/, n = class n {
 		for (let e = 0; e < l; ++e) this.#t(e < o ? a[e] : "", e < c ? decodeURIComponent(s[e]) : "");
 	}
 };
-//#endregion
 export { n as t };
 
 //# sourceMappingURL=RubySpliter.js.map
