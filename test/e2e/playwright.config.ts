@@ -28,6 +28,9 @@ export default defineConfig({
 	// 失敗時のスクショ等の出力先。明示しないとカレント（＝リポジトリルート）が散らかる
 	outputDir	: fileURLToPath(new URL('./test-results/', import.meta.url)),
 
+	// Windows は vite dev サーバーの初回の読込に約2分かかり、最初のテストが時間切れになる
+	...process.platform === 'win32' ?{timeout: 180_000} :{},
+
 	// リーク検査は「計装カウンタの増減」を見るため、1テスト＝1ページで完結させる。
 	//	並列でも別コンテキストなので干渉しない
 	fullyParallel	: true,
