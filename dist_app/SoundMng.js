@@ -22,7 +22,7 @@ var a = class {
 	}
 	#r(e) {
 		let { buf: t = "SE" } = e, r = "const.sn.sound." + t + ".volume", i = n(e, 1);
-		return Number(this.val.getVal("sys:" + r)) !== i && (this.val.setVal_Nochk("sys", r, i), this.val.flush(), e.time = 0, e.volume = Number(this.val.getVal("save:" + r)), this.#s(e));
+		return Number(this.val.getVal("sys:" + r)) !== i && (this.val.setVal_Nochk("sys", r, i), this.val.flush(), e.time = 0, e.stop = !1, e.volume = Number(this.val.getVal("save:" + r)), this.#s(e));
 	}
 	#i(e) {
 		return e.volume = 0, this.#o(e);

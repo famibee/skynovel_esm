@@ -77,6 +77,7 @@ export class SoundMng {
 
 		// 再生中音声の一時的音量も変更
 		hArg.time = 0;
+		hArg.stop = false;	// 目標音量が0でも停止扱いにしない（基準音量を変えるだけ）
 		hArg.volume = Number(this.val.getVal('save:'+ vnV));	// 目標音量（save:）
 		return this.#fadese(hArg);
 	}

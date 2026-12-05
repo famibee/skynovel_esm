@@ -89,6 +89,15 @@
 	OKvolume[s]
 
 
+; 無音のまま鳴らし続けている音は、[volume]を変えても止まらない
+*volume_silent
+	[er]
+	[playse fn=snd loop=true]
+	[fadese volume=0 stop=false time=0]
+	[volume volume=0.4]
+	OKvolume_silent[s]
+
+
 ; ---- VOICE 再生中に BGM を絞る（vol_mul_talking）----
 *downBGM
 	[er]

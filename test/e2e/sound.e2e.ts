@@ -139,6 +139,14 @@ test.describe('音量', ()=> {
 		expect(await glbVolume(page)).toBe(1);
 	});
 
+	test('無音で鳴らし続けている音は[volume]で止まらない', async ({page})=> {
+		await jump(page, '*volume_silent');
+
+		expect(await sndBufList(page)).toHaveLength(1);
+		expect(await playing(page, 'SE')).toBe(true);
+		expect(await loopPlaying(page)).toEqual({SE: 'snd'});
+	});
+
 	test('VOICE再生中はBGMが vol_mul_talking ぶん絞られる', async ({page})=> {
 		await jump(page, '*downBGM');
 
