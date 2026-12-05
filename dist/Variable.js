@@ -102,7 +102,7 @@ var u = class e {
 			sessionStorage[t + "mp"] = JSON.stringify(u);
 			let d = {};
 			for (let [e, t] of Object.entries(this.#r.mark)) d[n(e)] = t instanceof Function ? t() : t;
-			sessionStorage[t + "mark"] = JSON.stringify(d), sessionStorage[t + "kidoku"] = structuredClone(this.#r.kidoku), e.flush();
+			sessionStorage[t + "mark"] = JSON.stringify(d), sessionStorage[t + "kidoku"] = JSON.stringify(this.#r.kidoku), e.flush();
 		};
 	}
 	#c() {

@@ -177,7 +177,7 @@ export class Variable implements T_Variable {
 			}
 			sessionStorage[ns + 'mark'] = JSON.stringify(oMark);
 
-			sessionStorage[ns + 'kidoku'] = structuredClone(this.#d4v.kidoku);
+			sessionStorage[ns + 'kidoku'] = JSON.stringify(this.#d4v.kidoku);
 
 			sys.flush();
 		};
