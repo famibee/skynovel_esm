@@ -1,5 +1,56 @@
-// src/sn/SndCtx.ts
+// src/sn/Mp3Gapless.ts
 var e = {
+	3: [
+		44100,
+		48e3,
+		32e3
+	],
+	2: [
+		22050,
+		24e3,
+		16e3
+	],
+	0: [
+		11025,
+		12e3,
+		8e3
+	]
+};
+function t(t) {
+	let n = new Uint8Array(t), r = (e) => n[e] ?? 0, i = (e, t) => String.fromCharCode(...n.subarray(e, e + t)), a = 0;
+	i(0, 3) === "ID3" && (a = 10 + (r(6) << 21 | r(7) << 14 | r(8) << 7 | r(9)));
+	let o = Math.min(a + 4096, n.length - 4);
+	for (; a < o && (r(a) !== 255 || (r(a + 1) & 230) != 226);) ++a;
+	if (a >= o) return null;
+	let s = r(a + 1) >> 3 & 3, c = e[s]?.[r(a + 2) >> 2 & 3];
+	if (!c) return null;
+	let l = r(a + 3) >> 6 == 3, u = a + 4 + (s === 3 ? l ? 17 : 32 : l ? 9 : 17);
+	if (i(u, 4) !== "Xing" && i(u, 4) !== "Info") return null;
+	let d = r(u + 7);
+	if (!(d & 1)) return null;
+	let f = u + 8;
+	if (f + 4 > n.length) return null;
+	let p = new DataView(t).getUint32(f);
+	if (f += 4, d & 2 && (f += 4), d & 4 && (f += 100), d & 8 && (f += 4), f + 24 > n.length || !/^(LAME|Lavc|Lavf)/.test(i(f, 4))) return null;
+	let m = r(f + 21) << 4 | r(f + 22) >> 4, h = (r(f + 22) & 15) << 8 | r(f + 23);
+	return m + h === 0 ? null : {
+		rate: c,
+		raw: p * (s === 3 ? 1152 : 576),
+		delay: m,
+		pad: h
+	};
+}
+function n(e, t, n) {
+	let r = t.sampleRate / n.rate;
+	if (Math.abs(t.length - n.raw * r) > 2) return t;
+	let i = Math.round(n.delay * r), a = Math.min(Math.round((n.raw - n.delay - n.pad) * r), t.length - i);
+	if (a <= 0) return t;
+	let o = e.createBuffer(t.numberOfChannels, a, t.sampleRate);
+	for (let e = 0; e < t.numberOfChannels; ++e) o.copyToChannel(t.getChannelData(e).subarray(i, i + a), e);
+	return o;
+}
+// src/sn/SndCtx.ts
+var r = {
 	mp3: "audio/mpeg",
 	mpeg: "audio/mpeg",
 	opus: "audio/ogg; codecs=\"opus\"",
@@ -15,81 +66,84 @@ var e = {
 	webm: "audio/webm; codecs=\"vorbis\"",
 	dolby: "audio/mp4; codecs=\"ec-3\"",
 	flac: "audio/flac"
-}, t = class t {
+}, i = class e {
 	static #e;
 	static #t;
 	static #n() {
-		if (t.#e && t.#t) return {
-			ctx: t.#e,
-			gn: t.#t
+		if (e.#e && e.#t) return {
+			ctx: e.#e,
+			gn: e.#t
 		};
-		let e = t.#e = new AudioContext(), n = t.#t = e.createGain();
-		return n.connect(e.destination), {
-			ctx: e,
+		let t = e.#e = new AudioContext(), n = e.#t = t.createGain();
+		return n.connect(t.destination), {
+			ctx: t,
 			gn: n
 		};
 	}
 	static get ctx() {
-		return t.#n().ctx;
+		return e.#n().ctx;
 	}
 	static get master() {
-		return t.#n().gn;
+		return e.#n().gn;
 	}
 	static unlock() {
 		if (!("AudioContext" in globalThis)) return;
-		let { ctx: e } = t.#n();
-		e.state === "suspended" && e.resume();
+		let { ctx: t } = e.#n();
+		t.state === "suspended" && t.resume();
 	}
 	static needClick2Play() {
-		return "AudioContext" in globalThis && t.#n().ctx.state === "suspended";
+		return "AudioContext" in globalThis && e.#n().ctx.state === "suspended";
 	}
-	static setGlobalVol(e) {
-		t.#n().gn.gain.value = e < 0 ? 0 : e > 1 ? 1 : e;
+	static setGlobalVol(t) {
+		e.#n().gn.gain.value = t < 0 ? 0 : t > 1 ? 1 : t;
 	}
 	static get globalVol() {
-		return t.#t?.gain.value ?? 1;
+		return e.#t?.gain.value ?? 1;
 	}
 	static codecs() {
-		let t = document.createElement("audio"), n = {};
-		for (let [r, i] of Object.entries(e)) n[r] = t.canPlayType(i) !== "";
-		return JSON.stringify(n);
+		let e = document.createElement("audio"), t = {};
+		for (let [n, i] of Object.entries(r)) t[n] = e.canPlayType(i) !== "";
+		return JSON.stringify(t);
 	}
 	static #r = /* @__PURE__ */ new Map();
-	static decode(e, n) {
-		let r = t.#r.get(e);
-		if (!r) {
-			let { ctx: i } = t.#n();
-			r = n().then((e) => i.decodeAudioData(e)), r.catch(() => t.#r.delete(e)), t.#r.set(e, r);
+	static decode(r, i) {
+		let a = e.#r.get(r);
+		if (!a) {
+			let { ctx: o } = e.#n();
+			a = i().then(async (e) => {
+				let r = t(e), i = await o.decodeAudioData(e);
+				return r ? n(o, i, r) : i;
+			}), a.catch(() => e.#r.delete(r)), e.#r.set(r, a);
 		}
-		return r;
+		return a;
 	}
 };
 // src/sn/CmnLib.ts
-function n(e) {
+function a(e) {
 	return parseInt(String(e), 10);
 }
-function r(e) {
+function o(e) {
 	let t = parseInt(String(e), 10);
 	return t < 0 ? -t : t;
 }
-function i(e = "/", t = " ", n = ":", r = "") {
+function s(e = "/", t = " ", n = ":", r = "") {
 	let i = /* @__PURE__ */ new Date();
 	return String(i.getFullYear()) + e + String(100 + i.getMonth() + 1).slice(1, 3) + e + String(100 + i.getDate()).slice(1, 3) + t + String(100 + i.getHours()).slice(1, 3) + n + String(100 + i.getMinutes()).slice(1, 3) + (r === "" ? "" : r + String(i.getMilliseconds()));
 }
-var a = "/* SKYNovel */";
-function o() {
+var c = "/* SKYNovel */";
+function l() {
 	let e = document.getElementsByTagName("head")[0], t = e.children.length;
 	for (let n = t - 1; n >= 0; --n) {
 		let t = e.children[n];
-		t instanceof HTMLStyleElement && t.innerText.startsWith(a) && e.removeChild(t);
+		t instanceof HTMLStyleElement && t.innerText.startsWith(c) && e.removeChild(t);
 	}
 }
-function s(e) {
+function u(e) {
 	let t = document.createElement("style");
-	t.innerHTML = a + e, document.getElementsByTagName("head")[0].appendChild(t);
+	t.innerHTML = c + e, document.getElementsByTagName("head")[0].appendChild(t);
 }
-var c = "pointerdown", l = "pointerdown", u = "keydown", d = "compChIn";
-function f(e, t, n) {
+var d = "pointerdown", f = "pointerdown", p = "keydown", m = "compChIn";
+function h(e, t, n) {
 	let r = e[t];
 	if (!(t in e)) {
 		if (isNaN(n)) throw `[${e[":タグ名"] ?? ""}]属性 ${t} は必須です`;
@@ -99,39 +153,39 @@ function f(e, t, n) {
 	if (isNaN(i)) throw `[${e[":タグ名"] ?? ""}]属性 ${t} の値【${String(r)}】が数値ではありません`;
 	return e[t] = i, i;
 }
-function p(e, t, n) {
+function g(e, t, n) {
 	if (!(t in e)) return e[t] = n, n;
 	let r = e[t];
 	if (r === null) return !1;
 	let i = String(r);
 	return e[t] = i !== "false" && !!i;
 }
-function m(e) {
+function _(e) {
 	if (e.startsWith("#")) return parseInt(e.slice(1), 16);
 	let t = Number(e);
 	if (!isNaN(t)) return t;
 	if (e === "black") return 0;
-	b.cc4ColorName.fillStyle = e;
-	let n = b.cc4ColorName.fillStyle;
+	C.cc4ColorName.fillStyle = e;
+	let n = C.cc4ColorName.fillStyle;
 	if (n === "#000000") throw `色名前 ${e} が異常です`;
 	return parseInt(n.slice(1), 16);
 }
-function h(e, t, n) {
+function v(e, t, n) {
 	let r = e[t];
-	return r ? e[t] = m(String(r)) : (e[t] = n, n);
+	return r ? e[t] = _(String(r)) : (e[t] = n, n);
 }
-var g = /JSON at position (\d+)$/;
-function _(e, t = "", n = "") {
-	let r = (g.exec(n) ?? ["", ""])[1];
+var y = /JSON at position (\d+)$/;
+function b(e, t = "", n = "") {
+	let r = (y.exec(n) ?? ["", ""])[1];
 	return `[${e[":タグ名"] ?? ""}] ${t} 属性の解析エラー : ${n}
 ${String(e[t])}${r ? `
 ${"^".padStart(Number(r))}` : ""}`;
 }
-var v = /^[^/.]+$|[^/]+(?=\.)/;
-function y(e) {
-	return (v.exec(e) ?? [""])[0];
+var x = /^[^/.]+$|[^/]+(?=\.)/;
+function S(e) {
+	return (x.exec(e) ?? [""])[0];
 }
-var b = class {
+var C = class {
 	static init() {
 		let e = globalThis.navigator.userAgent;
 		this.platform = e, this.plat_desc = e, this.isSafari = /safari/i.test(e) && !/chrome|chromium|crios|edg|android|fxios/i.test(e), this.isFirefox = /firefox|fxios/i.test(e), this.isMac = /macintosh|mac os x/i.test(e) && !/iphone|ipad|ipod/i.test(e), this.isMobile = !/windows|macintosh|mac os x/i.test(e) || /iphone|ipad|ipod|android/i.test(e);
@@ -149,11 +203,11 @@ var b = class {
 	static isDbg = !1;
 	static isPackaged = !1;
 	static needClick2Play() {
-		return t.needClick2Play();
+		return i.needClick2Play();
 	}
 	static isDarkMode = !1;
 	static cc4ColorName;
 };
-export { t as _, d as a, h as c, y as d, o as f, r as g, m as h, u as i, f as l, _ as m, c as n, s as o, n as p, l as r, p as s, b as t, i as u };
+export { i as _, m as a, v as c, S as d, l as f, o as g, _ as h, p as i, h as l, b as m, d as n, u as o, a as p, f as r, g as s, C as t, s as u };
 
 //# sourceMappingURL=CmnLib.js.map

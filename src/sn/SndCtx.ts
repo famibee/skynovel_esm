@@ -15,6 +15,8 @@
 //	[stop_allse]でも本家のように howler の Howler.unload() で ctx ごと作り直さない
 //	（iOS/Safariでは新しい ctx が必ず suspended で始まり、次のタップまで無音になるリスクがある）
 
+import {parseMp3Gapless, trimMp3Gapless} from './Mp3Gapless';
+
 // 拡張子ごとの再生可否判定に使う MIME タイプ（本家の Howler.codecs() が内部で使う判定と同じ狙い。
 //	howlerのソース同梱表を参考にしたおおまかな対応。tmp:const.sn.sound.codecsとして公開するだけの
 //	情報用途で、現状どのテンプレも参照していないため厳密一致より「妥当な近似」を優先している）
@@ -79,7 +81,11 @@ export class SndCtx {
 		let p = SndCtx.#hAB.get(src);
 		if (! p) {
 			const {ctx} = SndCtx.#getCtx();
-			p = fetchAB().then(ab=> ctx.decodeAudioData(ab));
+			p = fetchAB().then(async ab=> {
+				const g = parseMp3Gapless(ab);	// decodeAudioData()に渡すと ab は使えなくなる
+				const buf = await ctx.decodeAudioData(ab);
+				return g ?trimMp3Gapless(ctx, buf, g) :buf;
+			});
 			p.catch(()=> SndCtx.#hAB.delete(src));
 			SndCtx.#hAB.set(src, p);
 		}
