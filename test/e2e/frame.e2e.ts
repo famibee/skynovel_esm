@@ -67,6 +67,20 @@ test('別フレームに前面から覆われている間、[frame disabled=]無
 	expect(await activeYesnoId()).toBe('btn');
 });
 
+// フレーム内にフォーカスがある間は keyup もフレーム側にしか届かない。拾い漏らすと
+//	二重発火除けのフラグが立ったままになり、下キーが一度しか効かない
+test('フレーム内にフォーカスがあっても、下キーで続けて読み進められる', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	await page.frameLocator('#yesno').locator('#btn').focus();
+
+	await page.keyboard.press('ArrowDown');
+	await waitMes(page, 'むこうにした');
+	await waitStop(page);
+	await page.keyboard.press('ArrowDown');
+	await waitMes(page, 'もどした');
+});
+
 // アプリ版の blur() は cvs.focus() しか呼ばず、canvas に tabindex が無いので何も起きない。
 //	E2Eで動くのはWeb版（globalThis.focus()でも外れる）なので、isApp の FocusMng を直に作る。
 //	フォーカスの輪に無い要素は off() でも外れないので、blur() 自身が外せるかを見られる

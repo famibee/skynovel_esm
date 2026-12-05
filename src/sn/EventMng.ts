@@ -154,7 +154,6 @@ export class EventMng implements IEvtMng {
 		//	初回のクリック・キー入力からこちらで明示的にAudioContextを起こす（見落とし注意）
 		this.#elc.add(document, 'pointerdown', ()=> SndCtx.unlock(), {capture: true});
 		this.#elc.add(document.body, EVNM_KEY, (e: KeyboardEvent)=> this.#ev_keydown(e));
-		this.#elc.add(document.body, 'keyup', ()=> ReadingState.resetFired());
 		// 右クリックは contextmenu で処理。resvFlameEvent と合わせる
 		this.#elc.add(main.cvs, 'contextmenu', (e: MouseEvent)=> {
 			const nmEvt = this.#modKey4MouseEvent(e) +'rightclick';
@@ -264,11 +263,8 @@ export class EventMng implements IEvtMng {
 		this.#gamepad = new GamepadMng(this.#fcs);
 		this.#gamepad.start();
 
-		this.#elc.add(document, 'keyup', (e: KeyboardEvent)=> {
-			if (e.isComposing) return;	// サポートしてない環境でもいける書き方
-
-			if (e.key in this.#hDownKeys) this.#hDownKeys[e.key] = eDownKeys.NO_PUSH;
-		});
+		this.#elc.add(document, 'keyup', (e: KeyboardEvent)=> this.#ev_keyup(e));
+		this.#elc.add(globalThis, 'blur', ()=> this.#releaseKeysIfAway());
 		val.defTmp('const.sn.key.alternate', ()=> this.#hDownKeys.Alt! > eDownKeys.NO_PUSH);
 		val.defTmp('const.sn.key.command', ()=> this.#hDownKeys.Meta! > eDownKeys.NO_PUSH);
 		val.defTmp('const.sn.key.control', ()=> this.#hDownKeys.Control! > eDownKeys.NO_PUSH);
@@ -279,6 +275,11 @@ export class EventMng implements IEvtMng {
 
 	resvFlameEvent(body: HTMLBodyElement) {
 		this.#elc.add(body, EVNM_KEY, (e: KeyboardEvent)=> this.#ev_keydown(e));
+		// keydown を拾う以上 keyup も要る。フォーカスがフレーム内に残る（[ask_ync]を閉じた後など）と
+		//	親には keyup が届かず、二重発火除けのフラグが立ったまま次の下キーを飲んでしまう
+		this.#elc.add(body, 'keyup', (e: KeyboardEvent)=> this.#ev_keyup(e));
+		const win = body.ownerDocument.defaultView;
+		if (win) this.#elc.add(win, 'blur', ()=> this.#releaseKeysIfAway());
 		// 右クリックは contextmenu で処理。親と合わせる
 		this.#elc.add(body, 'contextmenu', (e: MouseEvent)=> {
 			Reading.fire(this.#modKey4MouseEvent(e) +'rightclick', e, true);
@@ -305,6 +306,21 @@ export class EventMng implements IEvtMng {
 
 		e.preventDefault();
 		Reading.fire(SysBase.modKey(e) + e.key, e, true);
+	}
+	#ev_keyup(e: KeyboardEvent) {
+		ReadingState.resetFired();
+		if (e.isComposing) return;	// サポートしてない環境でもいける書き方
+
+		if (e.key in this.#hDownKeys) this.#hDownKeys[e.key] = eDownKeys.NO_PUSH;
+	}
+	// 押したままフォーカスが外れると keyup が届かず、押しっぱなしスキップが残る。
+	//	blur は親とフレームの間の移動でも起きるので、移り終えてからページ全体で外れたかを見る
+	#releaseKeysIfAway() {
+		setTimeout(()=> {	// clearTimeout()不要と判断
+			if (document.hasFocus()) return;
+
+			for (const k of Object.keys(this.#hDownKeys)) this.#hDownKeys[k] = eDownKeys.NO_PUSH;
+		});
 	}
 		#modKey4MouseEvent(e: MouseEvent) {
 			return (e.altKey ?'alt+' :'')
