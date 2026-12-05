@@ -49,3 +49,16 @@
   シナリオの `.sn` 逐次ロードが一部止まって見えることがある（`ext_fg.sn` 等が
   リクエストされないまま stall する）。1〜2回 reload すると解消するので、
   発生してもエンジン側のバグと即断しない。
+
+## mac↔Windows の2環境（Syncthing）
+
+開発機の mac と Windows 実機で、別々の Claude セッションが使う。作業ツリーは
+Syncthing で同期し、`.git` は各側で別に持つ。**共通の決まりと手順はグローバルの
+CLAUDE.md と skill（`win-ping`・`win-task-dispatch` など）。** 既定ブランチは `main`。
+
+## 公開しない情報
+
+このリポジトリは Public。非公開の指示・機器固有の情報は、git 管理外の
+`CLAUDE.private.md`（下で読み込む）、経緯の記録は `TODO.private.md`。
+
+@CLAUDE.private.md

@@ -16,3 +16,10 @@ dist/*.tsbuildinfo
 # Claude Code の個人設定・実行時ファイル（docs/ 等プロジェクト共有物はコミット対象）
 /.claude/settings.local.json
 /.claude/scheduled_tasks.lock
+
+# 非公開の記録と指示
+/CLAUDE.private.md
+/TODO.private.md
+
+# Syncthing の目印フォルダ
+/.stfolder/
