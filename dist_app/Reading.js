@@ -3422,18 +3422,18 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		"y"
 	];
 	static cnvTweenArg(t, n) {
-		let r = {};
-		for (let i of e.aLayerPrpNm) {
-			let e = t[i];
-			if (!e && e !== 0) continue;
-			let a = String(e), o = a.startsWith("="), s = o ? a.slice(1) : a;
+		let r = {}, i = "rotate" in n ? [...e.aLayerPrpNm, "rotate"] : e.aLayerPrpNm;
+		for (let e of i) {
+			let i = t[e];
+			if (!i && i !== 0) continue;
+			let a = String(i), o = a.startsWith("="), s = o ? a.slice(1) : a;
 			if (!s) continue;
-			let [c = "0", l] = s.split(","), u = r[i] = parseFloat(c);
+			let [c = "0", l] = s.split(","), u = r[e] = parseFloat(c);
 			if (l) {
-				let e = parseFloat(l), t = Math.min(u, e), n = Math.max(u, e);
-				r[i] = s.includes(".") || /^(alpha|scale_[xy])$/.test(i) ? t + Math.random() * (n - t) : t + Math.floor(Math.random() * (n - t + 1)), Number.isNaN(e) && (r[i] = NaN);
+				let t = parseFloat(l), n = Math.min(u, t), i = Math.max(u, t);
+				r[e] = s.includes(".") || /^(alpha|scale_[xy])$/.test(e) ? n + Math.random() * (i - n) : n + Math.floor(Math.random() * (i - n + 1)), Number.isNaN(t) && (r[e] = NaN);
 			}
-			o && (r[i] += parseFloat(n[i]));
+			o && (r[e] += parseFloat(n[e]));
 		}
 		return r;
 	}

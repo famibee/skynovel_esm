@@ -33,3 +33,48 @@
 [frame id=cover visible=false]
 [set_focus to=next]
 もどってきた[s]
+
+
+; [tsy_frame] の検査（frame.e2e.ts が直接ジャンプする）
+*tsy
+[frame id=yesno x=10 y=20]
+[tsy_frame id=yesno x=100 y='=30' alpha=0.5 scale_x=2 rotate=90 width=300 height=150 time=100]
+[wait_tsy id=yesno]
+OKtsy[s]
+
+*tsy_path
+[tsy_frame id=yesno x=60 time=100 path='(0,0,0)']
+[wait_tsy id=yesno]
+OKtsy_path[s]
+
+*tsy_mix
+[tsy_frame id=yesno alpha=0.2 time=300 path='{"rotate":45}']
+[frame id=yesno x=77]
+[wait_tsy id=yesno]
+OKtsy_mix[s]
+
+*tsy_nan
+[tsy_frame id=yesno x=abc time=100]
+[s]
+
+*tsy_path_alpha
+[frame id=yesno alpha=0.8 x=0]
+[tsy_frame id=yesno x=10 time=100 path='(,,"=-0.5") {"x":"abc"}']
+[wait_tsy id=yesno]
+OKtsy_path_alpha[s]
+
+*frame_part
+[frame id=yesno x=10 y=20 scale_x=2]
+[frame id=yesno x=77]
+[frame id=yesno rotate=45]
+OKframe_part[s]
+
+*tsy_attr
+[tsy_frame id=yesno rotation=90 time=100]
+[s]
+
+*tsy_stop
+[tsy_frame id=yesno x=100 time=1000 path='(200) (300)']
+OKtsy_stop[p]
+[stop_tsy id=yesno]
+OKtsy_stopped[s]

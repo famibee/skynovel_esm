@@ -212,12 +212,18 @@ var N = class e {
 			let e = s.opacity = String(t.alpha);
 			this.val.setVal_Nochk("tmp", o + ".alpha", e);
 		}
-		let c = this.#c(t);
-		if (("x" in t || "y" in t) && (s.left = `${String(e.#t.ofsLeft4elm + c.x * e.#t.cvsScale)}px`, s.top = `${String(e.#t.ofsTop4elm + c.y * e.#t.cvsScale)}px`, this.val.setVal_Nochk("tmp", o + ".x", c.x), this.val.setVal_Nochk("tmp", o + ".y", c.y)), "scale_x" in t || "scale_y" in t || "rotate" in t) {
-			let e = r(t, "scale_x", 1), n = r(t, "scale_y", 1), i = r(t, "rotate", 0);
+		let c = (e) => Number(this.val.getVal(`tmp:${o}.${e}`)), l = this.#c({
+			x: c("x"),
+			y: c("y"),
+			width: c("width"),
+			height: c("height"),
+			...t
+		});
+		if (("x" in t || "y" in t) && (s.left = `${String(e.#t.ofsLeft4elm + l.x * e.#t.cvsScale)}px`, s.top = `${String(e.#t.ofsTop4elm + l.y * e.#t.cvsScale)}px`, this.val.setVal_Nochk("tmp", o + ".x", l.x), this.val.setVal_Nochk("tmp", o + ".y", l.y)), "scale_x" in t || "scale_y" in t || "rotate" in t) {
+			let e = r(t, "scale_x", c("scale_x")), n = r(t, "scale_y", c("scale_y")), i = r(t, "rotate", c("rotate"));
 			s.transform = `scale(${String(e)}, ${String(n)}) rotate(${String(i)}deg)`, this.val.setVal_Nochk("tmp", o + ".scale_x", e), this.val.setVal_Nochk("tmp", o + ".scale_y", n), this.val.setVal_Nochk("tmp", o + ".rotate", i);
 		}
-		if ("width" in t && (i.width = String(c.width * e.#t.cvsScale), this.val.setVal_Nochk("tmp", o + ".width", c.width)), "height" in t && (i.height = String(c.height * e.#t.cvsScale), this.val.setVal_Nochk("tmp", o + ".height", c.height)), "visible" in t) {
+		if ("width" in t && (i.width = String(l.width * e.#t.cvsScale), this.val.setVal_Nochk("tmp", o + ".width", l.width)), "height" in t && (i.height = String(l.height * e.#t.cvsScale), this.val.setVal_Nochk("tmp", o + ".height", l.height)), "visible" in t) {
 			let e = a(t, "visible", !0);
 			s.display = e ? "inline" : "none", this.val.setVal_Nochk("tmp", o + ".visible", e);
 		}
@@ -232,32 +238,45 @@ var N = class e {
 		return !1;
 	}
 	#g(t) {
-		let { id: n, alpha: i, x: a, y: o, scale_x: s, scale_y: c, rotate: u, width: d, height: f } = t;
+		let { id: n } = t;
 		if (!n) throw "idは必須です";
-		let p = document.getElementById(n);
-		if (!p) throw `id【${n}】はフレームではありません`;
-		let m = "const.sn.frm." + n;
-		if (!this.val.getVal(`tmp:${m}`, 0)) throw `frame【${n}】が読み込まれていません`;
-		let h = {};
-		i && (h.a = Number(p.style.opacity)), (a || o || s || c || u) && (h.x = Number(this.val.getVal(`tmp:${m}.x`)), h.y = Number(this.val.getVal(`tmp:${m}.y`)), h.sx = Number(this.val.getVal(`tmp:${m}.scale_x`)), h.sy = Number(this.val.getVal(`tmp:${m}.scale_y`)), h.r = Number(this.val.getVal(`tmp:${m}.rotate`))), d && (h.w = Number(this.val.getVal(`tmp:${m}.width`))), f && (h.h = Number(this.val.getVal(`tmp:${m}.height`)));
-		let g = l.cnvTweenArg(t, h), _ = (e) => {};
-		i && (r(g, "alpha", 0), _ = (e) => {
-			p.style.opacity = String(e.a), this.val.setVal_Nochk("tmp", "alpha", e.a);
+		let r = document.getElementById(n);
+		if (!r) throw `id【${n}】はフレームではありません`;
+		let i = "const.sn.frm." + n;
+		if (!this.val.getVal(`tmp:${i}`, 0)) throw `frame【${n}】が読み込まれていません`;
+		let a = (e) => Number(this.val.getVal(`tmp:${i}.${e}`)), o = r.style, s = (t, n) => `${String(t + n * e.#t.cvsScale)}px`, c = (t) => String(t * e.#t.cvsScale), u = () => {
+			o.transform = `scale(${String(a("scale_x"))}, ${String(a("scale_y"))}) rotate(${String(a("rotate"))}deg)`;
+		}, d = {
+			alpha: (e) => {
+				o.opacity = String(e);
+			},
+			x: (t) => {
+				o.left = s(e.#t.ofsLeft4elm, t);
+			},
+			y: (t) => {
+				o.top = s(e.#t.ofsTop4elm, t);
+			},
+			scale_x: u,
+			scale_y: u,
+			rotate: u,
+			width: (e) => {
+				r.width = c(e);
+			},
+			height: (e) => {
+				r.height = c(e);
+			}
+		}, f = {};
+		for (let [e, t] of Object.entries(d)) Object.defineProperty(f, e, {
+			enumerable: !0,
+			get: e === "alpha" ? () => Number(o.opacity) : () => a(e),
+			set: (n) => {
+				this.val.setVal_Nochk("tmp", `${i}.${e}`, n), t(n);
+			}
 		});
-		let v = (e) => {}, y = this.#c(g);
-		(a || o || s || c || u) && (y.x, y.y, r(g, "scale_x", 1), r(g, "scale_y", 1), r(g, "rotate", 0), v = (t) => {
-			p.style.left = `${String(e.#t.ofsLeft4elm + t.x * e.#t.cvsScale)} px`, p.style.top = `${String(e.#t.ofsTop4elm + t.y * e.#t.cvsScale)} px`, p.style.transform = `scale(${String(t.sx)}, ${String(t.sy)}) rotate(${String(t.r)}deg)`, this.val.setVal_Nochk("tmp", m + ".x", t.x), this.val.setVal_Nochk("tmp", m + ".y", t.y), this.val.setVal_Nochk("tmp", m + ".scale_x", t.sx), this.val.setVal_Nochk("tmp", m + ".scale_y", t.sy), this.val.setVal_Nochk("tmp", m + ".rotate", t.r);
-		});
-		let b = (e) => {};
-		d && (y.width, b = (t) => {
-			p.width = `${String(t.w * e.#t.cvsScale)} px`, this.val.setVal_Nochk("tmp", m + ".width", t.w);
-		});
-		let x = (e) => {};
-		return f && (y.height, x = (t) => {
-			p.height = `${String(t.h * e.#t.cvsScale)} px`, this.val.setVal_Nochk("tmp", m + ".height", t.h);
-		}), this.appPixi.stage.interactive = !1, l.tween(`frm\n${n}`, t, h, l.cnvTweenArg(t, h), (e) => {
-			_(e), v(e), b(e), x(e);
-		}, () => {
+		let p = l.cnvTweenArg(t, f);
+		for (let e of Object.keys(p)) if (!(e in d)) throw `[tsy_frame]属性 ${e} はフレームでは使えません`;
+		for (let [e, n] of Object.entries(p)) if (Number.isNaN(n)) throw `[tsy_frame]属性 ${e} の値【${String(t[e])}】が数値ではありません`;
+		return this.appPixi.stage.interactive = !1, l.tween(`frm\n${n}`, t, f, p, () => {}, () => {
 			this.appPixi.stage.interactive = !0;
 		}, () => {}), !1;
 	}

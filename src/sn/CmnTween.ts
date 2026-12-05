@@ -295,7 +295,10 @@ export class CmnTween {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	static cnvTweenArg(hArg: TArg, lay: any): TArg {
 		const hTo: {[val_name: string]: number} = {};
-		for (const nm of CmnTween.aLayerPrpNm) {
+		// rotate は[tsy_frame]だけが持つ属性名（レイヤは rotation）
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+		const aNm = 'rotate' in lay ?[...CmnTween.aLayerPrpNm, <keyof Layer>'rotate'] :CmnTween.aLayerPrpNm;
+		for (const nm of aNm) {
 			const arg = hArg[<keyof TArg>nm];
 			if (! arg && arg !== 0) continue;	// path= からは数値の 0 が来る
 

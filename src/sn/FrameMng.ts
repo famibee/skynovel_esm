@@ -336,7 +336,9 @@ export class FrameMng implements T_GetFrm {
 			const a = s.opacity = String(hArg.alpha);
 			this.val.setVal_Nochk('tmp', vn +'.alpha', a);
 		}
-		const rct = this.#rect(hArg);
+		// 指定しない属性は今の値のまま（x だけの指定で y が 0 に戻らないように）
+		const cur = (nm: string)=> Number(this.val.getVal(`tmp:${vn}.${nm}`));
+		const rct = this.#rect({x: cur('x'), y: cur('y'), width: cur('width'), height: cur('height'), ...hArg});
 		if ('x' in hArg || 'y' in hArg) {
 			s.left = `${String(
 				FrameMng.#sys.ofsLeft4elm +rct.x *FrameMng.#sys.cvsScale
@@ -348,9 +350,9 @@ export class FrameMng implements T_GetFrm {
 			this.val.setVal_Nochk('tmp', vn +'.y', rct.y);
 		}
 		if ('scale_x' in hArg || 'scale_y' in hArg || 'rotate' in hArg) {
-			const sx = argChk_Num(hArg, 'scale_x', 1);
-			const sy = argChk_Num(hArg, 'scale_y', 1);
-			const r = argChk_Num(hArg, 'rotate', 0);
+			const sx = argChk_Num(hArg, 'scale_x', cur('scale_x'));
+			const sy = argChk_Num(hArg, 'scale_y', cur('scale_y'));
+			const r = argChk_Num(hArg, 'rotate', cur('rotate'));
 			s.transform = `scale(${String(sx)}, ${String(sy)}) rotate(${String(r)}deg)`;
 			this.val.setVal_Nochk('tmp', vn +'.scale_x', sx);
 			this.val.setVal_Nochk('tmp', vn +'.scale_y', sy);
@@ -387,86 +389,49 @@ export class FrameMng implements T_GetFrm {
 
 	// フレームをトゥイーン開始
 	#tsy_frame(hArg: TArg) {
-		const {id, alpha, x, y, scale_x, scale_y, rotate, width, height} = hArg;
+		const {id} = hArg;
 		if (! id) throw 'idは必須です';
 		const f = <HTMLIFrameElement | null>document.getElementById(id);
 		if (! f) throw `id【${id}】はフレームではありません`;
 		const vn = 'const.sn.frm.'+ id;
 		if (! this.val.getVal(`tmp:${vn}`, 0)) throw `frame【${id}】が読み込まれていません`;
 
-		const hNow: {[val_name: string]: number} = {};
-		if (alpha) hNow.a = Number(f.style.opacity);
-		if (x || y || scale_x || scale_y || rotate) {
-			hNow.x = Number(this.val.getVal(`tmp:${vn}.x`));
-			hNow.y = Number(this.val.getVal(`tmp:${vn}.y`));
-			hNow.sx = Number(this.val.getVal(`tmp:${vn}.scale_x`));
-			hNow.sy = Number(this.val.getVal(`tmp:${vn}.scale_y`));
-			hNow.r = Number(this.val.getVal(`tmp:${vn}.rotate`));
-		}
-		if (width) hNow.w = Number(this.val.getVal(`tmp:${vn}.width`));
-		if (height) hNow.h = Number(this.val.getVal(`tmp:${vn}.height`));
-		const hArg2 = CmnTween.cnvTweenArg(hArg, hNow);
-
-		const hTo: {[val_name: string]: number} = {};
-		let fncA = (_d: {a: number})=> { /* empty */ };
-		if (alpha) {
-			hTo.a = argChk_Num(hArg2, 'alpha', 0);
-			fncA = d=> {
-				f.style.opacity = String(d.a);
-				this.val.setVal_Nochk('tmp', 'alpha', d.a);
-			};
-		}
-		let fncXYSR = (_d: {
-			x: number;
-			y: number;
-			sx: number;
-			sy: number;
-			r: number;
-		})=> { /* empty */ };
-		const rct = this.#rect(hArg2);
-		if (x || y || scale_x || scale_y || rotate) {
-			hTo.x = rct.x;
-			hTo.y = rct.y;
-			hTo.sx = argChk_Num(hArg2, 'scale_x', 1);
-			hTo.sy = argChk_Num(hArg2, 'scale_y', 1);
-			hTo.r = argChk_Num(hArg2, 'rotate', 0);
-			fncXYSR = d=> {
-				f.style.left = `${String(
-					FrameMng.#sys.ofsLeft4elm +d.x *FrameMng.#sys.cvsScale
-				)} px`;
-				f.style.top  = `${String(
-					FrameMng.#sys.ofsTop4elm  +d.y *FrameMng.#sys.cvsScale
-				)} px`;
-				f.style.transform = `scale(${String(d.sx)}, ${String(d.sy)}) rotate(${String(d.r)}deg)`;
-				this.val.setVal_Nochk('tmp', vn +'.x', d.x);
-				this.val.setVal_Nochk('tmp', vn +'.y', d.y);
-				this.val.setVal_Nochk('tmp', vn +'.scale_x', d.sx);
-				this.val.setVal_Nochk('tmp', vn +'.scale_y', d.sy);
-				this.val.setVal_Nochk('tmp', vn +'.rotate', d.r);
-			};
-		}
-		let fncW = (_d: {w: number})=> { /* empty */ };
-		if (width) {
-			hTo.w = rct.width;
-			fncW = d=> {
-				f.width = `${String(d.w *FrameMng.#sys.cvsScale)} px`;
-				this.val.setVal_Nochk('tmp', vn +'.width', d.w);
-			};
-		}
-		let fncH = (_d: {h: number})=> { /* empty */ };
-		if (height) {
-			hTo.h = rct.height;
-			fncH = d=> {
-				f.height = `${String(d.h *FrameMng.#sys.cvsScale)} px`;
-				this.val.setVal_Nochk('tmp', vn +'.height', d.h);
-			};
-		}
+		// 開始値と目標値は同じ名前（タグの属性名）で持つ。Tw は目標値にあるキーを開始値から
+		//	読むので、名前が食い違うと例外になる。path= の区間も同じ名前で来る。
+		//	動かす対象はフレームの現在値を読み書きするアクセサにする。控えを持つと、
+		//	動かしていない属性や、実行中の[frame]の指定まで古い値へ戻してしまう
+		const n = (nm: string)=> Number(this.val.getVal(`tmp:${vn}.${nm}`));
+		const s = f.style;
+		const px = (ofs: number, v: number)=> `${String(ofs +v *FrameMng.#sys.cvsScale)}px`;
+		const size = (v: number)=> String(v *FrameMng.#sys.cvsScale);
+		const transform = ()=> {
+			s.transform = `scale(${String(n('scale_x'))}, ${String(n('scale_y'))}) rotate(${String(n('rotate'))}deg)`;
+		};
+		const hApply: {[nm: string]: (v: number)=> void} = {
+			alpha	: v=> {s.opacity = String(v)},
+			x		: v=> {s.left = px(FrameMng.#sys.ofsLeft4elm, v)},
+			y		: v=> {s.top = px(FrameMng.#sys.ofsTop4elm, v)},
+			scale_x	: transform,
+			scale_y	: transform,
+			rotate	: transform,
+			width	: v=> {f.width = size(v)},
+			height	: v=> {f.height = size(v)},
+		};
+		const hNow: {[nm: string]: number} = {};
+		for (const [nm, apply] of Object.entries(hApply)) Object.defineProperty(hNow, nm, {
+			enumerable	: true,
+			get			: nm === 'alpha' ?()=> Number(s.opacity) :()=> n(nm),
+			set			: (v: number)=> {
+				this.val.setVal_Nochk('tmp', `${vn}.${nm}`, v);
+				apply(v);
+			},
+		});
+		const hTo = CmnTween.cnvTweenArg(hArg, hNow);
+		for (const nm of Object.keys(hTo)) if (! (nm in hApply)) throw `[tsy_frame]属性 ${nm} はフレームでは使えません`;
+		for (const [nm, v] of Object.entries(hTo)) if (Number.isNaN(v)) throw `[tsy_frame]属性 ${nm} の値【${String(hArg[<keyof TArg>nm])}】が数値ではありません`;
 
 		this.appPixi.stage.interactive = false;
-		CmnTween.tween(`frm\n${id}`, hArg, hNow, CmnTween.cnvTweenArg(hArg, hNow), d=> {
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-			fncA(d); fncXYSR(d); fncW(d); fncH(d);
-		}, ()=> {this.appPixi.stage.interactive = true}, ()=> { /* empty */ });
+		CmnTween.tween(`frm\n${id}`, hArg, hNow, hTo, ()=> { /* empty */ }, ()=> {this.appPixi.stage.interactive = true}, ()=> { /* empty */ });
 
 		return false;
 	}

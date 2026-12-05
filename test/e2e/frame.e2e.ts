@@ -10,7 +10,7 @@
 //	iframe内の実DOMを見る必要があるためブラウザでしか確かめられない
 
 import {test, expect} from '@playwright/test';
-import {gotoSn, waitMes, waitStop} from './snPage';
+import {gotoSn, jump, waitMes, waitStop} from './snPage';
 
 // clickNext()の既定クリック位置(10, 10)はiframe(#yesno)の直下に重なりpointer-eventsを
 //	奪われるため、ここだけiframeの外（右下）を狙って進める
@@ -86,4 +86,112 @@ test('DisposableStack と TouchEvent が無いブラウザでも起動し、フ�
 
 	await frm.locator('#other').click();
 	await waitMes(page, 'むこうにした');
+});
+
+test('[tsy_frame]で指定した位置・不透明度・拡大・回転・大きさがフレームへ反映される', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+
+	const get = ()=> page.evaluate(()=> {
+		const f = <HTMLIFrameElement>document.getElementById('yesno');
+		const v = (n: string)=> (<any>globalThis).__sn.val(`tmp:const.sn.frm.yesno.${n}`);
+		const r = f.getBoundingClientRect();
+		return {
+			left: f.style.left, top: f.style.top, opacity: f.style.opacity, transform: f.style.transform,
+			width: f.width, height: f.height, w: Math.round(r.width), h: Math.round(r.height),
+			vAlpha: Number(v('alpha')), vX: v('x'), vY: v('y'), vW: v('width'),
+		};
+	});
+	const scale = await page.evaluate(()=> Number((<HTMLIFrameElement>document.getElementById('yesno')).width) /200);
+	await jump(page, '*tsy');
+	await waitMes(page, 'OKtsy');
+	const r = await get();
+	expect(r).toMatchObject({
+		opacity: '0.5', transform: 'scale(2, 1) rotate(90deg)',
+		width: String(300 *scale), height: String(150 *scale),
+		vAlpha: 0.5, vX: 100, vY: 50, vW: 300,
+	});
+	// y='=30' は現在値（20）への相対指定
+	const base = await page.evaluate(()=> {
+		const f = <HTMLIFrameElement>document.getElementById('yesno');
+		return {left: parseFloat(f.style.left), top: parseFloat(f.style.top)};
+	});
+
+	// path= の区間もフレームへ反映される（0 の指定を含む）
+	await jump(page, '*tsy_path');
+	await waitMes(page, 'OKtsy_path');
+	const p = await page.evaluate(()=> {
+		const f = <HTMLIFrameElement>document.getElementById('yesno');
+		return {left: parseFloat(f.style.left), top: parseFloat(f.style.top), opacity: f.style.opacity, transform: f.style.transform};
+	});
+	expect(p.left -base.left).toBeCloseTo((0 -100) *scale, 1);
+	expect(p.top -base.top).toBeCloseTo((0 -50) *scale, 1);
+	expect(p.opacity).toBe('0');
+	expect(p.transform).toBe('scale(2, 1) rotate(90deg)');	// 指定しない属性は変わらない
+});
+
+test('[tsy_frame]の実行中に[frame]で指定した属性は、開始前の値へ戻らない', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	await jump(page, '*tsy_mix');
+	await waitMes(page, 'OKtsy_mix');
+
+	expect(await page.evaluate(()=> {
+		const f = <HTMLIFrameElement>document.getElementById('yesno');
+		const v = (n: string)=> Number((<any>globalThis).__sn.val(`tmp:const.sn.frm.yesno.${n}`));
+		return [v('x'), v('alpha'), f.style.opacity, f.style.transform];
+	})).toEqual([77, 0.2, '0.2', expect.stringMatching(/^scale\(1(, 1)?\) rotate\(45deg\)$/)]);	// 回転は path= の JSON 指定（Firefox は scale(1) と書く）
+});
+
+test('[tsy_frame]に数値でない値を指定しても、フレームの値は壊れない', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const aLog: string[] = [];
+	page.on('console', m=> aLog.push(m.text()));
+	await page.evaluate(()=> {(<any>globalThis).__sn.jump('*tsy_nan')});
+
+	await expect.poll(()=> aLog.join('\n')).toContain('属性 x の値【abc】が数値ではありません');
+	expect(await page.evaluate(()=> Number((<any>globalThis).__sn.val('tmp:const.sn.frm.yesno.x')))).toBe(0);
+});
+
+test('[tsy_frame]の path= は不透明度の相対指定が効き、数値でない値は無視する', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	await jump(page, '*tsy_path_alpha');
+	await waitMes(page, 'OKtsy_path_alpha');
+
+	const [x, alpha] = await page.evaluate(()=> ['x', 'alpha'].map(n=> Number((<any>globalThis).__sn.val(`tmp:const.sn.frm.yesno.${n}`))));
+	expect(x).toBe(10);
+	expect(alpha).toBeCloseTo(0.3, 5);	// 相対指定は[tsy_frame]開始時の値（0.8）が基準
+});
+
+test('[frame]で指定しない属性は、今の値のまま', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	await jump(page, '*frame_part');
+	await waitMes(page, 'OKframe_part');
+
+	expect(await page.evaluate(()=> ['x', 'y', 'scale_x', 'rotate'].map(n=> Number((<any>globalThis).__sn.val(`tmp:const.sn.frm.yesno.${n}`))))).toEqual([77, 20, 2, 45]);
+	expect(await page.evaluate(()=> (<HTMLIFrameElement>document.getElementById('yesno')).style.transform)).toBe('scale(2, 1) rotate(45deg)');
+});
+
+test('[tsy_frame]にレイヤ用の属性を指定すると、分かるエラーになる', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const aLog: string[] = [];
+	page.on('console', m=> aLog.push(m.text()));
+	await page.evaluate(()=> {(<any>globalThis).__sn.jump('*tsy_attr')});
+
+	await expect.poll(()=> aLog.join('\n')).toContain('属性 rotation はフレームでは使えません');
+});
+
+test('path= の先頭の区間が終わった後でも、[stop_tsy]で残りを畳める', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	await jump(page, '*tsy_stop');
+	await page.waitForTimeout(1500);	// 3区間（各1秒）の2区間目
+	await clickNextAway(page);
+	await waitMes(page, 'OKtsy_stopped');
+
+	expect(await page.evaluate(()=> Number((<any>globalThis).__sn.val('tmp:const.sn.frm.yesno.x')))).toBe(300);
 });
