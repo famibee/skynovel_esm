@@ -70,15 +70,28 @@ it('cnvTweenArg_empty_string_skipped', ()=> {
 	const hTo = CmnTween.cnvTweenArg(<TArg>{x: ''}, {x: 0});
 	expect('x' in hTo).toBe(false);
 });
-// 【気になる点】{x:'250,500'} のようなランダム範囲指定は
-// Math.round(Math.random()*(max-min+1)) で計算されており、
-// 本来のmax(500)を超えて501になる確率がごく僅かに存在する（丸め・+1由来）。
-// 明確な不具合と断定はしないが、境界値を含む形でテストしておく。
+// 乱数範囲は指定の上限を超えない
 it('cnvTweenArg_range_within_documented_bounds', ()=> {
 	for (let i=0; i<50; ++i) {
 		const hTo = CmnTween.cnvTweenArg(<TArg>{x: '250,500'}, {x: 0});
 		expect(hTo.x).toBeGreaterThanOrEqual(250);
-		expect(hTo.x).toBeLessThanOrEqual(501);	// 本来は500までのはずが+1側に寄る余地あり
+		expect(hTo.x).toBeLessThanOrEqual(500);
+	}
+});
+it('cnvTweenArg_reversed_range_covers_both_ends', ()=> {
+	const a = Array.from({length: 300}, ()=> Number(CmnTween.cnvTweenArg(<TArg>{x: '1,-1'}, {x: 0}).x));
+	expect([...new Set(a)].sort((p, q)=> p -q)).toEqual([-1, 0, 1]);
+});
+it('cnvTweenArg_range_with_decimal_point_is_continuous', ()=> {
+	const a = Array.from({length: 50}, ()=> Number(CmnTween.cnvTweenArg(<TArg>{x: '0.0,2.0'}, {x: 0}).x));
+	expect(a.some(v=> ! Number.isInteger(v))).toBe(true);
+});
+it('cnvTweenArg_fractional_range_gives_values_between', ()=> {
+	for (const [nm, arg] of [['alpha', '0,0.5'], ['alpha', '0,1'], ['x', '0.5,1.5']] as const) {
+		const a = Array.from({length: 50}, ()=> Number(CmnTween.cnvTweenArg(<TArg><unknown>{[nm]: arg}, {})[nm]));
+		const [min, max] = <[number, number]>arg.split(',').map(Number);
+		expect(a.every(v=> v >= min && v <= max)).toBe(true);
+		expect(a.some(v=> ! Number.isInteger(v) && v !== min && v !== max)).toBe(true);
 	}
 });
 it('cnvTweenArg_range_relative_within_documented_bounds', ()=> {

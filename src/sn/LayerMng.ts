@@ -847,7 +847,8 @@ void main() {
 		const arrive = argChk_Boolean(hArg, 'arrive', false);
 		const backlay = argChk_Boolean(hArg, 'backlay', false);
 		const spBack = pg.back.ctn;	// fore, back が変わる恐れで外へ
-		CmnTween.tween(name ?? layer, hArg, lay, CmnTween.cnvTweenArg(hArg, lay), ()=> { /* empty */ }, finishBlendLayer, ()=> {
+		// 乱数範囲の指定があるので、変換は一度だけ（arrive の値と動かす先を一致させる）
+		CmnTween.tween(name ?? layer, hArg, lay, hTo, ()=> { /* empty */ }, finishBlendLayer, ()=> {
 			if (arrive) Object.assign(lay, hTo);
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
 			if (backlay) for (const nm of CmnTween.aLayerPrpNm) (<any>spBack)[nm] = lay[nm];

@@ -645,7 +645,7 @@ var R = class b {
 		let i = this.#Q(e), o = this.#x[i], s = o.fore, c = () => {};
 		n && (this.#f.isSkipping ? s.renderStart(!0) : (s.renderStart(!1), c = () => s.renderEnd()));
 		let u = l.cnvTweenArg(e, s), f = a(e, "arrive", !1), p = a(e, "backlay", !1), m = o.back.ctn;
-		return l.tween(r ?? t, e, s, l.cnvTweenArg(e, s), () => {}, c, () => {
+		return l.tween(r ?? t, e, s, u, () => {}, c, () => {
 			if (f && Object.assign(s, u), p) for (let e of l.aLayerPrpNm) m[e] = s[e];
 		}, !0, i), "filter" in e && (s.ctn.filters = [d.bldFilters(e)], s.aFltHArg = [e]), !1;
 	}

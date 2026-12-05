@@ -3324,10 +3324,12 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		return this.#u?.stop(), this;
 	}
 	end() {
-		if (this.#d) return this;
-		let e = {}, t = this, n = this;
-		for (; t;) Object.assign(e, t.#t), t.#u?.stop(), t.#d = !0, n = t, t = t.#l;
-		return Object.assign(this.#e, e), this.#s?.(this.#e), n.#c?.(), this;
+		let e = this;
+		for (; e.#l;) e = e.#l;
+		if (e.#d) return this;
+		let t = {}, n = this;
+		for (; n;) n.#d || Object.assign(t, n.#t), n.#u?.stop(), n.#d = !0, n = n.#l;
+		return Object.assign(this.#e, t), this.#s?.(this.#e), e.#c?.(), this;
 	}
 	kill() {
 		let e = this;
@@ -3423,11 +3425,15 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		let r = {};
 		for (let i of e.aLayerPrpNm) {
 			let e = t[i];
-			if (!e) continue;
+			if (!e && e !== 0) continue;
 			let a = String(e), o = a.startsWith("="), s = o ? a.slice(1) : a;
 			if (!s) continue;
 			let [c = "0", l] = s.split(","), u = r[i] = parseFloat(c);
-			l && (r[i] += Math.round(Math.random() * (parseFloat(l) - u + 1))), o && (r[i] += parseFloat(n[i]));
+			if (l) {
+				let e = parseFloat(l), t = Math.min(u, e), n = Math.max(u, e);
+				r[i] = s.includes(".") || /^(alpha|scale_[xy])$/.test(i) ? t + Math.random() * (n - t) : t + Math.floor(Math.random() * (n - t + 1)), Number.isNaN(e) && (r[i] = NaN);
+			}
+			o && (r[i] += parseFloat(n[i]));
 		}
 		return r;
 	}
@@ -3457,9 +3463,10 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 					let n = o ?? s;
 					n && (f.y = n);
 					let r = c ?? l;
-					r && (f.alpha = Number(r));
+					r && (f.alpha = r);
 				}
 				let p = this.cnvTweenArg(f, r);
+				for (let [e, t] of Object.entries(p)) (!(e in r) || Number.isNaN(t)) && (console.error(`🍝 path= の属性 ${e} は使えないか、値が数値ではありません`), delete p[e]);
 				i.debugLog && console.info(`🍝 ${u ?? `{x:${String(t)} y:${String(o)} o:${String(c)}}`} => hTo:${JSON.stringify(p)}`);
 				let h = new Xs(r).to(p, d);
 				this.setTwProp(h, n), m.chain(h), m = h;

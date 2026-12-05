@@ -111,16 +111,16 @@ export class Tw {
 	stop(): this {this.#ctrl?.stop(); return this}
 	// 同期的即時終了。自分から連なる残り区間（path）を畳み込んだ最終値を対象へ代入する
 	end(): this {
-		if (this.#finished) return this;
+		let last: Tw = this;
+		while (last.#nextInChain) last = last.#nextInChain;
+		if (last.#finished) return this;	// 先頭の区間が終わっていても、後ろが残っていれば畳む
 
 		const fin: {[k: string]: number} = {};
 		let node: Tw | undefined = this;
-		let last: Tw = this;
 		while (node) {
-			Object.assign(fin, node.#hTo);
+			if (! node.#finished) Object.assign(fin, node.#hTo);
 			node.#ctrl?.stop();
 			node.#finished = true;	// 以後そのnodeのonUpdateがproxyの続きを反映しないよう先に立てる
-			last = node;
 			node = node.#nextInChain;
 		}
 		Object.assign(this.#target, fin);
@@ -297,7 +297,7 @@ export class CmnTween {
 		const hTo: {[val_name: string]: number} = {};
 		for (const nm of CmnTween.aLayerPrpNm) {
 			const arg = hArg[<keyof TArg>nm];
-			if (! arg) continue;
+			if (! arg && arg !== 0) continue;	// path= からは数値の 0 が来る
 
 			// {x:500}			X位置を500に
 			// {x:'=500'}		現在のX位置に+500加算した位置
@@ -313,9 +313,15 @@ export class CmnTween {
 			const [v0='0', v1] = vx.split(',');
 			const a0 = hTo[nm] = parseFloat(v0);
 
-			if (v1) hTo[nm] += Math.round(
-				Math.random() * (parseFloat(v1) -a0 +1)
-			);
+			if (v1) {
+				const a1 = parseFloat(v1);
+				const min = Math.min(a0, a1), max = Math.max(a0, a1);	// 逆順の指定もある
+				// 整数どうしの範囲は両端を含む整数、小数点のある範囲と不透明度・拡大率は連続値
+				hTo[nm] = vx.includes('.') || /^(alpha|scale_[xy])$/.test(nm)
+					? min +Math.random() *(max -min)
+					: min +Math.floor(Math.random() *(max -min +1));
+				if (Number.isNaN(a1)) hTo[nm] = NaN;
+			}
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access
 			if (hdeq) hTo[nm] += parseFloat(lay[nm]);	// 相対に
 		}
@@ -354,10 +360,15 @@ export class CmnTween {
 					const yy = y ?? y2;
 					if (yy) hArg2.y = yy;
 					const oo = o ?? o2;
-					if (oo) hArg2.alpha = Number(oo);
+					if (oo) hArg2.alpha = <number><unknown>oo;	// '=0.5' や '0,1' もあるので文字列のまま
 				}
 
 				const hTo2 = this.cnvTweenArg(hArg2, hNow);
+				for (const [nm, v] of Object.entries(hTo2)) if (! (nm in hNow) || Number.isNaN(v)) {
+					console.error(`🍝 path= の属性 ${nm} は使えないか、値が数値ではありません`);
+					// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+					delete (<{[nm: string]: unknown}>hTo2)[nm];
+				}
 				if (CmnLib.debugLog) console.info(`🍝 ${
 					json ?? `{x:${String(x)} y:${String(y)} o:${String(o)}}`
 				} => hTo:${JSON.stringify(hTo2)}`);
