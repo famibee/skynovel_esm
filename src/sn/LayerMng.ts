@@ -453,6 +453,17 @@ export class LayerMng implements T_GetFrm {
 
 		const ret = {isWait: false}
 		this.#hPages[layer] = new Pages(layer, cls, this.#fore, this.#back, hArg, this.sys, this.val, ret);
+		this.#regLayer(layer, cls);
+		if (cls === 'txt') this.val.setVal_Nochk('save', 'const.sn.layer.'+ layer +'.enabled', true);
+
+		this.scrItr.recodeDesign(hArg);	// hArg[':id_tag'] は new Pages 内で設定
+
+		this.#syncDomZ();	// 追加分の childIndex を DOM オーバーレイへ反映
+
+		return ret.isWait;
+	}
+	// 新しいレイヤを管理対象に加える（[add_lay] と、しおりから作る場合）
+	#regLayer(layer: string, cls: string) {
 		this.#aLayName.push(layer);
 		switch (cls) {
 		case 'txt':
@@ -470,8 +481,6 @@ export class LayerMng implements T_GetFrm {
 					}
 				}
 			}
-
-			this.val.setVal_Nochk('save', 'const.sn.layer.'+ layer +'.enabled', true);
 			break;
 
 		case 'grp':
@@ -479,12 +488,6 @@ export class LayerMng implements T_GetFrm {
 			this.#firstGrplay = layer;
 			break;
 		}
-
-		this.scrItr.recodeDesign(hArg);	// hArg[':id_tag'] は new Pages 内で設定
-
-		this.#syncDomZ();	// 追加分の childIndex を DOM オーバーレイへ反映
-
-		return ret.isWait;
 	}
 	#hPages		: HPage		= { /* empty */ };	// しおりLoad時再読込
 	#aLayName	: string[]	= [];	// 最適化用・重なり順つき全レイヤ名
@@ -538,7 +541,6 @@ export class LayerMng implements T_GetFrm {
 	// DOM オーバーレイ（PlgLayer.htm / TxtStage）を持つレイヤへ、#fore における ctn の
 	//	childIndex を z-index として流す。[lay index=]/float/dive は PIXI childIndex しか
 	//	動かさないため、DOM 側の重なり順はこれで追従させる。
-	//	#aLayName でなく #hPages を回すのは playback() が #aLayName を更新しないため。
 	//	fore/back 同値にするのは [trans] で表に回る瞬間に前後がちらつかないよう
 	#syncDomZ() {
 		for (const {fore, back} of Object.values(this.#hPages)) {
@@ -953,9 +955,13 @@ void main() {
 
 		const lay = this.#hPages[layer];
 		if (! lay || ! (lay.getPage(hArg) instanceof TxtLayer)) throw `${layer}はTxtLayerではありません`;
-		this.#pgTxtlay = lay;
-
 		this.#log.pagebreak();	// カレント変更前に現在の履歴を保存
+		this.#setCurTxtlay(layer, lay);
+
+		return false;
+	}
+	#setCurTxtlay(layer: string, pg: Pages) {
+		this.#pgTxtlay = pg;
 		this.#curTxtlay = layer;
 		this.val.setVal_Nochk('save', 'const.sn.mesLayer', layer);
 		for (const ln of this.#aLayName) {
@@ -963,8 +969,6 @@ void main() {
 			if (! (fore instanceof TxtLayer)) continue;
 			fore.isCur = (<TxtLayer>back).isCur = ln === layer;
 		}
-
-		return false;
 	}
 	get currentTxtlayForeNeedErr(): TxtLayer {
 		this.#chkTxtLay();
@@ -1135,7 +1139,11 @@ void main() {
 		const aSort: {ln: string, idx: number}[] = [];
 		for (const [ln, {fore, fore: {idx}, back, cls}] of Object.entries($hPages)) {	// 引数で言及の無いレイヤはそのまま。特に削除しない
 			aSort.push({ln, idx});
-			const ps = this.#hPages[ln] ??= new Pages(ln, cls, this.#fore, this.#back, {}, this.sys, this.val, {isWait: false});
+			let ps = this.#hPages[ln];
+			if (! ps) {
+				ps = this.#hPages[ln] = new Pages(ln, cls, this.#fore, this.#back, {}, this.sys, this.val, {isWait: false});
+				this.#regLayer(ln, cls);
+			}
 			ps.fore.playback(fore, aPrm);
 			ps.back.playback(back, aPrm);
 		}
@@ -1151,9 +1159,15 @@ void main() {
 				this.#fore.setChildIndex(fore.ctn, i);
 				this.#back.setChildIndex(back.ctn, i);
 			}
-			this.#syncDomZ();	// しおりLoad後の childIndex を DOM オーバーレイへ反映
+			this.#rebuildLayerRankInfo();	// しおりLoad後の childIndex を重なり順と DOM オーバーレイへ反映
 			re();
 		}));
+
+		// 操作対象の文字レイヤもしおりの時点のものに戻す
+		const cur = String(this.val.getVal('save:const.sn.mesLayer'));
+		const pgCur = this.#hPages[cur];
+		if (pgCur?.fore instanceof TxtLayer) this.#setCurTxtlay(cur, pgCur);
+
 		return aPrm;
 	}
 

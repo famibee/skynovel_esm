@@ -93,3 +93,14 @@ OKapos2[s]
 [lay layer=mes back_clear=true]
 [dump_lay layer=mes]
 OKbackclr[s]
+
+*loadcur
+[er]
+[record_place]
+[save place=6]
+OKloadcur[s]
+*load_cur
+[add_lay layer=mes2 class=txt]
+[current layer=mes2]
+ZZ
+[load place=6]

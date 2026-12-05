@@ -134,6 +134,21 @@ test('[autowc enabled=false]の後のしおりを読み込める', async ({page}
 });
 
 
+test('しおりを読み込むと、操作対象の文字レイヤもその時点のものに戻る', async ({page})=> {
+	await jumpTo(page, '*loadcur', 'OKloadcur');
+	await jump(page, '*apos2');
+
+	// 読込で文字レイヤの DOM の並びが変わるので、全レイヤの本文を繋いで見る
+	await page.evaluate(()=> {(<any>globalThis).__sn.jump('*load_cur')});
+	const allMes = ()=> page.evaluate(()=> Array.from(document.querySelectorAll('span.sn_tx'), e=> {
+		const c = <HTMLElement>e.cloneNode(true);
+		c.querySelectorAll('rt, .sn_ch_last').forEach(v=> {v.remove()});
+		return (c.textContent ?? '').trim();
+	}).join('|'));
+	await expect.poll(allMes).toContain('OKloadcur');
+	expect(await allMes()).not.toContain('ZZOKloadcur');
+});
+
 test('[lay back_clear=true]は背景を消す', async ({page})=> {
 	const aDump: string[] = [];
 	page.on('console', async m=> {
