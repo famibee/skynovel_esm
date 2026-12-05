@@ -523,14 +523,15 @@ class StStop implements ISndState {
 
 		sb.unload();	// ロード中・fetch 待ちでも確実に解放する為
 
-		if (sb.buf !== BUF_VOICE) return;
+		if (sb.buf !== BUF_VOICE || vol_mul_talking === 1) return;	// 絞っていなければ触らない
+		vol_mul_talking = 1;
 		const b = getSndBuf(BUF_BGM);
 		if (b) {
+			const vnBGM = 'const.sn.sound.'+ BUF_BGM +'.';
 			b.volume
-			= Number(val.getVal('save:'+ vn +'volume', 1, true))	// 目標音量
-			* Number(val.getVal('sys:'+ vn +'volume', 1, true));	// 基準音量
+			= Number(val.getVal('save:'+ vnBGM +'volume', 1, true))	// 目標音量
+			* Number(val.getVal('sys:'+ vnBGM +'volume', 1, true));	// 基準音量
 		}
-		vol_mul_talking = 1;
 	}
 	onend()  { /* empty */ }	// ok
 	onfade() { /* empty */ }	// ok

@@ -147,6 +147,12 @@ test.describe('音量', ()=> {
 		expect(await loopPlaying(page)).toEqual({SE: 'snd'});
 	});
 
+	test('VOICE終了で戻るのはBGMの音量', async ({page})=> {
+		await jump(page, '*downBGM_vol');
+
+		expect((await sndBufList(page))[0]?.volume).toBeCloseTo(0.6, 3);
+	});
+
 	test('VOICE再生中はBGMが vol_mul_talking ぶん絞られる', async ({page})=> {
 		await jump(page, '*downBGM');
 

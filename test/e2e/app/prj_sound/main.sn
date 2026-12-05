@@ -115,6 +115,16 @@
 	OKdownBGM_end[s]
 
 
+; BGM と VOICE の音量が違っても、戻る先は BGM の音量
+*downBGM_vol
+	[er]
+&sys:sn.sound.BGM.vol_mul_talking = 0.2
+	[playse buf=BGM fn=snd loop=true volume=0.6]
+	[playse buf=VOICE fn=snd2 volume=0.9]
+	[stopse buf=VOICE]
+	OKdownBGM_vol[s]
+
+
 ; ---- バッファ交換 ----
 *xchgbuf
 	[er]

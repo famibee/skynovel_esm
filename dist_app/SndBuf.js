@@ -269,9 +269,13 @@ var g = class h {
 	constructor(e) {
 		e.loop && p(e.buf);
 		let t = "const.sn.sound." + e.buf + ".";
-		if (s.setVal_Nochk("tmp", t + "playing", !1), s.flush(), e.unload(), e.buf !== a) return;
+		if (s.setVal_Nochk("tmp", t + "playing", !1), s.flush(), e.unload(), e.buf !== a || f === 1) return;
+		f = 1;
 		let n = l("BGM");
-		n && (n.volume = Number(s.getVal("save:" + t + "volume", 1, !0)) * Number(s.getVal("sys:" + t + "volume", 1, !0))), f = 1;
+		if (n) {
+			let e = "const.sn.sound.BGM.";
+			n.volume = Number(s.getVal("save:" + e + "volume", 1, !0)) * Number(s.getVal("sys:" + e + "volume", 1, !0));
+		}
 	}
 	onend() {}
 	onfade() {}
