@@ -146,12 +146,17 @@ var _ = class {
 	"",
 	"ArrowDown",
 	""
-], y = .3, b = .2;
-function x(e, t, n) {
+], y = .3, b = .2, x = {
+	12: "ArrowUp",
+	13: "ArrowDown",
+	14: "ArrowLeft",
+	15: "ArrowRight"
+};
+function S(e, t, n) {
 	let r = Math.abs(e) < n ? 0 : Math.sign(e);
 	return v[((Math.abs(t) < n ? 0 : Math.sign(t)) + 1) * 3 + (r + 1)] ?? "";
 }
-var S = class {
+var C = class {
 	fcs;
 	constructor(e) {
 		this.fcs = e;
@@ -160,64 +165,82 @@ var S = class {
 		this.#e >= 0 || (this.#e = requestAnimationFrame(this.#t));
 	}
 	stop() {
-		this.#e < 0 || (cancelAnimationFrame(this.#e), this.#e = -1, this.#n.clear(), this.#r.clear());
+		this.#e < 0 || (cancelAnimationFrame(this.#e), this.#e = -1, this.#n.clear(), this.#r.clear(), this.#o.clear());
 	}
 	#e = -1;
 	#t = () => {
-		if (this.#e = requestAnimationFrame(this.#t), document.hasFocus()) for (let e of navigator.getGamepads()) e && (this.#i(e), this.#a(e));
+		if (this.#e = requestAnimationFrame(this.#t), document.hasFocus()) for (let e of navigator.getGamepads()) e && (this.#i(e), this.#u(e));
 	};
 	#n = /* @__PURE__ */ new Map();
 	#r = /* @__PURE__ */ new Map();
 	#i(e) {
-		let n = this.#n.get(e.index) ?? "", r = x(e.axes[0] ?? 0, e.axes[1] ?? 0, n ? b : y);
-		if (r === n || (this.#n.set(e.index, r), !r)) return;
-		let i = this.fcs.getFocus();
-		(!i || i instanceof f ? globalThis : i).dispatchEvent(new KeyboardEvent(t, {
-			key: r,
-			bubbles: !0
-		})), !i || i instanceof f || (g.cancelAutoSkip(), i.getAttribute("type") === "range" && i.dispatchEvent(new InputEvent("input", { bubbles: !0 })));
+		let t = this.#n.get(e.index) ?? "", n = S(e.axes[0] ?? 0, e.axes[1] ?? 0, t ? b : y);
+		if (n === t) return;
+		this.#n.set(e.index, n);
+		let r = `${String(e.index)}:axis`;
+		t && this.#c(r, t), n && this.#a(r, n);
 	}
-	#a(e) {
+	#a(e, t) {
+		g.cancelAutoSkip();
+		let n = this.#s(e, t);
+		(t === "ArrowUp" || t === "ArrowDown") && n?.getAttribute("type") === "range" && n.dispatchEvent(new InputEvent("input", { bubbles: !0 }));
+	}
+	#o = /* @__PURE__ */ new Map();
+	#s(e, n) {
+		let r = this.fcs.getFocus(), i = r instanceof f ? null : r;
+		return this.#o.set(e, i), this.#l(i, t, n), i;
+	}
+	#c(e, t) {
+		this.#l(this.#o.get(e) ?? null, "keyup", t), this.#o.delete(e);
+	}
+	#l(e, t, n) {
+		(e?.isConnected && e.ownerDocument.defaultView ? e : document.body).dispatchEvent(new KeyboardEvent(t, {
+			key: n,
+			bubbles: !0
+		}));
+	}
+	#u(e) {
 		let t = this.#r.get(e.index) ?? [], n = e.buttons.map((e) => e.pressed);
 		this.#r.set(e.index, n);
-		for (let e = 0; e < n.length; ++e) n[e] && !t[e] && this.#o(e);
+		for (let r = 0; r < n.length; ++r) {
+			let i = `${String(e.index)}:${String(r)}`;
+			if (n[r] === (t[r] ?? !1)) continue;
+			let a = e.mapping === "standard" ? x[r] : void 0;
+			a ? n[r] ? this.#a(i, a) : this.#c(i, a) : n[r] ? this.#d(r, i) : this.#f(r, i);
+		}
 	}
-	#o(e) {
-		if (e % 2 == 0) {
-			g.cancelAutoSkip();
-			let e = this.fcs.getFocus();
-			(!e || e instanceof f ? document.body : e).dispatchEvent(new KeyboardEvent(t, {
-				key: "Enter",
-				bubbles: !0
-			}));
-		} else g.fire("middleclick", new Event("gamepad:button"), !0);
+	#d(e, t) {
+		e % 2 == 0 ? (g.cancelAutoSkip(), this.#s(t, "Enter")) : g.fire("middleclick", new Event("gamepad:button"), !0);
 	}
-}, C = [
+	#f(e, t) {
+		e % 2 == 0 ? this.#c(t, "Enter") : h.resetFired();
+	}
+}, w = [
 	"top",
 	"bottom",
 	"left",
 	"right"
-], w = {
+], T = {
 	placement: "bottom",
 	skid: 0,
 	dist: 0
 };
-function T(e) {
-	if (!e) return w;
-	let t = JSON.parse(e), n = t.placement?.split("-")[0] ?? "", r = C.includes(n) ? n : w.placement, [i, a] = (t.modifiers?.find((e) => e.name === "offset"))?.options?.offset ?? [w.skid, w.dist];
+function E(e) {
+	if (!e) return T;
+	let t = JSON.parse(e), n = t.placement?.split("-")[0] ?? "", r = w.includes(n) ? n : T.placement, [i, a] = (t.modifiers?.find((e) => e.name === "offset"))?.options?.offset ?? [T.skid, T.dist];
 	return {
 		placement: r,
 		skid: i,
 		dist: a
 	};
 }
-var E = {
+var D = {
 	top: "bottom",
 	bottom: "top",
 	left: "right",
 	right: "left"
 };
-function D(e, t, n, r, i) {
+function O(e, t, n, r, i) {
 	let a = (n) => {
 		switch (n) {
 			case "top": return e.y - r - t.height >= 0;
@@ -227,10 +250,10 @@ function D(e, t, n, r, i) {
 		}
 	};
 	if (a(n)) return n;
-	let o = E[n];
+	let o = D[n];
 	return a(o) ? o : n;
 }
-function O(e, t, n, r, i) {
+function k(e, t, n, r, i) {
 	switch (n) {
 		case "bottom": return {
 			left: e.x + (e.width - t.width) / 2 + r,
@@ -250,24 +273,24 @@ function O(e, t, n, r, i) {
 		};
 	}
 }
-function k(e, t, n) {
+function A(e, t, n) {
 	return {
 		left: Math.min(Math.max(e.left, 0), Math.max(0, n.width - t.width)),
 		top: Math.min(Math.max(e.top, 0), Math.max(0, n.height - t.height))
 	};
 }
-function A(e, t, n, r, i = 8) {
+function j(e, t, n, r, i = 8) {
 	let a = r === "top" || r === "bottom", o = a ? e.x + e.width / 2 : e.y + e.height / 2, s = a ? n.left : n.top, c = a ? t.width : t.height;
 	return Math.min(Math.max(o - s - i / 2, 0), Math.max(0, c - i));
 }
 // src/sn/Swipe.ts
-function j(e, t, n, r) {
+function M(e, t, n, r) {
 	let i = Math.abs(e), a = Math.abs(t), o = Math.max(25, Math.floor(.15 * n)), s = Math.max(25, Math.floor(.15 * r));
 	if (i > o && i >= a) return e < 0 ? "swipeleft" : "swiperight";
 	if (a > s && a > i) return t < 0 ? "swipeup" : "swipedown";
 }
 // src/sn/EventMng.ts
-var M = 8, N = 500, P = class f {
+var N = 8, P = 500, F = class f {
 	cfg;
 	hTag;
 	appPixi;
@@ -301,17 +324,17 @@ var M = 8, N = 500, P = class f {
 				v = !0;
 				let t = this.#a(e) + `${this.#n.get(e.button) ?? ""}longpress`;
 				g.fire(t, e, !0);
-			}, N);
+			}, P);
 		}), this.#e.add(document, "pointermove", (e) => {
-			y && (Math.max(Math.abs(e.clientX - y.x), Math.abs(e.clientY - y.y)) <= M || clearTimeout(b));
+			y && (Math.max(Math.abs(e.clientX - y.x), Math.abs(e.clientY - y.y)) <= N || clearTimeout(b));
 		}), this.#e.add(window, "pointerout", () => h.resetFired()), this.#e.add(document, "pointerdown", () => h.resetFired(), { capture: !0 }), this.#e.add(document, "pointerup", (e) => {
 			if (!y) return;
 			clearTimeout(b);
 			let t = e.clientX - y.x, n = e.clientY - y.y;
 			y = null;
-			let { width: r, height: i } = o.cvs.getBoundingClientRect(), a = j(t, n, r, i);
+			let { width: r, height: i } = o.cvs.getBoundingClientRect(), a = M(t, n, r, i);
 			if (a) g.fire(this.#a(e) + a, e, !0);
-			else if (!v && Math.abs(t) <= M && Math.abs(n) <= M && e.button <= 1) {
+			else if (!v && Math.abs(t) <= N && Math.abs(n) <= N && e.button <= 1) {
 				let t = this.#a(e) + `${this.#n.get(e.button) ?? ""}click`;
 				g.fire(t, e, !0), h.resetFired();
 			}
@@ -323,16 +346,16 @@ var M = 8, N = 500, P = class f {
 		this.#e.add(globalThis, "languagechange", (e) => {
 			x(), g.fire("sn:chgNavLang", e), d();
 		}), x();
-		let C = (e) => {
+		let S = (e) => {
 			s.isDarkMode = e.matches, u.setVal_Nochk("tmp", "const.sn.isDarkMode", s.isDarkMode);
 		}, w = globalThis.matchMedia("(prefers-color-scheme: dark)");
-		C(w), this.#e.add(w, "change", (e) => {
-			C(e), g.fire("sn:chgDarkMode", e);
+		S(w), this.#e.add(w, "change", (e) => {
+			S(e), g.fire("sn:chgDarkMode", e);
 		});
 		let T = (e, t) => {};
 		"WheelEvent" in globalThis && (this.#e.add(o.cvs, "wheel", (e) => this.#o(e), { passive: !0 }), this.#r = (e) => this.#e.add(e, "wheel", (e) => this.#o(e), { passive: !0 }), T = (e, t) => e.add(o.cvs, "wheel", (e) => {
 			e.deltaY <= 0 || (e.stopPropagation(), t());
-		})), g.init(n, r, o, u, p, l, this, f, T), this.#u = new S(this.#t), this.#u.start(), this.#e.add(document, "keyup", (e) => {
+		})), g.init(n, r, o, u, p, l, this, f, T), this.#u = new C(this.#t), this.#u.start(), this.#e.add(document, "keyup", (e) => {
 			e.isComposing || e.key in this.#x && (this.#x[e.key] = 0);
 		}), u.defTmp("const.sn.key.alternate", () => this.#x.Alt > 0), u.defTmp("const.sn.key.command", () => this.#x.Meta > 0), u.defTmp("const.sn.key.control", () => this.#x.Control > 0), u.defTmp("const.sn.key.end", () => this.#x.End > 0), u.defTmp("const.sn.key.escape", () => this.#x.Escape > 0), u.defTmp("const.sn.key.back", () => this.#x.GoBack > 0);
 	}
@@ -437,7 +460,7 @@ var M = 8, N = 500, P = class f {
 		this.#d.style.cssText = e.hint_style ?? "", this.#f.style.cssText = "", this.#f.textContent = e.hint ?? "";
 		let i;
 		try {
-			i = T(e.hint_opt);
+			i = E(e.hint_opt);
 		} catch (t) {
 			console.error(n(e, "hint_opt", `dispHint 引数 hint_opt エラー ${t instanceof SyntaxError ? t.message : ""}`));
 			return;
@@ -452,9 +475,9 @@ var M = 8, N = 500, P = class f {
 		let o = this.#d.getBoundingClientRect(), s = {
 			width: globalThis.innerWidth,
 			height: globalThis.innerHeight
-		}, c = D(a, o, i.placement, i.dist, s), l = k(O(a, o, c, i.skid, i.dist), o, s);
+		}, c = O(a, o, i.placement, i.dist, s), l = A(k(a, o, c, i.skid, i.dist), o, s);
 		this.#d.style.left = `${String(l.left)}px`, this.#d.style.top = `${String(l.top)}px`, this.#d.dataset.hintPlace = c;
-		let d = c === "top" || c === "bottom", f = `${String(A(a, o, l, c))}px`;
+		let d = c === "top" || c === "bottom", f = `${String(j(a, o, l, c))}px`;
 		this.#p.style.left = d ? f : "", this.#p.style.top = d ? "" : f;
 	}
 	hideHint() {
@@ -574,6 +597,6 @@ var M = 8, N = 500, P = class f {
 		GoBack: 0
 	};
 };
-export { P as EventMng };
+export { F as EventMng };
 
 //# sourceMappingURL=EventMng.js.map
