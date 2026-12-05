@@ -833,7 +833,7 @@ export class TxtStage extends Container {
 			this.#cntTxt.addChild(this.#sss);
 			rnd.render(this.#sss, {clear: false});
 			re();
-		}, this.#htmTxt, this.#infTL, this.#padTx4x, this.#padTx4y, false);
+		}, this.#htmTxt, this.#infTL, this.#padTx4x, this.#padTx4y, false, re);
 	}
 	snapshot_end() {
 		if (! this.#sss) return;

@@ -19,7 +19,7 @@ import {DebugMng} from './DebugMng';
 import {Texture} from 'pixi.js';
 
 
-export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T_InfTxLay, padTx4x: number, padTx4y: number, hidden = true) {
+export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T_InfTxLay, padTx4x: number, padTx4y: number, hidden = true, onErr?: ()=> void) {
 		// tsayen/dom-to-image: Generates an image from a DOM node using HTML5 canvas https://github.com/tsayen/dom-to-image
 
 /*---*/
@@ -231,6 +231,7 @@ export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T
 
 			function resolveAll() {
 				return readAll()
+				//TODO: 下の join() には allSettled() の結果オブジェクトが渡るので、フォントは埋め込まれていない
 				.then(webFonts=> Promise.allSettled(
 					webFonts.map((webFont: any)=> webFont.resolve())
 				))
@@ -339,7 +340,10 @@ export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T
 				(new XMLSerializer).serializeToString(node)
 				.replaceAll('#', '%23').replaceAll('\n', '%0A')
 			}</foreignObject></svg>` // ? + (new Date).getTime();
-			return new Promise(re=> {img.onload = ()=> re(img)});
+			return new Promise((re, rj)=> {
+				img.onload = ()=> re(img);
+				img.onerror = ()=> rj(new Error('文字の画像化に失敗しました'));
+			});
 		})
 		.then(img=> new Promise(re=> setTimeout(()=> re(img) , 100)))
 			// 無くすとSafariでテクスチャ取れない場合があった
@@ -351,5 +355,8 @@ export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T
 			canvas.getContext('2d')!.drawImage(img, 0, 0);
 			fnc(Texture.from(canvas));
 		})
-		.catch((e: unknown)=> DebugMng.myTrace(`goTxt() = ${String(e)}`));
+		.catch((e: unknown)=> {
+			DebugMng.myTrace(`goTxt() = ${String(e)}`);
+			onErr?.();	// 呼び出し側が完了を待ち続けないように
+		});
 	}

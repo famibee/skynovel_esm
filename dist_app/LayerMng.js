@@ -11,8 +11,9 @@ import { n as b } from "./ConfigBase.js";
 import { c as x, d as S, f as C, l as w, m as T, o as E, p as D, s as O, u as k } from "./pixi.js";
 import { Button as A } from "./Button.js";
 import { t as j } from "./EventListenerCtn.js";
+import { t as M } from "./DebugMng.js";
 // src/sn/Pages.ts
-var M = class e {
+var N = class e {
 	cls;
 	hArg;
 	sys;
@@ -61,7 +62,7 @@ var M = class e {
 	transPage(e) {
 		[this.#e.back, this.#e.fore] = [this.#e.fore, this.#e.back], this.#e.back.copy(this.#e.fore, e);
 	}
-}, N = 1e3, P = class e {
+}, P = 1e3, F = class e {
 	appPixi;
 	val;
 	static #e;
@@ -102,7 +103,7 @@ var M = class e {
 		let l = "const.sn.frm." + n;
 		if (this.val.getVal(`tmp:${l}`)) throw `frame【${n}】はすでにあります`;
 		let d = a(t, "visible", !0), f = t.b_color ? ` background-color: ${t.b_color};` : "", p = this.#c(t);
-		e.#n.cvs.insertAdjacentHTML("beforebegin", `<iframe id="${n}" style="opacity: ${String(i)}; ${f} position: absolute; left:${String(e.#t.ofsLeft4elm + p.x * e.#t.cvsScale)}px; top: ${String(e.#t.ofsTop4elm + p.y * e.#t.cvsScale)}px; z-index: ${String(N)}; border: 0px; overflow: hidden; display: ${d ? "inline" : "none"}; transform: scale(${String(o)}, ${String(s)}) rotate(${String(c)}deg);" width="${String(p.width * e.#t.cvsScale)}" height="${String(p.height * e.#t.cvsScale)}"></iframe>`);
+		e.#n.cvs.insertAdjacentHTML("beforebegin", `<iframe id="${n}" style="opacity: ${String(i)}; ${f} position: absolute; left:${String(e.#t.ofsLeft4elm + p.x * e.#t.cvsScale)}px; top: ${String(e.#t.ofsTop4elm + p.y * e.#t.cvsScale)}px; z-index: ${String(P)}; border: 0px; overflow: hidden; display: ${d ? "inline" : "none"}; transform: scale(${String(o)}, ${String(s)}) rotate(${String(c)}deg);" width="${String(p.width * e.#t.cvsScale)}" height="${String(p.height * e.#t.cvsScale)}"></iframe>`);
 		let m = u.procID + `add_frame id:${n}`;
 		u.beginProc(m);
 		let h = e.#e.searchPath(r, b.HTML), g = new x().add({
@@ -198,7 +199,7 @@ var M = class e {
 		let o = i.contentWindow;
 		return o[n] = r, !1;
 	}
-	#m = N;
+	#m = P;
 	#h(t) {
 		let { id: n } = t;
 		if (!n) throw "idは必須です";
@@ -260,7 +261,7 @@ var M = class e {
 			this.appPixi.stage.interactive = !0;
 		}, () => {}), !1;
 	}
-}, F = class {
+}, I = class {
 	oCfg;
 	hTag;
 	val;
@@ -299,10 +300,10 @@ var M = class e {
 	}
 };
 // src/sn/LayerMng.ts
-function I(e) {
+function L(e) {
 	return encodeURIComponent(JSON.stringify(e));
 }
-var L = class b {
+var R = class b {
 	cfg;
 	hTag;
 	appPixi;
@@ -333,10 +334,10 @@ var L = class b {
 				}, 1e3 / 60 * 10);
 			}, { passive: !0 });
 		}
-		c.cvsResize(), this.#a = new F(this.cfg.oCfg, t, i), g.init(e, t, i, this.#a, (e) => this.#x[e.layname].fore === e, r), f.init(a, e, r, c, u, i), m.setup(r, c, (e) => this.#x[e.layname]?.fore === e), P.init(e, c, a), this.#r = new P(t, r, i), t.loadplugin = (e) => this.#y(e), t.snapshot = (e) => this.#h(e), this.#g = this.sys.isApp ? (e, t, n, r, i) => this.#_(e, t, n, r, i) : (e, t, n, r, i) => this.#v(e, t, n, r, i), t.add_lay = (e) => this.#b(e), t.clear_lay = (e) => this.#k(e), t.finish_trans = () => !1, t.lay = (e) => this.#T(e), t.trans = (e) => this.#F(e), t.wt = (e) => l.wt(e), t.quake = (e) => this.#z(e), t.stop_quake = t.finish_trans, t.wq = t.wt, t.pause_tsy = (e) => l.pause_tsy(e), t.resume_tsy = (e) => l.resume_tsy(e), t.stop_tsy = (e) => l.stop_tsy(e), t.tsy = (e) => this.#B(e), t.wait_tsy = (e) => l.wait_tsy(e), t.add_filter = (e) => this.#V(e), t.clear_filter = (e) => this.#H(e), t.enable_filter = (e) => this.#U(e), t.ch = (e) => this.#G(e), t.clear_text = (e) => this.#$(e), t.current = (e) => this.#J(e), t.endlink = (e) => this.#ee(e), t.er = (e) => this.#te(e), t.graph = (e) => this.#ne(e), t.link = (e) => this.#re(e), t.r = (e) => this.#ie(e), t.ruby2 = (e) => this.#ae(e), t.span = (e) => this.#oe(e), t.tcy = (e) => this.#se(e), t.add_face = (e) => h.add_face(e), t.wv = (e) => h.wv(e), t.dump_lay = (e) => this.#ce(e), t.enable_event = (e) => this.#le(e), t.button = (e) => this.#ue(e), e.existsBreakline && (this.breakLine = (e) => {
-			delete e.visible, e.id = "break", e.pic = "breakline", this.#m("grp｜" + I(e));
+		c.cvsResize(), this.#a = new I(this.cfg.oCfg, t, i), g.init(e, t, i, this.#a, (e) => this.#x[e.layname].fore === e, r), f.init(a, e, r, c, u, i), m.setup(r, c, (e) => this.#x[e.layname]?.fore === e), F.init(e, c, a), this.#r = new F(t, r, i), t.loadplugin = (e) => this.#y(e), t.snapshot = (e) => this.#h(e), this.#g = this.sys.isApp ? (e, t, n, r, i) => this.#_(e, t, n, r, i) : (e, t, n, r, i) => this.#v(e, t, n, r, i), t.add_lay = (e) => this.#b(e), t.clear_lay = (e) => this.#k(e), t.finish_trans = () => !1, t.lay = (e) => this.#T(e), t.trans = (e) => this.#F(e), t.wt = (e) => l.wt(e), t.quake = (e) => this.#z(e), t.stop_quake = t.finish_trans, t.wq = t.wt, t.pause_tsy = (e) => l.pause_tsy(e), t.resume_tsy = (e) => l.resume_tsy(e), t.stop_tsy = (e) => l.stop_tsy(e), t.tsy = (e) => this.#B(e), t.wait_tsy = (e) => l.wait_tsy(e), t.add_filter = (e) => this.#V(e), t.clear_filter = (e) => this.#H(e), t.enable_filter = (e) => this.#U(e), t.ch = (e) => this.#G(e), t.clear_text = (e) => this.#$(e), t.current = (e) => this.#J(e), t.endlink = (e) => this.#ee(e), t.er = (e) => this.#te(e), t.graph = (e) => this.#ne(e), t.link = (e) => this.#re(e), t.r = (e) => this.#ie(e), t.ruby2 = (e) => this.#ae(e), t.span = (e) => this.#oe(e), t.tcy = (e) => this.#se(e), t.add_face = (e) => h.add_face(e), t.wv = (e) => h.wv(e), t.dump_lay = (e) => this.#ce(e), t.enable_event = (e) => this.#le(e), t.button = (e) => this.#ue(e), e.existsBreakline && (this.breakLine = (e) => {
+			delete e.visible, e.id = "break", e.pic = "breakline", this.#m("grp｜" + L(e));
 		}), e.existsBreakpage && (this.breakPage = (e) => {
-			delete e.visible, e.id = "break", e.pic = "breakpage", this.#m("grp｜" + I(e));
+			delete e.visible, e.id = "break", e.pic = "breakpage", this.#m("grp｜" + L(e));
 		}), this.#i = n(String(e.oCfg.init.bg_color));
 		let v = new O();
 		v.beginFill(this.#i).lineStyle(0, this.#i).drawRect(0, 0, o.stageW, o.stageH).endFill(), this.#t.addChild(v.clone()), this.#n.addChild(v), this.#n.visible = !1, this.#t.name = "page:A", this.#n.name = "page:B", this.#e = r.stage, this.#e.addChild(this.#n), this.#e.addChild(this.#t), this.#e.addChild(this.#M), this.#e.addChild(this.#P), this.#e.name = "stage";
@@ -441,9 +442,15 @@ var L = class b {
 				width: c.width,
 				height: c.height
 			});
-			c.render(this.#e, { renderTexture: e }), await this.sys.savePic(n, c.plugins.extract.base64(e)), e.destroy();
-			for (let e of this.#I(d)) this.#x[e][l].snapshot_end();
-			c.destroy(!0), u.endProc(o);
+			try {
+				c.render(this.#e, { renderTexture: e }), await this.sys.savePic(n, c.plugins.extract.base64(e));
+			} catch (e) {
+				M.myTrace(`[snapshot]保存に失敗しました ${String(e)}`);
+			} finally {
+				e.destroy();
+				for (let e of this.#I(d)) this.#x[e][l].snapshot_end();
+				c.destroy(!0), u.endProc(o);
+			}
 		}), !0;
 	}
 	#y(e) {
@@ -464,7 +471,7 @@ var L = class b {
 		if (t in this.#x) throw `layer【${t}】はすでにあります`;
 		if (!n) throw "clsは必須です";
 		let r = { isWait: !1 };
-		switch (this.#x[t] = new M(t, n, this.#t, this.#n, e, this.sys, this.val, r), this.#S.push(t), n) {
+		switch (this.#x[t] = new N(t, n, this.#t, this.#n, e, this.sys, this.val, r), this.#S.push(t), n) {
 			case "txt":
 				this.#C || (this.#Z = () => {}, this.#K = (e) => this.#q(e), this.#J = (e) => this.#Y(e), this.hTag.current({ layer: t }), this.goTxt = () => {
 					this.#f.isSkipping ? g.msecChWait = 0 : this.setNormalChWait();
@@ -667,7 +674,7 @@ var L = class b {
 		let { text: t } = e;
 		if (!t) throw "textは必須です";
 		let n = this.#K(e);
-		delete e.text, this.setNormalChWait(), this.#f.isSkipping ? e.wait = 0 : "wait" in e && r(e, "wait", NaN), this.#m("add｜" + I(e), n);
+		delete e.text, this.setNormalChWait(), this.#f.isSkipping ? e.wait = 0 : "wait" in e && r(e, "wait", NaN), this.#m("add｜" + L(e), n);
 		let i = a(e, "record", !0), o = this.val.doRecLog();
 		return i || this.val.setVal_Nochk("save", "sn.doRecLog", i), n.tagCh(t.replaceAll("[r]", "\n")), this.val.setVal_Nochk("save", "sn.doRecLog", o), this.#m("add_close｜", n), !1;
 	}
@@ -728,11 +735,11 @@ var L = class b {
 	}
 	#ne(e) {
 		if (!e.pic) throw "[graph] picは必須です";
-		return this.#m("grp｜" + I(e), this.#K(e)), !1;
+		return this.#m("grp｜" + L(e), this.#K(e)), !1;
 	}
 	#re(e) {
 		if (!e.fn && !e.label && !e.url) throw "fn,label,url いずれかは必須です";
-		return e.fn ??= this.scrItr.scriptFn, e.style ??= "background-color: rgba(255,0,0,0.5);", e.style_hover ??= "background-color: rgba(255,0,0,0.9);", e.style_clicked ??= e.style, this.#m("link｜" + I(e), this.#K(e)), !1;
+		return e.fn ??= this.scrItr.scriptFn, e.style ??= "background-color: rgba(255,0,0,0.5);", e.style_hover ??= "background-color: rgba(255,0,0,0.9);", e.style_clicked ??= e.style, this.#m("link｜" + L(e), this.#K(e)), !1;
 	}
 	#ie(e) {
 		return this.#G({
@@ -747,11 +754,11 @@ var L = class b {
 		return e.text = "｜" + encodeURIComponent(t) + "《" + encodeURIComponent(n) + "》", delete e.t, delete e.r, this.#G(e);
 	}
 	#oe(e) {
-		return this.#m("span｜" + I(e), this.#K(e)), !1;
+		return this.#m("span｜" + L(e), this.#K(e)), !1;
 	}
 	#se(e) {
 		if (!e.t) throw "[tcy] tは必須です";
-		return this.#m("tcy｜" + I(e), this.#K(e)), !1;
+		return this.#m("tcy｜" + L(e), this.#K(e)), !1;
 	}
 	#ce({ layer: e }) {
 		console.group("🥟 [dump_lay]");
@@ -770,7 +777,7 @@ var L = class b {
 		return this.#K(e).enabled = n, this.val.setVal_Nochk("save", "const.sn.layer." + t + ".enabled", n), !1;
 	}
 	#ue(e) {
-		return M.argChk_page(e, "back"), e.fn ??= this.scrItr.scriptFn, this.#K(e).addButton(e), this.scrItr.recodeDesign(e), !1;
+		return N.argChk_page(e, "back"), e.fn ??= this.scrItr.scriptFn, this.#K(e).addButton(e), this.scrItr.recodeDesign(e), !1;
 	}
 	record() {
 		let e = {};
@@ -792,7 +799,7 @@ var L = class b {
 				ln: r,
 				idx: a
 			});
-			let e = this.#x[r] ??= new M(r, s, this.#t, this.#n, {}, this.sys, this.val, { isWait: !1 });
+			let e = this.#x[r] ??= new N(r, s, this.#t, this.#n, {}, this.sys, this.val, { isWait: !1 });
 			e.fore.playback(i, t), e.back.playback(o, t);
 		}
 		let r = this.#t.children.length;
@@ -807,6 +814,6 @@ var L = class b {
 		})), t;
 	}
 };
-export { L as LayerMng };
+export { R as LayerMng };
 
 //# sourceMappingURL=LayerMng.js.map

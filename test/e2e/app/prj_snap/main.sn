@@ -1,0 +1,8 @@
+; ***** [snapshot]の画像化に失敗した場合の検査用シナリオ（snap.e2e.ts が使用）*****
+[add_lay layer=mes class=txt]
+[current layer=mes]
+ほんぶん。[s]
+
+*snap
+[snapshot layer=mes fn=e2e_snap]
+とった。[s]

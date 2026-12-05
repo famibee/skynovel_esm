@@ -26,6 +26,7 @@ import {Button} from './Button';
 import type {SoundMng} from './SoundMng';
 import {DesignCast} from './DesignCast';
 import {EventListenerCtn} from './EventListenerCtn';
+import {DebugMng} from './DebugMng';
 import {Reading} from './Reading';
 import {Log} from './Log';
 
@@ -398,18 +399,23 @@ export class LayerMng implements T_GetFrm {
 			))
 		).then(async ()=> {
 			const renTx = RenderTexture.create({width: rnd.width, height: rnd.height});	// はみ出し対策
-			rnd.render(this.#stage, {renderTexture: renTx});
-			await this.sys.savePic(
-				url,
-				// eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-				rnd.plugins.extract.base64(renTx),
-			);
-			renTx.destroy();
+			try {
+				rnd.render(this.#stage, {renderTexture: renTx});
+				await this.sys.savePic(
+					url,
+					// eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
+					rnd.plugins.extract.base64(renTx),
+				);
+			}
+			catch (e) {DebugMng.myTrace(`[snapshot]保存に失敗しました ${String(e)}`)}
+			finally {	// 失敗してもシナリオが止まったままにならないように
+				renTx.destroy();
 
-			for (const ln of this.#getLayers(layer)) this.#hPages[ln]![pg].snapshot_end();
-			rnd.destroy(true);
+				for (const ln of this.#getLayers(layer)) this.#hPages[ln]![pg].snapshot_end();
+				rnd.destroy(true);
 
-			Reading.endProc(RPN_SNAPSHOT);
+				Reading.endProc(RPN_SNAPSHOT);
+			}
 		});
 		return true;
 	}
