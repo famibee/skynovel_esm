@@ -1,4 +1,4 @@
-import { g as e, l as t, p as n, s as r, t as i } from "./CmnLib.js";
+import { _ as e, l as t, p as n, s as r, t as i } from "./CmnLib.js";
 import { b as a, f as o, o as s, t as c } from "./pixi.js";
 // src/sn/Layer.ts
 var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = c, f = class c {

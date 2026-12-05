@@ -48,6 +48,20 @@ export function addStyle(style: string) {
 
 
 // =============== EventMng
+// [add_frame]の html 内の src／href を、html のあるフォルダ dir（末尾 /）からのパスにする。
+//	srcdoc は親の文書を基準にするため必要。絶対指定（スキーム付き・先頭 / ・#）はそのまま
+export function path4Frm(v: string, dir: string): string {
+	if (/^([a-z][\w+.-]*:|[/#])/i.test(v)) return v;
+
+	let d = dir;
+	let p = v.replace(/^\.\//, '');	// 「./」は無視
+	while (p.startsWith('../') && d && ! /(^|\/)\.\.?\/$/.test(d)) {
+		d = d.replace(/[^/]*\/$/, '');
+		p = p.slice(3);
+	}
+	return d + p;
+}
+
 export const EVNM_BUTTON= 'pointerdown';
 export const EVNM_CLICK	= 'pointerdown';
 export const EVNM_KEY	= 'keydown';

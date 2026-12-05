@@ -5,7 +5,7 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
-import {CmnLib, type IEvtMng, argChk_Boolean, argChk_Num} from './CmnLib';
+import {CmnLib, type IEvtMng, argChk_Boolean, argChk_Num, path4Frm} from './CmnLib';
 import {CmnTween} from './CmnTween';
 import type {T_HTag, TArg} from './Grammar';
 import type {T_Variable, T_Main, T_GetFrm} from './CmnInterface';
@@ -49,9 +49,12 @@ export class FrameMng implements T_GetFrm {
 	// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 	#hIfrm	: {[id: string]: HTMLIFrameElement} = Object.create(null);
 	readonly	#hOffFrmEvt	= new Map<string, ()=> void>();
+	#aElmFrm	: HTMLIFrameElement[]	= [];	// 読込中のものを含む全 iframe
+	#destroyed	= false;
 	destroy() {
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-		for (const f of Object.values(this.#hIfrm)) f.parentElement!.removeChild(f);
+		this.#destroyed = true;
+		for (const f of this.#aElmFrm) f.remove();
+		this.#aElmFrm = [];
 		// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 		this.#hIfrm = Object.create(null);
 
@@ -106,6 +109,7 @@ export class FrameMng implements T_GetFrm {
 		}" height="${
 			String(rct.height *FrameMng.#sys.cvsScale)
 		}"></iframe>`);
+		this.#aElmFrm.push(<HTMLIFrameElement>FrameMng.#main.cvs.previousElementSibling);
 
 		const RPN_ADD_FRAME = Reading.procID +`add_frame id:${id}`;
 		Reading.beginProc(RPN_ADD_FRAME);
@@ -125,21 +129,18 @@ export class FrameMng implements T_GetFrm {
 			})
 		);
 		ld.load((_ldr, hRes)=> {
+			if (this.#destroyed) return;
+
 			const f = <HTMLIFrameElement>document.getElementById(id);
 			this.#hIfrm[id] = f;
 			this.#hDisabled[id] = false;
 
-			const iLastSep = url.lastIndexOf('/') +1;
-			const path_parent = url.slice(0, iLastSep);
-			const path_pa_pa = path_parent.slice(0, iLastSep);
+			const path_parent = url.slice(0, url.lastIndexOf('/') +1);
 			f.srcdoc = String(hRes[src]?.data)	// .src はふりーむで問題発生
 			.replace('sn_repRes();', '')	// これはいずれやめる
 			.replaceAll(
 				/\s(?:src|href)=(["'])(\S+?)\1/g,	// 【\s】が大事、data-src弾く
-				(m, br: string, v: string)=> v.startsWith('../')
-				? path_pa_pa + m.slice(3)
-				: m.replace('./', '')	// 「./」は無視
-					.replace(br, br + path_parent)
+				(m, br: string, v: string)=> m.replace(br + v + br, ()=> br + path4Frm(v, path_parent) + br)
 			);
 
 			if (f.srcdoc.includes('true/*WEBP*/;')) f.srcdoc = f.srcdoc.replaceAll(

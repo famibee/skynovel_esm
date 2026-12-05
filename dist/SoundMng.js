@@ -1,4 +1,4 @@
-import { _ as e, s as t } from "./CmnLib.js";
+import { s as e, v as t } from "./CmnLib.js";
 import { n, r, t as i } from "./SndBuf.js";
 // src/sn/SoundMng.ts
 var a = class {
@@ -7,17 +7,17 @@ var a = class {
 	#t(e) {
 		return this.#e[e];
 	}
-	constructor(t, n, r, a, o) {
-		this.val = r, n.volume = (e) => this.#r(e), n.fadebgm = (e) => this.#o(e), n.fadeoutbgm = (e) => this.#i(e), n.fadeoutse = (e) => this.#a(e), n.fadese = (e) => this.#s(e), n.playbgm = (e) => this.#c(e), n.playse = (e) => this.#l(e), n.stop_allse = () => this.#d(), n.stopbgm = (e) => this.#f(e), n.stopse = (e) => this.#p(e), n.wb = (e) => this.#m(e), n.wf = (e) => this.#h(e), n.stopfadese = () => !1, n.wl = (e) => this.#g(e), n.ws = (e) => this.#_(e), n.xchgbuf = (e) => this.#v(e), r.setVal_Nochk("save", "const.sn.loopPlaying", "{}"), r.setVal_Nochk("tmp", "const.sn.sound.codecs", e.codecs()), i.init(t, r, a, o, (e) => this.#t(e));
+	constructor(e, n, r, a, o) {
+		this.val = r, n.volume = (e) => this.#r(e), n.fadebgm = (e) => this.#o(e), n.fadeoutbgm = (e) => this.#i(e), n.fadeoutse = (e) => this.#a(e), n.fadese = (e) => this.#s(e), n.playbgm = (e) => this.#c(e), n.playse = (e) => this.#l(e), n.stop_allse = () => this.#d(), n.stopbgm = (e) => this.#f(e), n.stopse = (e) => this.#p(e), n.wb = (e) => this.#m(e), n.wf = (e) => this.#h(e), n.stopfadese = () => !1, n.wl = (e) => this.#g(e), n.ws = (e) => this.#_(e), n.xchgbuf = (e) => this.#v(e), r.setVal_Nochk("save", "const.sn.loopPlaying", "{}"), r.setVal_Nochk("tmp", "const.sn.sound.codecs", t.codecs()), i.init(e, r, a, o, (e) => this.#t(e));
 	}
 	#n;
 	setEvtMng(e) {
 		this.#n = e, i.setEvtMng(e);
 	}
-	setNoticeChgVolume(t, n) {
+	setNoticeChgVolume(e, n) {
 		this.val.defValTrg("sys:sn.sound.global_volume", (n, r) => {
 			let i = Number(r);
-			e.setGlobalVol(i), t(i);
+			t.setGlobalVol(i), e(i);
 		}), this.val.defValTrg("sys:sn.sound.movie_volume", (e, t) => n(Number(t))), this.val.setVal_Nochk("sys", "sn.sound.global_volume", this.val.getVal("sys:sn.sound.global_volume", 1)), this.val.setVal_Nochk("sys", "sn.sound.movie_volume", this.val.getVal("sys:sn.sound.movie_volume", 1));
 	}
 	#r(e) {
@@ -37,18 +37,18 @@ var a = class {
 		let { buf: t = "SE" } = e;
 		return this.#e[t]?.fade(e), !1;
 	}
-	#c(e) {
-		return e.buf = "BGM", e.canskip = !1, t(e, "loop", !0), this.#l(e);
+	#c(t) {
+		return t.buf = "BGM", t.canskip = !1, e(t, "loop", !0), this.#l(t);
 	}
-	#l(e) {
-		let { buf: n = "SE" } = e;
-		if (this.#p({ buf: n }), t(e, "canskip", !0) && this.#n.isSkipping) return !1;
+	#l(t) {
+		let { buf: n = "SE" } = t;
+		if (this.#p({ buf: n }), e(t, "canskip", !0) && this.#n.isSkipping) return !1;
 		this.#u();
-		let r = t(e, "join", !0);
-		return this.#e[n] = i.generate(e, n, r), r;
+		let r = e(t, "join", !0);
+		return this.#e[n] = i.generate(t, n, r), r;
 	}
 	#u = () => {
-		e.setGlobalVol(Number(this.val.getVal("sys:sn.sound.global_volume", 1))), this.#u = () => {};
+		t.setGlobalVol(Number(this.val.getVal("sys:sn.sound.global_volume", 1))), this.#u = () => {};
 	};
 	#d() {
 		for (let e of Object.keys(this.#e)) this.#p({ buf: e });

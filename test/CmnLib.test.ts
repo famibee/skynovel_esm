@@ -5,7 +5,7 @@ This software is released under the MIT License.
 http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
-import {argChk_Boolean, argChk_Num} from '../src/sn/CmnLib';
+import {argChk_Boolean, argChk_Num, path4Frm} from '../src/sn/CmnLib';
 
 
 it('argChk_Num0', ()=> {
@@ -82,3 +82,16 @@ it('argChk_Boolean30', ()=> {
 		expect(argChk_Boolean(
 			{あ:'false', い:true}, 'あ', true)).toBe(false);
 	});
+
+
+it('path4Frm', ()=> {
+	const d = 'prj/frames/';
+	expect(path4Frm('a.png', d)).toBe('prj/frames/a.png');
+	expect(path4Frm('./a.png', d)).toBe('prj/frames/a.png');
+	expect(path4Frm('lib/b.js', d)).toBe('prj/frames/lib/b.js');
+	expect(path4Frm('../image/a.png', d)).toBe('prj/image/a.png');
+	expect(path4Frm('../../a.png', d)).toBe('a.png');
+	expect(path4Frm('../../../a.png', d)).toBe('../a.png');
+	expect(path4Frm('${v}.mp4', d)).toBe('prj/frames/${v}.mp4');
+	for (const v of ['https://example.com/', 'data:image/png;base64,AA', '/a.png', '#top', 'mailto:a']) expect(path4Frm(v, d)).toBe(v);
+});

@@ -142,8 +142,14 @@ function u(e) {
 	let t = document.createElement("style");
 	t.innerHTML = c + e, document.getElementsByTagName("head")[0].appendChild(t);
 }
-var d = "pointerdown", f = "pointerdown", p = "keydown", m = "compChIn";
-function h(e, t, n) {
+function d(e, t) {
+	if (/^([a-z][\w+.-]*:|[/#])/i.test(e)) return e;
+	let n = t, r = e.replace(/^\.\//, "");
+	for (; r.startsWith("../") && n && !/(^|\/)\.\.?\/$/.test(n);) n = n.replace(/[^/]*\/$/, ""), r = r.slice(3);
+	return n + r;
+}
+var f = "pointerdown", p = "pointerdown", m = "keydown", h = "compChIn";
+function g(e, t, n) {
 	let r = e[t];
 	if (!(t in e)) {
 		if (isNaN(n)) throw `[${e[":タグ名"] ?? ""}]属性 ${t} は必須です`;
@@ -153,39 +159,39 @@ function h(e, t, n) {
 	if (isNaN(i)) throw `[${e[":タグ名"] ?? ""}]属性 ${t} の値【${String(r)}】が数値ではありません`;
 	return e[t] = i, i;
 }
-function g(e, t, n) {
+function _(e, t, n) {
 	if (!(t in e)) return e[t] = n, n;
 	let r = e[t];
 	if (r === null) return !1;
 	let i = String(r);
 	return e[t] = i !== "false" && !!i;
 }
-function _(e) {
+function v(e) {
 	if (e.startsWith("#")) return parseInt(e.slice(1), 16);
 	let t = Number(e);
 	if (!isNaN(t)) return t;
 	if (e === "black") return 0;
-	C.cc4ColorName.fillStyle = e;
-	let n = C.cc4ColorName.fillStyle;
+	w.cc4ColorName.fillStyle = e;
+	let n = w.cc4ColorName.fillStyle;
 	if (n === "#000000") throw `色名前 ${e} が異常です`;
 	return parseInt(n.slice(1), 16);
 }
-function v(e, t, n) {
+function y(e, t, n) {
 	let r = e[t];
-	return r ? e[t] = _(String(r)) : (e[t] = n, n);
+	return r ? e[t] = v(String(r)) : (e[t] = n, n);
 }
-var y = /JSON at position (\d+)$/;
-function b(e, t = "", n = "") {
-	let r = (y.exec(n) ?? ["", ""])[1];
+var b = /JSON at position (\d+)$/;
+function x(e, t = "", n = "") {
+	let r = (b.exec(n) ?? ["", ""])[1];
 	return `[${e[":タグ名"] ?? ""}] ${t} 属性の解析エラー : ${n}
 ${String(e[t])}${r ? `
 ${"^".padStart(Number(r))}` : ""}`;
 }
-var x = /^[^/.]+$|[^/]+(?=\.)/;
-function S(e) {
-	return (x.exec(e) ?? [""])[0];
+var S = /^[^/.]+$|[^/]+(?=\.)/;
+function C(e) {
+	return (S.exec(e) ?? [""])[0];
 }
-var C = class {
+var w = class {
 	static init() {
 		let e = globalThis.navigator.userAgent;
 		this.platform = e, this.plat_desc = e, this.isSafari = /safari/i.test(e) && !/chrome|chromium|crios|edg|android|fxios/i.test(e), this.isFirefox = /firefox|fxios/i.test(e), this.isMac = /macintosh|mac os x/i.test(e) && !/iphone|ipad|ipod/i.test(e), this.isMobile = !/windows|macintosh|mac os x/i.test(e) || /iphone|ipad|ipod|android/i.test(e);
@@ -208,6 +214,6 @@ var C = class {
 	static isDarkMode = !1;
 	static cc4ColorName;
 };
-export { i as _, m as a, v as c, S as d, l as f, o as g, _ as h, p as i, h as l, b as m, d as n, u as o, a as p, f as r, g as s, C as t, s as u };
+export { o as _, h as a, y as c, C as d, l as f, d as g, v as h, m as i, g as l, x as m, f as n, u as o, a as p, p as r, _ as s, w as t, s as u, i as v };
 
 //# sourceMappingURL=CmnLib.js.map

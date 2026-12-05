@@ -1,4 +1,4 @@
-import { _ as e, l as t, s as n } from "./CmnLib.js";
+import { l as e, s as t, v as n } from "./CmnLib.js";
 import { n as r } from "./ConfigBase.js";
 import { t as i } from "./Reading.js";
 var a = "VOICE", o = 999e3, s, c, l, u, d = {}, f = 1;
@@ -7,8 +7,8 @@ function p(e) {
 	let t = "const.sn.sound." + e + ".";
 	s.setVal_Nochk("save", t + "fn", ""), s.setVal_Nochk("save", "const.sn.loopPlaying", JSON.stringify(d)), s.flush();
 }
-function m(e, n) {
-	let r = t(e, "volume", n);
+function m(t, n) {
+	let r = e(t, "volume", n);
 	return r < 0 ? 0 : r > 1 ? 1 : r;
 }
 function h({ buf: e = "SE", buf2: t = "SE" }) {
@@ -46,24 +46,24 @@ var g = class h {
 	static setEvtMng(e) {
 		u = e;
 	}
-	static generate = (e, r, a) => new h(e, r, e.fn ?? "", i.procID, a, t(e, "start_ms", 0), t(e, "end_ms", o), t(e, "ret_ms", 0), n(e, "loop", !1), t(e, "pan", 0), t(e, "speed", 1));
+	static generate = (n, r, a) => new h(n, r, n.fn ?? "", i.procID, a, e(n, "start_ms", 0), e(n, "end_ms", o), e(n, "ret_ms", 0), t(n, "loop", !1), e(n, "pan", 0), e(n, "speed", 1));
 	static live = /* @__PURE__ */ new Set();
 	stt = new _(this);
 	buf;
-	constructor(t, n, o, u, g, _, v, y, b, x, S) {
-		if (this.hArg = t, this.fn = o, this.procID = u, this.join = g, this.start_ms = _, this.end_ms = v, this.ret_ms = y, this.loop = b, this.pan = x, this.speed = S, this.buf = n, !o) throw `fnは必須です buf:${n}`;
-		if (_ < 0) throw `[${t[":タグ名"] ?? ""}] start_ms:${String(_)} が負の値です`;
-		if (y < 0) throw `[${t[":タグ名"] ?? ""}] ret_ms:${String(y)} が負の値です`;
+	constructor(e, t, o, u, g, _, v, y, b, x, S) {
+		if (this.hArg = e, this.fn = o, this.procID = u, this.join = g, this.start_ms = _, this.end_ms = v, this.ret_ms = y, this.loop = b, this.pan = x, this.speed = S, this.buf = t, !o) throw `fnは必須です buf:${t}`;
+		if (_ < 0) throw `[${e[":タグ名"] ?? ""}] start_ms:${String(_)} が負の値です`;
+		if (y < 0) throw `[${e[":タグ名"] ?? ""}] ret_ms:${String(y)} が負の値です`;
 		if (0 < v) {
-			if (v <= _) throw `[${t[":タグ名"] ?? ""}] start_ms:${String(_)} >= end_ms:${String(v)} は異常値です`;
-			if (v <= y) throw `[${t[":タグ名"] ?? ""}] ret_ms:${String(y)} >= end_ms:${String(v)} は異常値です`;
+			if (v <= _) throw `[${e[":タグ名"] ?? ""}] start_ms:${String(_)} >= end_ms:${String(v)} は異常値です`;
+			if (v <= y) throw `[${e[":タグ名"] ?? ""}] ret_ms:${String(y)} >= end_ms:${String(v)} は異常値です`;
 		}
-		let C = "const.sn.sound." + n + ".";
+		let C = "const.sn.sound." + t + ".";
 		s.setVal_Nochk("save", C + "fn", o);
-		let w = m(t, 1);
+		let w = m(e, 1);
 		s.setVal_Nochk("save", C + "volume", w);
 		let T = w * Number(s.getVal("sys:" + C + "volume", 1, !0));
-		switch (n) {
+		switch (t) {
 			case a:
 				{
 					if ((f = Number(s.getVal("sys:sn.sound.BGM.vol_mul_talking") ?? 1)) === 1) break;
@@ -73,26 +73,26 @@ var g = class h {
 				break;
 			case "BGM": T *= f;
 		}
-		b ? (d[n] = o, s.setVal_Nochk("save", "const.sn.loopPlaying", JSON.stringify(d))) : p(n), s.setVal_Nochk("save", C + "start_ms", _), s.setVal_Nochk("save", C + "end_ms", v), s.setVal_Nochk("save", C + "ret_ms", y), s.setVal_Nochk("tmp", C + "playing", !0), s.flush();
+		b ? (d[t] = o, s.setVal_Nochk("save", "const.sn.loopPlaying", JSON.stringify(d))) : p(t), s.setVal_Nochk("save", C + "start_ms", _), s.setVal_Nochk("save", C + "end_ms", v), s.setVal_Nochk("save", C + "ret_ms", y), s.setVal_Nochk("tmp", C + "playing", !0), s.flush();
 		let E = () => {};
 		if (g) {
-			let e = u + ` loaded buf:${n} fn:${o}`;
+			let e = u + ` loaded buf:${t} fn:${o}`;
 			i.beginProc(e), E = () => i.endProc(e);
 		}
 		this.#n = () => {
-			this.#n = () => {}, E(), t.fnc?.();
+			this.#n = () => {}, E(), e.fnc?.();
 		};
-		let D = this.src = h.#e.searchPath(o, r.SOUND), O = e.ctx, k = this.gn = O.createGain();
+		let D = this.src = h.#e.searchPath(o, r.SOUND), O = n.ctx, k = this.gn = O.createGain();
 		if (k.gain.value = T, this.#r = x < -1 ? -1 : x > 1 ? 1 : x, this.#r !== 0 && typeof O.createStereoPanner == "function") {
-			let t = O.createStereoPanner();
-			t.pan.value = this.#r, k.connect(t), t.connect(e.master);
-		} else k.connect(e.master);
+			let e = O.createStereoPanner();
+			e.pan.value = this.#r, k.connect(e), e.connect(n.master);
+		} else k.connect(n.master);
 		h.live.add(this);
 		let A = D.endsWith(".bin"), j = () => h.#t.fetch(D).then((e) => {
 			if (!e.ok) throw `fetch失敗 ${String(e.status)} ${e.statusText}`;
 			return e.arrayBuffer();
 		}), M = A ? () => j().then((e) => h.#t.decAB(e)).then((e) => e) : j;
-		e.decode(D, M).then((e) => {
+		n.decode(D, M).then((e) => {
 			this.#n(), this.#i || this.#u(e);
 		}).catch((e) => {
 			this.#n(), this.#i || (c(`SndBuf 音声のデコードに失敗しました fn:${o} ${String(e)}`, !1), this.unload());
@@ -108,29 +108,29 @@ var g = class h {
 	#s = 0;
 	#c = void 0;
 	#l = void 0;
-	#u(t) {
-		this.#a = t;
-		let n = t.duration * 1e3, r = this.end_ms;
-		r === o ? r = n : r < 0 && (r = n + r), this.#s = r;
+	#u(e) {
+		this.#a = e;
+		let t = e.duration * 1e3, r = this.end_ms;
+		r === o ? r = t : r < 0 && (r = t + r), this.#s = r;
 		let { hArg: i, start_ms: a, ret_ms: s, loop: l } = this, u = i[":タグ名"] ?? "";
-		n <= a && c(`[${u}] 音声ファイル再生時間:${String(n)} <= start_ms:${String(a)} は異常値です`), r <= a && c(`[${u}] end_ms:${String(this.end_ms)}(${String(r)}) <= start_ms:${String(a)} は異常値です`), l && (n <= s && c(`[${u}] 音声ファイル再生時間:${String(n)} <= ret_ms:${String(s)} は異常値です`), r <= s && c(`[${u}] end_ms:${String(this.end_ms)}(${String(r)}) <= ret_ms:${String(s)} は異常値です`)), this.end_ms !== o && n <= r && c(`[${u}] 音声ファイル再生時間:${String(n)} <= end_ms:${String(this.end_ms)} は異常値です`);
-		let d = e.ctx, f = this.#o = d.createBufferSource();
-		f.buffer = t, f.playbackRate.value = this.speed, f.loop = l, l ? (f.loopStart = s / 1e3, f.loopEnd = Math.max(r, s + 1) / 1e3) : f.onended = () => {
+		t <= a && c(`[${u}] 音声ファイル再生時間:${String(t)} <= start_ms:${String(a)} は異常値です`), r <= a && c(`[${u}] end_ms:${String(this.end_ms)}(${String(r)}) <= start_ms:${String(a)} は異常値です`), l && (t <= s && c(`[${u}] 音声ファイル再生時間:${String(t)} <= ret_ms:${String(s)} は異常値です`), r <= s && c(`[${u}] end_ms:${String(this.end_ms)}(${String(r)}) <= ret_ms:${String(s)} は異常値です`)), this.end_ms !== o && t <= r && c(`[${u}] 音声ファイル再生時間:${String(t)} <= end_ms:${String(this.end_ms)} は異常値です`);
+		let d = n.ctx, f = this.#o = d.createBufferSource();
+		f.buffer = e, f.playbackRate.value = this.speed, f.loop = l, l ? (f.loopStart = s / 1e3, f.loopEnd = Math.max(r, s + 1) / 1e3) : f.onended = () => {
 			this.#o = void 0, this.stt.onend();
 		}, f.connect(this.gn);
 		let p = a / 1e3;
-		l ? f.start(0, p) : (f.start(0, p, Math.max(0, r - a) / 1e3), e.needClick2Play() && (this.#c = setTimeout(() => {
+		l ? f.start(0, p) : (f.start(0, p, Math.max(0, r - a) / 1e3), n.needClick2Play() && (this.#c = setTimeout(() => {
 			this.#c = void 0, this.#o = void 0, this.stt.onend();
 		}, Math.max(0, (r - a) / this.speed)))), this.stt = new v(this);
 	}
-	startFade(t, n, r, i) {
+	startFade(e, t, r, i) {
 		this.#l &&= (clearTimeout(this.#l), void 0);
-		let a = e.ctx.currentTime, o = this.gn.gain.value;
+		let a = n.ctx.currentTime, o = this.gn.gain.value;
 		this.gn.gain.cancelScheduledValues(a), this.gn.gain.setValueAtTime(o, a);
 		let s = a + r / 1e3;
-		this.gn.gain.setValueAtTime(o, s), this.gn.gain.linearRampToValueAtTime(t, s + n / 1e3), this.#l = setTimeout(() => {
+		this.gn.gain.setValueAtTime(o, s), this.gn.gain.linearRampToValueAtTime(e, s + t / 1e3), this.#l = setTimeout(() => {
 			this.#l = void 0, i();
-		}, r + n);
+		}, r + t);
 	}
 	unload() {
 		if (this.#i = !0, h.live.delete(this), this.#c &&= (clearTimeout(this.#c), void 0), this.#l &&= (clearTimeout(this.#l), void 0), this.#o) {
@@ -150,10 +150,10 @@ var g = class h {
 	get volume() {
 		return this.gn.gain.value;
 	}
-	set volume(t) {
+	set volume(e) {
 		this.#l &&= (clearTimeout(this.#l), void 0);
-		let n = e.ctx.currentTime;
-		this.gn.gain.cancelScheduledValues(n), this.gn.gain.setValueAtTime(t, n);
+		let t = n.ctx.currentTime;
+		this.gn.gain.cancelScheduledValues(t), this.gn.gain.setValueAtTime(e, t);
 	}
 	get duration() {
 		return this.#a?.duration ?? 0;
@@ -201,18 +201,18 @@ var g = class h {
 		this.sb.stt = new S(this.sb);
 	}
 	ws(e) {
-		let { sb: t } = this;
-		if (t.loop) return !1;
-		t.stt = new y(t);
-		let r = n(e, "canskip", !1), a = n(e, "stop", !0) ? () => t.stt.stopse() : () => {};
-		return r && u.isSkipping ? (a(), !1) : (i.beginProc(t.procID + "ws", a, !0, r ? a : void 0), !0);
+		let { sb: n } = this;
+		if (n.loop) return !1;
+		n.stt = new y(n);
+		let r = t(e, "canskip", !1), a = t(e, "stop", !0) ? () => n.stt.stopse() : () => {};
+		return r && u.isSkipping ? (a(), !1) : (i.beginProc(n.procID + "ws", a, !0, r ? a : void 0), !0);
 	}
-	fade(e) {
-		let { buf: r = "SE" } = e, i = "const.sn.sound." + r + ".volume", a = m(e, NaN);
+	fade(n) {
+		let { buf: r = "SE" } = n, i = "const.sn.sound." + r + ".volume", a = m(n, NaN);
 		s.setVal_Nochk("save", i, a);
-		let o = a * Number(s.getVal("sys:" + i, 1)), c = n(e, "stop", a === 0);
+		let o = a * Number(s.getVal("sys:" + i, 1)), c = t(n, "stop", a === 0);
 		c && p(r), s.flush();
-		let l = t(e, "time", NaN), d = t(e, "delay", 0), { sb: f } = this;
+		let l = e(n, "time", NaN), d = e(n, "delay", 0), { sb: f } = this;
 		l === 0 && d === 0 || u.isSkipping ? (f.volume = o, c && (f.stt = new S(f))) : (f.stt = new b(f, c), f.startFade(o, l, d, () => f.stt.onfade()));
 	}
 	wf = () => !1;
@@ -249,12 +249,12 @@ var g = class h {
 	ws = () => !1;
 	fade() {}
 	wf(e) {
-		let { sb: t } = this;
-		t.stt = new x(t, this.stopOnFade);
-		let r = n(e, "canskip", !1);
+		let { sb: n } = this;
+		n.stt = new x(n, this.stopOnFade);
+		let r = t(e, "canskip", !1);
 		if (r && u.isSkipping) return !1;
 		let a = () => {};
-		return i.beginProc(t.procID + "wf", a, !0, r ? a : void 0), !0;
+		return i.beginProc(n.procID + "wf", a, !0, r ? a : void 0), !0;
 	}
 }, x = class {
 	sb;

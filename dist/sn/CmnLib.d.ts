@@ -4,6 +4,7 @@ export declare function uint(o: unknown): number;
 export declare function getDateStr(spl_dd?: string, spl_dt?: string, spl_tt?: string, spl_ms?: string): string;
 export declare function initStyle(): void;
 export declare function addStyle(style: string): void;
+export declare function path4Frm(v: string, dir: string): string;
 export declare const EVNM_BUTTON = "pointerdown";
 export declare const EVNM_CLICK = "pointerdown";
 export declare const EVNM_KEY = "keydown";

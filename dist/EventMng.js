@@ -1,4 +1,4 @@
-import { _ as e, i as t, m as n, n as r, o as i, r as a, s as o, t as s } from "./CmnLib.js";
+import { i as e, m as t, n, o as r, r as i, s as a, t as o, v as s } from "./CmnLib.js";
 import { TxtLayer as c } from "./TxtLayer.js";
 import { t as l } from "./EventListenerCtn.js";
 import { Button as u } from "./Button.js";
@@ -18,27 +18,27 @@ var _ = class {
 	destroy() {
 		this.#e = [], this.#t = -1, this.#n.clear();
 	}
-	add(e, n, r) {
-		if (this.#e.findIndex((t) => t.btn === e) >= 0) return;
+	add(t, n, r) {
+		if (this.#e.findIndex((e) => e.btn === t) >= 0) return;
 		let i = () => {
-			for (let t = this.#e.length - 1; t >= 0; --t) if (this.#e[t].btn === e) {
-				this.#t = t;
+			for (let e = this.#e.length - 1; e >= 0; --e) if (this.#e[e].btn === t) {
+				this.#t = e;
 				return;
 			}
 			this.#t = -1;
 		};
-		if (e instanceof f) {
-			e.on("pointerdown", i), this.#e.push({
-				btn: e,
+		if (t instanceof f) {
+			t.on("pointerdown", i), this.#e.push({
+				btn: t,
 				on: n,
 				off: r,
 				offEvt: () => {
-					e.off("pointerdown", i);
+					t.off("pointerdown", i);
 				}
 			});
 			return;
 		}
-		let a = this.#n.add(e, "focus", i), o = (e) => {}, s = e.localName === "button" || e.localName === "a" || e.localName === "input" && /^(button|submit|reset|image)$/.test(e.type) ? (e) => !e.isTrusted && e.key === "Enter" : (e) => e.key === "Enter", c = e;
+		let a = this.#n.add(t, "focus", i), o = (e) => {}, s = t.localName === "button" || t.localName === "a" || t.localName === "input" && /^(button|submit|reset|image)$/.test(t.type) ? (e) => !e.isTrusted && e.key === "Enter" : (e) => e.key === "Enter", c = t;
 		switch (c.type ?? "") {
 			case "checkbox":
 				o = () => {
@@ -46,9 +46,9 @@ var _ = class {
 				};
 				break;
 			case "":
-				e.querySelectorAll("input[type]").length > 0 && (o = (t) => {
-					let n = t.target;
-					(!t.isTrusted || n === e || n.type === "radio" && t.key === "Enter") && this.#r(e, n, t.key);
+				t.querySelectorAll("input[type]").length > 0 && (o = (e) => {
+					let n = e.target;
+					(!e.isTrusted || n === t || n.type === "radio" && e.key === "Enter") && this.#r(t, n, e.key);
 				}, s = () => !1);
 				break;
 			case "range":
@@ -57,8 +57,8 @@ var _ = class {
 				};
 				break;
 			case "select-one":
-				o = (t) => {
-					t.isTrusted || this.#i(e, t.key);
+				o = (e) => {
+					e.isTrusted || this.#i(t, e.key);
 				};
 				break;
 			case "text":
@@ -68,11 +68,11 @@ var _ = class {
 				t < 0 && (t = 0), c.setSelectionRange(t, t);
 			};
 		}
-		let l = this.#n.add(e, t, (t) => {
-			(t.key === "ArrowUp" || t.key === "ArrowDown" || t.key === "Enter") && (t.stopImmediatePropagation(), this.onKey(), s(t) ? e.dispatchEvent(new MouseEvent("click")) : o(t));
+		let l = this.#n.add(t, e, (e) => {
+			(e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Enter") && (e.stopImmediatePropagation(), this.onKey(), s(e) ? t.dispatchEvent(new MouseEvent("click")) : o(e));
 		}, { passive: !0 });
-		e.hasAttribute("tabindex") || (e.tabIndex = 0), this.#e.push({
-			btn: e,
+		t.hasAttribute("tabindex") || (t.tabIndex = 0), this.#e.push({
+			btn: t,
 			on: n,
 			off: r,
 			offEvt: () => {
@@ -140,7 +140,7 @@ var _ = class {
 			this.#t = -1;
 		}
 	}
-	#o = s.debugLog ? (e) => console.log(`👾 <FocusMng idx:${String(e)} btn:%o`, this.#e[e].btn) : () => {};
+	#o = o.debugLog ? (e) => console.log(`👾 <FocusMng idx:${String(e)} btn:%o`, this.#e[e].btn) : () => {};
 	getFocus() {
 		if (this.#t < 0) return null;
 		if (this.#c(), this.#e.length === 0) return this.#t = -1, null;
@@ -211,9 +211,9 @@ var C = class {
 		(t === "ArrowUp" || t === "ArrowDown") && n?.getAttribute("type") === "range" && n.dispatchEvent(new InputEvent("input", { bubbles: !0 }));
 	}
 	#o = /* @__PURE__ */ new Map();
-	#s(e, n) {
+	#s(t, n) {
 		let r = this.fcs.getFocus(), i = r instanceof f ? null : r;
-		return this.#o.set(e, i), this.#l(i, t, n), i;
+		return this.#o.set(t, i), this.#l(i, e, n), i;
 	}
 	#c(e, t) {
 		this.#l(this.#o.get(e) ?? null, "keyup", t), this.#o.delete(e);
@@ -361,10 +361,10 @@ var q = class f {
 	#e = new l();
 	#t;
 	#n = /* @__PURE__ */ new Map([[0, ""], [1, "middle"]]);
-	constructor(n, r, a, o, l, u, f, p, m) {
-		if (this.cfg = n, this.hTag = r, this.appPixi = a, this.main = o, this.layMng = l, this.val = u, this.scrItr = p, this.sys = m, r.clear_event = (e) => h.clear_event(e), r.event = (e) => this.#y(e), r.set_cancel_skip = () => !1, r.set_focus = (e) => this.#S(e), this.#t = new _(a.view, m, () => {
+	constructor(t, n, i, a, l, u, f, p, m) {
+		if (this.cfg = t, this.hTag = n, this.appPixi = i, this.main = a, this.layMng = l, this.val = u, this.scrItr = p, this.sys = m, n.clear_event = (e) => h.clear_event(e), n.event = (e) => this.#y(e), n.set_cancel_skip = () => !1, n.set_focus = (e) => this.#S(e), this.#t = new _(i.view, m, () => {
 			g.cancelAutoSkip();
-		}), f.setEvtMng(this), p.setOtherObj(this, l), c.setEvtMng(this, m, p), l.setEvtMng(this), g.setFcs(this.#t), m.setFire((e, t) => g.fire(e, t)), s.isDbg) {
+		}), f.setEvtMng(this), p.setOtherObj(this, l), c.setEvtMng(this, m, p), l.setEvtMng(this), g.setFcs(this.#t), m.setFire((e, t) => g.fire(e, t)), o.isDbg) {
 			let e = { pause: () => {
 				if (!g.isWait) return;
 				let e = {};
@@ -372,12 +372,12 @@ var q = class f {
 			} };
 			e.attach = e.stopOnEntry = e.stopOnStep = e.stopOnStepIn = e.stopOnStepOut = e.stopOnBackstep = e.pause, m.addHook((t) => e[t]?.());
 		}
-		i("\n.sn_hint {\n	position: fixed;\n	background-color: #3c3225;\n	color: white;\n	padding: 4px 8px;\n	border-radius: 4px;\n	font-size: 1.2em;\n	z-index: 10000;\n	pointer-events: none;\n	user-select: none;\n	max-width: 300px;\n	word-break: break-word;\n}\n\n.sn_hint_ar,\n.sn_hint_ar::before {\n	position: absolute;\n	width: 8px;\n	height: 8px;\n	background: inherit;\n}\n.sn_hint_ar {\n	visibility: hidden;\n}\n.sn_hint_ar::before {\n	visibility: visible;\n	content: '';\n	transform: rotate(45deg);\n}\n\n.sn_hint[data-hint-place='top']		> .sn_hint_ar {bottom: -4px;}\n.sn_hint[data-hint-place='bottom']	> .sn_hint_ar {top: -4px;}\n.sn_hint[data-hint-place='left']		> .sn_hint_ar {right: -4px;}\n.sn_hint[data-hint-place='right']	> .sn_hint_ar {left: -4px;}\n"), o.cvs.parentElement?.insertAdjacentHTML("beforeend", "\n<div class=\"sn_hint\" role=\"tooltip\">\n	<span>Dummy</span>\n	<div class=\"sn_hint_ar\"></div>\n</div>"), this.#p = document.querySelector(".sn_hint"), this.#m = this.#p.querySelector("span"), this.#h = this.#p.querySelector(".sn_hint_ar"), this.#p.hidden = !0, a.stage.interactive = !0, this.#e.add(document, "pointerdown", () => e.unlock(), { capture: !0 }), this.#e.add(document.body, t, (e) => this.#i(e)), this.#e.add(o.cvs, "contextmenu", (e) => {
+		r("\n.sn_hint {\n	position: fixed;\n	background-color: #3c3225;\n	color: white;\n	padding: 4px 8px;\n	border-radius: 4px;\n	font-size: 1.2em;\n	z-index: 10000;\n	pointer-events: none;\n	user-select: none;\n	max-width: 300px;\n	word-break: break-word;\n}\n\n.sn_hint_ar,\n.sn_hint_ar::before {\n	position: absolute;\n	width: 8px;\n	height: 8px;\n	background: inherit;\n}\n.sn_hint_ar {\n	visibility: hidden;\n}\n.sn_hint_ar::before {\n	visibility: visible;\n	content: '';\n	transform: rotate(45deg);\n}\n\n.sn_hint[data-hint-place='top']		> .sn_hint_ar {bottom: -4px;}\n.sn_hint[data-hint-place='bottom']	> .sn_hint_ar {top: -4px;}\n.sn_hint[data-hint-place='left']		> .sn_hint_ar {right: -4px;}\n.sn_hint[data-hint-place='right']	> .sn_hint_ar {left: -4px;}\n"), a.cvs.parentElement?.insertAdjacentHTML("beforeend", "\n<div class=\"sn_hint\" role=\"tooltip\">\n	<span>Dummy</span>\n	<div class=\"sn_hint_ar\"></div>\n</div>"), this.#p = document.querySelector(".sn_hint"), this.#m = this.#p.querySelector("span"), this.#h = this.#p.querySelector(".sn_hint_ar"), this.#p.hidden = !0, i.stage.interactive = !0, this.#e.add(document, "pointerdown", () => s.unlock(), { capture: !0 }), this.#e.add(document.body, e, (e) => this.#i(e)), this.#e.add(a.cvs, "contextmenu", (e) => {
 			let t = this.#s(e) + "rightclick";
 			g.fire(t, e, !0), e.preventDefault();
 		});
 		let v = !1, y = null, b;
-		this.#e.add(o.cvs, "pointerdown", (e) => {
+		this.#e.add(a.cvs, "pointerdown", (e) => {
 			y = {
 				x: e.clientX,
 				y: e.clientY
@@ -393,8 +393,8 @@ var q = class f {
 			clearTimeout(b);
 			let t = e.clientX - y.x, n = e.clientY - y.y;
 			y = null;
-			let { width: r, height: i } = o.cvs.getBoundingClientRect(), a = M(t, n, r, i);
-			if (a) g.fire(this.#s(e) + a, e, !0);
+			let { width: r, height: i } = a.cvs.getBoundingClientRect(), o = M(t, n, r, i);
+			if (o) g.fire(this.#s(e) + o, e, !0);
 			else if (!v && Math.abs(t) <= N && Math.abs(n) <= N && e.button <= 1) {
 				let t = this.#s(e) + `${this.#n.get(e.button) ?? ""}click`;
 				g.fire(t, e, !0), h.resetFired();
@@ -408,23 +408,23 @@ var q = class f {
 			x(), g.fire("sn:chgNavLang", e), d();
 		}), x();
 		let S = (e) => {
-			s.isDarkMode = e.matches, u.setVal_Nochk("tmp", "const.sn.isDarkMode", s.isDarkMode);
+			o.isDarkMode = e.matches, u.setVal_Nochk("tmp", "const.sn.isDarkMode", o.isDarkMode);
 		}, w = globalThis.matchMedia("(prefers-color-scheme: dark)");
 		S(w), this.#e.add(w, "change", (e) => {
 			S(e), g.fire("sn:chgDarkMode", e);
 		});
 		let T = (e, t) => {};
-		"WheelEvent" in globalThis && (this.#e.add(o.cvs, "wheel", (e) => this.#c(e), { passive: !0 }), this.#r = (e) => this.#e.add(e, "wheel", (e) => this.#c(e), { passive: !0 }), T = (e, t) => e.add(o.cvs, "wheel", (e) => {
+		"WheelEvent" in globalThis && (this.#e.add(a.cvs, "wheel", (e) => this.#c(e), { passive: !0 }), this.#r = (e) => this.#e.add(e, "wheel", (e) => this.#c(e), { passive: !0 }), T = (e, t) => e.add(a.cvs, "wheel", (e) => {
 			e.deltaY <= 0 || (e.stopPropagation(), t());
-		})), g.init(n, r, o, u, p, l, this, f, T), this.#f = new C(this.#t), this.#f.start(), this.#e.add(document, "keyup", (e) => this.#a(e)), this.#e.add(globalThis, "blur", () => this.#o()), u.defTmp("const.sn.key.alternate", () => this.#C.Alt > 0), u.defTmp("const.sn.key.command", () => this.#C.Meta > 0), u.defTmp("const.sn.key.control", () => this.#C.Control > 0), u.defTmp("const.sn.key.end", () => this.#C.End > 0), u.defTmp("const.sn.key.escape", () => this.#C.Escape > 0), u.defTmp("const.sn.key.back", () => this.#C.GoBack > 0);
+		})), g.init(t, n, a, u, p, l, this, f, T), this.#f = new C(this.#t), this.#f.start(), this.#e.add(document, "keyup", (e) => this.#a(e)), this.#e.add(globalThis, "blur", () => this.#o()), u.defTmp("const.sn.key.alternate", () => this.#C.Alt > 0), u.defTmp("const.sn.key.command", () => this.#C.Meta > 0), u.defTmp("const.sn.key.control", () => this.#C.Control > 0), u.defTmp("const.sn.key.end", () => this.#C.End > 0), u.defTmp("const.sn.key.escape", () => this.#C.Escape > 0), u.defTmp("const.sn.key.back", () => this.#C.GoBack > 0);
 	}
-	resvFlameEvent(e) {
+	resvFlameEvent(t) {
 		let n = [];
-		n.push(this.#e.add(e, t, (e) => this.#i(e))), n.push(this.#e.add(e, "keyup", (e) => this.#a(e)));
-		let r = e.ownerDocument.defaultView;
-		return r && n.push(this.#e.add(r, "blur", () => this.#o())), n.push(this.#e.add(e, "contextmenu", (e) => {
+		n.push(this.#e.add(t, e, (e) => this.#i(e))), n.push(this.#e.add(t, "keyup", (e) => this.#a(e)));
+		let r = t.ownerDocument.defaultView;
+		return r && n.push(this.#e.add(r, "blur", () => this.#o())), n.push(this.#e.add(t, "contextmenu", (e) => {
 			K(e.target, I) ? g.cancelAutoSkip() : (g.fire(this.#s(e) + "rightclick", e, !0), e.preventDefault());
-		})), n.push(this.#r(e)), n.push(this.#e.add(e, a, (e) => {
+		})), n.push(this.#r(t)), n.push(this.#e.add(t, i, (e) => {
 			if (e.button > 1) return;
 			if (K(e.target, G)) {
 				g.cancelAutoSkip();
@@ -432,7 +432,7 @@ var q = class f {
 			}
 			let t = this.#s(e) + `${this.#n.get(e.button) ?? ""}click`;
 			g.fire(t, e, !0);
-		})), n.push(this.#e.add(e, "pointerup", () => h.resetFired())), n.push(this.#e.add(e, "pointerout", () => h.resetFired())), n.push(this.#e.add(e, "submit", (e) => {
+		})), n.push(this.#e.add(t, "pointerup", () => h.resetFired())), n.push(this.#e.add(t, "pointerout", () => h.resetFired())), n.push(this.#e.add(t, "submit", (e) => {
 			let t = e.target;
 			(e.submitter?.getAttribute("formmethod") || (t.getAttribute("method") ?? "")).toLowerCase() === "dialog" || t.getAttribute("action") || e.submitter?.getAttribute("formaction") || e.preventDefault();
 		})), () => {
@@ -442,10 +442,10 @@ var q = class f {
 		};
 	}
 	#r = (e) => () => {};
-	#i(t) {
-		if (t.isComposing) return;
-		let n = t.key !== "Escape" && t.isTrusted && W(t);
-		t.key in this.#C && (this.#C[t.key] = t.repeat && !n ? 2 : 1), e.unlock(), n ? g.cancelAutoSkip() : (t.preventDefault(), g.fire(p.modKey(t) + t.key, t, !0));
+	#i(e) {
+		if (e.isComposing) return;
+		let t = e.key !== "Escape" && e.isTrusted && W(e);
+		e.key in this.#C && (this.#C[e.key] = e.repeat && !t ? 2 : 1), s.unlock(), t ? g.cancelAutoSkip() : (e.preventDefault(), g.fire(p.modKey(e) + e.key, e, !0));
 	}
 	#a(e) {
 		h.resetFired(), e.isComposing || e.key in this.#C && (this.#C[e.key] = 0);
@@ -488,22 +488,22 @@ var q = class f {
 	unButton(e) {
 		this.#t.remove(e);
 	}
-	button(e, t, n, i, a) {
+	button(e, t, r, i, s) {
 		e.fn || e.label || e.url || this.main.errScript("fnまたはlabelまたはurlは必須です"), e.fn ??= this.scrItr.scriptFn, t.interactive = !0, t.cursor = "pointer";
-		let c = e.key?.toLowerCase() ?? " ", l = o(e, "global", !1);
-		h.setEvt2Fnc(l, c, () => this.main.resumeByJumpOrCall(e)), t.on(r, (e) => {
+		let c = e.key?.toLowerCase() ?? " ", l = a(e, "global", !1);
+		h.setEvt2Fnc(l, c, () => this.main.resumeByJumpOrCall(e)), t.on(n, (e) => {
 			e.preventDefault?.(), g.fire(c, e, !0);
 		});
 		let d = e.hint ? () => this.#g(e, t) : () => {}, f = () => {
-			n(), this.#p.hidden = !0;
+			r(), this.#p.hidden = !0;
 		}, p = () => (d(), i());
 		t.on("pointerover", p), t.on("pointerout", () => {
 			this.#t.isFocus(t) ? p() : f();
 		}), t.on("pointerdown", () => {
 			this.#p.hidden = !0;
 			let e = this.#t.getFocus();
-			a(), e instanceof u && e.normal();
-		}), t.on("pointerup", s.isMobile ? f : () => {
+			s(), e instanceof u && e.normal();
+		}), t.on("pointerup", o.isMobile ? f : () => {
 			this.#t.isFocus(t) ? p() : f();
 		}), this.#t.add(t, p, f);
 		let _ = (e, n, r) => {
@@ -535,10 +535,10 @@ var q = class f {
 	#p;
 	#m;
 	#h;
-	#g(e, t) {
-		let r = t instanceof u ? t.getBtnBounds() : t.getBounds();
+	#g(e, n) {
+		let r = n instanceof u ? n.getBtnBounds() : n.getBounds();
 		if (e[":タグ名"] !== "link") {
-			let e = t.parent.parent;
+			let e = n.parent.parent;
 			r.x += e.x, r.y += e.y;
 		}
 		if (!e.hint) {
@@ -549,8 +549,8 @@ var q = class f {
 		let i;
 		try {
 			i = E(e.hint_opt);
-		} catch (t) {
-			console.error(n(e, "hint_opt", `dispHint 引数 hint_opt エラー ${t instanceof SyntaxError ? t.message : ""}`));
+		} catch (n) {
+			console.error(t(e, "hint_opt", `dispHint 引数 hint_opt エラー ${n instanceof SyntaxError ? n.message : ""}`));
 			return;
 		}
 		let a = {
@@ -582,23 +582,23 @@ var q = class f {
 			this.#_.delete(e);
 		}
 	}
-	#y(e) {
-		let n = e.key;
+	#y(t) {
+		let n = t.key;
 		if (!n) throw "keyは必須です";
-		let r = n.toLowerCase(), i = o(e, "call", !1), a = o(e, "global", !1), { fn: s, label: c, url: l } = e;
-		if (o(e, "del", !1)) {
+		let r = n.toLowerCase(), i = a(t, "call", !1), o = a(t, "global", !1), { fn: s, label: c, url: l } = t;
+		if (a(t, "del", !1)) {
 			if (s || c || i || l) throw "fn/label/callとdelは同時指定できません";
-			return this.#v(n), h.clear_eventer(n, a, r), !1;
+			return this.#v(n), h.clear_eventer(n, o, r), !1;
 		}
 		if (!s && !c && !l) throw "fn,label,url いずれかは必須です";
-		if (e.fn ??= this.scrItr.scriptFn, n.startsWith("dom=")) {
+		if (t.fn ??= this.scrItr.scriptFn, n.startsWith("dom=")) {
 			let r = h.getHtmlElmList(n);
 			if (r.el.length === 0) {
-				if (o(e, "need_err", !0)) throw `HTML内にセレクタ（${r.sel}）に対応する要素が見つかりません。存在しない場合を許容するなら、need_err=false と指定してください`;
+				if (a(t, "need_err", !0)) throw `HTML内にセレクタ（${r.sel}）に対応する要素が見つかりません。存在しない場合を許容するなら、need_err=false と指定してください`;
 				return !1;
 			}
-			let i = ["click", t], a = r.el[0];
-			switch (a.type ?? "") {
+			let i = ["click", e], o = r.el[0];
+			switch (o.type ?? "") {
 				case "checkbox":
 				case "range":
 					i = ["input"];
@@ -615,16 +615,16 @@ var q = class f {
 				let t = i[e];
 				r.el.forEach((i) => {
 					s.push(this.#e.add(i, t, (e) => {
-						if (!g.isWait || this.layMng.getFrmDisabled(r.id) || t === "keydown" && e.key !== "Enter" || t === "click" && e.isTrusted && a.type === "select-one") return;
-						let o = i.dataset;
-						for (let [e, t] of Object.entries(o)) this.val.setVal_Nochk("tmp", `sn.event.domdata.${e}`, t);
+						if (!g.isWait || this.layMng.getFrmDisabled(r.id) || t === "keydown" && e.key !== "Enter" || t === "click" && e.isTrusted && o.type === "select-one") return;
+						let a = i.dataset;
+						for (let [e, t] of Object.entries(a)) this.val.setVal_Nochk("tmp", `sn.event.domdata.${e}`, t);
 						g.fire(n, e);
 					})), e === 0 && this.#t.add(i, () => this.#b(i) ? (i.focus(), !0) : !1, () => {});
 				});
 			}
 			this.#_.set(n, s);
 		}
-		return h.setEvt2Fnc(a, r, () => this.main.resumeByJumpOrCall(e)), !1;
+		return h.setEvt2Fnc(o, r, () => this.main.resumeByJumpOrCall(t)), !1;
 	}
 	#b(e) {
 		if (!e || e.offsetParent === null || !e.checkVisibility({ checkVisibilityCSS: !0 })) return !1;
@@ -653,12 +653,12 @@ var q = class f {
 		let { add: t, del: n, to: r } = e;
 		if (t?.startsWith("dom=")) {
 			let n = h.getHtmlElmList(t);
-			if (n.el.length === 0 && o(e, "need_err", !0)) throw `HTML内にセレクタ（${n.sel}）に対応する要素が見つかりません。存在しない場合を許容するなら、need_err=false と指定してください`;
+			if (n.el.length === 0 && a(e, "need_err", !0)) throw `HTML内にセレクタ（${n.sel}）に対応する要素が見つかりません。存在しない場合を許容するなら、need_err=false と指定してください`;
 			return n.el.forEach((e) => this.#t.add(e, () => this.#b(e) ? (e.focus(), !0) : !1, () => {})), !1;
 		}
 		if (n?.startsWith("dom=")) {
 			let t = h.getHtmlElmList(n);
-			if (t.el.length === 0 && o(e, "need_err", !0)) throw `HTML内にセレクタ（${t.sel}）に対応する要素が見つかりません。存在しない場合を許容するなら、need_err=false と指定してください`;
+			if (t.el.length === 0 && a(e, "need_err", !0)) throw `HTML内にセレクタ（${t.sel}）に対応する要素が見つかりません。存在しない場合を許容するなら、need_err=false と指定してください`;
 			return t.el.forEach((e) => this.#t.remove(e)), !1;
 		}
 		if (!r) throw "[set_focus] add か to は必須です";
