@@ -298,6 +298,19 @@ export class EventMng implements IEvtMng {
 		aOff.push(this.#elc.add(body, 'pointerup', ()=> ReadingState.resetFired()));
 		aOff.push(this.#elc.add(body, 'pointerout', ()=> ReadingState.resetFired()));
 			// ポインターが要素の外に出た：押してフレームが横入りした場合など
+		// 行き先の無いフォームは、入力欄の Enter による暗黙の送信などでフレームが再読み込みされ、
+		//	入力内容や状態が失われるので止める。行き先を書いたフォームは意図した遷移なので通し
+		//	（遷移先には FrameMng の onload でイベントを張り直す）、
+		//	<form method="dialog"> はページ遷移しないので通す
+		aOff.push(this.#elc.add(body, 'submit', (e: SubmitEvent)=> {
+			const frm = <HTMLFormElement>e.target;
+			// ボタン側の指定が勝つ。frm.method は name="method" の部品があるとその要素になるので属性を読む
+			const method = e.submitter?.getAttribute('formmethod') || (frm.getAttribute('method') ?? '');
+			if (method.toLowerCase() === 'dialog' || frm.getAttribute('action')
+			|| e.submitter?.getAttribute('formaction')) return;
+
+			e.preventDefault();
+		}));
 
 		// 別オリジンへ遷移した後は、前の window に触れると例外になる（リスナは前の文書ごと消えている）
 		return ()=> {for (const off of aOff) try {off()} catch { /* empty */ }};

@@ -139,6 +139,19 @@ test('DisposableStack と TouchEvent が無いブラウザでも起動し、フ�
 	await waitMes(page, 'むこうにした');
 });
 
+test('<button formmethod="dialog"> はダイアログを閉じられる', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {
+		b.innerHTML = '<dialog id="dlg" open><form><button id="cls" formmethod="dialog">x</button></form></dialog>';
+	});
+	await jump(page, '*ctl');	// 読み進みで[frame disabled=true]にならない停止点へ
+	await waitMes(page, 'OKctl');
+	await frm.locator('#cls').click();
+	await expect(frm.locator('#dlg')).not.toHaveAttribute('open');
+});
+
 test('フレーム内でページ遷移しても、[add_frame]後に変えた組み込み変数は戻らない', async ({page})=> {
 	await gotoSn(page, 'frame');
 	await waitMes(page, 'よみこんだ');
@@ -155,6 +168,17 @@ test('フレーム内でページ遷移しても、[add_frame]後に変えた組
 	await expect(frm.locator('#btn')).toBeAttached();	// 遷移して元のページが出る
 	await page.waitForTimeout(500);
 	expect(Number(await x())).toBe(123);
+});
+
+test('action の無いフォームは、name="method" の部品があっても再読み込みしない', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {b.innerHTML = '<form><input id="txt" name="method" value="v"></form>'});
+
+	await frm.locator('#txt').press('Enter');
+	await page.waitForTimeout(500);
+	await expect(frm.locator('#txt')).toHaveValue('v');
 });
 
 // 前の文書のリスナは張り直しの前に外す（EventListenerCtn が古い body を掴み続けないように）。

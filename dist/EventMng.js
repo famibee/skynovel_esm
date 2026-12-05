@@ -392,7 +392,10 @@ var N = 8, P = 500, F = class f {
 			if (e.button > 1) return;
 			let t = this.#s(e) + `${this.#n.get(e.button) ?? ""}click`;
 			g.fire(t, e, !0);
-		})), n.push(this.#e.add(e, "pointerup", () => h.resetFired())), n.push(this.#e.add(e, "pointerout", () => h.resetFired())), () => {
+		})), n.push(this.#e.add(e, "pointerup", () => h.resetFired())), n.push(this.#e.add(e, "pointerout", () => h.resetFired())), n.push(this.#e.add(e, "submit", (e) => {
+			let t = e.target;
+			(e.submitter?.getAttribute("formmethod") || (t.getAttribute("method") ?? "")).toLowerCase() === "dialog" || t.getAttribute("action") || e.submitter?.getAttribute("formaction") || e.preventDefault();
+		})), () => {
 			for (let e of n) try {
 				e();
 			} catch {}
