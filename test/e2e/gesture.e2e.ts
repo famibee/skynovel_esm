@@ -40,10 +40,10 @@ test('longpressでイベントが発火し、直後のクリックもpanendで�
 
 	await page.mouse.move(x, y);
 	await page.mouse.down();
-	// tinygesture既定のlongPressTime（500ms）を超えるまで動かさず待つ
-	await page.waitForTimeout(700);
-	await page.mouse.up();
+	// 動かさず押したまま、長押し（500ms）の発火を確かめてから離す。固定時間待ちで離すと、
+	//	高負荷でページ側のタイマーが遅れた時に pointerup が先に処理され、tap になってしまう
 	await waitMes(page, 'OKlongpress');
+	await page.mouse.up();
 
 	// panend検証：longpressで立つpressedフラグ（EventMng.ts）がpanendで正しく落ちないと
 	//	直後のクリック（tap）が握り潰され、[p]から先へ進めない。
