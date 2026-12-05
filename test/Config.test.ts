@@ -18,6 +18,7 @@ beforeEach(async ()=> {
 
 it('testsetSearchPath_0', ()=> {
 	expect(cfg.searchPath('http://bbb')).toBe('http://bbb');
+	expect(cfg.searchPath('https://example.com/a.png')).toBe('https://example.com/a.png');
 
 	expect(()=> cfg.searchPath('ccc'))
 	.toThrow('サーチパスに存在しないファイル【ccc】です');
