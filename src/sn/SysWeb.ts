@@ -138,10 +138,11 @@ export class SysWeb extends SysBase {
 		// 全画面状態切替
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		const pCvs = appPixi.view.parentElement!;
+		// 全画面かどうかは呼ばれた時点で見る（Esc でも変わるので）
 		if ('requestFullscreen' in document.body) {
-			this.tglFlscr_sub = this.isFullScr
-				? ()=> document.exitFullscreen()
-				: ()=> pCvs.requestFullscreen();
+			this.tglFlscr_sub = ()=> this.isFullScr
+				? document.exitFullscreen()
+				: pCvs.requestFullscreen();
 
 			this.elc.add(document, 'fullscreenchange', ()=> {this.isFullScr = Boolean(document.fullscreenElement)});	// Escの場合もあるので
 		}
@@ -151,12 +152,12 @@ export class SysWeb extends SysBase {
 				webkitRequestFullscreen	: ()=> Promise<void>;
 				webkitFullscreenElement	: HTMLElement | undefined;
 			}><unknown>document;	// Safariなど
-			this.tglFlscr_sub = this.isFullScr
-				? ()=> doc.webkitCancelFullScreen()
+			this.tglFlscr_sub = ()=> this.isFullScr
+				? doc.webkitCancelFullScreen()
 				// eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return
-				: ()=> (<any>pCvs).webkitRequestFullscreen();
+				: (<any>pCvs).webkitRequestFullscreen();
 
-			this.elc.add(document, 'fullscreenchange', ()=> {this.isFullScr = Boolean(doc.webkitFullscreenElement)});	// Escの場合もあるので
+			this.elc.add(document, 'webkitfullscreenchange', ()=> {this.isFullScr = Boolean(doc.webkitFullscreenElement)});	// Escの場合もあるので
 		}
 
 		if (! this.cfg.oCfg.debug.devtool) this.elc.add(devToolsGuard, 'open', ()=> {
@@ -201,7 +202,8 @@ export class SysWeb extends SysBase {
 			if (CmnLib.debugLog) console.log('プレイデータをエクスポートしました');
 			setTimeout(()=> this.fire('sn:exported', new MouseEvent('click')), 10);
 				// clearTimeout()不要と判断
-		})();
+		})()
+		.catch((e: unknown)=> console.error(`プレイデータのエクスポートに失敗しました ${String(e)}`));
 
 		return false;
 	}

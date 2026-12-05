@@ -93,12 +93,12 @@ var p = class a extends e {
 	}
 	init(e, t, n) {
 		let r = super.init(e, t, n), i = t.view.parentElement;
-		if ("requestFullscreen" in document.body) this.tglFlscr_sub = this.isFullScr ? () => document.exitFullscreen() : () => i.requestFullscreen(), this.elc.add(document, "fullscreenchange", () => {
+		if ("requestFullscreen" in document.body) this.tglFlscr_sub = () => this.isFullScr ? document.exitFullscreen() : i.requestFullscreen(), this.elc.add(document, "fullscreenchange", () => {
 			this.isFullScr = !!document.fullscreenElement;
 		});
 		else {
 			let e = document;
-			this.tglFlscr_sub = this.isFullScr ? () => e.webkitCancelFullScreen() : () => i.webkitRequestFullscreen(), this.elc.add(document, "fullscreenchange", () => {
+			this.tglFlscr_sub = () => this.isFullScr ? e.webkitCancelFullScreen() : i.webkitRequestFullscreen(), this.elc.add(document, "webkitfullscreenchange", () => {
 				this.isFullScr = !!e.webkitFullscreenElement;
 			});
 		}
@@ -122,7 +122,7 @@ var p = class a extends e {
 			kidoku: this.data.kidoku
 		}), t = this.arg.crypto ? await this.enc(e) : e, n = new Blob([t], { type: "text/json" });
 		a.#e(URL.createObjectURL(n), (this.arg.crypto ? "" : "no_crypto_") + this.cfg.headNs + i("-", "_", "") + ".swpd"), r.debugLog && console.log("プレイデータをエクスポートしました"), setTimeout(() => this.fire("sn:exported", new MouseEvent("click")), 10);
-	})(), !1);
+	})().catch((e) => console.error(`プレイデータのエクスポートに失敗しました ${String(e)}`)), !1);
 	_import = () => (new Promise((e, t) => {
 		let n = document.createElement("input");
 		n.type = "file", n.accept = ".swpd, text/plain", n.onchange = () => {
