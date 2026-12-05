@@ -213,10 +213,14 @@ var u = class {
 			await this.#p(t, a + "-" + e, r), await this.#m(n);
 			return;
 		}
-		let c = "", l = RegExp("^" + this.#e.platform + "_"), u = Object.entries(r).flatMap(([e, { path: n, cn: r }]) => l.test(e) ? (c += "\n- " + n, this.#p(t, e + "-" + r, n)) : []);
+		let c = "", l = RegExp("^" + this.#e.platform + "_"), u = Object.entries(r).filter(([e]) => l.test(e));
+		for (let [, { path: e }] of u) c += "\n- " + e;
 		n.message = `CPU = ${this.#e.arch}\nに対応するファイルが見つかりません。同じOSのファイルをすべてダウンロードしますか？`, n.detail = `${String(u.length)} 個ファイルがあります` + c;
 		let { response: d } = await this.#t.invoke("showMessageBox", n);
-		d > 0 || (await Promise.allSettled(u), await this.#m(n));
+		if (d > 0) return;
+		let f = (await Promise.allSettled(u.map(([e, { path: n, cn: r }]) => this.#p(t, e + "-" + r, n)))).find((e) => e.status === "rejected");
+		if (f) throw f.reason;
+		await this.#m(n);
 	}
 	async #d(e, t) {
 		let n = await this.#r(e + `latest${i.isMac ? "-mac" : ""}.yml`);
@@ -254,10 +258,7 @@ var u = class {
 	async #p(e, t, n) {
 		i.debugLog && s.myTrace(`[update_check] アプリファイルDL試行... url=${e + t}`, "D");
 		let r = await this.#i(e + t);
-		if (!r.ok) {
-			i.debugLog && s.myTrace(`[update_check] アプリファイルが見つかりません url=${e + n}`);
-			return;
-		}
+		if (!r.ok) throw `[update_check] アプリファイルが見つかりません url=${e + t}`;
 		let a = this.#e.downloads + "/" + n;
 		i.debugLog && s.myTrace(`[update_check] pathDL=${a}`, "D"), await this.writeFile(a, new DataView(r.ab));
 	}

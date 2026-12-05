@@ -428,22 +428,22 @@ export class SysApp extends SysBase {
 
 		let d = '';
 		const regOldSameKey = new RegExp('^'+ this.#hInfo.platform +'_');
-		const a: Promise<void>[] = Object.entries(<{[nm: string]: {
+		const a = Object.entries(<{[nm: string]: {
 			path: string,
 			cn	: string,
 		}}>oIdx)
-		.flatMap(([nm, {path, cn}])=> {
-			if (! regOldSameKey.test(nm)) return [];
-			d += '\n- '+ path;
-			return this.#dl_app(url, nm +'-'+ cn, path);
-		});
+		.filter(([nm])=> regOldSameKey.test(nm));
+		for (const [, {path}] of a) d += '\n- '+ path;
 
 		mbo.message = `CPU = ${this.#hInfo.arch}\nに対応するファイルが見つかりません。同じOSのファイルをすべてダウンロードしますか？`;
 		mbo.detail = `${String(a.length)} 個ファイルがあります`+ d;
 		const {response} = await this.#em.invoke('showMessageBox', mbo);
 		if (response > 0) return;
 
-		await Promise.allSettled(a);
+		// ダウンロードは了解を得てから
+		const aRes = await Promise.allSettled(a.map(([nm, {path, cn}])=> this.#dl_app(url, nm +'-'+ cn, path)));
+		const ng = aRes.find(r=> r.status === 'rejected');
+		if (ng) throw ng.reason;
 		await this.#dl_comp(mbo);
 	}
 	async #idxjs_not_found(url: string, mbo: MessageBoxOptions) {
@@ -498,10 +498,7 @@ export class SysApp extends SysBase {
 	async #dl_app(url: string, urlApp: string, fn: string) {
 		if (CmnLib.debugLog) DebugMng.myTrace(`[update_check] アプリファイルDL試行... url=${url + urlApp}`, 'D');
 		const o = await this.#fetchAb2web(url + urlApp);
-		if (! o.ok) {
-			if (CmnLib.debugLog) DebugMng.myTrace(`[update_check] アプリファイルが見つかりません url=${url + fn}`);
-			return;
-		}
+		if (! o.ok) throw `[update_check] アプリファイルが見つかりません url=${url + urlApp}`;
 
 		const pathDL = this.#hInfo.downloads +'/'+ fn;
 		if (CmnLib.debugLog) DebugMng.myTrace(`[update_check] pathDL=${pathDL}`, 'D');
