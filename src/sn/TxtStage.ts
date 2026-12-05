@@ -836,7 +836,8 @@ export class TxtStage extends Container {
 	}
 	snapshot_end() {
 		if (! this.#sss) return;
-		this.#cntTxt.removeChild(this.#sss);
+		// 撮るたびに作る画像なので、テクスチャごと破棄する（残すと撮った回数だけ溜まる）
+		if (! this.#sss.destroyed) this.#sss.destroy({texture: true, baseTexture: true});
 		this.#sss = undefined;
 	}
 

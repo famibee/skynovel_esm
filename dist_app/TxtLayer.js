@@ -702,7 +702,10 @@ var P = class e extends g {
 		}, this.#o, this.#f, this.#v, this.#y, !1, t);
 	}
 	snapshot_end() {
-		this.#z &&= (this.#s.removeChild(this.#z), void 0);
+		this.#z &&= (this.#z.destroyed || this.#z.destroy({
+			texture: !0,
+			baseTexture: !0
+		}), void 0);
 	}
 	makeDesignCast(e) {}
 	showDesignCast() {}
