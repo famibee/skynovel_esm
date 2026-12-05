@@ -38,3 +38,10 @@ NGdup。[s]
 [er]
 [lay layer=mes ffs='"palt"']
 OKffs[s]
+
+; --- 消去演出中の古い文字DOMは、演出後に取り除く ---
+*fadeer
+[er]
+[lay layer=mes out_style=e2e_out]
+もじ[er]もじ[er]もじ[er]
+OKfadeer[s]

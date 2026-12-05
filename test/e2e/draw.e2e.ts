@@ -92,3 +92,13 @@ test('[lay ffs=]が文字の font-feature-settings になる', async ({page})=> 
 	await expect.poll(()=> page.evaluate(()=> Array.from(document.querySelectorAll<HTMLElement>('span.sn_tx .sn_ch'))
 		.some(e=> e.style.fontFeatureSettings === '"palt"'))).toBe(true);
 });
+
+
+test('消去演出つきで[er]を重ねても、古い文字のDOMは残らない', async ({page})=> {
+	const cnt = ()=> page.locator('span.sn_tx').count();
+	const before = await cnt();
+
+	await jump(page, '*fadeer');
+
+	await expect.poll(cnt, {timeout: 10_000}).toBe(before);
+});

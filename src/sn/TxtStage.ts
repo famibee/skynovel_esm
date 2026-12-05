@@ -87,7 +87,10 @@ export class TxtStage extends Container {
 		TxtStage.#scrItr = scrItr;
 	}
 
+	static	readonly	#sFadeOut = new Set<()=> void>;	// 消去演出中の後始末
 	static	destroy() {
+		for (const f of TxtStage.#sFadeOut) f();
+
 		for (const tw of TxtStage.#sTw) tw.kill();
 		TxtStage.#sTw.clear();
 
@@ -708,6 +711,7 @@ export class TxtStage extends Container {
 		old.parentElement!.insertBefore(n, old);
 
 		let sum_wait = 0;
+		let msecEnd = 0;	// 消去演出が終わるはずの時刻（animationend が来ない場合の保険用）
 		a.forEach(elm=> {
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 			const add = JSON.parse(
@@ -724,6 +728,7 @@ export class TxtStage extends Container {
 
 			sum_wait += cos.wait;
 			if (! cos.join) elm.style.animationDelay = '0ms';
+			msecEnd = Math.max(msecEnd, parseFloat(elm.style.animationDelay || '0') +cos.wait);
 			elm.classList.add(`go_ch_out_${String(add.ch_out_style)}`);
 		});
 
@@ -743,12 +748,17 @@ export class TxtStage extends Container {
 		else {
 			const h = old.lastElementChild;
 			if (h) {
+				// this.#ac では中断しない。直後の reNew()→destroy() や次の消去で中断すると、
+				//	古い DOM が画面に残り続ける
 				const fnc = ()=> {
 					h.removeEventListener('animationend', fnc);
 						// {once: true} より、明示的な removeEventListener のほうがサクサク解放するようである。屋上屋を架す事になりにくく、未解放リソースグラフでも低く抑えられる。
-					end();
+					clearTimeout(tid);
+					if (TxtStage.#sFadeOut.delete(fnc)) end();
 				};
-				h.addEventListener('animationend', fnc, {once: true, signal: this.#ac.signal});
+				h.addEventListener('animationend', fnc);
+				const tid = setTimeout(fnc, msecEnd +1000);	// 非表示レイヤでは animationend が来ない
+				TxtStage.#sFadeOut.add(fnc);
 			}
 			else end();
 		}
