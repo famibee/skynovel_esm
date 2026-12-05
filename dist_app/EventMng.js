@@ -556,8 +556,8 @@ var q = class f {
 		let a = {
 			x: this.sys.ofsLeft4elm + r.x * this.sys.cvsScale,
 			y: this.sys.ofsTop4elm + r.y * this.sys.cvsScale,
-			width: r.width,
-			height: r.height
+			width: r.width * this.sys.cvsScale,
+			height: r.height * this.sys.cvsScale
 		};
 		this.#p.hidden = !1;
 		let o = this.#p.getBoundingClientRect(), s = {

@@ -569,7 +569,7 @@ export class EventMng implements IEvtMng {
 		const trg = {
 			x: this.sys.ofsLeft4elm +rctBtn.x *this.sys.cvsScale,
 			y: this.sys.ofsTop4elm  +rctBtn.y *this.sys.cvsScale,
-			width: rctBtn.width, height: rctBtn.height,
+			width: rctBtn.width *this.sys.cvsScale, height: rctBtn.height *this.sys.cvsScale,
 		};
 
 		// 表示してから測る（hidden=trueのまま＝display:noneでは大きさが0になり位置計算できない）
