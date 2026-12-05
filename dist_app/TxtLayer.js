@@ -340,7 +340,7 @@ function N(e, t, n, r, i, a = !0, o) {
 	}
 	Promise.resolve(t).then((e) => {
 		let o = e.cloneNode(!0);
-		return o.style.padding = "0px", o.style.paddingRight = r + "px", o.style.paddingTop = i + "px", o.style.left = "0px", o.style.top = "0px", o.style.width = n.$width - n.pad_left - n.pad_right + "px", o.style.height = n.$height - n.pad_top - n.pad_bottom + "px", t.hidden = a, o;
+		return o.style.padding = "0px", o.style.paddingRight = r + "px", o.style.paddingTop = i + "px", o.style.left = "0px", o.style.top = "0px", o.style.transform = "", o.style.width = n.$width - n.pad_left - n.pad_right + "px", o.style.height = n.$height - n.pad_top - n.pad_bottom + "px", t.hidden = a, o;
 	}).then(d).then((e) => {
 		e.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
 		let t = new Image();
@@ -698,7 +698,7 @@ var P = class e extends g {
 	#z = void 0;
 	snapshot(e, t) {
 		N((n) => {
-			this.#z = _.from(n), this.#_ && (this.#z.x += c.stageW - (this.#g + this.#f.$width)), this.#z.y -= this.#y, this.#z.texture.frame = new h(0, 0, Math.min(this.#z.width, this.#f.$width - this.#g), Math.min(this.#z.height, this.#f.$height)), this.#s.addChild(this.#z), e.render(this.#z, { clear: !1 }), t();
+			this.#z = _.from(n), this.#z.y -= this.#y, this.#s.addChild(this.#z), e.render(this.#z, { clear: !1 }), t();
 		}, this.#o, this.#f, this.#v, this.#y, !1, t);
 	}
 	snapshot_end() {

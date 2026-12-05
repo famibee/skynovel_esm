@@ -323,6 +323,7 @@ export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T
 			cln.style.paddingTop = padTx4y +'px';
 			cln.style.left = '0px';
 			cln.style.top = '0px';
+			cln.style.transform = '';	// 表示倍率・回転は貼り付け先のレイヤが掛けるので、二重にしない
 			cln.style.width = infTL.$width -infTL.pad_left -infTL.pad_right +'px';
 			cln.style.height = infTL.$height -infTL.pad_top -infTL.pad_bottom +'px';
 			//console.log(cln.style.cssText);

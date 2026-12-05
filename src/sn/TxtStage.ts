@@ -827,19 +827,8 @@ export class TxtStage extends Container {
 	snapshot(rnd: Renderer, re: ()=> void) {
 		htm2tx(tx=> {
 			this.#sss = Sprite.from(tx);	// Safariだけ文字影が映らない
-			if (this.#isTategaki) {
-				this.#sss.x += CmnLib.stageW -(this.#left +this.#infTL.$width)
-				//- ((CmnLib.isSafari && !CmnLib.isMobile)	// 無効化 2022/02/09
-				//	? 0
-				//	: this.#infTL.pad_left +this.#infTL.pad_right);
-			}
+				// 画像は文字レイヤと同じ大きさで、画面上の本文と同じ位置に描かれている（縦書きも）
 			this.#sss.y -= this.#padTx4y;
-			this.#sss.texture.frame = new Rectangle(
-				0,
-				0,
-				Math.min(this.#sss.width, this.#infTL.$width -this.#left),
-				Math.min(this.#sss.height, this.#infTL.$height),
-			);	// これがないと画面サイズを超える
 			this.#cntTxt.addChild(this.#sss);
 			rnd.render(this.#sss, {clear: false});
 			re();

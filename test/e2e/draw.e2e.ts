@@ -161,3 +161,55 @@ test('[lay back_clear=true]は背景を消す', async ({page})=> {
 	await expect.poll(()=> aDump.find(s=> s.includes('pixi_obj'))).toBeTruthy();
 	expect(aDump.find(s=> s.includes('pixi_obj'))).not.toContain('back(color)');
 });
+
+
+// 画像の文字は、画面上の本文と同じ位置・大きさで描く（表示倍率が 1 でない画面で確かめる）
+for (const [nm, label] of [['縦書き', '*snaptate'], ['横書き', '*snapyoko']] as const) {
+	test(`[snapshot]の${nm}本文は、画面と同じ位置・大きさで描かれる`, async ({page})=> {
+		const dl = page.waitForEvent('download');
+		await jump(page, label);
+		const path = await (await dl).path();
+		const {readFile} = await import('node:fs/promises');
+		const b64 = (await readFile(path)).toString('base64');
+
+		// 画像の白い画素の範囲と、画面上の本文の範囲（キャンバス左上基準の舞台座標）を比べる
+		const r = await page.evaluate(async src=> {
+			const img = new Image;
+			img.src = src;
+			await img.decode();
+			const c = document.createElement('canvas');
+			c.width = img.width; c.height = img.height;
+			const ctx = c.getContext('2d')!;
+			ctx.drawImage(img, 0, 0);
+			const d = ctx.getImageData(0, 0, c.width, c.height).data;
+			let l = Infinity, t = Infinity, rt = -Infinity, b = -Infinity;
+			for (let y=0; y<c.height; ++y) for (let x=0; x<c.width; ++x) {
+				const i = (y *c.width +x) *4;
+				if (d[i]! < 200 || d[i +1]! < 200 || d[i +2]! < 200) continue;
+				l = Math.min(l, x); rt = Math.max(rt, x); t = Math.min(t, y); b = Math.max(b, y);
+			}
+			const tx = Array.from(document.querySelectorAll('span.sn_tx')).find(e=> e.textContent?.includes('■'))!;
+			const cvs = document.getElementById('skynovel_act')!.getBoundingClientRect();
+			const scale = img.width /cvs.width;
+			const aCh = Array.from(tx.querySelectorAll(':scope > span.sn_ch')).filter(e=> e.textContent?.includes('■')).map(e=> e.getBoundingClientRect());
+			return {
+				img: [l, t, rt, b],
+				dom: [
+					(Math.min(...aCh.map(v=> v.left)) -cvs.left) *scale,
+					(Math.min(...aCh.map(v=> v.top)) -cvs.top) *scale,
+					(Math.max(...aCh.map(v=> v.right)) -cvs.left) *scale,
+					(Math.max(...aCh.map(v=> v.bottom)) -cvs.top) *scale,
+				],
+			};
+		}, 'data:image/png;base64,'+ b64);
+		console.log(JSON.stringify(r));
+
+		const [il, it, ir, ib] = r.img as [number, number, number, number];
+		const [dl2, dt, dr, db] = r.dom as [number, number, number, number];
+		expect(Math.abs((il +ir) /2 -(dl2 +dr) /2)).toBeLessThan(8);
+		expect(Math.abs((it +ib) /2 -(dt +db) /2)).toBeLessThan(8);
+		// 4文字の並ぶ向きの長さ
+		const [lenImg, lenDom] = label === '*snaptate' ?[ib -it, db -dt] :[ir -il, dr -dl2];
+		expect(Math.abs(lenImg -lenDom)).toBeLessThan(12);
+	});
+}
