@@ -48,7 +48,7 @@ export class Main implements T_Main {
 	#layMng		: LayerMng;
 	#evtMng		: EventMng;
 
-	#stack		= new DisposableStack;	// リソース解放をLIFOで一括管理（ES2026 Explicit Resource Management）
+	#aDest		: (()=> void)[]	= [];	// 解放処理。後から積んだ順に呼ぶ（SafariにDisposableStackが無いので使わない）
 
 
 	private constructor(private readonly sys: SysBase) {}
@@ -72,18 +72,18 @@ export class Main implements T_Main {
 			hApp.view = cvs;
 			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 			const p = cvs.parentNode!;
-			this.#stack.defer(()=> p.appendChild(clone_cvs));
+			this.#aDest.unshift(()=> p.appendChild(clone_cvs));
 		}
 		else {	// 自動的に作ってくれるが、どうも appendChild に遅延があるので
 			const c = document.createElement('canvas');
 			c.id = SN_ID;
 			hApp.view = c;
 			document.body.appendChild(c);
-			this.#stack.defer(()=> document.body.removeChild(c));
+			this.#aDest.unshift(()=> document.body.removeChild(c));
 		}
 
 		const app = new Application(hApp);
-		this.#stack.defer(()=> {
+		this.#aDest.unshift(()=> {
 			utils.clearTextureCache();
 			this.sys.destroy();
 			app.destroy(false);	// remove canvas from DOM が非同期なのでウチがやる
@@ -129,15 +129,15 @@ export class Main implements T_Main {
 
 		// ＢＧＭ・効果音
 		const sndMng = new SoundMng(cfg, this.#hTag, val, this, this.sys);
-		this.#stack.defer(()=> sndMng.destroy());
+		this.#aDest.unshift(()=> sndMng.destroy());
 
 		// 条件分岐、ラベル・ジャンプ、マクロ、しおり
 		this.#scrItr = new ScriptIterator(cfg, this.#hTag, this, val, prpPrs, sndMng, this.sys);
-		this.#stack.defer(()=> this.#scrItr.destroy());
+		this.#aDest.unshift(()=> this.#scrItr.destroy());
 
 		// デバッグ・その他
 		const dbgMng = new DebugMng(this.sys, this.#hTag, this.#scrItr);
-		this.#stack.defer(()=> dbgMng.destroy());
+		this.#aDest.unshift(()=> dbgMng.destroy());
 		this.errScript = (mes, isThrow)=> {
 			this.stop();
 			DebugMng.myTrace(mes);
@@ -147,13 +147,13 @@ export class Main implements T_Main {
 
 		// レイヤ共通、文字レイヤ、画像レイヤ
 		this.#layMng = new LayerMng(cfg, this.#hTag, app, val, this, this.#scrItr, this.sys, sndMng, prpPrs);
-		this.#stack.defer(()=> this.#layMng.destroy());
+		this.#aDest.unshift(()=> this.#layMng.destroy());
 
 		// イベント
 		this.#evtMng = new EventMng(cfg, this.#hTag, app, this, this.#layMng, val, sndMng, this.#scrItr, this.sys);
-		this.#stack.defer(()=> this.#evtMng.destroy());
+		this.#aDest.unshift(()=> this.#evtMng.destroy());
 
-		this.#stack.defer(()=> {
+		this.#aDest.unshift(()=> {
 			this.stop();
 			this.#isLoop = false;
 
@@ -168,7 +168,12 @@ export class Main implements T_Main {
 
 		this.cvs.parentElement?.removeChild(this.cvs);
 			// （ギャラリーで）document.body はエラーになる
-		this.#stack.dispose();
+		// 一つが例外を投げても残りは解放し、最初の例外はあとで投げ直す
+		const aErr: unknown[] = [];
+		for (const f of this.#aDest) try {f()} catch (e) {aErr.push(e)}
+		this.#aDest = [];
+		for (const e of aErr.slice(1)) console.error(e);
+		if (aErr.length > 0) throw aErr[0];
 	}
 
 

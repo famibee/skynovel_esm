@@ -66,3 +66,24 @@ test('別フレームに前面から覆われている間、[frame disabled=]無
 
 	expect(await activeYesnoId()).toBe('btn');
 });
+
+const setBody = async (page: import('@playwright/test').Page, html: string)=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate((b, h)=> {b.innerHTML = h}, html);
+	await waitStop(page);
+	return frm;
+};
+
+// Safari と PC版 Firefox には無いもの。参照すると起動やクリックが例外で止まる
+test('DisposableStack と TouchEvent が無いブラウザでも起動し、フレーム内のクリックで読み進む', async ({page})=> {
+	await page.addInitScript(()=> {
+		delete (<any>globalThis).DisposableStack;
+		delete (<any>globalThis).TouchEvent;
+	});
+	const frm = await setBody(page, '<span id="other">そと</span>');
+
+	await frm.locator('#other').click();
+	await waitMes(page, 'むこうにした');
+});

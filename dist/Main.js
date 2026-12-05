@@ -235,7 +235,7 @@ var E = class {
 	#t;
 	#n;
 	#r;
-	#i = new DisposableStack();
+	#i = [];
 	constructor(e) {
 		this.sys = e;
 	}
@@ -252,13 +252,13 @@ var E = class {
 			let e = a.cloneNode(!0);
 			e.id = O, n.view = a;
 			let t = a.parentNode;
-			this.#i.defer(() => t.appendChild(e));
+			this.#i.unshift(() => t.appendChild(e));
 		} else {
 			let e = document.createElement("canvas");
-			e.id = O, n.view = e, document.body.appendChild(e), this.#i.defer(() => document.body.removeChild(e));
+			e.id = O, n.view = e, document.body.appendChild(e), this.#i.unshift(() => document.body.removeChild(e));
 		}
 		let o = new c(n);
-		this.#i.defer(() => {
+		this.#i.unshift(() => {
 			s(), this.sys.destroy(), o.destroy(!1);
 		}), this.cvs = o.view, this.cvs.id = O + "_act", a || document.body.appendChild(this.cvs);
 		let l = getComputedStyle(this.cvs);
@@ -279,18 +279,27 @@ var E = class {
 		let y = new d(this.sys, e, this.#e), b = new f(y, e.oCfg.init.escape);
 		this.#o = (e, t, n, r) => y.setVal_Nochk(e, t, n, r), this.#l = (e) => b.getValAmpersand(e), this.#u = (e) => b.parse(e), await Promise.allSettled(this.sys.init(this.#e, o, y));
 		let x = new m(e, this.#e, y, this, this.sys);
-		this.#i.defer(() => x.destroy()), this.#t = new h(e, this.#e, this, y, b, x, this.sys), this.#i.defer(() => this.#t.destroy());
+		this.#i.unshift(() => x.destroy()), this.#t = new h(e, this.#e, this, y, b, x, this.sys), this.#i.unshift(() => this.#t.destroy());
 		let S = new i(this.sys, this.#e, this.#t);
-		this.#i.defer(() => S.destroy()), this.errScript = (e, t) => {
+		this.#i.unshift(() => S.destroy()), this.errScript = (e, t) => {
 			if (this.stop(), i.myTrace(e), r.debugLog && console.log("🍜 SKYNovel err!"), t) throw e;
-		}, this.#n = new g(e, this.#e, o, y, this, this.#t, this.sys, x, b), this.#i.defer(() => this.#n.destroy()), this.#r = new _(e, this.#e, o, this, this.#n, y, x, this.#t, this.sys), this.#i.defer(() => this.#r.destroy()), this.#i.defer(() => {
+		}, this.#n = new g(e, this.#e, o, y, this, this.#t, this.sys, x, b), this.#i.unshift(() => this.#n.destroy()), this.#r = new _(e, this.#e, o, this, this.#n, y, x, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#i.unshift(() => {
 			this.stop(), this.#s = !1;
 			let e = () => !0;
 			for (let t in this.#e) this.#e[t] = e;
 		});
 	}
 	destroy() {
-		this.resume = this.destroy = () => {}, this.cvs.parentElement?.removeChild(this.cvs), this.#i.dispose();
+		this.resume = this.destroy = () => {}, this.cvs.parentElement?.removeChild(this.cvs);
+		let e = [];
+		for (let t of this.#i) try {
+			t();
+		} catch (t) {
+			e.push(t);
+		}
+		this.#i = [];
+		for (let t of e.slice(1)) console.error(t);
+		if (e.length > 0) throw e[0];
 	}
 	errScript = (e, t = !0) => {};
 	resumeByJumpOrCall(e) {

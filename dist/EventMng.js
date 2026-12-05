@@ -340,10 +340,6 @@ var M = 8, N = 500, P = class f {
 		this.#e.add(e, t, (e) => this.#i(e)), this.#e.add(e, "contextmenu", (e) => {
 			g.fire(this.#a(e) + "rightclick", e, !0), e.preventDefault();
 		}), this.#r(e), this.#e.add(e, a, (e) => {
-			if (e instanceof TouchEvent) {
-				g.fire("click", e, !0);
-				return;
-			}
 			if (e.button > 1) return;
 			let t = this.#a(e) + `${this.#n.get(e.button) ?? ""}click`;
 			g.fire(t, e, !0);

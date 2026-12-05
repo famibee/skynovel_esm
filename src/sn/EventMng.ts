@@ -286,7 +286,6 @@ export class EventMng implements IEvtMng {
 		});
 		this.#resvFlameEvent4Wheel(body);
 		this.#elc.add(body, EVNM_CLICK, (e: MouseEvent)=> {
-			if (e instanceof TouchEvent) {Reading.fire('click', e, true); return}
 			if (e.button > 1) return;	// 右クリックは contextmenu で
 
 			const nmEvt = this.#modKey4MouseEvent(e) +`${
