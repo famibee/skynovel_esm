@@ -15,7 +15,7 @@
 //		  経路を通ってもシナリオが停止しない（pixi Graphics なので DOM では見えない＝進行で確認）
 
 import {expect, test} from '@playwright/test';
-import {chStyle, clickNext, gotoSn, headStyleText, jump, mesStr, waitMes} from './snPage';
+import {chStyle, clickNext, gotoSn, headStyleText, jump, jumpTo, mesStr, waitMes} from './snPage';
 
 test.beforeEach(async ({page})=> {await gotoSn(page, 'draw')});
 
@@ -101,4 +101,19 @@ test('消去演出つきで[er]を重ねても、古い文字のDOMは残らな�
 	await jump(page, '*fadeer');
 
 	await expect.poll(cnt, {timeout: 10_000}).toBe(before);
+});
+
+
+test("' を含むリンクを表示でき、指定の書体になる", async ({page})=> {
+	await jump(page, '*apos');
+
+	await expect.poll(()=> page.evaluate(()=> Array.from(document.querySelectorAll<HTMLElement>('span.sn_tx [data-arg]'))
+		.map(e=> e.style.fontFamily))).toContain('"serif"');
+});
+
+test("' を含むボタンがあるしおりを読み込める", async ({page})=> {
+	await jump(page, '*aposbtn');
+	await jump(page, '*ffs');
+
+	await jumpTo(page, '*load_aposbtn', 'OKaposbtn');
 });

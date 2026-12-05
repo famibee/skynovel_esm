@@ -45,3 +45,19 @@ OKffs[s]
 [lay layer=mes out_style=e2e_out]
 もじ[er]もじ[er]もじ[er]
 OKfadeer[s]
+
+; --- ' を含むリンク ---
+*apos
+[er]
+[link label=*apos style="font-family: 'serif';"]link[endlink]
+OKapos[s]
+
+; --- ' を含むボタンを持つしおりの復元 ---
+*aposbtn
+[er]
+[button layer=mes page=fore text="it's" label=*apos left=10 top=200]
+[record_place]
+[save place=4]
+OKaposbtn[s]
+*load_aposbtn
+[load place=4]

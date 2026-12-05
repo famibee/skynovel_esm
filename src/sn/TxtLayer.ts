@@ -146,6 +146,9 @@ export class TxtLayer extends Layer {
 		});
 	}
 
+	// '〜' で囲む属性値へ入れる為のエスケープ（HTML は属性値の &#39; を ' へ戻す）
+	static	#escAttr(s: string): string {return s.replaceAll('\'', '&#39;')}
+
 	// ch_in/out_style の translate 量：頭が '=' なら比率（%）、でなければ px
 	static	#pctOrPx(raw: string, n: number): string {
 		return raw.startsWith('=') ? `${String(n *100)}%` : `${String(n)}px`;
@@ -625,7 +628,7 @@ export class TxtLayer extends Layer {
 
 				const {style='', wait=null} = o;// wait=0にすると背景が最初から出る
 				const {cl, sty} = this.#o2domArg(true, wait ?uint(wait): null);
-				this.#aSpan.push(`<span${cl} style='${sty} display: inline; ${style}'>`);	// display: inline; がないと前の改行が改行しなくなる
+				this.#aSpan.push(`<span${cl} style='${sty} display: inline; ${TxtLayer.#escAttr(style)}'>`);	// display: inline; がないと前の改行が改行しなくなる
 				delete o.style;	// 背景styleなどを[ch]で一塊とする
 				this.#pushSpan(o);
 			}	return;	// breakではない
@@ -653,13 +656,13 @@ export class TxtLayer extends Layer {
 				o.r_style ??= '';
 				const {r, wait=null, r_style} = o;
 				const {cl, sty, lnk} = this.#o2domArg(true, wait ?uint(wait): null);
-				add_htm = `<span${cl} style='${sty} ${o.style
-				}'><ruby><span data-cmd='grp' data-arg='${JSON.stringify(o)
+				add_htm = `<span${cl} style='${sty} ${TxtLayer.#escAttr(o.style)
+				}'><ruby><span data-cmd='grp' data-arg='${TxtLayer.#escAttr(JSON.stringify(o))
 				}'${lnk} style='${sty} display: inline;'>&emsp;</span><rt${lnk}${
 					this.#mkStyle_r_align('　', r, this.#r_align,
 					this.#htmRb.style.cssText	// この並びで上書きされていく
-					+ (this.#stkASpan.at(-1)?.o.r_style ?? '')
-					+ r_style)
+					+ TxtLayer.#escAttr((this.#stkASpan.at(-1)?.o.r_style ?? '')
+					+ r_style))
 				}>${o.r}</rt></ruby></span>`;
 			}
 				break;
@@ -680,11 +683,11 @@ export class TxtLayer extends Layer {
 						// 選択矩形が横倒しになる不具合対策)
 					: r;
 				const {cl, sty, lnk} = this.#o2domArg(true, wait ?uint(wait): null);
-				add_htm = `<span${cl} style='${sty}${this.#fncFFSStyle(t)} ${style}'><ruby><span${lnk} style='${sty} display: inline; text-combine-upright: all;'>${t}</span><rt${lnk}${
+				add_htm = `<span${cl} style='${sty}${this.#fncFFSStyle(t)} ${TxtLayer.#escAttr(style)}'><ruby><span${lnk} style='${sty} display: inline; text-combine-upright: all;'>${t}</span><rt${lnk}${
 					this.#mkStyle_r_align(t, rb, this.#r_align,
 					this.#htmRb.style.cssText	// この並びで上書きされていく
-					+ (this.#stkASpan.at(-1)?.o.r_style ?? '')
-					+ r_style)
+					+ TxtLayer.#escAttr((this.#stkASpan.at(-1)?.o.r_style ?? '')
+					+ r_style))
 				}>${rb}</rt></ruby></span>`;
 			}
 				break;
@@ -704,7 +707,7 @@ export class TxtLayer extends Layer {
 				const o = <T_cmdTxt_JSON>JSON.parse(a1);
 				o[':link'] = ' data-lnk=\'@\'';
 				const {cl, sty, curpos} = this.#o2domArg(false, o.wait ?uint(o.wait): null);
-				this.#aSpan.push(`<span${cl} style='${sty} display: inline; ${o.style ?? ''}' ${curpos} data-arg='${a1}'>`);
+				this.#aSpan.push(`<span${cl} style='${sty} display: inline; ${TxtLayer.#escAttr(o.style ?? '')}' ${curpos} data-arg='${TxtLayer.#escAttr(a1)}'>`);
 					// display: inline; を削除するとルビもリンク背景に含まれる
 					// ただし当たり判定は文字・ルビ上のみ
 				delete o.style;
@@ -744,7 +747,7 @@ export class TxtLayer extends Layer {
 				// display: inline; がないと[span]区間外のルビが浮く
 		}<rt${lnk}${this.#mkStyle_r_align(ch, rb, r_align,
 			this.#htmRb.style.cssText	// この並びで上書きされていく
-			+ (this.#stkASpan.at(-1)?.o.r_style ?? ''))
+			+ TxtLayer.#escAttr(this.#stkASpan.at(-1)?.o.r_style ?? ''))
 		}>${rb}</rt></ruby></span>`;	// <span>に入れないと崩れ一文字ずつ出ない
 
 		return `<span${cl} style='${sty} ${this.#fncFFSStyle(ch)}'${lnk}>${ht}</span>`;
@@ -763,7 +766,7 @@ export class TxtLayer extends Layer {
 		return {
 			cl	: ` class='sn_ch sn_ch_yet sn_ch_in_${this.#$ch_in_style}'`,	// TxtStage.goTxt()はこれ単位で文字出現させる
 			sty	: `animation-delay: ${String(this.#cumDelay)}ms;${
-				this.#stkASpan.at(-1)?.o.style ?? ''
+				TxtLayer.#escAttr(this.#stkASpan.at(-1)?.o.style ?? '')
 			}`,		// TxtStage.goTxt()はこれ単位で文字出現させる
 			lnk	: (this.#stkASpan.at(0)?.o[':link'] ?? '')+' '+ curpos,
 			curpos,
@@ -840,7 +843,7 @@ export class TxtLayer extends Layer {
 		hArg[':id_tag'] = hArg.key.slice(0, -7);	// Design用
 		argChk_Boolean(hArg, 'hint_tate', this.#txs.tategaki);	// hint用
 		const btn = new Button(hArg, TxtLayer.#evtMng, ()=> re(), ()=> this.canFocus());
-		btn.name = JSON.stringify(hArg).replaceAll('"', '\'');// playback時に使用
+		btn.name = JSON.stringify(hArg).replaceAll('\'', '\\u0027').replaceAll('"', '\'');	// playback時に使用。元の ' は先に JSON の文字参照にする
 		this.#cntBtn.addChild(btn);
 	});
 	canFocus(): boolean {
