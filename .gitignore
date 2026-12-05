@@ -21,5 +21,7 @@ dist/*.tsbuildinfo
 /CLAUDE.private.md
 /TODO.private.md
 
-# Syncthing の目印フォルダ
+# Syncthing の目印フォルダと、受信中の一時ファイル（非公開ファイルの中身も含まれる）
 /.stfolder/
+.syncthing.*.tmp
+~syncthing~*.tmp
