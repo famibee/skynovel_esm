@@ -134,6 +134,17 @@
 	OKxchgbuf[s]
 
 
+; 開始・終了位置と再生中フラグも交換される
+*xchgbuf_pos
+	[er]
+	[stop_allse]
+	[playse fn=snd buf=SE loop=true start_ms=1000]
+	[playse fn=snd2 buf=SE2]
+	[stopse buf=SE2]
+	[xchgbuf buf=SE buf2=SE2]
+	OKxchgbuf_pos[s]
+
+
 ; ---- 同じ buf に重ねて [playse]（前のは止まる）----
 *playplay
 	[er]

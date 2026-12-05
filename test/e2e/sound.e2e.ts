@@ -185,6 +185,15 @@ test.describe('バッファ操作', ()=> {
 		expect(await loopPlaying(page)).toEqual({SE: 'snd2', SE2: 'snd'});
 	});
 
+	test('[xchgbuf]は開始位置と再生中フラグも入れ替える', async ({page})=> {
+		await jump(page, '*xchgbuf_pos');
+
+		expect(await val(page, 'save:const.sn.sound.SE2.start_ms')).toBe(1000);
+		expect(await val(page, 'save:const.sn.sound.SE.start_ms')).toBe(0);
+		expect(await playing(page, 'SE2')).toBe(true);
+		expect(await playing(page, 'SE')).toBe(false);
+	});
+
 	test('同じbufへ重ねて[playse]すると前のは止まる', async ({page})=> {
 		await jump(page, '*playplay');
 

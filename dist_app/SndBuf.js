@@ -15,6 +15,15 @@ function h({ buf: e = "SE", buf2: t = "SE" }) {
 	if (e === t) throw `[xchgbuf] buf:${e} が同じ値です`;
 	let n = "const.sn.sound." + e + ".", r = Number(s.getVal("save:" + n + "volume")), i = String(s.getVal("save:" + n + "fn")), a = "const.sn.sound." + t + ".", o = Number(s.getVal("save:" + a + "volume")), c = String(s.getVal("save:" + a + "fn"));
 	s.setVal_Nochk("save", n + "volume", o), s.setVal_Nochk("save", a + "volume", r), s.setVal_Nochk("save", n + "fn", c), s.setVal_Nochk("save", a + "fn", i);
+	for (let [e, t] of [
+		["save", "start_ms"],
+		["save", "end_ms"],
+		["save", "ret_ms"],
+		["tmp", "playing"]
+	]) {
+		let r = s.getVal(`${e}:${n}${t}`);
+		s.setVal_Nochk(e, n + t, s.getVal(`${e}:${a}${t}`)), s.setVal_Nochk(e, a + t, r);
+	}
 	let l = e in d, u = t in d;
 	(l || u) && (u ? d[e] = c : delete d[e], l ? d[t] = i : delete d[t], s.setVal_Nochk("save", "const.sn.loopPlaying", JSON.stringify(d))), s.flush();
 }
