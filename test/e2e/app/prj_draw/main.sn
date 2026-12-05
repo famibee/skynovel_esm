@@ -61,3 +61,27 @@ OKapos[s]
 OKaposbtn[s]
 *load_aposbtn
 [load place=4]
+
+; --- [autowc] の設定を持つしおりの復元 ---
+*autowc
+[er]
+[autowc enabled=true text="ab" time="50,100"]
+[record_place]
+[save place=3]
+OKautowc[s]
+*load_autowc
+[load place=3]
+
+*autowc_off
+[er]
+[autowc enabled=true text="ab" time="50,100"]
+[autowc enabled=false]
+[record_place]
+[save place=5]
+OKautowc_off[s]
+*load_autowc_off
+[load place=5]
+
+*apos2
+[er]
+OKapos2[s]

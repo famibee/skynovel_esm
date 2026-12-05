@@ -814,6 +814,7 @@ var N = class e extends g {
 		this.#d = s(e, "enabled", this.#d), this.#t.setVal_Nochk("save", "const.sn.autowc.enabled", this.#d);
 		let { text: t } = e;
 		if ("text" in e != "time" in e) throw "[autowc] textとtimeは同時指定必須です";
+		if (!("text" in e)) return !1;
 		if (this.#t.setVal_Nochk("save", "const.sn.autowc.text", t), !t) return this.#t.setVal_Nochk("save", "const.sn.autowc.time", ""), !1;
 		let n = t.length;
 		if (this.#d && n === 0) throw "[autowc] enabled === false かつ text === \"\" は許されません";

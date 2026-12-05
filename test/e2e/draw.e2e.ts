@@ -117,3 +117,18 @@ test("' を含むボタンがあるしおりを読み込める", async ({page})=
 
 	await jumpTo(page, '*load_aposbtn', 'OKaposbtn');
 });
+
+
+test('[autowc]で2文字以上を指定したしおりを読み込める', async ({page})=> {
+	await jump(page, '*autowc');
+	await jump(page, '*apos2');
+
+	await jumpTo(page, '*load_autowc', 'OKautowc');
+});
+
+test('[autowc enabled=false]の後のしおりを読み込める', async ({page})=> {
+	await jump(page, '*autowc_off');
+	await jump(page, '*apos2');
+
+	await jumpTo(page, '*load_autowc_off', 'OKautowc_off');
+});

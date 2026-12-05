@@ -1440,8 +1440,8 @@ export class ScriptIterator {
 
 		const o: TArg = {
 			enabled	: Boolean(this.val.getVal('save:const.sn.autowc.enabled')),
-			text	: String(this.val.getVal('save:const.sn.autowc.text')),
-			time	: Number(this.val.getVal('save:const.sn.autowc.time')),
+			text	: String(this.val.getVal('save:const.sn.autowc.text@str') ?? ''),
+			time	: <number><unknown>String(this.val.getVal('save:const.sn.autowc.time@str') ?? ''),	// 実際はコンマ区切りの文字列
 		};
 		this.hTag.autowc(o);
 

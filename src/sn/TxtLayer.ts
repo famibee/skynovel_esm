@@ -223,6 +223,7 @@ export class TxtLayer extends Layer {
 
 		const {text} = hArg;
 		if ('text' in hArg !== 'time' in hArg) throw '[autowc] textとtimeは同時指定必須です';
+		if (! ('text' in hArg)) return false;	// 有効・無効の切り替えだけなら、文字と時間は保つ
 		this.#val.setVal_Nochk('save', 'const.sn.autowc.text', text);
 		if (! text) {
 			this.#val.setVal_Nochk('save', 'const.sn.autowc.time', '');

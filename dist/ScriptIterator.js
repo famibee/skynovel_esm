@@ -701,8 +701,8 @@ var x = class x {
 		});
 		let o = {
 			enabled: !!this.val.getVal("save:const.sn.autowc.enabled"),
-			text: String(this.val.getVal("save:const.sn.autowc.text")),
-			time: Number(this.val.getVal("save:const.sn.autowc.time"))
+			text: String(this.val.getVal("save:const.sn.autowc.text@str") ?? ""),
+			time: String(this.val.getVal("save:const.sn.autowc.time@str") ?? "")
 		};
 		this.hTag.autowc(o), this.#R = [...this.#be.aIfStk], this.#i = [], v.stopAllTw();
 		let c = Promise.allSettled([...a, ...this.#O.playback(this.#be.hPages)]).then(() => this.#O.cover(!1)), { index: l, fn: u } = e;
