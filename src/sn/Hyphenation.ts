@@ -158,10 +158,10 @@ export class Hyphenation {
 			break_fixed_top		: this.break_fixed_top,
 			bura				: this.bura,
 		};
-		if (this.#s行頭禁則 === def行頭禁則) o.行頭禁則 = this.#s行頭禁則;
-		if (this.#s行末禁則 === def行末禁則) o.行末禁則 = this.#s行末禁則;
-		if (this.#s分割禁止 === def分割禁止) o.分割禁止 = this.#s分割禁止;
-		if (this.#sぶら下げ === defぶら下げ) o.ぶら下げ = this.#sぶら下げ;
+		if (this.#s行頭禁則 !== def行頭禁則) o.行頭禁則 = this.#s行頭禁則;
+		if (this.#s行末禁則 !== def行末禁則) o.行末禁則 = this.#s行末禁則;
+		if (this.#s分割禁止 !== def分割禁止) o.分割禁止 = this.#s分割禁止;
+		if (this.#sぶら下げ !== defぶら下げ) o.ぶら下げ = this.#sぶら下げ;
 			// デフォルト値と同じならJSONで省略
 		return o;
 	}

@@ -768,3 +768,16 @@ it('ぶら下げと分割禁止の重複2', ()=> {	// 禁則の競合（ぶら�
 	expect(()=> hyph.lay({kinsoku_bura: '─'}))
 	.toThrow('禁則の競合があります。文字 ─ がぶら下げ と 分割禁止 の両方に含まれます');
 });
+
+
+//MARK: しおりへの記録
+it('record_only_custom_kinsoku', ()=> {
+	expect(hyph.record().行頭禁則).toBeUndefined();
+
+	hyph.lay({kinsoku_sol: '、。', kinsoku_eol: '「', kinsoku_dns: '─', kinsoku_bura: '。'});
+	const o = hyph.record();
+	const to = new Hyphenation;
+	to.playback(o);
+
+	expect([to.行頭禁則, to.行末禁則, to.分割禁止, to.ぶら下げ]).toEqual(['、。', '「', '─', '。']);
+});

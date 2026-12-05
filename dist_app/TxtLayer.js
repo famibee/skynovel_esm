@@ -71,7 +71,7 @@ var C = "、。，．）］｝〉」』】〕”〟ぁぃぅぇぉっゃゅょ�
 			break_fixed_top: this.break_fixed_top,
 			bura: this.bura
 		};
-		return this.#e === C && (e.行頭禁則 = this.#e), this.#t === w && (e.行末禁則 = this.#t), this.#n === T && (e.分割禁止 = this.#n), this.#r === E && (e.ぶら下げ = this.#r), e;
+		return this.#e !== C && (e.行頭禁則 = this.#e), this.#t !== w && (e.行末禁則 = this.#t), this.#n !== T && (e.分割禁止 = this.#n), this.#r !== E && (e.ぶら下げ = this.#r), e;
 	}
 	playback(e) {
 		e && (this.#u(e.行頭禁則 ?? C, e.行末禁則 ?? w, e.分割禁止 ?? T, e.ぶら下げ ?? E), this.break_fixed = e.break_fixed, this.break_fixed_left = e.break_fixed_left, this.break_fixed_top = e.break_fixed_top, this.bura = e.bura);
