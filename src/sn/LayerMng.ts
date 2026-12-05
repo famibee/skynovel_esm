@@ -435,7 +435,8 @@ export class LayerMng implements T_GetFrm {
 
 			addStyle(await res.text());
 			if (join) Reading.endProc(RPN_LOADPLUGIN);
-		})();
+		})()
+		.catch((e: unknown)=> this.main.errScript(`[loadplugin] 読み込みに失敗しました fn:${fn} ${String(e)}`, false));
 
 		return join;
 	}

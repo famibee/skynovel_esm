@@ -492,7 +492,7 @@ var R = class b {
 			let e = await fetch(t);
 			if (!e.ok) throw Error("Network response was not ok.");
 			i(await e.text()), n && u.endProc(r);
-		})(), n;
+		})().catch((e) => this.main.errScript(`[loadplugin] 読み込みに失敗しました fn:${t} ${String(e)}`, !1)), n;
 	}
 	#b(e) {
 		let { layer: t, class: n } = e;
