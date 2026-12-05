@@ -383,17 +383,22 @@ var N = 8, P = 500, F = class f {
 		})), g.init(n, r, o, u, p, l, this, f, T), this.#f = new C(this.#t), this.#f.start(), this.#e.add(document, "keyup", (e) => this.#a(e)), this.#e.add(globalThis, "blur", () => this.#o()), u.defTmp("const.sn.key.alternate", () => this.#C.Alt > 0), u.defTmp("const.sn.key.command", () => this.#C.Meta > 0), u.defTmp("const.sn.key.control", () => this.#C.Control > 0), u.defTmp("const.sn.key.end", () => this.#C.End > 0), u.defTmp("const.sn.key.escape", () => this.#C.Escape > 0), u.defTmp("const.sn.key.back", () => this.#C.GoBack > 0);
 	}
 	resvFlameEvent(e) {
-		this.#e.add(e, t, (e) => this.#i(e)), this.#e.add(e, "keyup", (e) => this.#a(e));
-		let n = e.ownerDocument.defaultView;
-		n && this.#e.add(n, "blur", () => this.#o()), this.#e.add(e, "contextmenu", (e) => {
+		let n = [];
+		n.push(this.#e.add(e, t, (e) => this.#i(e))), n.push(this.#e.add(e, "keyup", (e) => this.#a(e)));
+		let r = e.ownerDocument.defaultView;
+		return r && n.push(this.#e.add(r, "blur", () => this.#o())), n.push(this.#e.add(e, "contextmenu", (e) => {
 			g.fire(this.#s(e) + "rightclick", e, !0), e.preventDefault();
-		}), this.#r(e), this.#e.add(e, a, (e) => {
+		})), n.push(this.#r(e)), n.push(this.#e.add(e, a, (e) => {
 			if (e.button > 1) return;
 			let t = this.#s(e) + `${this.#n.get(e.button) ?? ""}click`;
 			g.fire(t, e, !0);
-		}), this.#e.add(e, "pointerup", () => h.resetFired()), this.#e.add(e, "pointerout", () => h.resetFired());
+		})), n.push(this.#e.add(e, "pointerup", () => h.resetFired())), n.push(this.#e.add(e, "pointerout", () => h.resetFired())), () => {
+			for (let e of n) try {
+				e();
+			} catch {}
+		};
 	}
-	#r = (e) => {};
+	#r = (e) => () => {};
 	#i(t) {
 		t.isComposing || (t.key in this.#C && (this.#C[t.key] = t.repeat ? 2 : 1), e.unlock(), t.preventDefault(), g.fire(p.modKey(t) + t.key, t, !0));
 	}
@@ -402,7 +407,8 @@ var N = 8, P = 500, F = class f {
 	}
 	#o() {
 		setTimeout(() => {
-			if (!document.hasFocus()) for (let e of Object.keys(this.#C)) this.#C[e] = 0;
+			let e = document.activeElement;
+			if (!document.hasFocus() || e?.tagName === "IFRAME" && !e.contentDocument?.body) for (let e of Object.keys(this.#C)) this.#C[e] = 0;
 		});
 	}
 	#s(e) {

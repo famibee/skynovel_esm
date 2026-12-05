@@ -48,6 +48,7 @@ export class FrameMng implements T_GetFrm {
 
 	// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 	#hIfrm	: {[id: string]: HTMLIFrameElement} = Object.create(null);
+	readonly	#hOffFrmEvt	= new Map<string, ()=> void>();
 	destroy() {
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		for (const f of Object.values(this.#hIfrm)) f.parentElement!.removeChild(f);
@@ -146,10 +147,13 @@ export class FrameMng implements T_GetFrm {
 				(_, p1: string)=> `data-src="${p1}webp`
 			);
 
-			f.onload = ()=> {	// 一度変数に入れてここで設定するのはFirefox対応。ifrm.onloadが二度呼ばれる！
+			let isFirst = true;
+			// 組み込み変数。フレーム内のページ遷移でも onload が来るので、[frame]で変えた値を
+			//	[add_frame]時点へ戻さないよう、初回だけ設定する
+			const initVal = ()=> {
+				isFirst = false;
 				Reading.endProc(RPN_ADD_FRAME);
 
-				// 組み込み変数
 				this.val.setVal_Nochk('tmp', vn, true);
 				this.val.setVal_Nochk('tmp', vn +'.alpha', a);
 				this.val.setVal_Nochk('tmp', vn +'.x', rct.x);
@@ -160,10 +164,21 @@ export class FrameMng implements T_GetFrm {
 				this.val.setVal_Nochk('tmp', vn +'.width', rct.width);
 				this.val.setVal_Nochk('tmp', vn +'.height', rct.height);
 				this.val.setVal_Nochk('tmp', vn +'.visible', v);
+			};
+			f.onload = ()=> {	// 一度変数に入れてここで設定するのはFirefox対応。ifrm.onloadが二度呼ばれる！
+				if (isFirst) initVal();
 
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				const win = f.contentWindow!;
-				this.#evtMng.resvFlameEvent(<HTMLBodyElement>win.document.body);
+				// 前の文書の分は外す（遷移のたびに溜まるのと、同じ文書への二重登録を防ぐ）
+				this.#hOffFrmEvt.get(id)?.();
+				this.#hOffFrmEvt.delete(id);
+				// 別オリジンへ遷移した文書は触れない。SVG などは body が無い
+				if (! f.contentDocument?.body) return;
+
+				this.#hOffFrmEvt.set(id, this.#evtMng.resvFlameEvent(<HTMLBodyElement>win.document.body));
+				// 遷移先の部品にも[frame disabled=true]を効かせる
+				if (this.#hDisabled[id]) this.#setDisabled(f, true);
 				// sn_repRes()をコール。引数は画像ロード処理差し替えメソッド
 				// eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
 				(<any>win).sn_repRes?.((i: HTMLImageElement)=> FrameMng.#loadPic2Img(i.dataset.src ?? '', i));
@@ -172,6 +187,17 @@ export class FrameMng implements T_GetFrm {
 		return true;
 	}
 	#hDisabled	: {[id: string]: boolean}	= {};
+	#setDisabled(f: HTMLIFrameElement, d: boolean) {
+		const b = f.contentDocument?.body;
+		if (! b) return;	// 別オリジンへ遷移した文書は触れない
+
+		for (const e of [
+			...Array.from(b.getElementsByTagName('input')),
+			...Array.from(b.getElementsByTagName('select')),
+			...Array.from(b.getElementsByTagName('button')),
+			...Array.from(b.getElementsByTagName('textarea')),
+		]) e.disabled = d;
+	}
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	getFrmDisabled(id: string): boolean {return this.#hDisabled[id]!}
 	#rect(hArg: TArg): DOMRect {
@@ -375,13 +401,7 @@ export class FrameMng implements T_GetFrm {
 		if ('b_color' in hArg) s.backgroundColor = hArg.b_color!;
 		if ('disabled' in hArg) {
 			const d = this.#hDisabled[id] = argChk_Boolean(hArg, 'disabled', true);
-			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-			const b = f.contentDocument!.body;
-			for (const e of [
-				...Array.from(b.getElementsByTagName('input')),
-				...Array.from(b.getElementsByTagName('select')),
-				...Array.from(b.getElementsByTagName('button')),
-			]) e.disabled = d;
+			this.#setDisabled(f, d);
 		}
 
 		return false;

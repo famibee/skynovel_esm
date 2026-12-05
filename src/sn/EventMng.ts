@@ -273,32 +273,36 @@ export class EventMng implements IEvtMng {
 		val.defTmp('const.sn.key.back', ()=> this.#hDownKeys.GoBack! > eDownKeys.NO_PUSH);
 	}
 
-	resvFlameEvent(body: HTMLBodyElement) {
-		this.#elc.add(body, EVNM_KEY, (e: KeyboardEvent)=> this.#ev_keydown(e));
+	resvFlameEvent(body: HTMLBodyElement): ()=> void {
+		const aOff: (()=> void)[] = [];
+		aOff.push(this.#elc.add(body, EVNM_KEY, (e: KeyboardEvent)=> this.#ev_keydown(e)));
 		// keydown を拾う以上 keyup も要る。フォーカスがフレーム内に残る（[ask_ync]を閉じた後など）と
 		//	親には keyup が届かず、二重発火除けのフラグが立ったまま次の下キーを飲んでしまう
-		this.#elc.add(body, 'keyup', (e: KeyboardEvent)=> this.#ev_keyup(e));
+		aOff.push(this.#elc.add(body, 'keyup', (e: KeyboardEvent)=> this.#ev_keyup(e)));
 		const win = body.ownerDocument.defaultView;
-		if (win) this.#elc.add(win, 'blur', ()=> this.#releaseKeysIfAway());
+		if (win) aOff.push(this.#elc.add(win, 'blur', ()=> this.#releaseKeysIfAway()));
 		// 右クリックは contextmenu で処理。親と合わせる
-		this.#elc.add(body, 'contextmenu', (e: MouseEvent)=> {
+		aOff.push(this.#elc.add(body, 'contextmenu', (e: MouseEvent)=> {
 			Reading.fire(this.#modKey4MouseEvent(e) +'rightclick', e, true);
 			e.preventDefault();		// イベント未登録時、メニューが出てしまうので
-		});
-		this.#resvFlameEvent4Wheel(body);
-		this.#elc.add(body, EVNM_CLICK, (e: MouseEvent)=> {
+		}));
+		aOff.push(this.#resvFlameEvent4Wheel(body));
+		aOff.push(this.#elc.add(body, EVNM_CLICK, (e: MouseEvent)=> {
 			if (e.button > 1) return;	// 右クリックは contextmenu で
 
 			const nmEvt = this.#modKey4MouseEvent(e) +`${
 				this.#setBtnNM.get(e.button) ?? ''}click`;
 // console.log(`fn:EventMng.ts -Flame tap- nmEvt:${nmEvt} e:%o`, e);
 			Reading.fire(nmEvt, e, true);
-		});
-		this.#elc.add(body, 'pointerup', ()=> ReadingState.resetFired());
-		this.#elc.add(body, 'pointerout', ()=> ReadingState.resetFired());
+		}));
+		aOff.push(this.#elc.add(body, 'pointerup', ()=> ReadingState.resetFired()));
+		aOff.push(this.#elc.add(body, 'pointerout', ()=> ReadingState.resetFired()));
 			// ポインターが要素の外に出た：押してフレームが横入りした場合など
+
+		// 別オリジンへ遷移した後は、前の window に触れると例外になる（リスナは前の文書ごと消えている）
+		return ()=> {for (const off of aOff) try {off()} catch { /* empty */ }};
 	}
-	#resvFlameEvent4Wheel = (_body: HTMLBodyElement)=> { /* empty */ };
+	#resvFlameEvent4Wheel = (_body: HTMLBodyElement): ()=> void=> ()=> { /* empty */ };
 	#ev_keydown(e: KeyboardEvent) {
 		if (e.isComposing) return;	// サポートしてない環境でもいける書き方
 		if (e.key in this.#hDownKeys) this.#hDownKeys[e.key] = e.repeat ?eDownKeys.PUSH_REPEATING :eDownKeys.ONE_PUSH;
@@ -317,7 +321,10 @@ export class EventMng implements IEvtMng {
 	//	blur は親とフレームの間の移動でも起きるので、移り終えてからページ全体で外れたかを見る
 	#releaseKeysIfAway() {
 		setTimeout(()=> {	// clearTimeout()不要と判断
-			if (document.hasFocus()) return;
+			// 別オリジンや body の無い文書へ遷移したフレームは、hasFocus() が true でもイベントが
+			//	張れず、keyup が届かない
+			const a = <Partial<HTMLIFrameElement> | null>document.activeElement;
+			if (document.hasFocus() && ! (a?.tagName === 'IFRAME' && ! a.contentDocument?.body)) return;
 
 			for (const k of Object.keys(this.#hDownKeys)) this.#hDownKeys[k] = eDownKeys.NO_PUSH;
 		});

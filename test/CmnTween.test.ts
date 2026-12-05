@@ -23,7 +23,7 @@ const	stubEvtMng	: IEvtMng = {
 	get isSkipping() {return isSkipping},
 	hideHint: ()=> { /* empty */ },
 	cvsResize: ()=> { /* empty */ },
-	resvFlameEvent: ()=> { /* empty */ },
+	resvFlameEvent: ()=> ()=> { /* empty */ },
 };
 
 beforeEach(()=> {

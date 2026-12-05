@@ -60,7 +60,7 @@ export type IEvtMng = {
 	hideHint(): void;
 	cvsResize(): void;
 
-	resvFlameEvent(body: HTMLBodyElement): void;
+	resvFlameEvent(body: HTMLBodyElement): ()=> void;	// 戻り値は解除関数
 }
 
 

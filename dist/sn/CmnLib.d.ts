@@ -14,7 +14,7 @@ export type IEvtMng = {
     get isSkipping(): boolean;
     hideHint(): void;
     cvsResize(): void;
-    resvFlameEvent(body: HTMLBodyElement): void;
+    resvFlameEvent(body: HTMLBodyElement): () => void;
 };
 export declare const RPN_COMP_CHIN = "compChIn";
 type T_HASH_Arg = {

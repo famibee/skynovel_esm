@@ -139,6 +139,44 @@ test('DisposableStack と TouchEvent が無いブラウザでも起動し、フ�
 	await waitMes(page, 'むこうにした');
 });
 
+test('フレーム内でページ遷移しても、[add_frame]後に変えた組み込み変数は戻らない', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await jump(page, '*move');
+	await waitMes(page, 'OKmove');
+	const x = ()=> page.evaluate(()=> <unknown>(<any>globalThis).__sn.val('tmp:const.sn.frm.yesno.x'));
+	expect(Number(await x())).toBe(123);
+
+	await frm.locator('body').evaluate(b=> {
+		b.innerHTML = '<form action="prj_frame/yesno.html"><button id="go">go</button></form>';
+	});
+	await frm.locator('#go').click();
+	await expect(frm.locator('#btn')).toBeAttached();	// 遷移して元のページが出る
+	await page.waitForTimeout(500);
+	expect(Number(await x())).toBe(123);
+});
+
+// 前の文書のリスナは張り直しの前に外す（EventListenerCtn が古い body を掴み続けないように）。
+//	外から数える口が無いので、ここでは張り直しを繰り返してもイベントが効くことを見る
+test('フレーム内でページ遷移を繰り返しても、イベントは効き続ける', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await jump(page, '*ctl');
+	await waitMes(page, 'OKctl');
+	for (let i=0; i<2; ++i) {
+		await frm.locator('body').evaluate(b=> {b.innerHTML = '<form action="/test/e2e/app/prj_frame/yesno.html"><button id="go">go</button></form>'});
+		await frm.locator('#go').click();
+		await expect(frm.locator('#btn')).toBeAttached();
+		await page.waitForTimeout(500);
+	}
+
+	await frm.locator('#btn').focus();
+	await page.keyboard.press('ArrowRight');
+	await waitMes(page, 'OKrighted');
+});
+
 test('[tsy_frame]で指定した位置・不透明度・拡大・回転・大きさがフレームへ反映される', async ({page})=> {
 	await gotoSn(page, 'frame');
 	await waitMes(page, 'よみこんだ');
@@ -205,6 +243,18 @@ test('[tsy_frame]に数値でない値を指定しても、フレームの値は
 	expect(await page.evaluate(()=> Number((<any>globalThis).__sn.val('tmp:const.sn.frm.yesno.x')))).toBe(0);
 });
 
+test('[frame disabled=true]は、フレーム内の遷移先の部品にも効く', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await jump(page, '*disabled_move');
+	await waitMes(page, 'OKdisabled_move');
+
+	await frm.locator('body').evaluate(b=> {b.ownerDocument.location.href = '/test/e2e/app/prj_frame/yesno.html'});
+	await page.waitForTimeout(500);
+	await expect(frm.locator('#btn')).toBeDisabled();
+});
+
 test('[tsy_frame]の path= は不透明度の相対指定が効き、数値でない値は無視する', async ({page})=> {
 	await gotoSn(page, 'frame');
 	await waitMes(page, 'よみこんだ');
@@ -214,6 +264,17 @@ test('[tsy_frame]の path= は不透明度の相対指定が効き、数値で�
 	const [x, alpha] = await page.evaluate(()=> ['x', 'alpha'].map(n=> Number((<any>globalThis).__sn.val(`tmp:const.sn.frm.yesno.${n}`))));
 	expect(x).toBe(10);
 	expect(alpha).toBeCloseTo(0.3, 5);	// 相対指定は[tsy_frame]開始時の値（0.8）が基準
+});
+
+test('[frame disabled=true]はフレーム内の textarea にも効く', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {b.insertAdjacentHTML('beforeend', '<textarea id="ta"></textarea>')});
+	await jump(page, '*disabled_move');
+	await waitMes(page, 'OKdisabled_move');
+
+	await expect(frm.locator('#ta')).toBeDisabled();
 });
 
 test('[frame]で指定しない属性は、今の値のまま', async ({page})=> {
@@ -234,6 +295,34 @@ test('[tsy_frame]にレイヤ用の属性を指定すると、分かるエラー
 	await page.evaluate(()=> {(<any>globalThis).__sn.jump('*tsy_attr')});
 
 	await expect.poll(()=> aLog.join('\n')).toContain('属性 rotation はフレームでは使えません');
+});
+
+test('フレームが別オリジンのページへ遷移しても、例外にならない', async ({page, browserName})=> {
+	const aErr: string[] = [];
+	page.on('pageerror', e=> aErr.push(e.message));
+	await page.route('http://other.invalid/**', r=> r.fulfill({body: '<!doctype html><p>other</p>', contentType: 'text/html'}));
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+
+	await page.frameLocator('#yesno').locator('body').evaluate(b=> {b.ownerDocument.location.href = 'http://other.invalid/a.html'});
+	await expect(page.frameLocator('#yesno').locator('p')).toHaveText('other');
+	await page.waitForTimeout(500);
+	await jump(page, '*disabled_move');
+	await waitMes(page, 'OKdisabled_move');
+	// WebKit は、別オリジンの contentDocument が null を返すだけでも pageerror を出す
+	if (browserName !== 'webkit') expect(aErr).toEqual([]);
+});
+
+test('フレームが body の無い文書へ遷移しても、例外にならない', async ({page})=> {
+	const aErr: string[] = [];
+	page.on('pageerror', e=> aErr.push(e.message));
+	await page.route('**/prj_frame/a.svg', r=> r.fulfill({body: '<svg xmlns="http://www.w3.org/2000/svg"/>', contentType: 'image/svg+xml'}));
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+
+	await page.frameLocator('#yesno').locator('body').evaluate(b=> {b.ownerDocument.location.href = '/test/e2e/app/prj_frame/a.svg'});
+	await page.waitForTimeout(800);
+	expect(aErr).toEqual([]);
 });
 
 test('path= の先頭の区間が終わった後でも、[stop_tsy]で残りを畳める', async ({page})=> {

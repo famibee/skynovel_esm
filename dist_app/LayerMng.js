@@ -72,37 +72,38 @@ var N = class e {
 		e.#e = t, e.#t = n, e.#n = r;
 	}
 	constructor(e, t, n) {
-		this.appPixi = t, this.val = n, e.add_frame = (e) => this.#o(e), e.let_frame = (e) => this.#f(e), e.set_frame = (e) => this.#p(e), e.frame = (e) => this.#h(e), e.tsy_frame = (e) => this.#g(e);
+		this.appPixi = t, this.val = n, e.add_frame = (e) => this.#s(e), e.let_frame = (e) => this.#m(e), e.set_frame = (e) => this.#h(e), e.frame = (e) => this.#_(e), e.tsy_frame = (e) => this.#v(e);
 	}
 	#r;
 	setEvtMng(e) {
 		this.#r = e;
 	}
 	#i = Object.create(null);
+	#a = /* @__PURE__ */ new Map();
 	destroy() {
 		for (let e of Object.values(this.#i)) e.parentElement.removeChild(e);
 		this.#i = Object.create(null);
-		for (let t of Object.values(e.#d)) t.startsWith("blob:") && URL.revokeObjectURL(t);
-		e.#d = {}, e.#u = {};
+		for (let t of Object.values(e.#p)) t.startsWith("blob:") && URL.revokeObjectURL(t);
+		e.#p = {}, e.#f = {};
 	}
 	hideAllFrame() {
-		for (let [e, { style: t }] of Object.entries(this.#i)) this.#a[e] = t.display !== "none", t.display = "none";
+		for (let [e, { style: t }] of Object.entries(this.#i)) this.#o[e] = t.display !== "none", t.display = "none";
 	}
-	#a = Object.create(null);
+	#o = Object.create(null);
 	restoreAllFrame() {
-		for (let [e, t] of Object.entries(this.#a)) {
+		for (let [e, t] of Object.entries(this.#o)) {
 			let n = this.#i[e];
 			n && (n.style.display = t ? "inline" : "none");
 		}
-		this.#a = Object.create(null);
+		this.#o = Object.create(null);
 	}
-	#o(t) {
+	#s(t) {
 		let { id: n, src: r, alpha: i = 1, scale_x: o = 1, scale_y: s = 1, rotate: c = 0 } = t;
 		if (!n) throw "idは必須です";
 		if (!r) throw "srcは必須です";
 		let l = "const.sn.frm." + n;
 		if (this.val.getVal(`tmp:${l}`)) throw `frame【${n}】はすでにあります`;
-		let d = a(t, "visible", !0), f = t.b_color ? ` background-color: ${t.b_color};` : "", p = this.#c(t);
+		let d = a(t, "visible", !0), f = t.b_color ? ` background-color: ${t.b_color};` : "", p = this.#u(t);
 		e.#n.cvs.insertAdjacentHTML("beforebegin", `<iframe id="${n}" style="opacity: ${String(i)}; ${f} position: absolute; left:${String(e.#t.ofsLeft4elm + p.x * e.#t.cvsScale)}px; top: ${String(e.#t.ofsTop4elm + p.y * e.#t.cvsScale)}px; z-index: ${String(P)}; border: 0px; overflow: hidden; display: ${d ? "inline" : "none"}; transform: scale(${String(o)}, ${String(s)}) rotate(${String(c)}deg);" width="${String(p.width * e.#t.cvsScale)}" height="${String(p.height * e.#t.cvsScale)}"></iframe>`);
 		let m = u.procID + `add_frame id:${n}`;
 		u.beginProc(m);
@@ -117,35 +118,48 @@ var N = class e {
 			e.#n.errScript(`[add_frame]Html ロード失敗です src:${t.name} ${String(r)}`, !1), n();
 		})), g.load((t, a) => {
 			let f = document.getElementById(n);
-			this.#i[n] = f, this.#s[n] = !1;
+			this.#i[n] = f, this.#c[n] = !1;
 			let g = h.lastIndexOf("/") + 1, _ = h.slice(0, g), v = _.slice(0, g);
-			f.srcdoc = String(a[r]?.data).replace("sn_repRes();", "").replaceAll(/\s(?:src|href)=(["'])(\S+?)\1/g, (e, t, n) => n.startsWith("../") ? v + e.slice(3) : e.replace("./", "").replace(t, t + _)), f.srcdoc.includes("true/*WEBP*/;") && (f.srcdoc = f.srcdoc.replaceAll(/data-src="(.+?\.)(?:jpe?g|png)/g, (e, t) => `data-src="${t}webp`)), f.onload = () => {
-				u.endProc(m), this.val.setVal_Nochk("tmp", l, !0), this.val.setVal_Nochk("tmp", l + ".alpha", i), this.val.setVal_Nochk("tmp", l + ".x", p.x), this.val.setVal_Nochk("tmp", l + ".y", p.y), this.val.setVal_Nochk("tmp", l + ".scale_x", o), this.val.setVal_Nochk("tmp", l + ".scale_y", s), this.val.setVal_Nochk("tmp", l + ".rotate", c), this.val.setVal_Nochk("tmp", l + ".width", p.width), this.val.setVal_Nochk("tmp", l + ".height", p.height), this.val.setVal_Nochk("tmp", l + ".visible", d);
+			f.srcdoc = String(a[r]?.data).replace("sn_repRes();", "").replaceAll(/\s(?:src|href)=(["'])(\S+?)\1/g, (e, t, n) => n.startsWith("../") ? v + e.slice(3) : e.replace("./", "").replace(t, t + _)), f.srcdoc.includes("true/*WEBP*/;") && (f.srcdoc = f.srcdoc.replaceAll(/data-src="(.+?\.)(?:jpe?g|png)/g, (e, t) => `data-src="${t}webp`));
+			let y = !0, b = () => {
+				y = !1, u.endProc(m), this.val.setVal_Nochk("tmp", l, !0), this.val.setVal_Nochk("tmp", l + ".alpha", i), this.val.setVal_Nochk("tmp", l + ".x", p.x), this.val.setVal_Nochk("tmp", l + ".y", p.y), this.val.setVal_Nochk("tmp", l + ".scale_x", o), this.val.setVal_Nochk("tmp", l + ".scale_y", s), this.val.setVal_Nochk("tmp", l + ".rotate", c), this.val.setVal_Nochk("tmp", l + ".width", p.width), this.val.setVal_Nochk("tmp", l + ".height", p.height), this.val.setVal_Nochk("tmp", l + ".visible", d);
+			};
+			f.onload = () => {
+				y && b();
 				let t = f.contentWindow;
-				this.#r.resvFlameEvent(t.document.body), t.sn_repRes?.((t) => e.#l(t.dataset.src ?? "", t));
+				this.#a.get(n)?.(), this.#a.delete(n), f.contentDocument?.body && (this.#a.set(n, this.#r.resvFlameEvent(t.document.body)), this.#c[n] && this.#l(f, !0), t.sn_repRes?.((t) => e.#d(t.dataset.src ?? "", t)));
 			};
 		}), !0;
 	}
-	#s = {};
-	getFrmDisabled(e) {
-		return this.#s[e];
+	#c = {};
+	#l(e, t) {
+		let n = e.contentDocument?.body;
+		if (n) for (let e of [
+			...Array.from(n.getElementsByTagName("input")),
+			...Array.from(n.getElementsByTagName("select")),
+			...Array.from(n.getElementsByTagName("button")),
+			...Array.from(n.getElementsByTagName("textarea"))
+		]) e.disabled = t;
 	}
-	#c(e) {
+	getFrmDisabled(e) {
+		return this.#c[e];
+	}
+	#u(e) {
 		let t = { ...e };
 		return new DOMRect(r(t, "x", 0), r(t, "y", 0), r(t, "width", o.stageW), r(t, "height", o.stageH));
 	}
-	static #l(t, n, r) {
-		let i = this.#d[t];
+	static #d(t, n, r) {
+		let i = this.#p[t];
 		if (i) {
 			n.src = i, r && (n.onload = () => r(n));
 			return;
 		}
-		let a = this.#u[t];
+		let a = this.#f[t];
 		if (a) {
 			a.push(n);
 			return;
 		}
-		this.#u[t] = [n];
+		this.#f[t] = [n];
 		let [o = "", s = ""] = t.split("?"), c = e.#e.searchPath(o, b.SP_GSM), l = new x().add({
 			name: t,
 			url: c,
@@ -159,21 +173,21 @@ var N = class e {
 			}) : n();
 		}), l.load((e, t) => {
 			for (let [e, { data: { src: n } }] of Object.entries(t)) {
-				let t = this.#d[e] = n + (n.startsWith("blob:") || n.startsWith("data:") ? "" : s ? "?" + s : ""), i = this.#u[e];
+				let t = this.#p[e] = n + (n.startsWith("blob:") || n.startsWith("data:") ? "" : s ? "?" + s : ""), i = this.#f[e];
 				if (i) for (let e of i) e.src = t, r && (e.onload = () => r(e));
-				delete this.#u[e];
+				delete this.#f[e];
 			}
 		});
 	}
-	static #u = {};
-	static #d = {};
+	static #f = {};
+	static #p = {};
 	cvsResize() {
 		for (let [t, n] of Object.entries(this.#i)) {
 			let r = "const.sn.frm." + t, i = Number(this.val.getVal(r + ".x")), a = Number(this.val.getVal(r + ".y")), o = Number(this.val.getVal(r + ".width")), s = Number(this.val.getVal(r + ".height"));
 			n.style.left = `${String(e.#t.ofsLeft4elm + i * e.#t.cvsScale)}px`, n.style.top = `${String(e.#t.ofsTop4elm + a * e.#t.cvsScale)}px`, n.width = String(o * e.#t.cvsScale), n.height = String(s * e.#t.cvsScale);
 		}
 	}
-	#f(e) {
+	#m(e) {
 		let { id: t, var_name: n } = e;
 		if (!t) throw "idは必須です";
 		let r = document.getElementById(t);
@@ -186,7 +200,7 @@ var N = class e {
 		let s = o[n];
 		return this.val.setVal_Nochk("tmp", i + "." + n, a(e, "function", !1) ? s() : s), !1;
 	}
-	#p(e) {
+	#h(e) {
 		let { id: t, var_name: n, text: r } = e;
 		if (!t) throw "idは必須です";
 		let i = document.getElementById(t);
@@ -199,8 +213,8 @@ var N = class e {
 		let o = i.contentWindow;
 		return o[n] = r, !1;
 	}
-	#m = P;
-	#h(t) {
+	#g = P;
+	#_(t) {
 		let { id: n } = t;
 		if (!n) throw "idは必須です";
 		let i = document.getElementById(n);
@@ -208,11 +222,11 @@ var N = class e {
 		let o = "const.sn.frm." + n;
 		if (!this.val.getVal("tmp:" + o)) throw `frame【${n}】が読み込まれていません`;
 		let s = i.style;
-		if (a(t, "float", !1) ? s.zIndex = String(++this.#m) : "index" in t ? s.zIndex = String(r(t, "index", 0)) : t.dive && (s.zIndex = String(-++this.#m)), "alpha" in t) {
+		if (a(t, "float", !1) ? s.zIndex = String(++this.#g) : "index" in t ? s.zIndex = String(r(t, "index", 0)) : t.dive && (s.zIndex = String(-++this.#g)), "alpha" in t) {
 			let e = s.opacity = String(t.alpha);
 			this.val.setVal_Nochk("tmp", o + ".alpha", e);
 		}
-		let c = (e) => Number(this.val.getVal(`tmp:${o}.${e}`)), l = this.#c({
+		let c = (e) => Number(this.val.getVal(`tmp:${o}.${e}`)), l = this.#u({
 			x: c("x"),
 			y: c("y"),
 			width: c("width"),
@@ -228,16 +242,12 @@ var N = class e {
 			s.display = e ? "inline" : "none", this.val.setVal_Nochk("tmp", o + ".visible", e);
 		}
 		if ("b_color" in t && (s.backgroundColor = t.b_color), "disabled" in t) {
-			let e = this.#s[n] = a(t, "disabled", !0), r = i.contentDocument.body;
-			for (let t of [
-				...Array.from(r.getElementsByTagName("input")),
-				...Array.from(r.getElementsByTagName("select")),
-				...Array.from(r.getElementsByTagName("button"))
-			]) t.disabled = e;
+			let e = this.#c[n] = a(t, "disabled", !0);
+			this.#l(i, e);
 		}
 		return !1;
 	}
-	#g(t) {
+	#v(t) {
 		let { id: n } = t;
 		if (!n) throw "idは必須です";
 		let r = document.getElementById(n);

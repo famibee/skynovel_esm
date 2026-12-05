@@ -35,6 +35,19 @@
 もどってきた[s]
 
 
+*righted
+OKrighted[s]
+
+; 部品が使うキーに、シナリオのイベントがある場合（frame.e2e.ts が直接ジャンプする）
+*ctl
+[event key=arrowright label=*righted]
+OKctl[s]
+
+; フレーム内のページ遷移と組み込み変数の検査（frame.e2e.ts が直接ジャンプする）
+*move
+[frame id=yesno x=123]
+OKmove[s]
+
 ; [tsy_frame] の検査（frame.e2e.ts が直接ジャンプする）
 *tsy
 [frame id=yesno x=10 y=20]
@@ -56,6 +69,10 @@ OKtsy_mix[s]
 *tsy_nan
 [tsy_frame id=yesno x=abc time=100]
 [s]
+
+*disabled_move
+[frame id=yesno disabled=true]
+OKdisabled_move[s]
 
 *tsy_path_alpha
 [frame id=yesno alpha=0.8 x=0]

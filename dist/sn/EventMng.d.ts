@@ -18,7 +18,7 @@ export declare class EventMng implements IEvtMng {
     private readonly scrItr;
     private readonly sys;
     constructor(cfg: Config, hTag: T_HTag, appPixi: Application, main: T_Main, layMng: LayerMng, val: T_Variable, sndMng: SoundMng, scrItr: ScriptIterator, sys: SysBase);
-    resvFlameEvent(body: HTMLBodyElement): void;
+    resvFlameEvent(body: HTMLBodyElement): () => void;
     destroy(): void;
     unButton(ctnBtn: Container): void;
     button(hArg: TArg, ctnBtn: Container, normal: () => void, hover: () => boolean, clicked: () => void): void;
