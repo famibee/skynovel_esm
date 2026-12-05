@@ -81,6 +81,7 @@ var u = class {
 			this.ctn.alpha = 1, this.ctn.alpha = e;
 			return;
 		}
+		if (this.#p++ > 0) return;
 		this.#d = new c(this.#u), this.#d.visible = !1, this.ctn.addChildAt(this.#d, 0), this.#d.position.set(-this.ctn.x, -this.ctn.y);
 		let n = e.renderGate(() => {
 			let e = this.ctn.alpha;
@@ -99,13 +100,16 @@ var u = class {
 	});
 	#d = new c();
 	#f = () => {};
+	#p = 0;
 	renderEnd() {
-		l.#e.ticker.remove(this.#f), this.ctn.removeChild(this.#d);
-		for (let e of this.ctn.children) e.visible = !0;
-		this.#d.destroy(!0), this.#u = o.create({
-			width: r.stageW,
-			height: r.stageH
-		});
+		if (!(this.#p === 0 || --this.#p > 0)) {
+			l.#e.ticker.remove(this.#f), this.ctn.removeChild(this.#d);
+			for (let e of this.ctn.children) e.visible = !0;
+			this.#d.destroy(!0), this.#u = o.create({
+				width: r.stageW,
+				height: r.stageH
+			});
+		}
 	}
 	setPos(t) {
 		e.setXY(this.ctn.children[0] ?? this.ctn, t, this.ctn, !0);

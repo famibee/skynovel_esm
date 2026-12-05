@@ -704,7 +704,7 @@ var x = class x {
 			text: String(this.val.getVal("save:const.sn.autowc.text@str") ?? ""),
 			time: String(this.val.getVal("save:const.sn.autowc.time@str") ?? "")
 		};
-		this.hTag.autowc(o), this.#R = [...this.#be.aIfStk], this.#i = [], v.stopAllTw();
+		this.hTag.autowc(o), this.#R = [...this.#be.aIfStk], this.#i = [], v.stopEndTrans(), v.stopAllTw();
 		let c = Promise.allSettled([...a, ...this.#O.playback(this.#be.hPages)]).then(() => this.#O.cover(!1)), { index: l, fn: u } = e;
 		if (l) return i.debugLog && console.log(`📜 %cloadFromMark index:${String(l)} move!%c fn:${u ?? ""}`, "color:#3B0;", ""), c.then(() => {
 			this.#Y(u, "", l) || this.main.resume();

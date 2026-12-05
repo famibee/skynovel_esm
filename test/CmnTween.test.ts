@@ -266,3 +266,68 @@ it('destroy_kills_pending_tween', ()=> {
 	tw.end();	// killされた後なので何も起きない
 	expect(completed).toBe(false);
 });
+
+
+// ==== chain= と path= の組み合わせ、打ち切りの後始末 ====
+const nop = ()=> { /* empty */ };
+it('end_chain_applies_each_target', ()=> {
+	const hA = {x: 0}, hB = {x: 0};
+	const aLog: string[] = [];
+	CmnTween.tween('c_a', <TArg>{time: 1000}, hA, {x: 10}, nop, ()=> {aLog.push('a')}, nop);
+	CmnTween.tween('c_b', <TArg>{time: 1000, chain: 'c_a'}, hB, {x: 20}, nop, ()=> {aLog.push('b')}, nop);
+
+	CmnTween.stop_tsy(<TArg>{name: 'c_a'});
+
+	expect(hA.x).toBe(10);
+	expect(hB.x).toBe(20);
+	expect(aLog).toEqual(['a', 'b']);
+	expect(CmnTween.liveCount).toBe(0);
+});
+it('chain_to_path_keeps_segments', ()=> {
+	const hA = {x: 0, y: 0, alpha: 1}, hB = {x: 0};
+	CmnTween.tween('p_a', <TArg>{time: 1000, path: '(30) (40)'}, hA, {x: 10}, nop, nop, nop);
+	CmnTween.tween('p_b', <TArg>{time: 1000, chain: 'p_a'}, hB, {x: 20}, nop, nop, nop);
+
+	CmnTween.stop_tsy(<TArg>{name: 'p_a'});
+
+	expect(hA.x).toBe(40);
+	expect(hB.x).toBe(20);
+	expect(CmnTween.liveCount).toBe(0);
+});
+it('chain_two_followers', ()=> {
+	const hB = {x: 0}, hC = {x: 0};
+	CmnTween.tween('m_a', <TArg>{time: 1000}, {x: 0}, {x: 10}, nop, nop, nop);
+	CmnTween.tween('m_b', <TArg>{time: 1000, chain: 'm_a'}, hB, {x: 20}, nop, nop, nop);
+	CmnTween.tween('m_c', <TArg>{time: 1000, chain: 'm_a'}, hC, {x: 30}, nop, nop, nop);
+
+	CmnTween.stop_tsy(<TArg>{name: 'm_a'});
+
+	expect(hB.x).toBe(20);
+	expect(hC.x).toBe(30);
+});
+it('chain_self_throw', ()=> {
+	CmnTween.tween('s_a', <TArg>{time: 1000}, {x: 0}, {x: 10}, nop, nop, nop);
+	expect(()=> CmnTween.tween('s_a', <TArg>{time: 1000, chain: 's_a'}, {x: 0}, {x: 0}, nop, nop, nop))
+	.toThrow('自分自身は指定できません');
+});
+it('kill_source_removes_followers_and_calls_onKill', ()=> {
+	const aLog: string[] = [];
+	CmnTween.tween('k_a', <TArg>{time: 1000}, {x: 0}, {x: 10}, nop, nop, nop, true, 'layA', ()=> {aLog.push('a')});
+	CmnTween.tween('k_b', <TArg>{time: 1000, chain: 'k_a'}, {x: 0}, {x: 20}, nop, nop, nop, true, 'layB', ()=> {aLog.push('b')});
+
+	CmnTween.stopTsyByLayer(['layA']);
+
+	expect(aLog).toEqual(['a', 'b']);
+	expect(CmnTween.liveCount).toBe(0);
+});
+it('onKill_on_restart_and_stopAll_but_not_destroy', ()=> {
+	let n = 0;
+	const run = ()=> CmnTween.tween('r_a', <TArg>{time: 1000}, {x: 0}, {x: 10}, nop, nop, nop, true, '', ()=> {++n});
+	run(); run();
+	expect(n).toBe(1);
+	CmnTween.stopAllTw();
+	expect(n).toBe(2);
+	run();
+	CmnTween.destroy();
+	expect(n).toBe(2);
+});

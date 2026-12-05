@@ -743,6 +743,7 @@ void main() {
 		const sm = new SpritesMng(rule, undefined, sp=> {
 			uniforms.rule = sp.texture;
 			sp.destroy();
+			if (tw.isFinished) return;	// 画像が届く前にトランスが終了した
 
 			ticker.add(fncRender);
 			tw.start();		// start = false にしたので必要
@@ -834,14 +835,10 @@ void main() {
 		const pg = this.#hPages[ln]!;
 		const lay = pg.fore;
 
-		let finishBlendLayer = ()=> { /* empty */ };
-		if (render) {
-			if (this.#evtMng.isSkipping) lay.renderStart(true);
-			else {
-				lay.renderStart(false);
-				finishBlendLayer = ()=> lay.renderEnd();
-			}
-		}
+		const isSkipping = this.#evtMng.isSkipping;
+		const finishBlendLayer = render && ! isSkipping
+			? ()=> lay.renderEnd()
+			: ()=> { /* empty */ };
 
 		const hTo = CmnTween.cnvTweenArg(hArg, lay);
 		const arrive = argChk_Boolean(hArg, 'arrive', false);
@@ -852,7 +849,8 @@ void main() {
 			if (arrive) Object.assign(lay, hTo);
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
 			if (backlay) for (const nm of CmnTween.aLayerPrpNm) (<any>spBack)[nm] = lay[nm];
-		}, true, ln);	// ln＝[er]/[clear_lay]でこのレイヤが片付くときトゥイーンを畳む手掛かり
+		}, true, ln, finishBlendLayer);	// ln＝[er]/[clear_lay]でこのレイヤが片付くときトゥイーンを畳む手掛かり
+		if (render) lay.renderStart(isSkipping);	// [tsy]が例外になるときは始めない
 		// hArg[':id'] = pg.fore.name.slice(0, -7);
 		// this.scrItr.getDesignInfo(hArg);	// 必ず[':id'] を設定すること
 

@@ -450,8 +450,9 @@ export class FrameMng implements T_GetFrm {
 		for (const nm of Object.keys(hTo)) if (! (nm in hApply)) throw `[tsy_frame]属性 ${nm} はフレームでは使えません`;
 		for (const [nm, v] of Object.entries(hTo)) if (Number.isNaN(v)) throw `[tsy_frame]属性 ${nm} の値【${String(hArg[<keyof TArg>nm])}】が数値ではありません`;
 
-		this.appPixi.stage.interactive = false;
-		CmnTween.tween(`frm\n${id}`, hArg, hNow, hTo, ()=> { /* empty */ }, ()=> {this.appPixi.stage.interactive = true}, ()=> { /* empty */ });
+		const fncEnd = ()=> {this.appPixi.stage.interactive = true};
+		CmnTween.tween(`frm\n${id}`, hArg, hNow, hTo, ()=> { /* empty */ }, fncEnd, ()=> { /* empty */ }, true, '', fncEnd);
+		this.appPixi.stage.interactive = false;	// 同名の打ち切り（fncEnd）より後で
 
 		return false;
 	}

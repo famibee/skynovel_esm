@@ -286,9 +286,10 @@ var N = class e {
 		let p = l.cnvTweenArg(t, f);
 		for (let e of Object.keys(p)) if (!(e in d)) throw `[tsy_frame]属性 ${e} はフレームでは使えません`;
 		for (let [e, n] of Object.entries(p)) if (Number.isNaN(n)) throw `[tsy_frame]属性 ${e} の値【${String(t[e])}】が数値ではありません`;
-		return this.appPixi.stage.interactive = !1, l.tween(`frm\n${n}`, t, f, p, () => {}, () => {
+		let m = () => {
 			this.appPixi.stage.interactive = !0;
-		}, () => {}), !1;
+		};
+		return l.tween(`frm\n${n}`, t, f, p, () => {}, m, () => {}, !0, "", m), this.appPixi.stage.interactive = !1, !1;
 	}
 }, I = class {
 	oCfg;
@@ -612,7 +613,7 @@ var R = class b {
 		this.#P.filters = [new k(void 0, y ?? b.#A, w)];
 		let T = l.tween(c, e, w, { tick: 1 }, () => {}, S, () => {}, !x);
 		return x ? new h(x, void 0, (e) => {
-			w.rule = e.texture, e.destroy(), f.add(v), T.start();
+			w.rule = e.texture, e.destroy(), T.isFinished || (f.add(v), T.start());
 		}, (e) => {
 			e && this.main.resume();
 		}).ret : (f.add(v), !1);
@@ -671,12 +672,10 @@ var R = class b {
 	#B(e) {
 		let { layer: t, render: n, name: r } = e;
 		if (!t) throw "layerは必須です";
-		let i = this.#Q(e), o = this.#x[i], s = o.fore, c = () => {};
-		n && (this.#f.isSkipping ? s.renderStart(!0) : (s.renderStart(!1), c = () => s.renderEnd()));
-		let u = l.cnvTweenArg(e, s), f = a(e, "arrive", !1), p = a(e, "backlay", !1), m = o.back.ctn;
-		return l.tween(r ?? t, e, s, u, () => {}, c, () => {
-			if (f && Object.assign(s, u), p) for (let e of l.aLayerPrpNm) m[e] = s[e];
-		}, !0, i), "filter" in e && (s.ctn.filters = [d.bldFilters(e)], s.aFltHArg = [e]), !1;
+		let i = this.#Q(e), o = this.#x[i], s = o.fore, c = this.#f.isSkipping, u = n && !c ? () => s.renderEnd() : () => {}, f = l.cnvTweenArg(e, s), p = a(e, "arrive", !1), m = a(e, "backlay", !1), h = o.back.ctn;
+		return l.tween(r ?? t, e, s, f, () => {}, u, () => {
+			if (p && Object.assign(s, f), m) for (let e of l.aLayerPrpNm) h[e] = s[e];
+		}, !0, i, u), n && s.renderStart(c), "filter" in e && (s.ctn.filters = [d.bldFilters(e)], s.aFltHArg = [e]), !1;
 	}
 	#V(e) {
 		return this.#O(e, (t) => {

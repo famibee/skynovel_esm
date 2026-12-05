@@ -1447,6 +1447,7 @@ export class ScriptIterator {
 
 		this.#aIfStk = [...this.#mark.aIfStk];
 		this.#aCallStk = [];
+		CmnTween.stopEndTrans();	// 実行中の[trans]/[quake]は終了状態まで進めて後始末する
 		CmnTween.stopAllTw();
 
 		const p = Promise.allSettled([...ap, ...this.#layMng.playback(this.#mark.hPages)])

@@ -12,6 +12,9 @@ export declare class Tw {
     repeat(n: number): this;
     yoyo(b: boolean): this;
     chain(next: Tw): this;
+    follow(next: Tw): this;
+    get isKilled(): boolean;
+    get isFinished(): boolean;
     start(): this;
     stop(): this;
     end(): this;
@@ -31,7 +34,7 @@ export declare class CmnTween {
     static ease(nm: string | undefined): (k: number) => number;
     static readonly aLayerPrpNm: (keyof Layer)[];
     static cnvTweenArg(hArg: TArg, lay: any): TArg;
-    static tween(tw_nm: string, hArg: TArg, hNow: any, hTo: any, onUpdate: (d: any) => void, onComplete: () => void, onEnd: () => void, start?: boolean, layer?: string): Tw;
+    static tween(tw_nm: string, hArg: TArg, hNow: any, hTo: any, onUpdate: (d: any) => void, onComplete: () => void, onEnd: () => void, start?: boolean, layer?: string, onKill?: () => void): Tw;
     static wt(hArg: TArg): boolean;
     static stopEndTrans(): void;
     static stopTsyByLayer(aLayNm: readonly string[]): void;

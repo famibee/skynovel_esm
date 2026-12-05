@@ -117,6 +117,8 @@ export class GrpLayer extends Layer {
 			return;
 		}
 
+		if (this.#cntRender++ > 0) return;	// 同じレイヤへの[tsy render]が重なっても一組で描く
+
 		this.#spTsy = new Sprite(this.#rtTsy);
 		this.#spTsy.visible = false;
 		this.ctn.addChildAt(this.#spTsy, 0);
@@ -143,7 +145,10 @@ export class GrpLayer extends Layer {
 	});
 	#spTsy	= new Sprite;
 	#fncRender = ()=> { /* empty */ };
+	#cntRender	= 0;
 	override	renderEnd() {
+		if (this.#cntRender === 0 || --this.#cntRender > 0) return;
+
 		GrpLayer.#appPixi.ticker.remove(this.#fncRender);
 		this.ctn.removeChild(this.#spTsy);
 		for (const s of this.ctn.children) s.visible = true;

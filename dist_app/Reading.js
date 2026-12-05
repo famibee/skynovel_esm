@@ -3271,8 +3271,10 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 	#s;
 	#c;
 	#l;
-	#u;
+	#u = [];
 	#d = !1;
+	#f;
+	#p = !1;
 	constructor(e) {
 		this.#e = e;
 	}
@@ -3300,11 +3302,26 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 	chain(e) {
 		return this.#l = e, this;
 	}
+	follow(e) {
+		let t = this;
+		for (; t.#l;) t = t.#l;
+		return t.#u.push(e), this;
+	}
+	get isKilled() {
+		return this.#d;
+	}
+	get isFinished() {
+		return this.#p;
+	}
+	*#m() {
+		yield this, this.#l && (yield* this.#l.#m());
+		for (let e of this.#u) yield* e.#m();
+	}
 	start() {
-		if (this.#u) return this;
+		if (this.#f || this.#p) return this;
 		let e = {};
 		for (let t of Object.keys(this.#t)) e[t] = this.#e[t];
-		return this.#u = Ys(e, this.#t, {
+		return this.#f = Ys(e, this.#t, {
 			duration: this.#n,
 			delay: this.#r,
 			ease: this.#i,
@@ -3312,37 +3329,38 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 			...this.#o ? { repeatType: "reverse" } : {},
 			reduceMotion: !1,
 			onUpdate: () => {
-				this.#d || (Object.assign(this.#e, e), this.#s?.(this.#e));
+				this.#p || (Object.assign(this.#e, e), this.#s?.(this.#e));
 			},
-			onComplete: () => this.#f()
+			onComplete: () => this.#h()
 		}), this;
 	}
-	#f() {
-		this.#d || (Object.assign(this.#e, this.#t), this.#s?.(this.#e), this.#d = !0, this.#c?.(), this.#l?.start());
+	#h() {
+		if (!this.#p) {
+			Object.assign(this.#e, this.#t), this.#s?.(this.#e), this.#p = !0, this.#c?.(), this.#l?.start();
+			for (let e of this.#u) e.start();
+		}
 	}
 	stop() {
-		return this.#u?.stop(), this;
+		return this.#f?.stop(), this;
 	}
 	end() {
-		let e = this;
-		for (; e.#l;) e = e.#l;
-		if (e.#d) return this;
-		let t = {}, n = this;
-		for (; n;) n.#d || Object.assign(t, n.#t), n.#u?.stop(), n.#d = !0, n = n.#l;
-		return Object.assign(this.#e, t), this.#s?.(this.#e), e.#c?.(), this;
+		let e = [...this.#m()].filter((e) => !e.#p);
+		for (let t of e) t.#f?.stop(), t.#p = !0, Object.assign(t.#e, t.#t);
+		for (let t of e) t.#s?.(t.#e);
+		for (let t of e) t.#c?.();
+		return this;
 	}
 	kill() {
-		let e = this;
-		for (; e;) e.#u?.stop(), e.#d = !0, e = e.#l;
+		for (let e of this.#m()) e.#f?.stop(), e.#p = !0, e.#d = !0;
 	}
 	pause() {
-		return this.#u?.pause(), this;
+		return this.#f?.pause(), this;
 	}
 	resume() {
-		return this.#u?.play(), this;
+		return this.#f?.play(), this;
 	}
 	isPaused() {
-		return this.#u?.state === "paused";
+		return this.#f?.state === "paused";
 	}
 }, Zs = "trans\n", Qs = "tsy nm:", $s = class e {
 	static #e = {};
@@ -3351,11 +3369,20 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		e.destroy(), e.#t = t;
 	}
 	static destroy() {
-		e.stopAllTw();
-	}
-	static stopAllTw() {
 		for (let t of Object.values(e.#e)) t.tw?.kill();
 		e.#e = {};
+	}
+	static stopAllTw() {
+		let t = Object.values(e.#e);
+		e.#e = {};
+		for (let e of t) e.tw?.kill(), e.onKill?.();
+	}
+	static #n(t) {
+		let n = e.#e[t];
+		if (n) {
+			n.tw?.kill();
+			for (let [t, n] of Object.entries(e.#e)) n.tw?.isKilled && (delete e.#e[t], n.onKill?.());
+		}
 	}
 	static get liveCount() {
 		return Object.keys(e.#e).length;
@@ -3364,19 +3391,19 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		let i = t(n, "repeat", 1);
 		return e.delay(t(n, "delay", 0)).easing(this.ease(n.ease)).repeat(i > 0 ? i - 1 : 1e400).yoyo(r(n, "yoyo", !1));
 	}
-	static #n(e) {
+	static #r(e) {
 		return e < 1 / 2.75 ? 7.5625 * e * e : e < 2 / 2.75 ? 7.5625 * (e -= 1.5 / 2.75) * e + .75 : e < 2.5 / 2.75 ? 7.5625 * (e -= 2.25 / 2.75) * e + .9375 : 7.5625 * (e -= 2.625 / 2.75) * e + .984375;
 	}
-	static #r = {
+	static #i = {
 		"Back.In": (e) => e === 1 ? 1 : e * e * (2.70158 * e - 1.70158),
 		"Back.InOut": (e) => {
 			let t = 2.5949095;
 			return (e *= 2) < 1 ? .5 * (e * e * (3.5949095 * e - t)) : .5 * ((e -= 2) * e * (3.5949095 * e + t) + 2);
 		},
 		"Back.Out": (e) => e === 0 ? 0 : --e * e * (2.70158 * e + 1.70158) + 1,
-		"Bounce.In": (t) => 1 - e.#n(1 - t),
-		"Bounce.InOut": (t) => t < .5 ? (1 - e.#n(1 - t * 2)) * .5 : e.#n(t * 2 - 1) * .5 + .5,
-		"Bounce.Out": (t) => e.#n(t),
+		"Bounce.In": (t) => 1 - e.#r(1 - t),
+		"Bounce.InOut": (t) => t < .5 ? (1 - e.#r(1 - t * 2)) * .5 : e.#r(t * 2 - 1) * .5 + .5,
+		"Bounce.Out": (t) => e.#r(t),
 		"Circular.In": (e) => 1 - Math.sqrt(1 - e * e),
 		"Circular.InOut": (e) => (e *= 2) < 1 ? -.5 * (Math.sqrt(1 - e * e) - 1) : .5 * (Math.sqrt(1 - (e -= 2) * e) + 1),
 		"Circular.Out": (e) => Math.sqrt(1 - --e * e),
@@ -3405,7 +3432,7 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 	};
 	static ease(e) {
 		if (!e) return (e) => e;
-		let t = this.#r[e];
+		let t = this.#i[e];
 		if (!t) throw "異常なease指定です";
 		return t;
 	}
@@ -3437,55 +3464,53 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		}
 		return r;
 	}
-	static tween(e, n, r, a, o, s, c, l = !0, u = "") {
-		let d = this.#t.isSkipping ? 0 : t(n, "time", NaN);
-		this.#e[e]?.tw?.kill();
-		let f = new Xs(r).to(a, d).onUpdate((e) => o(e));
-		this.setTwProp(f, n), this.#e[e] = {
-			tw: f,
+	static tween(e, n, r, a, o, s, c, l = !0, u = "", d) {
+		let { chain: f } = n;
+		if (f === e) throw `chain=${f} に自分自身は指定できません`;
+		let p = this.#t.isSkipping ? 0 : t(n, "time", NaN);
+		this.#n(e);
+		let m = f ? this.#e[f] : void 0;
+		if (f && !m?.tw) throw `${f}は存在しない・または終了したトゥイーンです`;
+		let h = new Xs(r).to(a, p).onUpdate((e) => o(e));
+		this.setTwProp(h, n), this.#e[e] = {
+			tw: h,
 			onEnd: c,
-			layer: u
+			layer: u,
+			...d ? { onKill: d } : {}
 		};
-		let { path: p } = n, m = f;
-		if (p) {
-			i.debugLog && console.group(`🍝 [${n[":タグ名"] ?? ""}] path=${p}= start(${String(r.x)},${String(r.y)},${String(r.alpha)})`);
-			for (let { groups: e } of p.matchAll(this.#i)) {
-				let { x: t, x2: a, y: o, y2: s, o: c, o2: l, json: u } = e, f = {};
-				if (u) try {
-					f = JSON.parse(u);
+		let { path: g } = n, _ = h;
+		if (g) {
+			i.debugLog && console.group(`🍝 [${n[":タグ名"] ?? ""}] path=${g}= start(${String(r.x)},${String(r.y)},${String(r.alpha)})`);
+			for (let { groups: e } of g.matchAll(this.#a)) {
+				let { x: t, x2: a, y: s, y2: c, o: l, o2: u, json: d } = e, f = {};
+				if (d) try {
+					f = JSON.parse(d);
 				} catch (e) {
-					console.error(`🍝 json=${u} ` + String(e));
+					console.error(`🍝 json=${d} ` + String(e));
 					continue;
 				}
 				else {
 					let e = t ?? a;
 					e && (f.x = e);
-					let n = o ?? s;
+					let n = s ?? c;
 					n && (f.y = n);
-					let r = c ?? l;
+					let r = l ?? u;
 					r && (f.alpha = r);
 				}
-				let p = this.cnvTweenArg(f, r);
-				for (let [e, t] of Object.entries(p)) (!(e in r) || Number.isNaN(t)) && (console.error(`🍝 path= の属性 ${e} は使えないか、値が数値ではありません`), delete p[e]);
-				i.debugLog && console.info(`🍝 ${u ?? `{x:${String(t)} y:${String(o)} o:${String(c)}}`} => hTo:${JSON.stringify(p)}`);
-				let h = new Xs(r).to(p, d);
-				this.setTwProp(h, n), m.chain(h), m = h;
+				let m = this.cnvTweenArg(f, r);
+				for (let [e, t] of Object.entries(m)) (!(e in r) || Number.isNaN(t)) && (console.error(`🍝 path= の属性 ${e} は使えないか、値が数値ではありません`), delete m[e]);
+				i.debugLog && console.info(`🍝 ${d ?? `{x:${String(t)} y:${String(s)} o:${String(l)}}`} => hTo:${JSON.stringify(m)}`);
+				let h = new Xs(r).to(m, p).onUpdate((e) => o(e));
+				this.setTwProp(h, n), _.chain(h), _ = h;
 			}
 			i.debugLog && console.groupEnd();
 		}
-		m.onComplete(() => {
+		return _.onComplete(() => {
 			let t = this.#e[e];
-			t?.tw && (delete this.#e[e], t.tw = void 0, f.stop(), t.onEnd?.(), s(), $.notifyEndProc(Qs + e));
-		});
-		let { chain: h } = n;
-		if (h) {
-			let e = this.#e[h];
-			if (!e?.tw) throw `${h}は存在しない・または終了したトゥイーンです`;
-			delete e.onEnd, e.tw.chain(f);
-		} else l && f.start();
-		return f;
+			t?.tw && (delete this.#e[e], t.tw = void 0, h.stop(), t.onEnd?.(), s(), $.notifyEndProc(Qs + e));
+		}), m?.tw ? (delete m.onEnd, m.tw.follow(h)) : l && h.start(), h;
 	}
-	static #i = /\(\s*(?:(?<x>[-=\d.]+)|(['"])(?<x2>.*?)\2)?(?:\s*,\s*(?:(?<y>[-=\d.]+)|(['"])(?<y2>.*?)\5)?(?:\s*,\s*(?:(?<o>[-=\d.]+)|(['"])(?<o2>.*?)\8))?)?|(?<json>\{[^{}]*})/g;
+	static #a = /\(\s*(?:(?<x>[-=\d.]+)|(['"])(?<x2>.*?)\2)?(?:\s*,\s*(?:(?<y>[-=\d.]+)|(['"])(?<y2>.*?)\5)?(?:\s*,\s*(?:(?<o>[-=\d.]+)|(['"])(?<o2>.*?)\8))?)?|(?<json>\{[^{}]*})/g;
 	static wt(e) {
 		if (!this.#e["trans\n"]?.tw) return !1;
 		let t = () => this.stopEndTrans();
@@ -3495,29 +3520,29 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		this.#e[Zs]?.tw?.stop().end();
 	}
 	static stopTsyByLayer(e) {
-		for (let [t, n] of Object.entries(this.#e)) n.layer && e.includes(n.layer) && (n.tw?.kill(), delete this.#e[t]);
+		for (let [t, n] of Object.entries(this.#e)) n.layer && e.includes(n.layer) && this.#n(t);
 	}
 	static wait_tsy(e) {
-		let t = this.#a(e), n = this.#e[t]?.tw;
+		let t = this.#o(e), n = this.#e[t]?.tw;
 		if (!n) return !1;
 		let i = () => n.end();
 		return $.beginProc(Qs + t, i, !0, r(e, "canskip", !0) ? i : void 0), !0;
 	}
-	static #a(e) {
+	static #o(e) {
 		let { layer: t = "", id: n, name: r } = e, i = n ? `frm\n${n}` : r ?? t;
 		if (!i) throw "トゥイーンが指定されていません";
 		return i;
 	}
 	static stop_tsy(e) {
-		let t = this.#a(e);
+		let t = this.#o(e);
 		return this.#e[t]?.tw?.stop().end(), !1;
 	}
 	static pause_tsy(e) {
-		let t = this.#a(e);
+		let t = this.#o(e);
 		return this.#e[t]?.tw?.pause(), !1;
 	}
 	static resume_tsy(e) {
-		let t = this.#a(e);
+		let t = this.#o(e);
 		return this.#e[t]?.tw?.resume(), !1;
 	}
 }, Q = class e {

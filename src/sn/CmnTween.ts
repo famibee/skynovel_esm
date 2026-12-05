@@ -24,7 +24,8 @@ import {animate, type AnimationPlaybackControls} from 'motion';
 //   - motionのcomplete()は同期的に効かない（次フレームまで反映が遅延）ため、
 //     end()（同期的即時終了）は自前で「stop→最終値代入→onUpdate→onComplete」を行う
 //   - path（区間アニメ）はmotionにtimeline相当が無いため、区間ごとにTwを作り
-//     完了時に次を start() する形で連結する（chain=属性も同じ仕組みに乗る）
+//     完了時に次を start() する形で連結する。chain=属性は、繋ぎ先の最後の区間の
+//     後続（follow）として登録する
 //   - motionはOSの「モーションを減らす」(prefers-reduced-motion)設定を、x/y/width/height/
 //     transform系（motion-dom側のpositionalKeys）の属性だけ勝手に汲み取り、その属性を動かす
 //     区間だけ瞬時完了（calculatedDuration=0）にする（対象がDOM要素かどうかは関係なく、
@@ -45,7 +46,9 @@ export class Tw {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	#onUpdateFn	: ((d: any)=> void) | undefined;
 	#onCompleteFn: (()=> void) | undefined;
-	#nextInChain: Tw | undefined;
+	#nextInChain: Tw | undefined;	// path= の次の区間
+	#aFollow	: Tw[]	= [];		// chain= で後に続くトゥイーン
+	#killed		= false;
 	#ctrl		: AnimationPlaybackControls | undefined;
 	#finished	= false;
 
@@ -67,9 +70,24 @@ export class Tw {
 	repeat(n: number): this {this.#repeatN = n; return this}
 	yoyo(b: boolean): this {this.#yoyo = b; return this}
 	chain(next: Tw): this {this.#nextInChain = next; return this}
+	// 自分（path= があれば最後の区間）の終了後に next を始める。複数登録できる
+	follow(next: Tw): this {
+		let last: Tw = this;
+		while (last.#nextInChain) last = last.#nextInChain;
+		last.#aFollow.push(next);
+		return this;
+	}
+	get isKilled() {return this.#killed}
+	get isFinished() {return this.#finished}
+	// 自分と、後に続く区間・トゥイーンを順に辿る
+	*#walk(): Generator<Tw> {
+		yield this;
+		if (this.#nextInChain) yield* this.#nextInChain.#walk();
+		for (const f of this.#aFollow) yield* f.#walk();
+	}
 
 	start(): this {
-		if (this.#ctrl) return this;	// 二重start対策（tween.jsの_isPlayingガード相当）
+		if (this.#ctrl || this.#finished) return this;	// 二重start対策（tween.jsの_isPlayingガード相当）と、開始前に[stop_tsy]などで終わったもの
 
 		// targetへ直接animateさせない：motionのctrl.stop()は「動いている最中」だと
 		// 同期的には止まらず、stop/end後もしばらく（時に長時間）targetへの書き込みが
@@ -107,35 +125,29 @@ export class Tw {
 		this.#finished = true;
 		this.#onCompleteFn?.();
 		this.#nextInChain?.start();
+		for (const f of this.#aFollow) f.start();
 	}
 	stop(): this {this.#ctrl?.stop(); return this}
-	// 同期的即時終了。自分から連なる残り区間（path）を畳み込んだ最終値を対象へ代入する
+	// 同期的即時終了。自分から連なる未完了の区間・トゥイーンを、それぞれの最終値にして完了させる
 	end(): this {
-		let last: Tw = this;
-		while (last.#nextInChain) last = last.#nextInChain;
-		if (last.#finished) return this;	// 先頭の区間が終わっていても、後ろが残っていれば畳む
-
-		const fin: {[k: string]: number} = {};
-		let node: Tw | undefined = this;
-		while (node) {
-			if (! node.#finished) Object.assign(fin, node.#hTo);
-			node.#ctrl?.stop();
-			node.#finished = true;	// 以後そのnodeのonUpdateがproxyの続きを反映しないよう先に立てる
-			node = node.#nextInChain;
+		// 先頭の区間が終わっていても、後ろが残っていれば畳む
+		const aNode = [...this.#walk()].filter(n=> ! n.#finished);
+		for (const n of aNode) {
+			n.#ctrl?.stop();
+			n.#finished = true;	// 以後そのnodeのonUpdateがproxyの続きを反映しないよう先に立てる
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+			Object.assign(n.#target, n.#hTo);
 		}
-		Object.assign(this.#target, fin);
-		this.#onUpdateFn?.(this.#target);
-
-		last.#onCompleteFn?.();
+		for (const n of aNode) n.#onUpdateFn?.(n.#target);
+		for (const n of aNode) n.#onCompleteFn?.();
 		return this;
 	}
 	// destroy()/stopAllTw() 用。end()と違い、コールバックは一切発火しない黙った停止
 	kill(): void {
-		let node: Tw | undefined = this;
-		while (node) {
-			node.#ctrl?.stop();
-			node.#finished = true;
-			node = node.#nextInChain;
+		for (const n of this.#walk()) {
+			n.#ctrl?.stop();
+			n.#finished = true;
+			n.#killed = true;
 		}
 	}
 	pause(): this {this.#ctrl?.pause(); return this}
@@ -147,6 +159,7 @@ export class Tw {
 type ITwInf = {
 	tw		: Tw | undefined;
 	onEnd?	: ()=> void;
+	onKill?	: ()=> void;	// 完了せず打ち切るときの後始末
 	layer?	: string;	// [tsy]が動かしているレイヤ名。[er]/[clear_lay]でそのレイヤが
 						// 片付くときトゥイーンも畳むための手掛かり（[trans]・[tsy_frame]は空）
 }
@@ -164,12 +177,32 @@ export class CmnTween {
 		CmnTween.#evtMng = evtMng;
 	}
 
-	static	destroy() {CmnTween.stopAllTw()}
+	// レイヤなどが破棄される場面なので、onKill（後始末）は呼ばない
+	static	destroy() {
+		for (const ti of Object.values(CmnTween.#hTwInf)) ti.tw?.kill();
+		CmnTween.#hTwInf = {};
+	}
 
 	// トゥイーン全停止
 	static	stopAllTw() {
-		for (const ti of Object.values(CmnTween.#hTwInf)) ti.tw?.kill();
+		const aTi = Object.values(CmnTween.#hTwInf);
 		CmnTween.#hTwInf = {};
+		for (const ti of aTi) {ti.tw?.kill(); ti.onKill?.()}
+	}
+
+	// 一つのトゥイーンを打ち切る。chain= で後に続くものも道連れになるので、その登録も外す
+	static	#killTw(tw_nm: string) {
+		const ti = CmnTween.#hTwInf[tw_nm];
+		if (! ti) return;
+
+		ti.tw?.kill();
+		for (const [nm, t] of Object.entries(CmnTween.#hTwInf)) {
+			if (! t.tw?.isKilled) continue;
+
+			// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+			delete CmnTween.#hTwInf[nm];
+			t.onKill?.();
+		}
 	}
 
 	// 実行中トゥイーンの登録数（[trans]も同じ#hTwInfに乗る）。
@@ -333,16 +366,21 @@ export class CmnTween {
 
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	static	tween(tw_nm: string, hArg: TArg, hNow: any, hTo: any, onUpdate: (d: any)=> void, onComplete: ()=> void, onEnd: ()=> void, start = true, layer = ''): Tw {
+	static	tween(tw_nm: string, hArg: TArg, hNow: any, hTo: any, onUpdate: (d: any)=> void, onComplete: ()=> void, onEnd: ()=> void, start = true, layer = '', onKill?: ()=> void): Tw {
+		const {chain} = hArg;
+		if (chain === tw_nm) throw `chain=${chain} に自分自身は指定できません`;
+
 		const time = this.#evtMng.isSkipping ?0 :argChk_Num(hArg, 'time', NaN);
 
-		this.#hTwInf[tw_nm]?.tw?.kill();	// 同名トゥイーンの二重起動対策（bluesnovel ScriptMng.ts:764で先に直された不具合）
+		this.#killTw(tw_nm);	// 同名トゥイーンの二重起動対策（bluesnovel ScriptMng.ts:764で先に直された不具合）
+		const twFrom = chain ?this.#hTwInf[chain] :undefined;
+		if (chain && ! twFrom?.tw) throw `${chain}は存在しない・または終了したトゥイーンです`;
 
 		const tw = new Tw(hNow)
 		.to(hTo, time)
 		.onUpdate(d=> onUpdate(d));
 		this.setTwProp(tw, hArg);
-		this.#hTwInf[tw_nm] = {tw, onEnd, layer};
+		this.#hTwInf[tw_nm] = {tw, onEnd, layer, ...onKill ?{onKill} :{}};
 
 		const {path} = hArg;
 		let twLast = tw;
@@ -377,7 +415,8 @@ export class CmnTween {
 				} => hTo:${JSON.stringify(hTo2)}`);
 
 				const twNew = new Tw(hNow)
-				.to(hTo2, time);
+				.to(hTo2, time)
+				.onUpdate(d=> onUpdate(d));
 				this.setTwProp(twNew, hArg);
 				twLast.chain(twNew);
 
@@ -399,12 +438,9 @@ export class CmnTween {
 			Reading.notifyEndProc(PID_HD_TW + tw_nm);	// ラストに
 		});
 
-		const {chain} = hArg;
-		if (chain) {	// 指定レイヤのアニメ終了に、このトゥイーンを続ける
-			const twFrom = this.#hTwInf[chain];
-			if (! twFrom?.tw) throw `${chain}は存在しない・または終了したトゥイーンです`;
+		if (twFrom?.tw) {	// 指定レイヤのアニメ終了に、このトゥイーンを続ける
 			delete twFrom.onEnd;
-			twFrom.tw.chain(tw);
+			twFrom.tw.follow(tw);
 		}
 		else if (start) tw.start();
 
@@ -457,9 +493,7 @@ export class CmnTween {
 			if (! ti.layer) continue;	// [trans]・[tsy_frame]はレイヤに紐付かない
 			if (! aLayNm.includes(ti.layer)) continue;
 
-			ti.tw?.kill();
-			// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-			delete this.#hTwInf[tw_nm];
+			this.#killTw(tw_nm);
 		}
 	}
 
