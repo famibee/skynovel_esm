@@ -672,7 +672,7 @@ var N = class e extends g {
 	reNew() {
 		this.#L();
 		let t = new e(this.ctn, this.canFocus, this.sys);
-		return t.#f = this.#f, t.#o.style.cssText = this.#o.style.cssText, t.#g = this.#g, t.name = this.name, t.#m(), t.#R = this.#R, t.#P = this.#P, t.#F = this.#F, this.#u.reNew(t.#u), this.destroy(), t;
+		return t.#f = this.#f, t.#o.style.cssText = this.#o.style.cssText, t.#g = this.#g, t.#h = this.#h, t.name = this.name, t.#m(), t.#R = this.#R, t.#P = this.#P, t.#F = this.#F, this.#u.reNew(t.#u), this.destroy(), t;
 	}
 	#R = void 0;
 	record() {

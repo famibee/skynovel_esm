@@ -772,6 +772,7 @@ export class TxtStage extends Container {
 		to.#infTL = this.#infTL;
 		to.#htmTxt.style.cssText = this.#htmTxt.style.cssText;
 		to.#left = this.#left;
+		to.#domZ = this.#domZ;	// 後の style='' 指定でも重なり順を保つ
 		to.name = this.name;
 		to.#lay_sub();
 //		to.#idc.sethArg(this.#idc.gethArg());
