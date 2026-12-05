@@ -32,6 +32,8 @@ export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T
 			isDataUrl,
 			resolveUrl,
 			getAndEncode,
+			// RegExp.escape() は Safari 18.2・Chrome 136 以降にしか無いので使わない
+			escape: (str: string)=> str.replaceAll(/([.*+?^${}()|[\]/\\])/g, '\\$1'),
 			asArray: (arrayLike: StyleSheetList)=> {
 				const a: StyleSheet[] = [];
 				const len = arrayLike.length;
@@ -200,7 +202,7 @@ export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T
 					.then(dataUrl=> str.replace(urlAsRegex(url), '$1' + dataUrl + '$3'));
 
 				function urlAsRegex(url: any) {
-					return new RegExp('(url\\([\'"]?)(' + RegExp.escape(url) + ')([\'"]?\\))', 'g');
+					return new RegExp('(url\\([\'"]?)(' + util.escape(url) + ')([\'"]?\\))', 'g');
 				}
 			}
 

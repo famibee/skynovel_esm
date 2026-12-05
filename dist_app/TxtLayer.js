@@ -202,6 +202,7 @@ function M(e, t, n, r, i, a = !0) {
 		isDataUrl: f,
 		resolveUrl: h,
 		getAndEncode: g,
+		escape: (e) => e.replaceAll(/([.*+?^${}()|[\]/\\])/g, "\\$1"),
 		asArray: (e) => {
 			let t = [], n = e.length;
 			for (let r = 0; r < n; ++r) t.push(e[r]);
@@ -287,7 +288,7 @@ function M(e, t, n, r, i, a = !0) {
 		function r(e, t, n, r) {
 			return Promise.resolve(t).then((e) => n ? o.resolveUrl(e, n) : e).then(r || o.getAndEncode).then((e) => o.dataAsUrl(e, o.mimeType(t))).then((n) => e.replace(i(t), "$1" + n + "$3"));
 			function i(e) {
-				return RegExp("(url\\(['\"]?)(" + RegExp.escape(e) + ")(['\"]?\\))", "g");
+				return RegExp("(url\\(['\"]?)(" + o.escape(e) + ")(['\"]?\\))", "g");
 			}
 		}
 		function i(e, i, a) {
