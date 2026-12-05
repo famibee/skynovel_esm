@@ -163,49 +163,59 @@ test('[lay back_clear=true]は背景を消す', async ({page})=> {
 });
 
 
+// [snapshot]で保存した画像の白い画素の範囲と、画面上の本文の範囲（キャンバス左上基準の舞台座標）
+async function snapBox(page: Page, label: string) {
+	const dl = page.waitForEvent('download');
+	await jump(page, label);
+	const path = await (await dl).path();
+	const {readFile} = await import('node:fs/promises');
+	const b64 = (await readFile(path)).toString('base64');
+
+	// 画像の白い画素の範囲と、画面上の本文の範囲（キャンバス左上基準の舞台座標）を比べる
+	const r = await page.evaluate(async src=> {
+		const img = new Image;
+		img.src = src;
+		await img.decode();
+		const c = document.createElement('canvas');
+		c.width = img.width; c.height = img.height;
+		const ctx = c.getContext('2d')!;
+		ctx.drawImage(img, 0, 0);
+		const d = ctx.getImageData(0, 0, c.width, c.height).data;
+		let l = Infinity, t = Infinity, rt = -Infinity, b = -Infinity;
+		for (let y=0; y<c.height; ++y) for (let x=0; x<c.width; ++x) {
+			const i = (y *c.width +x) *4;
+			if (d[i]! < 200 || d[i +1]! < 200 || d[i +2]! < 200) continue;
+			l = Math.min(l, x); rt = Math.max(rt, x); t = Math.min(t, y); b = Math.max(b, y);
+		}
+		const tx = Array.from(document.querySelectorAll('span.sn_tx')).find(e=> e.textContent?.includes('■'))!;
+		const cvs = document.getElementById('skynovel_act')!.getBoundingClientRect();
+		const scale = img.width /cvs.width;
+		const aCh = Array.from(tx.querySelectorAll(':scope > span.sn_ch')).filter(e=> e.textContent?.includes('■')).map(e=> e.getBoundingClientRect());
+		return {
+			w: img.width,
+			img: [l, t, rt, b],
+			dom: [
+				(Math.min(...aCh.map(v=> v.left)) -cvs.left) *scale,
+				(Math.min(...aCh.map(v=> v.top)) -cvs.top) *scale,
+				(Math.max(...aCh.map(v=> v.right)) -cvs.left) *scale,
+				(Math.max(...aCh.map(v=> v.bottom)) -cvs.top) *scale,
+			],
+		};
+	}, 'data:image/png;base64,'+ b64);
+	return {
+		img: <[number, number, number, number]>r.img,
+		dom: <[number, number, number, number]>r.dom,
+		w: r.w,
+	};
+}
+
 // 画像の文字は、画面上の本文と同じ位置・大きさで描く（表示倍率が 1 でない画面で確かめる）
 for (const [nm, label] of [['縦書き', '*snaptate'], ['横書き', '*snapyoko']] as const) {
 	test(`[snapshot]の${nm}本文は、画面と同じ位置・大きさで描かれる`, async ({page})=> {
-		const dl = page.waitForEvent('download');
-		await jump(page, label);
-		const path = await (await dl).path();
-		const {readFile} = await import('node:fs/promises');
-		const b64 = (await readFile(path)).toString('base64');
+		const r = await snapBox(page, label);
 
-		// 画像の白い画素の範囲と、画面上の本文の範囲（キャンバス左上基準の舞台座標）を比べる
-		const r = await page.evaluate(async src=> {
-			const img = new Image;
-			img.src = src;
-			await img.decode();
-			const c = document.createElement('canvas');
-			c.width = img.width; c.height = img.height;
-			const ctx = c.getContext('2d')!;
-			ctx.drawImage(img, 0, 0);
-			const d = ctx.getImageData(0, 0, c.width, c.height).data;
-			let l = Infinity, t = Infinity, rt = -Infinity, b = -Infinity;
-			for (let y=0; y<c.height; ++y) for (let x=0; x<c.width; ++x) {
-				const i = (y *c.width +x) *4;
-				if (d[i]! < 200 || d[i +1]! < 200 || d[i +2]! < 200) continue;
-				l = Math.min(l, x); rt = Math.max(rt, x); t = Math.min(t, y); b = Math.max(b, y);
-			}
-			const tx = Array.from(document.querySelectorAll('span.sn_tx')).find(e=> e.textContent?.includes('■'))!;
-			const cvs = document.getElementById('skynovel_act')!.getBoundingClientRect();
-			const scale = img.width /cvs.width;
-			const aCh = Array.from(tx.querySelectorAll(':scope > span.sn_ch')).filter(e=> e.textContent?.includes('■')).map(e=> e.getBoundingClientRect());
-			return {
-				img: [l, t, rt, b],
-				dom: [
-					(Math.min(...aCh.map(v=> v.left)) -cvs.left) *scale,
-					(Math.min(...aCh.map(v=> v.top)) -cvs.top) *scale,
-					(Math.max(...aCh.map(v=> v.right)) -cvs.left) *scale,
-					(Math.max(...aCh.map(v=> v.bottom)) -cvs.top) *scale,
-				],
-			};
-		}, 'data:image/png;base64,'+ b64);
-		console.log(JSON.stringify(r));
-
-		const [il, it, ir, ib] = r.img as [number, number, number, number];
-		const [dl2, dt, dr, db] = r.dom as [number, number, number, number];
+		const [il, it, ir, ib] = r.img;
+		const [dl2, dt, dr, db] = r.dom;
 		expect(Math.abs((il +ir) /2 -(dl2 +dr) /2)).toBeLessThan(8);
 		expect(Math.abs((it +ib) /2 -(dt +db) /2)).toBeLessThan(8);
 		// 4文字の並ぶ向きの長さ
@@ -213,6 +223,26 @@ for (const [nm, label] of [['縦書き', '*snaptate'], ['横書き', '*snapyoko'
 		expect(Math.abs(lenImg -lenDom)).toBeLessThan(12);
 	});
 }
+
+// 画像の大きさで、プロジェクトのフォント（■ が横長の棒になる自作の物）を使うかが変わる
+test('原寸の[snapshot]は、本文のプロジェクトのフォントで描かれる', async ({page})=> {
+	const {img: [, it, , ib]} = await snapBox(page, '*snapfont');
+
+	expect(ib -it).toBeLessThan(8);
+});
+
+test('縮小した[snapshot]は、全体が縮み、フォントは埋め込まない', async ({page})=> {
+	const aReq: string[] = [];
+	page.on('request', q=> {if (q.url().endsWith('.ttf') && q.resourceType() === 'xhr') aReq.push(q.url())});
+	const {img: [il, it, , ib], dom: [dl, dt, , db], w} = await snapBox(page, '*snapsmall');
+
+	expect(w).toBe(320);
+	// 左端は画面と同じ比の位置（幅は代わりの書体の字幅になるので比べない）
+	expect(Math.abs(il -dl)).toBeLessThan(4);
+	expect(Math.abs((it +ib) /2 -(dt +db) /2)).toBeLessThan(6);
+	expect(ib -it).toBeGreaterThan(2);	// 代わりの書体の ■（棒なら 1 以下）
+	expect(aReq).toEqual([]);
+});
 
 // [snapshot]で保存した画像の、舞台座標 (x, y) の色
 async function snapPixel(page: Page, label: string, x: number, y: number) {

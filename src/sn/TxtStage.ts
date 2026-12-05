@@ -832,7 +832,9 @@ export class TxtStage extends Container {
 			this.#cntTxt.addChild(this.#sss);
 			rnd.render(this.#sss, {clear: false});
 			re();
-		}, this.#htmTxt, this.#infTL, this.#padTx4x, this.#padTx4y, false, re);
+		}, this.#htmTxt, this.#infTL, this.#padTx4x, this.#padTx4y, false, re,
+			// フォントの埋め込みは原寸で撮るときだけ。縮小する画像（セーブのサムネイルなど）は速さを優先する
+			rnd.width >= CmnLib.stageW && rnd.height >= CmnLib.stageH);
 	}
 	snapshot_end() {
 		if (! this.#sss) return;

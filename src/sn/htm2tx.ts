@@ -19,7 +19,8 @@ import {DebugMng} from './DebugMng';
 import {Texture} from 'pixi.js';
 
 
-export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T_InfTxLay, padTx4x: number, padTx4y: number, hidden = true, onErr?: ()=> void) {
+// withFont: 本文が使っている @font-face を埋め込む（大きいフォントでは時間がかかる）
+export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T_InfTxLay, padTx4x: number, padTx4y: number, hidden = true, onErr?: ()=> void, withFont = false) {
 		// tsayen/dom-to-image: Generates an image from a DOM node using HTML5 canvas https://github.com/tsayen/dom-to-image
 
 /*---*/
@@ -69,7 +70,8 @@ export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T
 
 
 		function embedFonts(node: any) {
-			return fontFaces.resolveAll()
+			// 画像にする SVG からは文書のスタイルが見えないので、本文の style 属性にある書体だけを埋め込む
+			return fontFaces.resolveAll((new XMLSerializer).serializeToString(node))
 			.then(cssText=> {
 				const styleNode = document.createElement('style');
 				node.appendChild(styleNode);
@@ -229,14 +231,14 @@ export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T
 				impl: {readAll}
 			};
 
-			function resolveAll() {
+			function resolveAll(html: string) {
 				return readAll()
-				//TODO: 下の join() には allSettled() の結果オブジェクトが渡るので、フォントは埋め込まれていない
 				.then(webFonts=> Promise.allSettled(
-					webFonts.map((webFont: any)=> webFont.resolve())
+					webFonts
+					.filter((webFont: any)=> html.includes(webFont.family()))
+					.map((webFont: any)=> webFont.resolve())
 				))
-				// eslint-disable-next-line @typescript-eslint/no-base-to-string
-				.then(cssStrings=> cssStrings.join('\n'));
+				.then(a=> a.map(r=> r.status === 'fulfilled' ?String(r.value) :'').join('\n'));
 			}
 
 			function readAll() {
@@ -277,8 +279,8 @@ export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T
 							const baseUrl = (webFontRule.parentStyleSheet || {}).href;
 							return inliner.inlineAll(webFontRule.cssText, baseUrl);
 						},
-						src() {
-							return webFontRule.style.getPropertyValue('src');
+						family(): string {
+							return String(webFontRule.style.getPropertyValue('font-family')).replaceAll(/^["']|["']$/g, '');
 						}
 					};
 				}
@@ -315,22 +317,20 @@ export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T
 			this.styleHtmTxt.appendChild(document.createTextNode(css));
 */
 
-		Promise.resolve(htmTxt)
-		.then(node=> {	//console.log(`🍇 toSvg`);
-			const cln = <HTMLSpanElement>node.cloneNode(true);
-			cln.style.padding = '0px';		// ややこしいのでシンプルに
-			cln.style.paddingRight = padTx4x +'px';
-			cln.style.paddingTop = padTx4y +'px';
-			cln.style.left = '0px';
-			cln.style.top = '0px';
-			cln.style.transform = '';	// 表示倍率・回転は貼り付け先のレイヤが掛けるので、二重にしない
-			cln.style.width = infTL.$width -infTL.pad_left -infTL.pad_right +'px';
-			cln.style.height = infTL.$height -infTL.pad_top -infTL.pad_bottom +'px';
-			//console.log(cln.style.cssText);
-			htmTxt.hidden = hidden;
-			return cln;
-		})
-		.then(embedFonts)
+		const cln = <HTMLSpanElement>htmTxt.cloneNode(true);
+		cln.style.padding = '0px';		// ややこしいのでシンプルに
+		cln.style.paddingRight = padTx4x +'px';
+		cln.style.paddingTop = padTx4y +'px';
+		cln.style.left = '0px';
+		cln.style.top = '0px';
+		cln.style.transform = '';	// 表示倍率・回転は貼り付け先のレイヤが掛けるので、二重にしない
+		cln.style.width = infTL.$width -infTL.pad_left -infTL.pad_right +'px';
+		cln.style.height = infTL.$height -infTL.pad_top -infTL.pad_bottom +'px';
+		//console.log(cln.style.cssText);
+		htmTxt.hidden = hidden;
+
+		const toCanvas = (embed: boolean)=> Promise.resolve(<HTMLSpanElement>cln.cloneNode(true))
+		.then(node=> embed ?embedFonts(node) :node)
 		.then(node=> {	//console.log(`🍈 makeSvgDataUri`);
 			node.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
 			const img = new Image;
@@ -342,21 +342,34 @@ export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T
 				// data URL として解釈されるので、本文の % は先に退避する
 				.replaceAll('%', '%25').replaceAll('#', '%23').replaceAll('\n', '%0A')
 			}</foreignObject></svg>` // ? + (new Date).getTime();
-			return new Promise((re, rj)=> {
+			return new Promise<HTMLImageElement>((re, rj)=> {
 				img.onload = ()=> re(img);
 				img.onerror = ()=> rj(new Error('文字の画像化に失敗しました'));
 			});
 		})
-		.then(img=> new Promise(re=> setTimeout(()=> re(img) , 100)))
+		.then(img=> new Promise<HTMLImageElement>(re=> setTimeout(()=> re(img) , 100)))
 			// 無くすとSafariでテクスチャ取れない場合があった
 			// clearTimeout()不要と判断
-		.then((img: any)=> {	//console.log(`🍉 toPng`);
+		.then(img=> {	//console.log(`🍉 toPng`);
 			const canvas = document.createElement('canvas');
 			canvas.width = infTL.$width;
 			canvas.height = infTL.$height;
 			canvas.getContext('2d')!.drawImage(img, 0, 0);
-			fnc(Texture.from(canvas));
-		})
+			return canvas;
+		});
+
+		// フォントを埋め込むと大きすぎて画像化できないブラウザがある（WebKit は本文が消える）ので、
+		//	失敗したり何も描かれなかったりしたら、埋め込まずにやり直す
+		const isBlank = (c: HTMLCanvasElement)=> Boolean(cln.textContent?.trim())
+			&& c.width > 0 && c.height > 0
+			&& c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data.every((v, i)=> i %4 !== 3 || v === 0);
+		(withFont
+			? toCanvas(true)
+				.then(c=> isBlank(c) ?toCanvas(false) :c)
+				.catch(()=> toCanvas(false))
+			: toCanvas(false)
+		)
+		.then(canvas=> fnc(Texture.from(canvas)))
 		.catch((e: unknown)=> {
 			DebugMng.myTrace(`goTxt() = ${String(e)}`);
 			onErr?.();	// 呼び出し側が完了を待ち続けないように
