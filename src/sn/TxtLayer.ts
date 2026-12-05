@@ -391,6 +391,7 @@ export class TxtLayer extends Layer {
 				this.#b_alpha = 0;
 				this.#b_alpha_isfixed = false;
 				this.#b_pic = '';
+				this.#removeBack();
 			}
 			fncComp(false);
 			return false;
@@ -439,6 +440,13 @@ export class TxtLayer extends Layer {
 		fncComp(false);
 
 		return false;
+	}
+	#removeBack() {
+		if (! this.#b_do) return;
+
+		this.ctn.removeChild(this.#b_do);
+		this.#b_do.destroy();
+		this.#b_do = undefined;
 	}
 	// 単色バック（Graphics 矩形）を今の TxtStage サイズ・指定 alpha で作り直して最背面へ。
 	//	既存 #b_do は破棄（Sprite かもしれないので #sps.destroy() でなく直接 removeChild+destroy）
@@ -897,6 +905,7 @@ export class TxtLayer extends Layer {
 		// 文字背景サイズは TxtStage を参照するのでこの順で
 		this.#b_alpha			= hLay.b_alpha;
 		this.#b_alpha_isfixed	= hLay.b_alpha_isfixed;
+		if (! hLay.b_do) {this.#b_pic = ''; this.#removeBack()}	// 背景の無いページ
 
 		aPrm.push(
 			new Promise<void>(re=> {

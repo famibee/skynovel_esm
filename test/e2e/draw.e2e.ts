@@ -132,3 +132,17 @@ test('[autowc enabled=false]の後のしおりを読み込める', async ({page}
 
 	await jumpTo(page, '*load_autowc_off', 'OKautowc_off');
 });
+
+
+test('[lay back_clear=true]は背景を消す', async ({page})=> {
+	const aDump: string[] = [];
+	page.on('console', async m=> {
+		if (! m.text().includes('dump_lay') && m.args().length < 3) return;
+		const a = await Promise.all(m.args().map(v=> v.jsonValue().catch(()=> '')));
+		aDump.push(JSON.stringify(a));
+	});
+	await jump(page, '*backclr');
+
+	await expect.poll(()=> aDump.find(s=> s.includes('pixi_obj'))).toBeTruthy();
+	expect(aDump.find(s=> s.includes('pixi_obj'))).not.toContain('back(color)');
+});

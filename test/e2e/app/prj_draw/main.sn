@@ -85,3 +85,11 @@ OKautowc_off[s]
 *apos2
 [er]
 OKapos2[s]
+
+; --- [lay back_clear=true] は背景も消す ---
+*backclr
+[er]
+[lay layer=mes b_color=0x224466 b_alpha=1]
+[lay layer=mes back_clear=true]
+[dump_lay layer=mes]
+OKbackclr[s]
