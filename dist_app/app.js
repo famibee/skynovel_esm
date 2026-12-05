@@ -273,7 +273,7 @@ var u = class {
 	}
 	async savePic(e, t) {
 		let n = t.slice(t.indexOf(",", 20) + 1);
-		await this.ensureFile(e), await this.writeFile(e, n), i.debugLog && console.log(`画像ファイル ${e} を保存しました`);
+		await this.ensureFile(e), await this.writeFile(e, n, { encoding: "base64" }), i.debugLog && console.log(`画像ファイル ${e} を保存しました`);
 	}
 };
 export { i as CmnLib, c as Layer, l as PlgLayer, m as SysApp, r as argChk_Boolean, n as argChk_Num };

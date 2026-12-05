@@ -542,7 +542,7 @@ export class SysApp extends SysBase {
 	override async savePic(path: string, data_url: string) {
 		const bs64 = data_url.slice(data_url.indexOf(',', 20) +1);
 		await this.ensureFile(path);
-		await this.writeFile(path, bs64);
+		await this.writeFile(path, bs64, {encoding: 'base64'});
 		if (CmnLib.debugLog) console.log(`画像ファイル ${path} を保存しました`);
 	}
 
