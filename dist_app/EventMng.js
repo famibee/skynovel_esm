@@ -8,11 +8,12 @@ import { n as m } from "./ConfigBase.js";
 import { n as h, t as g } from "./Reading.js";
 // src/sn/FocusMng.ts
 var _ = class {
+	onKey;
 	#e = [];
 	#t = -1;
 	#n = new l();
-	constructor(e, t) {
-		this.#a = t.isApp ? () => e.focus() : () => globalThis.focus();
+	constructor(e, t, n = () => {}) {
+		this.onKey = n, this.#s = t.isApp ? () => e.focus() : () => globalThis.focus();
 	}
 	destroy() {
 		this.#e = [], this.#t = -1, this.#n.clear();
@@ -37,19 +38,27 @@ var _ = class {
 			});
 			return;
 		}
-		let a = this.#n.add(e, "focus", i), o = (e) => {}, s = e.localName === "button" || e.localName === "a" ? (e) => !e.isTrusted && e.key === "Enter" : (e) => e.key === "Enter", c = e;
+		let a = this.#n.add(e, "focus", i), o = (e) => {}, s = e.localName === "button" || e.localName === "a" || e.localName === "input" && /^(button|submit|reset|image)$/.test(e.type) ? (e) => !e.isTrusted && e.key === "Enter" : (e) => e.key === "Enter", c = e;
 		switch (c.type ?? "") {
 			case "checkbox":
 				o = () => {
-					c.checked = !c.checked;
+					c.click();
 				};
 				break;
 			case "":
-				e.querySelectorAll("input[type]").length > 0 && (o = (t) => this.#r(e, t.key), s = () => !1);
+				e.querySelectorAll("input[type]").length > 0 && (o = (t) => {
+					let n = t.target;
+					(!t.isTrusted || n === e || n.type === "radio" && t.key === "Enter") && this.#r(e, n, t.key);
+				}, s = () => !1);
 				break;
 			case "range":
 				o = (e) => {
 					e.isTrusted || (e.key === "ArrowUp" ? c.stepUp() : c.stepDown());
+				};
+				break;
+			case "select-one":
+				o = (t) => {
+					t.isTrusted || this.#i(e, t.key);
 				};
 				break;
 			case "text":
@@ -60,7 +69,7 @@ var _ = class {
 			};
 		}
 		let l = this.#n.add(e, t, (t) => {
-			(t.key === "ArrowUp" || t.key === "ArrowDown" || t.key === "Enter") && (t.stopImmediatePropagation(), s(t) ? e.dispatchEvent(new MouseEvent("click")) : o(t));
+			(t.key === "ArrowUp" || t.key === "ArrowDown" || t.key === "Enter") && (t.stopImmediatePropagation(), this.onKey(), s(t) ? e.dispatchEvent(new MouseEvent("click")) : o(t));
 		}, { passive: !0 });
 		e.hasAttribute("tabindex") || (e.tabIndex = 0), this.#e.push({
 			btn: e,
@@ -75,25 +84,41 @@ var _ = class {
 		let t = this.#e.findIndex((t) => t.btn === e);
 		t < 0 || (this.#e[t].offEvt(), this.#e.splice(t, 1), this.#e.length === 0 ? this.#t = -1 : t <= this.#t && --this.#t);
 	}
-	#r(e, t) {
-		let n = e.querySelectorAll("input[type]"), r = n.length;
-		for (let e = 0; e < r; ++e) if (n[e].checked) {
-			n[(e + r + (t === "ArrowUp" ? -1 : 1)) % r].checked = !0;
-			break;
+	#r(e, t, n) {
+		let r = Array.from(e.querySelectorAll("input[type=radio]")), i = r.includes(t) ? t : r.find((e) => e.checked) ?? r[0], a = r.filter((e) => e.name === i?.name && e.form === i.form), o = a.find((e) => e.checked), s = a.length, c = n === "ArrowUp" ? -1 : 1, l = o ? a.indexOf(o) : c > 0 ? -1 : s;
+		for (let e = 1; e <= (o ? s - 1 : s); ++e) {
+			let t = a[((l + c * e) % s + s) % s];
+			if (!t.matches(":disabled")) {
+				t.click();
+				break;
+			}
 		}
+	}
+	#i(e, t) {
+		let n = t === "ArrowUp" ? -1 : 1, r = e.selectedIndex < 0 && n < 0 ? e.options.length : e.selectedIndex;
+		for (let t = r + n; t >= 0 && t < e.options.length; t += n) {
+			let n = e.options[t];
+			if (!(n.matches(":disabled") || this.#a(n))) {
+				e.selectedIndex = t, e.dispatchEvent(new Event("input", { bubbles: !0 })), e.dispatchEvent(new Event("change", { bubbles: !0 }));
+				break;
+			}
+		}
+	}
+	#a(e) {
+		return [e, e.parentElement?.tagName === "OPTGROUP" ? e.parentElement : null].some((e) => e && (e.hidden || e.ownerDocument.defaultView?.getComputedStyle(e).display === "none"));
 	}
 	isFocus(e) {
 		return this.#t < 0 ? !1 : this.#e[this.#t].btn === e;
 	}
 	prev() {
-		this.#o();
+		this.#c();
 		let e = this.#e.length;
 		if (e !== 0) {
 			--this.#t < 0 && (this.#t = e - 1);
 			for (let t = e; t >= 1; --t) {
 				let n = (this.#t + t) % e;
 				if (this.#e[n].on()) {
-					this.#t = n, this.#i(n);
+					this.#t = n, this.#o(n);
 					return;
 				}
 			}
@@ -101,39 +126,39 @@ var _ = class {
 		}
 	}
 	next() {
-		this.#o();
+		this.#c();
 		let e = this.#e.length;
 		if (e !== 0) {
 			++this.#t >= e && (this.#t = 0);
 			for (let t = 0; t < e; ++t) {
 				let n = (this.#t + t) % e;
 				if (this.#e[n].on()) {
-					this.#t = n, this.#i(n);
+					this.#t = n, this.#o(n);
 					return;
 				}
 			}
 			this.#t = -1;
 		}
 	}
-	#i = s.debugLog ? (e) => console.log(`👾 <FocusMng idx:${String(e)} btn:%o`, this.#e[e].btn) : () => {};
+	#o = s.debugLog ? (e) => console.log(`👾 <FocusMng idx:${String(e)} btn:%o`, this.#e[e].btn) : () => {};
 	getFocus() {
 		if (this.#t < 0) return null;
-		if (this.#o(), this.#e.length === 0) return this.#t = -1, null;
+		if (this.#c(), this.#e.length === 0) return this.#t = -1, null;
 		this.#t >= this.#e.length && (this.#t = 0);
 		let e = this.#e[this.#t];
 		return e.on() ? e.btn : null;
 	}
 	blur() {
-		this.#o(), this.#t = -1, this.#a();
+		this.#c(), this.#t = -1, document.activeElement?.blur(), this.#s();
 	}
-	#a = () => {};
-	#o() {
+	#s = () => {};
+	#c() {
 		for (let e = this.#e.length - 1; e >= 0; --e) {
 			let t = this.#e[e];
-			this.#s(t.btn) ? t.off() : (t.offEvt(), this.#e.splice(e, 1));
+			this.#l(t.btn) ? t.off() : (t.offEvt(), this.#e.splice(e, 1));
 		}
 	}
-	#s(e) {
+	#l(e) {
 		return e instanceof f ? !!e.parent : e.isConnected && !!e.ownerDocument.defaultView;
 	}
 }, v = [

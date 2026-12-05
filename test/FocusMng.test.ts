@@ -95,3 +95,127 @@ it('allOff_drops_detached_element', ()=> {
 	expect(fcs.getFocus()).toBe(null);
 	expect(live()).toBe(0);
 });
+
+it('blur_releases_focus_in_app', ()=> {
+	const fcs = new FocusMng(
+		document.createElement('canvas'),	// tabindex が無いので focus() しても移らない
+		<SysBase>{isApp: true},
+	);
+	const el = document.createElement('input');
+	document.body.appendChild(el);
+	el.focus();
+	expect(document.activeElement).toBe(el);
+
+	fcs.blur();
+	expect(document.activeElement).not.toBe(el);
+	el.remove();
+});
+
+// ゲームパッドの合成キー（isTrusted=false）はブラウザが処理しないので、値を進める
+it('synthetic_arrow_moves_select_skipping_disabled', ()=> {
+	const sel = document.createElement('select');
+	sel.innerHTML = '<option>a</option><option disabled>b</option><option>c</option>';
+	const aLog: string[] = [];
+	for (const t of ['input', 'change']) sel.addEventListener(t, ()=> aLog.push(`${t}:${sel.value}`));
+	mkFcs().add(sel, on, off);
+	const press = (key: string)=> sel.dispatchEvent(new KeyboardEvent('keydown', {key}));
+
+	press('ArrowDown');
+	press('ArrowDown');	// 端では止まり、通知もしない
+	expect(sel.value).toBe('c');
+	press('ArrowUp');
+	expect(sel.value).toBe('a');
+	expect(aLog).toEqual(['input:c', 'change:c', 'input:a', 'change:a']);
+});
+
+// 上下キーで値を変えたら、シナリオが値を取り込めるよう通知する
+it('arrow_on_checkbox_notifies_input', ()=> {
+	const el = document.body.appendChild(document.createElement('input'));
+	el.type = 'checkbox';
+	const aLog: boolean[] = [];
+	el.addEventListener('input', ()=> aLog.push(el.checked));
+	mkFcs().add(el, on, off);
+
+	el.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown'}));
+	el.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowUp'}));
+	expect(aLog).toEqual([true, false]);
+	el.remove();
+});
+
+it('arrow_on_radio_group_notifies_click', ()=> {
+	const g = document.body.appendChild(document.createElement('span'));
+	g.innerHTML = '<input type="radio" name="n" value="a" checked><input type="radio" name="n" value="b">';
+	const aLog: string[] = [];
+	g.addEventListener('click', e=> aLog.push((<HTMLInputElement>e.target).value));
+	mkFcs().add(g, on, off);
+
+	g.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown'}));
+	expect(aLog).toEqual(['b']);
+	g.remove();
+});
+
+it('arrow_on_radio_group_skips_disabled', ()=> {
+	const g = document.body.appendChild(document.createElement('span'));
+	g.innerHTML = '<input type="radio" name="s" value="a" checked><input type="radio" name="s" value="b" disabled><input type="radio" name="s" value="c">';
+	mkFcs().add(g, on, off);
+	const press = (key: string)=> {
+		g.dispatchEvent(new KeyboardEvent('keydown', {key}));
+		return Array.from(g.querySelectorAll('input')).find(e=> e.checked)?.value;
+	};
+
+	expect([press('ArrowDown'), press('ArrowDown'), press('ArrowUp')]).toEqual(['c', 'a', 'c']);
+	g.remove();
+});
+
+
+it('unchecked_radio_group_selects_from_the_end_of_the_direction', ()=> {
+	for (const [key, want] of [['ArrowDown', 'a'], ['Enter', 'a'], ['ArrowUp', 'b']] as const) {
+		document.body.innerHTML = `<div id="g"><input type="radio" name="u" value="a"><input type="radio" name="u" value="b"><input type="radio" name="u" value="c" disabled></div>`;
+		const g = document.getElementById('g')!;
+		const fcs = mkFcs();
+		fcs.add(g, on, off);
+
+		g.dispatchEvent(new KeyboardEvent('keydown', {key}));
+		expect(g.querySelector<HTMLInputElement>('input:checked')?.value).toBe(want);
+		fcs.destroy();
+	}
+});
+
+it('unselected_select_starts_from_the_end_of_the_direction', ()=> {
+	for (const [key, want] of [['ArrowDown', 'a'], ['ArrowUp', 'b']] as const) {
+		const sel = document.createElement('select');
+		sel.innerHTML = '<option>a</option><option>b</option><option disabled>c</option>';
+		sel.selectedIndex = -1;
+		const fcs = mkFcs();
+		fcs.add(sel, on, off);
+
+		sel.dispatchEvent(new KeyboardEvent('keydown', {key}));
+		expect(sel.value).toBe(want);
+		fcs.destroy();
+	}
+});
+
+it('enter_on_radio_of_second_group_moves_within_that_group', ()=> {
+	document.body.innerHTML = `<div id="g"><input type="radio" name="a" value="a1" checked><input type="radio" name="a" value="a2"><input type="radio" name="b" id="b1" value="b1" checked><input type="radio" name="b" value="b2"></div>`;
+	const g = document.getElementById('g')!;
+	let n = 0;
+	const fcs = new FocusMng(document.createElement('canvas'), <SysBase>{isApp: false}, ()=> {++n});
+	fcs.add(g, on, off);
+
+	document.getElementById('b1')!.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+	expect(Array.from(g.querySelectorAll<HTMLInputElement>('input:checked')).map(e=> e.value)).toEqual(['a1', 'b2']);
+	expect(n).toBe(1);	// 操作したことを知らせる（自動読みを止める）
+	fcs.destroy();
+});
+
+it('radio_groups_of_the_same_name_in_different_forms_are_separate', ()=> {
+	const form = (v: string)=> `<form><input type="radio" name="n" value="${v}1" checked><input type="radio" name="n" value="${v}2"></form>`;
+	document.body.innerHTML = `<div id="g">${form('a')}${form('b')}</div>`;
+	const g = document.getElementById('g')!;
+	const fcs = mkFcs();
+	fcs.add(g, on, off);
+
+	g.querySelector('[value=b1]')!.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+	expect(Array.from(g.querySelectorAll<HTMLInputElement>('input:checked')).map(e=> e.value)).toEqual(['a1', 'b2']);
+	fcs.destroy();
+});

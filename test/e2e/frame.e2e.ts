@@ -67,6 +67,27 @@ test('別フレームに前面から覆われている間、[frame disabled=]無
 	expect(await activeYesnoId()).toBe('btn');
 });
 
+// アプリ版の blur() は cvs.focus() しか呼ばず、canvas に tabindex が無いので何も起きない。
+//	E2Eで動くのはWeb版（globalThis.focus()でも外れる）なので、isApp の FocusMng を直に作る。
+//	フォーカスの輪に無い要素は off() でも外れないので、blur() 自身が外せるかを見られる
+test('アプリ版の FocusMng.blur()でフレーム内のフォーカスが外れ、下キーが親に届く', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	await page.frameLocator('#yesno').locator('#btn').focus();
+	const activeTag = ()=> page.evaluate(()=> document.activeElement?.tagName);
+	expect(await activeTag()).toBe('IFRAME');
+
+	await page.evaluate(async path=> {
+		const {FocusMng} = await import(/* @vite-ignore */ path);
+		new FocusMng(document.createElement('canvas'), {isApp: true}).blur();
+		document.addEventListener('keydown', e=> {(<any>globalThis).__key = e.key}, {capture: true});	// 本体側の stopImmediatePropagation() より先に拾う
+	}, '/src/sn/FocusMng.ts');
+	expect(await activeTag()).toBe('BODY');
+
+	await page.keyboard.press('ArrowDown');
+	expect(await page.evaluate(()=> <unknown>(<any>globalThis).__key)).toBe('ArrowDown');
+});
+
 const setBody = async (page: import('@playwright/test').Page, html: string)=> {
 	await gotoSn(page, 'frame');
 	await waitMes(page, 'よみこんだ');
@@ -75,6 +96,22 @@ const setBody = async (page: import('@playwright/test').Page, html: string)=> {
 	await waitStop(page);
 	return frm;
 };
+
+test('登録したラジオボタン群で実キーの上下を押しても、通知は1回', async ({page})=> {
+	const frm = await setBody(page, '<span id="g"><input type="radio" name="n" id="a" checked><input type="radio" name="n" id="b"><input type="radio" name="n" id="c"></span>');
+	await page.evaluate(async path=> {
+		const {FocusMng} = await import(/* @vite-ignore */ path);
+		const d = (<HTMLIFrameElement>document.getElementById('yesno')).contentDocument!;
+		const g = d.getElementById('g')!;
+		g.addEventListener('click', ()=> {d.body.dataset.n = String(Number(d.body.dataset.n ?? 0) +1)});
+		new FocusMng(document.createElement('canvas'), {isApp: false}).add(g, ()=> true, ()=> {});
+	}, '/src/sn/FocusMng.ts');
+
+	await frm.locator('#a').focus();
+	await page.keyboard.press('ArrowDown');
+	await expect(frm.locator('#b')).toBeChecked();
+	await expect(frm.locator('body')).toHaveAttribute('data-n', '1');
+});
 
 // Safari と PC版 Firefox には無いもの。参照すると起動やクリックが例外で止まる
 test('DisposableStack と TouchEvent が無いブラウザでも起動し、フレーム内のクリックで読み進む', async ({page})=> {
