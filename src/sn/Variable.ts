@@ -460,6 +460,16 @@ export class Variable implements T_Variable {
 
 		this.#hScopes.mark = this.#d4v.mark = {};
 
+		// 上の差し替えでは値変更のトリガーが走らないので、控えを持つ項目は代入し直す
+		//	（表示ウェイトの有無・全体音量・文字レイヤの不透明度が消去前のままになる）
+		for (const [nm, v] of [
+			['sn.tagCh.doWait', true],
+			['sn.tagCh.doWait_Kidoku', true],
+			['sn.sound.global_volume', 1],
+			['sn.sound.movie_volume', 1],
+			['TextLayer.Back.Alpha', 0.5],
+		] as const) this.setVal_Nochk('sys', nm, v);
+
 		if (! init) this.#saPageLog();
 
 

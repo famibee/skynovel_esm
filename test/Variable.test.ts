@@ -9,6 +9,7 @@ import type {T_HTag} from '../src/sn/Grammar';
 import {Variable} from '../src/sn/Variable';
 import {SysTest} from './SysTest';
 import {Config} from '../src/sn/Config';
+import {creSYS_DATA} from '../src/sn/CmnInterface';
 import {GlobalRegistrator} from '@happy-dom/global-registrator';
 // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 if (! globalThis.document) GlobalRegistrator.register();
@@ -125,4 +126,16 @@ it('getVal_23_非JSONの値を持つ変数の下を参照', ()=> {
 	val.setVal_Nochk('tmp', 'who', 'うひひ');
 
 	expect(val.getVal('tmp:who.first', 'def')).toBe('def');
+});
+
+it('clearsysvar_表示ウェイトの控えも初期値へ戻る', async ()=> {
+	const sys = new SysTest({}, {cur: 'test/', crypto: false, dip: ''});
+	const hTag = <T_HTag><unknown>{};
+	const v = new Variable(sys, await Config.generate(sys), hTag);
+	v.updateData({sys: creSYS_DATA(), mark: {}, kidoku: {}});
+	v.setVal_Nochk('sys', 'sn.tagCh.doWait', false);
+	expect(v.tagCh_doWait).toBe(false);
+
+	hTag.clearsysvar({});
+	expect(v.tagCh_doWait).toBe(true);
 });

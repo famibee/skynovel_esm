@@ -243,7 +243,15 @@ var u = class e {
 		let n = this.#i = this.#n.sys = this.#r.sys = a();
 		typeof process < "u" || (this.setVal_Nochk("sys", "const.sn.window.x", 0), this.setVal_Nochk("sys", "const.sn.window.y", 0)), this.setVal_Nochk("sys", "sn.tagCh.msecWait", this.cfg.oCfg.init.tagch_msecwait), this.setVal_Nochk("sys", "sn.tagCh.msecWait_Kidoku", this.cfg.oCfg.init.tagch_msecwait), this.setVal_Nochk("sys", "sn.auto.msecPageWait", t(n, "sn.auto.msecPageWait", this.cfg.oCfg.init.auto_msecpagewait)), this.setVal_Nochk("sys", "sn.auto.msecPageWait_Kidoku", t(n, "sn.auto.msecPageWait", this.cfg.oCfg.init.auto_msecpagewait));
 		for (let e of Object.values(this.#a)) e.clear();
-		return this.#n.mark = this.#r.mark = {}, e || this.#c(), this.flush(), !1;
+		this.#n.mark = this.#r.mark = {};
+		for (let [e, t] of [
+			["sn.tagCh.doWait", !0],
+			["sn.tagCh.doWait_Kidoku", !0],
+			["sn.sound.global_volume", 1],
+			["sn.sound.movie_volume", 1],
+			["TextLayer.Back.Alpha", .5]
+		]) this.setVal_Nochk("sys", e, t);
+		return e || this.#c(), this.flush(), !1;
 	}
 	#w() {
 		let e = this.#e["const.sn.mesLayer"], t = this.#e["sn.doRecLog"], n = this.#e["const.sn.sLog"], r = this.#e["const.sn.styPaging"];
