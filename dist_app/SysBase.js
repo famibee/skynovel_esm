@@ -12,7 +12,7 @@ var o = class o {
 		this.hPlg = e, this.arg = t;
 	}
 	destroy() {
-		this.elc.clear(), this.#e && (clearTimeout(this.#e), this.#e = void 0, this.#t && (this.#t = !1, this.flushSub())), this.#p = [];
+		this.elc.clear(), this.#h.clear(), this.#e && (clearTimeout(this.#e), this.#e = void 0, this.#t && (this.#t = !1, this.flushSub())), this.#p = [];
 	}
 	async loaded(...[e]) {
 		let t = e.snsys_pre;
@@ -28,7 +28,7 @@ var o = class o {
 				this.dec = e;
 			},
 			setDecAB: (e) => {
-				this.#_ = e;
+				this.#v = e;
 			},
 			setEnc: (e) => {
 				this.enc = e;
@@ -87,7 +87,7 @@ var o = class o {
 		let o = "";
 		return i.push(n.init().then(() => {
 			o = "sys", o += String(n.getVal("sys:TextLayer.Back.Alpha", 1)), o = "kidoku", n.saveKidoku();
-		}).catch((e) => console.error(`セーブデータ（${o}）が壊れています。一度クリアする必要があります(b) %o`, e))), e.close = (e) => this.close(e), e.export = (e) => this._export(e), e.import = (e) => this._import(e), e.navigate_to = (e) => this.navigate_to(e), e.title = (e) => this.title(e), e.toggle_full_screen = (e) => this.#h(e), e.update_check = (e) => this.update_check(e), e.window = (e) => this.window(e), e.title({ text: this.cfg.oCfg.book.title || "SKYNovel" }), n.defTmp("const.sn.isApp", () => this.isApp), n.defTmp("const.sn.isDbg", () => r.isDbg), n.defTmp("const.sn.isPackaged", () => r.isPackaged), n.defTmp("const.sn.needClick2Play", () => r.needClick2Play()), n.defTmp("const.sn.displayState", () => this.isFullScr), n.setVal_Nochk("sys", "const.sn.cfg.ns", this.cfg.oCfg.save_ns), n.flush(), r.isDbg && this.attach_debug(this.main), [...i, ...Object.values(this.hPlg).map((r) => r.init({
+		}).catch((e) => console.error(`セーブデータ（${o}）が壊れています。一度クリアする必要があります(b) %o`, e))), e.close = (e) => this.close(e), e.export = (e) => this._export(e), e.import = (e) => this._import(e), e.navigate_to = (e) => this.navigate_to(e), e.title = (e) => this.title(e), e.toggle_full_screen = (e) => this.#g(e), e.update_check = (e) => this.update_check(e), e.window = (e) => this.window(e), e.title({ text: this.cfg.oCfg.book.title || "SKYNovel" }), n.defTmp("const.sn.isApp", () => this.isApp), n.defTmp("const.sn.isDbg", () => r.isDbg), n.defTmp("const.sn.isPackaged", () => r.isPackaged), n.defTmp("const.sn.needClick2Play", () => r.needClick2Play()), n.defTmp("const.sn.displayState", () => this.isFullScr), n.setVal_Nochk("sys", "const.sn.cfg.ns", this.cfg.oCfg.save_ns), n.flush(), r.isDbg && this.attach_debug(this.main), [...i, ...Object.values(this.hPlg).map((r) => r.init({
 			getInfo: this.#n,
 			addTag: (t, n) => {
 				if (t in e) throw `すでに定義済みのタグ[${t}]です`;
@@ -271,16 +271,17 @@ top: ${String((r.stageH - a) / 2 * this.#a + a * (i.dy ?? 0))}px;`, n.classList.
 	title = (e) => {
 		let { text: t } = e;
 		if (!t) throw "[title] textは必須です";
-		return this.#m = t, this.titleSub(this.#m + this.#g), !1;
+		return this.#m = t, this.titleSub(this.#m + this.#_), !1;
 	};
 	#m = "";
 	titleSub(e) {}
-	#h = (e) => {
+	#h = /* @__PURE__ */ new Set();
+	#g = (e) => {
 		if (!e.key) return this.tglFlscr_sub().catch((e) => o.tglFlscr_HdrErr(e)), !1;
 		let n = e.key.toLowerCase();
-		return this.elc.add(document, t, (e) => {
+		return this.#h.has(n) || (this.#h.add(n), this.elc.add(document, t, (e) => {
 			o.modKey(e) + e.key.toLowerCase() === n && (e.stopPropagation(), this.tglFlscr_sub().catch((e) => o.tglFlscr_HdrErr(e)));
-		}, { passive: !0 }), !1;
+		}, { passive: !0 })), !1;
 	};
 	static tglFlscr_HdrErr(e) {
 		e instanceof TypeError && console.error("フルスクリーン化でエラーです。ブラウザ環境でキー入力きっかけでないと発生します"), console.error(`fn:SysBase.ts tglFlscr ${String(e)}`);
@@ -291,54 +292,54 @@ top: ${String((r.stageH - a) / 2 * this.#a + a * (i.dy ?? 0))}px;`, n.classList.
 	async tglFlscr_sub() {}
 	update_check = () => !1;
 	window = () => !1;
-	#g = "";
+	#_ = "";
 	setTitleInfo(e) {
-		this.#g = e, this.titleSub(this.#m + this.#g);
+		this.#_ = e, this.titleSub(this.#m + this.#_);
 	}
-	#_ = () => Promise.resolve({
+	#v = () => Promise.resolve({
 		ext_num: 0,
 		ab: /* @__PURE__ */ new ArrayBuffer(0)
 	});
 	dec = (e, t) => Promise.resolve(t);
 	async decAB(e) {
-		let { ext_num: t, ab: n } = await this.#_(e), r = this.#v[t];
+		let { ext_num: t, ab: n } = await this.#v(e), r = this.#y[t];
 		return r?.fnc ? await r.fnc(n) : n;
 	}
-	#v = {
+	#y = {
 		1: {
 			ext: "jpeg",
-			fnc: (e) => this.#y(e, "image/jpeg")
+			fnc: (e) => this.#b(e, "image/jpeg")
 		},
 		2: {
 			ext: "png",
-			fnc: (e) => this.#y(e, "image/png")
+			fnc: (e) => this.#b(e, "image/png")
 		},
 		3: {
 			ext: "svg",
-			fnc: (e) => this.#y(e, "image/svg+xml")
+			fnc: (e) => this.#b(e, "image/svg+xml")
 		},
 		4: {
 			ext: "webp",
-			fnc: (e) => this.#y(e, "image/webp")
+			fnc: (e) => this.#b(e, "image/webp")
 		},
 		20: {
 			ext: "mp4",
-			fnc: (e) => this.#b(e, "video/mp4")
+			fnc: (e) => this.#x(e, "video/mp4")
 		},
 		21: {
 			ext: "webm",
-			fnc: (e) => this.#b(e, "video/webm")
+			fnc: (e) => this.#x(e, "video/webm")
 		},
 		22: {
 			ext: "ogv",
-			fnc: (e) => this.#b(e, "video/ogv")
+			fnc: (e) => this.#x(e, "video/ogv")
 		}
 	};
-	#y = (e, t) => new Promise((n, r) => {
+	#b = (e, t) => new Promise((n, r) => {
 		let i = new Blob([e], { type: t }), a = new Image();
 		a.onload = () => n(a), a.onerror = (e) => r(Error(e instanceof Event ? e.type : e)), a.src = URL.createObjectURL(i);
 	});
-	#b = (e, t) => new Promise((n, r) => {
+	#x = (e, t) => new Promise((n, r) => {
 		let a = new Blob([e], { type: t }), o = document.createElement("video"), s = new i();
 		s.add(o, "error", () => {
 			s.clear(), r(Error(o.error?.message ?? ""));

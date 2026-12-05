@@ -28,6 +28,7 @@ export class SysBase implements T_SysRoots, T_SysBase {
 
 	destroy() {
 		this.elc.clear();
+		this.#sFlscrKey.clear();
 
 		// 予約中の遅延保存を取りこぼさずタイマーを畳む。
 		// WebSocket(#sk)は Main より長生きさせる（restart で再利用）ので閉じない
@@ -483,6 +484,7 @@ top: ${String(
 		#main_title	= '';
 		protected titleSub(_txt: string) { /* empty */ }
 
+	readonly	#sFlscrKey	= new Set<string>;
 	readonly	#tglFlscr: TTag = hArg=> {
 		if (! hArg.key) {
 			this.tglFlscr_sub()
@@ -491,6 +493,8 @@ top: ${String(
 		}
 
 		const key = hArg.key.toLowerCase();
+		if (this.#sFlscrKey.has(key)) return false;	// 二重に張ると、一押しで二度切り替わる
+		this.#sFlscrKey.add(key);
 		this.elc.add(document, EVNM_KEY, (e: KeyboardEvent)=> {
 			const key2 = SysBase.modKey(e) + e.key.toLowerCase();
 			if (key2 !== key) return;
