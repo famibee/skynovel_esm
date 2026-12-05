@@ -1,14 +1,22 @@
 // src/sn/RubySpliter.ts
-var e = /^\w+｜{"/, t = /^\*.?$/, n = class n {
+var e = /^\w+｜{"/, t = /^\*.?$/;
+function n(e) {
+	try {
+		return decodeURIComponent(e);
+	} catch {
+		return e;
+	}
+}
+var r = class r {
 	static #e = "ヽ";
 	static setting(e) {
-		e.sesame && (n.#e = e.sesame);
+		e.sesame && (r.#e = e.sesame);
 	}
 	static getSesame() {
-		return n.#e;
+		return r.#e;
 	}
 	static destroy() {
-		n.#e = "ヽ";
+		r.#e = "ヽ";
 	}
 	#t = () => {};
 	init(e) {
@@ -16,37 +24,37 @@ var e = /^\w+｜{"/, t = /^\*.?$/, n = class n {
 	}
 	static #n;
 	static setEscape(e) {
-		n.#n = RegExp((e ? `(?<ce>\\${e}\\S)|` : "") + n.#r, "gs");
+		r.#n = RegExp((e ? `(?<ce>\\${e}\\S)|` : "") + r.#r, "gs");
 	}
 	static #r = "｜(?<str>[^《\\n]+)《(?<ruby>[^》\\n]+)》|(?:(?<kan>[⺀-⿟々〇〻㐀-鿿豈-﫿]+[ぁ-ヿ]*|[^　｜《》\\n])《(?<kan_ruby>[^》\\n]+)》)|(?<txt>[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]|[^｜《》]+?|.)";
 	putTxt(e) {
-		for (let { groups: t } of e.matchAll(n.#n)) {
-			let { ruby: e, kan_ruby: n, kan: r = "", ce: i, txt: a = "", str: o = "" } = t;
-			if (e) this.putTxtRb(decodeURIComponent(o), e);
-			else if (n) this.putTxtRb(r, n);
-			else if (i) this.#t(i.slice(1), "");
-			else for (let e of Array.from(a)) this.#t(e, "");
+		for (let { groups: t } of e.matchAll(r.#n)) {
+			let { ruby: e, kan_ruby: r, kan: i = "", ce: a, txt: o = "", str: s = "" } = t;
+			if (e) this.putTxtRb(n(s), e);
+			else if (r) this.putTxtRb(i, r);
+			else if (a) this.#t(a.slice(1), "");
+			else for (let e of Array.from(o)) this.#t(e, "");
 		}
 	}
-	putTxtRb(r, i) {
-		if (e.test(i)) {
-			this.#t(r, i);
+	putTxtRb(i, a) {
+		if (e.test(a)) {
+			this.#t(i, a);
 			return;
 		}
-		let a = Array.from(r), o = a.length;
-		if (t.test(i)) {
-			let e = "center｜" + (i === "*" ? n.#e : i.charAt(1));
-			for (let t of a) this.#t(t, e);
+		let o = Array.from(i), s = o.length;
+		if (t.test(a)) {
+			let e = "center｜" + (a === "*" ? r.#e : a.charAt(1));
+			for (let t of o) this.#t(t, e);
 			return;
 		}
-		if (o === 1 || !i.includes(" ")) {
-			this.#t(r, decodeURIComponent(i));
+		if (s === 1 || !a.includes(" ")) {
+			this.#t(i, n(a));
 			return;
 		}
-		let s = i.split(" "), c = s.length, l = c > o ? c : o;
-		for (let e = 0; e < l; ++e) this.#t(e < o ? a[e] : "", e < c ? decodeURIComponent(s[e]) : "");
+		let c = a.split(" "), l = c.length, u = l > s ? l : s;
+		for (let e = 0; e < u; ++e) this.#t(e < s ? o[e] : "", e < l ? n(c[e]) : "");
 	}
 };
-export { n as t };
+export { r as t };
 
 //# sourceMappingURL=RubySpliter.js.map

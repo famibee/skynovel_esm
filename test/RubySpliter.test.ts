@@ -987,3 +987,12 @@ r: '..ゆめまぼろし'},
 
 	if (sesame) RubySpliter.setting({sesame:'ヽ'})
 });
+
+it('ruby_with_bare_percent', ()=> {
+	const a: string[][] = [];
+	const rs = new RubySpliter;
+	rs.init((ch, rb)=> {a.push([ch, rb])});
+	rs.putTxtRb('abc', '100%');
+
+	expect(a).toEqual([['abc', '100%']]);
+});
