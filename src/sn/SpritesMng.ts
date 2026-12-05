@@ -205,12 +205,15 @@ export class SpritesMng {
 					if (res.extension === 'json') {
 						// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
 						void this.#sys.dec('json', res.data)
-						.then(str=> SpritesMng.#cacheAniSpr(str, res, next));
+						.then(str=> SpritesMng.#cacheAniSpr(str, res, next))
+						.catch((e: unknown)=> this.#main.errScript(`画像/動画ロード失敗です fn:${res.name} ${String(e)}`, false));
 						return;
 					}
 
 					// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-					void this.#sys.decAB(res.data).then(aiv=> SpritesMng.#cachePicMov(aiv, res, next));
+					void this.#sys.decAB(res.data)
+					.then(aiv=> SpritesMng.#cachePicMov(aiv, res, next))
+					.catch((e: unknown)=> this.#main.errScript(`画像/動画ロード失敗です fn:${res.name} ${String(e)}`, false));
 				} catch (e) {
 					const mes = `画像/動画ロード失敗です fn:${res.name} ${String(e)}`;
 					if (SpritesMng.#evtMng.isSkipping) console.warn(mes); else console.error('%c'+ mes, 'color:#FF3300;');
@@ -250,7 +253,6 @@ export class SpritesMng {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	static #dec2cachePicMov(r: SYS_DEC_RET, res: any, next: ()=> void) {
 		res.data = r;
-		if (res.extension !== 'bin') next();
 
 		if (r instanceof HTMLImageElement) {
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument

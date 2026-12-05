@@ -101,10 +101,10 @@ var g = class g {
 		return i ? s.use((e, t) => {
 			try {
 				if (e.extension === "json") {
-					this.#n.dec("json", e.data).then((n) => g.#g(n, e, t));
+					this.#n.dec("json", e.data).then((n) => g.#g(n, e, t)).catch((t) => this.#r.errScript(`画像/動画ロード失敗です fn:${e.name} ${String(t)}`, !1));
 					return;
 				}
-				this.#n.decAB(e.data).then((n) => g.#f(n, e, t));
+				this.#n.decAB(e.data).then((n) => g.#f(n, e, t)).catch((t) => this.#r.errScript(`画像/動画ロード失敗です fn:${e.name} ${String(t)}`, !1));
 			} catch (t) {
 				let n = `画像/動画ロード失敗です fn:${e.name} ${String(t)}`;
 				g.#o.isSkipping ? console.warn(n) : console.error("%c" + n, "color:#FF3300;");
@@ -129,7 +129,7 @@ var g = class g {
 		return e.sort((e, t) => n(e.slice(a, o)) > n(t.slice(a, o)) ? 1 : -1);
 	}
 	static #m(e, t, n) {
-		t.data = e, t.extension !== "bin" && n(), e instanceof HTMLImageElement ? u.fromLoader(e, t.url, t.name).then((r) => {
+		t.data = e, e instanceof HTMLImageElement ? u.fromLoader(e, t.url, t.name).then((r) => {
 			t.texture = r, t.type = p.TYPE.IMAGE, n(), URL.revokeObjectURL(e.src);
 		}) : (e instanceof HTMLVideoElement && (e.volume = g.#a, g.#y[t.name] = g.#h(e), t.type = p.TYPE.VIDEO), n());
 	}
