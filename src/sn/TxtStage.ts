@@ -568,7 +568,6 @@ export class TxtStage extends Container {
 			: parseInt(arg.y);
 		if (arg.width) rct.width = parseInt(arg.width);
 		if (arg.height) rct.height = parseInt(arg.height);
-		if (arg.wait) cis.wait = arg.wait;
 		sp.width = rct.width;
 		sp.height = rct.height;
 		if (cis.x) sp.position.set(
@@ -580,7 +579,7 @@ export class TxtStage extends Container {
 		else sp.position.set(rct.x, rct.y,);
 
 		const tw = new Tw(sp)
-		.to({ alpha: 1, x: rct.x, y: rct.y, width: rct.width, height: rct.height, angle: 0 }, cis.wait ?? 0)
+		.to({ alpha: 1, x: rct.x, y: rct.y, width: rct.width, height: rct.height, angle: 0 }, (arg.wait || cis.wait) ?? 0)	// 演出定義（共有）は書き換えない
 		.easing(ease)
 		.delay((add.wait ?? 0) +(arg.delay ?? 0))
 		.onComplete(()=> {
