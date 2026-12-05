@@ -43,6 +43,8 @@ export default defineConfig({
 	use	: {
 		baseURL	: BASE,
 		trace	: 'on-first-retry',
+		// 音は出さない。headless は自動で付くが、--headed や --ui では鳴る
+		launchOptions	: {args: ['--mute-audio']},
 	},
 
 	projects	: [{name: 'chromium', use: {...devices['Desktop Chrome']}}],
