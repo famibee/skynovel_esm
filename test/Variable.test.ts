@@ -120,3 +120,9 @@ it('getVal_22_json 不具合2021/01/18', ()=> {
 	expect(val.getVal('mp:const.sn.sound', 'def')).toBe(true);
 		// TypeError: Cannot use 'in' operator to search for 'codecs' in true
 });
+
+it('getVal_23_非JSONの値を持つ変数の下を参照', ()=> {
+	val.setVal_Nochk('tmp', 'who', 'うひひ');
+
+	expect(val.getVal('tmp:who.first', 'def')).toBe('def');
+});

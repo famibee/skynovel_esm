@@ -281,7 +281,12 @@ var u = class e {
 			let e = "", r = a.split("."), i = r.length;
 			for (let n = 0; n < i; ++n, e += ".") {
 				if (e += r[n], !(e in s)) continue;
-				let a = JSON.parse(s[e]);
+				let a;
+				try {
+					a = JSON.parse(s[e]);
+				} catch {
+					continue;
+				}
 				if (Object.prototype.toString.call(a) !== "[object Object]") {
 					if (n + 1 === i) {
 						l = a;

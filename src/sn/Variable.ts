@@ -565,8 +565,12 @@ export class Variable implements T_Variable {
 				n += aNm[i];
 				if (! (n in hScope)) continue;	// 存在しない変数名の場合、延ばす
 
+				// eslint-disable-next-line @typescript-eslint/no-explicit-any
+				let v: any;
+				// 短い名前でヒットした値が JSON でない文字列などの場合も探索を続ける
 				// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-				let v = JSON.parse(hScope[<keyof typeof hScope>n]);
+				try {v = JSON.parse(hScope[<keyof typeof hScope>n])}
+				catch {continue}
 				if (Object.prototype.toString.call(v) !== '[object Object]') {
 					// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 					if (i +1 === len) {val = v; break}	// 最下層ならそのまま返す
