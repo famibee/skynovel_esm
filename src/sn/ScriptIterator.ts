@@ -368,7 +368,8 @@ export class ScriptIterator {
 		return false;	// no break、タグを実行
 	}
 	#subHitCondition() {	// step実行中でbreakしないがヒットカウントだけ減算
-		const o = ScriptIterator.#hFn2hLineBP[getFn(this.#scriptFn)]?.[this.#lineNum];
+		const o = ScriptIterator.#hFn2hLineBP[this.#cnvSnPath4Dbg(this.#scriptFn)]?.[this.#lineNum];
+			// キーは#regBreakPoint()と同じ形（デバッガ用のフルパス）で引くこと
 		// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
 		if (o?.hitCondition) --o.hitCondition;
 	}

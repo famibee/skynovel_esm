@@ -178,7 +178,7 @@ var x = class x {
 		return !1;
 	}
 	#b() {
-		let e = x.#g[t(this.#t)]?.[this.#r];
+		let e = x.#g[this.#u(this.#t)]?.[this.#r];
 		e?.hitCondition && --e.hitCondition;
 	}
 	#x() {
