@@ -53,7 +53,7 @@ var x = class x {
 		let c = e.oCfg.init.escape;
 		if (this.#a.setEscape(c), m.setEscape(c), i.isDbg) {
 			this.#c, s.addHook((e, t) => this.#c[e]?.(t)), this.isBreak = (e) => this.#y(e);
-			let e = () => this.analyzeInit();
+			let e = this.analyzeInit.bind(this);
 			this.analyzeInit = () => {
 				this.analyzeInit = () => {}, this.sys.send2Dbg("hi", {});
 			}, this.#c.auth = (t) => {

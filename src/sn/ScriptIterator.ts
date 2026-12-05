@@ -130,7 +130,8 @@ export class ScriptIterator {
 			// sys.addHook((type, o)=> this.#hHook[type]?.(o));
 			this.isBreak = token=> this.#isBreak_base(token);
 
-			const fnc = ()=> this.analyzeInit();
+			// 差し替える前の本体を保持する（()=> this.analyzeInit() と書くと、戻した後に自分を呼び続ける）
+			const fnc = this.analyzeInit.bind(this);
 			this.analyzeInit = ()=> {
 				this.analyzeInit = ()=> { /* empty */ };
 				this.sys.send2Dbg('hi', {});
