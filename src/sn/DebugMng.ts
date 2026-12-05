@@ -137,7 +137,8 @@ export class DebugMng {
 			case 'E':	sty = 'color:#F30;';	break;
 			default:	sty = '';
 		}
-		DebugMng.#spnDbg.innerHTML += `<span style='${sty}'>${mes}</span><br/>`;
+		const s = mes.replaceAll('&', '&amp;').replaceAll('<', '&lt;');	// タグや値の中身を HTML として解釈させない
+		DebugMng.#spnDbg.innerHTML += `<span style='${sty}'>${s}</span><br/>`;
 		DebugMng.#spnDbg.hidden = false;
 	};
 

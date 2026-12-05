@@ -86,7 +86,8 @@ var n = class n {
 				break;
 			default: r = "";
 		}
-		n.#r.innerHTML += `<span style='${r}'>${e}</span><br/>`, n.#r.hidden = !1;
+		let i = e.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+		n.#r.innerHTML += `<span style='${r}'>${i}</span><br/>`, n.#r.hidden = !1;
 	};
 };
 export { n as t };
