@@ -171,10 +171,9 @@ function v(e) {
 	let t = Number(e);
 	if (!isNaN(t)) return t;
 	if (e === "black") return 0;
-	w.cc4ColorName.fillStyle = e;
-	let n = w.cc4ColorName.fillStyle;
-	if (n === "#000000") throw `色名前 ${e} が異常です`;
-	return parseInt(n.slice(1), 16);
+	let n = w.cc4ColorName, r = (t) => (n.fillStyle = t, n.fillStyle = e, n.fillStyle), i = r("#000000");
+	if (i === "#000000" && r("#ffffff") === "#ffffff") throw `色名前 ${e} が異常です`;
+	return parseInt(i.slice(1), 16);
 }
 function y(e, t, n) {
 	let r = e[t];
