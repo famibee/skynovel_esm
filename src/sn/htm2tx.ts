@@ -338,7 +338,8 @@ export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T
 			}px" height="${String(infTL.$height)
 			}px"><foreignObject x="0" y="0" width="100%" height="100%">${
 				(new XMLSerializer).serializeToString(node)
-				.replaceAll('#', '%23').replaceAll('\n', '%0A')
+				// data URL として解釈されるので、本文の % は先に退避する
+				.replaceAll('%', '%25').replaceAll('#', '%23').replaceAll('\n', '%0A')
 			}</foreignObject></svg>` // ? + (new Date).getTime();
 			return new Promise((re, rj)=> {
 				img.onload = ()=> re(img);

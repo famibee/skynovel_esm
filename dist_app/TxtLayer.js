@@ -344,7 +344,7 @@ function N(e, t, n, r, i, a = !0, o) {
 	}).then(d).then((e) => {
 		e.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
 		let t = new Image();
-		return t.src = `data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="${String(n.$width)}px" height="${String(n.$height)}px"><foreignObject x="0" y="0" width="100%" height="100%">${new XMLSerializer().serializeToString(e).replaceAll("#", "%23").replaceAll("\n", "%0A")}</foreignObject></svg>`, new Promise((e, n) => {
+		return t.src = `data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="${String(n.$width)}px" height="${String(n.$height)}px"><foreignObject x="0" y="0" width="100%" height="100%">${new XMLSerializer().serializeToString(e).replaceAll("%", "%25").replaceAll("#", "%23").replaceAll("\n", "%0A")}</foreignObject></svg>`, new Promise((e, n) => {
 			t.onload = () => e(t), t.onerror = () => n(/* @__PURE__ */ Error("文字の画像化に失敗しました"));
 		});
 	}).then((e) => new Promise((t) => setTimeout(() => t(e), 100))).then((t) => {
