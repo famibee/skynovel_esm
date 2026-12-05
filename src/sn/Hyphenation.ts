@@ -36,9 +36,12 @@ const def行末禁則	= '［（｛〈「『【〔“〝';
 const def分割禁止	= '─‥…';
 const defぶら下げ	= def行頭禁則;
 
-const defReg行頭禁則	= new RegExp(`[${def行頭禁則}]`);
-const defReg行末禁則	= new RegExp(`[${def行末禁則}]`);
-const defReg分割禁止	= new RegExp(`[${def分割禁止}]`);
+// 文字の並びを「そのどれか一文字」の正規表現に。] や - も文字として扱う
+const regAnyCh = (s: string)=> new RegExp(`[${s.replaceAll(/[\\\]^-]/g, '\\$&')}]`);
+
+const defReg行頭禁則	= regAnyCh(def行頭禁則);
+const defReg行末禁則	= regAnyCh(def行末禁則);
+const defReg分割禁止	= regAnyCh(def分割禁止);
 const defRegぶら下げ	= defReg行頭禁則;
 
 
@@ -64,23 +67,23 @@ export class Hyphenation {
 	lay(hArg: TArg) {
 		if (hArg.kinsoku_sol) {
 			this.#s行頭禁則 = hArg.kinsoku_sol;
-			this.#reg行頭禁則 = new RegExp(`[${this.#s行頭禁則}]`);
+			this.#reg行頭禁則 = regAnyCh(this.#s行頭禁則);
 		}
 		if (hArg.kinsoku_eol) {
 			this.#s行末禁則 = hArg.kinsoku_eol;
 			this.#chk禁則の競合_ぶら行末();
-			this.#reg行末禁則 = new RegExp(`[${this.#s行末禁則}]`);
+			this.#reg行末禁則 = regAnyCh(this.#s行末禁則);
 		}
 		if (hArg.kinsoku_dns) {
 			this.#s分割禁止 = hArg.kinsoku_dns;
 			this.#chk禁則の競合_ぶら分禁();
-			this.#reg分割禁止 = new RegExp(`[${this.#s分割禁止}]`);
+			this.#reg分割禁止 = regAnyCh(this.#s分割禁止);
 		}
 		if (hArg.kinsoku_bura) {
 			this.#sぶら下げ = hArg.kinsoku_bura;
 			this.#chk禁則の競合_ぶら行末();
 			this.#chk禁則の競合_ぶら分禁();
-			this.#regぶら下げ = new RegExp(`[${this.#sぶら下げ}]`);
+			this.#regぶら下げ = regAnyCh(this.#sぶら下げ);
 		}
 		if ('bura' in hArg) this.bura = argChk_Boolean(hArg, 'bura', false);
 
@@ -136,19 +139,19 @@ export class Hyphenation {
 		#genKinsoku(s行頭禁則: string, s行末禁則: string, s分割禁止: string, sぶら下げ: string) {
 			if (this.#s行頭禁則	!== s行頭禁則) {
 				this.#s行頭禁則	= s行頭禁則;
-				this.#reg行頭禁則 = new RegExp(`[${s行頭禁則}]`);
+				this.#reg行頭禁則 = regAnyCh(s行頭禁則);
 			}
 			if (this.#s行末禁則	!== s行末禁則) {
 				this.#s行末禁則	= s行末禁則;
-				this.#reg行末禁則 = new RegExp(`[${s行末禁則}]`);
+				this.#reg行末禁則 = regAnyCh(s行末禁則);
 			}
 			if (this.#s分割禁止	!== s分割禁止) {
 				this.#s分割禁止	= s分割禁止;
-				this.#reg分割禁止 = new RegExp(`[${s分割禁止}]`);
+				this.#reg分割禁止 = regAnyCh(s分割禁止);
 			}
 			if (this.#sぶら下げ	!== sぶら下げ) {
 				this.#sぶら下げ	= sぶら下げ;
-				this.#regぶら下げ = new RegExp(`[${sぶら下げ}]`);
+				this.#regぶら下げ = regAnyCh(sぶら下げ);
 			}
 		}
 	record() {

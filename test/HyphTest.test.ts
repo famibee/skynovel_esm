@@ -781,3 +781,10 @@ it('record_only_custom_kinsoku', ()=> {
 
 	expect([to.行頭禁則, to.行末禁則, to.分割禁止, to.ぶら下げ]).toEqual(['、。', '「', '─', '。']);
 });
+it('kinsoku_with_bracket_chars', ()=> {
+	hyph.lay({kinsoku_sol: ')]-^\\'});
+	for (const ch of [')', ']', '-', '^', '\\']) {
+		const a = ['あ', 'い', ch].map(c=> ({ch: c, rect: new Rectangle(sx, sy, w, h), elm}));
+		expect(hyph.hyph_alg(a, 1, 'い', 2, ch).cont).toBe(false);
+	}
+});
