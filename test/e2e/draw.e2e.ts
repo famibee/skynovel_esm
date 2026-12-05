@@ -15,7 +15,7 @@
 //		  経路を通ってもシナリオが停止しない（pixi Graphics なので DOM では見えない＝進行で確認）
 
 import {expect, test} from '@playwright/test';
-import {chStyle, clickNext, gotoSn, headStyleText, mesStr, waitMes} from './snPage';
+import {chStyle, clickNext, gotoSn, headStyleText, jump, mesStr, waitMes} from './snPage';
 
 test.beforeEach(async ({page})=> {await gotoSn(page, 'draw')});
 
@@ -83,4 +83,12 @@ test.describe('[lay b_color=]（#remakeBackColor）', ()=> {
 		await clickNext(page);	// [lay back_clear=true] → けした。[s]
 		await waitMes(page, 'けした。');
 	});
+});
+
+
+test('[lay ffs=]が文字の font-feature-settings になる', async ({page})=> {
+	await jump(page, '*ffs');
+
+	await expect.poll(()=> page.evaluate(()=> Array.from(document.querySelectorAll<HTMLElement>('span.sn_tx .sn_ch'))
+		.some(e=> e.style.fontFeatureSettings === '"palt"'))).toBe(true);
 });

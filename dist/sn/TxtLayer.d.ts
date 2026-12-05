@@ -20,6 +20,8 @@ export type T_RP_layTxt = T_RecordPlayBack_lay & {
     b_pic: string;
     b_color: string;
     btns: string[];
+    ffs?: string;
+    strNoFFS?: string;
 };
 export type T_cmdTxt_JSON = {
     id?: string;

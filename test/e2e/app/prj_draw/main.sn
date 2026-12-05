@@ -32,3 +32,9 @@
 *dup
 [ch_in_style name=e2e_in x='=1']
 NGdup。[s]
+
+; --- [lay ffs=] ---
+*ffs
+[er]
+[lay layer=mes ffs='"palt"']
+OKffs[s]

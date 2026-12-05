@@ -37,6 +37,8 @@ export type T_RP_layTxt = T_RecordPlayBack_lay & {
 	b_pic		: string;
 	b_color		: string;
 	btns		: string[];
+	ffs?		: string;
+	strNoFFS?	: string;
 }
 
 export type T_cmdTxt_JSON = {
@@ -471,8 +473,7 @@ export class TxtLayer extends Layer {
 		}
 		if (! ('ffs' in hArg)) return;
 
-		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-		this.#ffs ??= '';
+		this.#ffs = hArg.ffs ?? '';
 		this.#fncFFSStyle = this.#ffs === ''
 			? ()=> ''
 			: ch=> this.#regNoFFS.test(ch)
@@ -887,7 +888,7 @@ export class TxtLayer extends Layer {
 		this.#r_align	= hLay.r_align;
 		this.cvsResize();
 
-		this.#setFfs(hLay);
+		this.#setFfs({noffs: hLay.strNoFFS ?? '', ffs: hLay.ffs ?? ''});
 		this.#txs.playback(hLay.txs);
 		// 文字背景サイズは TxtStage を参照するのでこの順で
 		this.#b_alpha			= hLay.b_alpha;

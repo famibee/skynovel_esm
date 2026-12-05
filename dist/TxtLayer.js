@@ -940,7 +940,7 @@ var N = class e extends g {
 		this.#g instanceof v && this.#A(t), this.#g && (this.#g.visible = t > 0, this.#g.alpha = t);
 	}
 	#j(e) {
-		"noffs" in e && (this.#P = e.noffs ?? "", this.#F = RegExp(`[　${this.#P}]`)), "ffs" in e && (this.#M ??= "", this.#N = this.#M === "" ? () => "" : (e) => this.#F.test(e) ? "" : ` font-feature-settings: ${this.#M};`);
+		"noffs" in e && (this.#P = e.noffs ?? "", this.#F = RegExp(`[　${this.#P}]`)), "ffs" in e && (this.#M = e.ffs ?? "", this.#N = this.#M === "" ? () => "" : (e) => this.#F.test(e) ? "" : ` font-feature-settings: ${this.#M};`);
 	}
 	#M = "";
 	#N = (e) => "";
@@ -1182,7 +1182,10 @@ var N = class e extends g {
 		btns: this.#S.children.map((e) => e.name)
 	});
 	playback(e, t) {
-		super.playback(e, t), this.enabled = e.enabled, this.#b.style.cssText = e.r_cssText, this.#z = e.r_align, this.cvsResize(), this.#j(e), this.#v.playback(e.txs), this.#m = e.b_alpha, this.#h = e.b_alpha_isfixed, t.push(new Promise((t) => {
+		super.playback(e, t), this.enabled = e.enabled, this.#b.style.cssText = e.r_cssText, this.#z = e.r_align, this.cvsResize(), this.#j({
+			noffs: e.strNoFFS ?? "",
+			ffs: e.ffs ?? ""
+		}), this.#v.playback(e.txs), this.#m = e.b_alpha, this.#h = e.b_alpha_isfixed, t.push(new Promise((t) => {
 			let n = e.b_do ? e.b_do === "Sprite" ? { b_pic: e.b_pic } : { b_color: e.b_color } : { b_pic: "" };
 			n.b_alpha = e.b_alpha, n.b_alpha_isfixed = e.b_alpha_isfixed, this.#k(n, (e) => {
 				e && t();
