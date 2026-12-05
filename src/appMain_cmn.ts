@@ -149,10 +149,11 @@ export class appMain_cmn {
 			await zip.writeZipPromise(out);
 		});
 		ipc.handle('unzip', async (_, inp: string, out: string)=> {
+			const zip = new AdmZip(inp);
+			zip.getEntries();	// 壊れたファイルならここで例外。今のセーブデータを消す前に確かめる
+
 			await remove(out);
 			await ensureDir(out);	// ディレクトリ、なければ作る
-
-			const zip = new AdmZip(inp);
 			zip.extractAllTo(out, true);
 		});
 

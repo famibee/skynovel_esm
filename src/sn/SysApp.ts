@@ -259,7 +259,8 @@ export class SysApp extends SysBase {
 		).then(()=> {
 			if (CmnLib.debugLog) console.log('プレイデータをエクスポートしました');
 			this.fire('sn:exported', new MouseEvent('click'));	// 末尾に処理
-		});
+		})
+		.catch((e: unknown)=> console.error(`[export] err: ${String(e)}`));
 
 		return false;
 	}
@@ -277,15 +278,19 @@ export class SysApp extends SysBase {
 		}).then(async ({canceled, filePaths: [inp]})=> {
 			if (canceled) return;
 
-			const bkFlush = ()=> this.flush();
+			// 展開中に今のデータで上書きしないよう、保存を止める
+			const orgFlush = this.flush;
 			this.flush = ()=> { /* empty */ };
-			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-			await this.#em.invoke('unzip', inp!, this.$path_userdata +'storage/');
+			let o: T_Data4Vari;
+			try {
+				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+				await this.#em.invoke('unzip', inp!, this.$path_userdata +'storage/');
 
-			await this.#setStore();
-			const o = <T_Data4Vari>await this.#em.invoke('Store_get');
-			this.setData(o);
-			this.flush = bkFlush;
+				await this.#setStore();
+				o = <T_Data4Vari>await this.#em.invoke('Store_get');
+				this.setData(o);
+			}
+			finally {this.flush = orgFlush}
 			this.flush();
 			this.val.updateData(o);
 

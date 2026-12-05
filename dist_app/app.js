@@ -117,7 +117,7 @@ var u = class {
 	close = () => (this.#t.invoke("win_close"), !1);
 	_export = () => (this.#t.invoke("zip", this.$path_userdata + "storage/", this.$path_downloads + (this.arg.crypto ? "" : "no_crypto_") + this.cfg.headNs + a("-", "_", "") + ".spd").then(() => {
 		i.debugLog && console.log("プレイデータをエクスポートしました"), this.fire("sn:exported", new MouseEvent("click"));
-	}), !1);
+	}).catch((e) => console.error(`[export] err: ${String(e)}`)), !1);
 	_import = () => (this.#t.invoke("showOpenDialog", {
 		title: "play data import",
 		filters: [{
@@ -127,10 +127,15 @@ var u = class {
 		properties: ["openFile"]
 	}).then(async ({ canceled: e, filePaths: [t] }) => {
 		if (e) return;
-		let n = () => this.flush();
-		this.flush = () => {}, await this.#t.invoke("unzip", t, this.$path_userdata + "storage/"), await this.#a();
-		let r = await this.#t.invoke("Store_get");
-		this.setData(r), this.flush = n, this.flush(), this.val.updateData(r), i.debugLog && console.log("プレイデータをインポートしました"), this.fire("sn:imported", new MouseEvent("click"));
+		let n = this.flush;
+		this.flush = () => {};
+		let r;
+		try {
+			await this.#t.invoke("unzip", t, this.$path_userdata + "storage/"), await this.#a(), r = await this.#t.invoke("Store_get"), this.setData(r);
+		} finally {
+			this.flush = n;
+		}
+		this.flush(), this.val.updateData(r), i.debugLog && console.log("プレイデータをインポートしました"), this.fire("sn:imported", new MouseEvent("click"));
 	}).catch((e) => console.log(`[import] err: ${String(e)}`)), !1);
 	navigate_to = (e) => {
 		let { url: t } = e;

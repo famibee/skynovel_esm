@@ -61,7 +61,8 @@ var _ = class e {
 			let r = new g();
 			r.addLocalFolder(t), await r.writeZipPromise(n);
 		}), _.handle("unzip", async (e, t, n) => {
-			await m(n), await d(n), new g(t).extractAllTo(n, !0);
+			let r = new g(t);
+			r.getEntries(), await m(n), await d(n), r.extractAllTo(n, !0);
 		}), _.handle("isSimpleFullScreen", () => t.simpleFullScreen), this.#t ? (_.handle("setSimpleFullScreen", (e, n) => {
 			this.#p = () => {}, t.setSimpleFullScreen(n), n || (t.setPosition(this.#r, this.#i), t.setContentSize(this.#a, this.#o)), this.#p = () => this.#m();
 		}), t.on("enter-full-screen", () => {
