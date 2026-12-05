@@ -88,23 +88,23 @@ var a = class {
 		if (e) this.#d();
 		else for (let [e, t] of Object.entries(this.#e)) e in n || t.stopse();
 		return Object.entries(n).map(([t, n]) => new Promise((r) => {
-			let i = this.#e[t];
-			if (!e && i && i.fn === n) {
+			let a = this.#e[t];
+			if (!e && a && a.fn === n && i.live.has(a)) {
 				r();
 				return;
 			}
-			let a = "save:const.sn.sound." + t + ".", o = {
+			let o = "save:const.sn.sound." + t + ".", s = {
 				fn: n,
 				buf: t,
 				join: !1,
 				loop: !0,
-				volume: Number(this.val.getVal(a + "volume")),
-				start_ms: Number(this.val.getVal(a + "start_ms")),
-				end_ms: Number(this.val.getVal(a + "end_ms")),
-				ret_ms: Number(this.val.getVal(a + "ret_ms")),
+				volume: Number(this.val.getVal(o + "volume")),
+				start_ms: Number(this.val.getVal(o + "start_ms")),
+				end_ms: Number(this.val.getVal(o + "end_ms")),
+				ret_ms: Number(this.val.getVal(o + "ret_ms")),
 				fnc: r
 			};
-			o.buf === "BGM" ? this.#c(o) : this.#l(o);
+			s.buf === "BGM" ? this.#c(s) : this.#l(s);
 		}));
 	}
 	destroy() {

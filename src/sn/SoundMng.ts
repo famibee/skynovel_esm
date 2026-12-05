@@ -202,7 +202,8 @@ export class SoundMng {
 		return Object.entries(hSaveLP).map(([buf, fn])=> new Promise(re=> {
 			const sb = this.#hSndBuf[buf]
 			if (! all_stop_and_play && sb) {
-				if (sb.fn === fn) {re(); return}
+				// 停止済み（[stopbgm]などで解放済み）の物は同じ fn でも鳴らし直す
+				if (sb.fn === fn && SndBuf.live.has(sb)) {re(); return}
 				//sb.stopse({buf});	// 再生中 fn !== 再生予定 fn なら stop
 					// #playbgm()、#playse() 内で stop するので省略
 			}
