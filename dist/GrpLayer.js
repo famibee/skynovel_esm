@@ -2,7 +2,7 @@ import { t as e } from "./Layer.js";
 import { l as t, s as n, t as r } from "./CmnLib.js";
 import { t as i } from "./SpritesMng.js";
 import { t as a } from "./Reading.js";
-import { d as o, n as s, o as c, x as l } from "./pixi.js";
+import { C as o, d as s, n as c, o as l } from "./pixi.js";
 // src/sn/DesignCast.ts
 var u = class {
 	bg_col;
@@ -34,10 +34,10 @@ var u = class {
 		super("#29e", !0);
 	}
 	setSp(e) {}
-}, f = /* @__PURE__ */ l({ GrpLayer: () => p }), p = class l extends e {
+}, f = /* @__PURE__ */ o({ GrpLayer: () => p }), p = class o extends e {
 	static #e;
-	static init(e, t, n, r, a, o) {
-		l.#e = n, i.init(t, o, r, e, a);
+	static init(e, t, n, r, a, s) {
+		o.#e = n, i.init(t, s, r, e, a);
 	}
 	static destroy() {
 		i.destroy();
@@ -82,30 +82,30 @@ var u = class {
 			return;
 		}
 		if (this.#p++ > 0) return;
-		this.#d = new c(this.#u), this.#d.visible = !1, this.ctn.addChildAt(this.#d, 0), this.#d.position.set(-this.ctn.x, -this.ctn.y);
+		this.#d = new l(this.#u), this.#d.visible = !1, this.ctn.addChildAt(this.#d, 0), this.#d.position.set(-this.ctn.x, -this.ctn.y);
 		let n = e.renderGate(() => {
 			let e = this.ctn.alpha;
 			this.ctn.alpha = 1;
 			for (let e of this.ctn.children) e.visible = !0;
-			this.#d.visible = !1, l.#e.renderer.render(this.ctn, { renderTexture: this.#u }), this.ctn.alpha = e;
+			this.#d.visible = !1, o.#e.renderer.render(this.ctn, { renderTexture: this.#u }), this.ctn.alpha = e;
 			for (let e of this.ctn.children) e.visible = !1;
 		}, this.containMovement);
 		this.#f = () => {
 			n(), this.#d.visible = !0;
-		}, l.#e.ticker.add(this.#f);
+		}, o.#e.ticker.add(this.#f);
 	}
-	#u = o.create({
+	#u = s.create({
 		width: r.stageW,
 		height: r.stageH
 	});
-	#d = new c();
+	#d = new l();
 	#f = () => {};
 	#p = 0;
 	renderEnd() {
 		if (!(this.#p === 0 || --this.#p > 0)) {
-			l.#e.ticker.remove(this.#f), this.ctn.removeChild(this.#d);
+			o.#e.ticker.remove(this.#f), this.ctn.removeChild(this.#d);
 			for (let e of this.ctn.children) e.visible = !0;
-			this.#d.destroy(!0), this.#u = o.create({
+			this.#d.destroy(!0), this.#u = s.create({
 				width: r.stageW,
 				height: r.stageH
 			});
@@ -117,7 +117,7 @@ var u = class {
 	get containMovement() {
 		if (this.#r === "") return !1;
 		let e = this.ctn.children;
-		return this.#r.split(",").some((t, n) => e[n] instanceof s || i.getHFn2VElm(t));
+		return this.#r.split(",").some((t, n) => e[n] instanceof c || i.getHFn2VElm(t));
 	}
 	clearLay(e) {
 		super.clearLay(e), this.#s.destroy(), this.#i = "", this.#a = "", this.#r = "";

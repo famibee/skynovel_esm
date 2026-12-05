@@ -1,7 +1,7 @@
 import { _ as e, l as t, m as n, s as r } from "./CmnLib.js";
 import { t as i } from "./SpritesMng.js";
 import { t as a } from "./Layer.js";
-import { a as o, f as s, h as c, i as l, m as u, s as d } from "./pixi.js";
+import { a as o, f as s, g as c, i as l, m as u, s as d } from "./pixi.js";
 // src/sn/Button.ts
 var f = class f extends u {
 	hArg;

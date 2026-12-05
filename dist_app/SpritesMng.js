@@ -3,7 +3,7 @@ import { t as i } from "./DebugMng.js";
 import { n as a } from "./ConfigBase.js";
 import { t as o } from "./Layer.js";
 import { t as s } from "./Reading.js";
-import { b as c, c as l, f as u, g as d, h as f, l as p, n as m, o as h } from "./pixi.js";
+import { S as c, _ as l, c as u, f as d, g as f, l as p, n as m, o as h } from "./pixi.js";
 // src/sn/SpritesMng.ts
 var g = class g {
 	csvFn;
@@ -64,33 +64,33 @@ var g = class g {
 				let a = h.from(e);
 				r(a), t(a), n(i);
 			};
-			return e in d ? a() : (i = !0, new l().add(e, e).load(a)), i;
+			return e in l ? a() : (i = !0, new u().add(e, e).load(a)), i;
 		}
-		let o = [], s = new l();
+		let o = [], s = new u();
 		for (let t of e.split(",")) {
 			if (!t) throw "face属性に空要素が含まれます";
-			let { dx: e, dy: n, blendmode: r, fn: u } = g.#u[t] ?? {
+			let { dx: e, dy: n, blendmode: r, fn: d } = g.#u[t] ?? {
 				fn: t,
 				dx: 0,
 				dy: 0,
 				blendmode: c.NORMAL
 			};
 			if (o.push({
-				fn: u,
+				fn: d,
 				fnc: (t) => {
 					t.transform && (t.x = e, t.y = n, t.blendMode = r);
 				}
-			}), u in g.#d || u in d || u in l.shared.resources) continue;
+			}), d in g.#d || d in l || d in u.shared.resources) continue;
 			i = !0;
-			let f = g.#e.searchPath(u, a.SP_GSM), m = this.#n.arg.crypto ? { xhrType: f.endsWith(".json") ? p.XHR_RESPONSE_TYPE.TEXT : p.XHR_RESPONSE_TYPE.BUFFER } : {};
+			let f = g.#e.searchPath(d, a.SP_GSM), m = this.#n.arg.crypto ? { xhrType: f.endsWith(".json") ? p.XHR_RESPONSE_TYPE.TEXT : p.XHR_RESPONSE_TYPE.BUFFER } : {};
 			s.add({
 				...m,
-				name: u,
+				name: d,
 				url: f
 			});
 		}
-		let u = o.at(0);
-		u && (u.fnc = t);
+		let d = o.at(0);
+		d && (d.fnc = t);
 		let f = (e, t) => {
 			for (let { fn: e, fnc: n } of o) {
 				let i = g.#v(e, t);
@@ -129,7 +129,7 @@ var g = class g {
 		return e.sort((e, t) => n(e.slice(a, o)) > n(t.slice(a, o)) ? 1 : -1);
 	}
 	static #m(e, t, n) {
-		t.data = e, e instanceof HTMLImageElement ? u.fromLoader(e, t.url, t.name).then((r) => {
+		t.data = e, e instanceof HTMLImageElement ? d.fromLoader(e, t.url, t.name).then((r) => {
 			t.texture = r, t.type = p.TYPE.IMAGE, n(), URL.revokeObjectURL(e.src);
 		}) : (e instanceof HTMLVideoElement && (e.volume = g.#a, g.#y[t.name] = g.#h(e), t.type = p.TYPE.VIDEO), n());
 	}
@@ -141,7 +141,7 @@ var g = class g {
 			case p.TYPE.JSON: {
 				let e = n._frameKeys;
 				g.#p(e), g.#d[r] = {
-					aTex: e.map((e) => u.from(e)),
+					aTex: e.map((e) => d.from(e)),
 					meta: i.meta
 				};
 			}
@@ -155,7 +155,7 @@ var g = class g {
 			return;
 		}
 		let s = e(i.image), c = g.#e.searchPath(s, a.SP_GSM);
-		new l().use((e, t) => {
+		new u().use((e, t) => {
 			this.#n.decAB(e.data).then((n) => {
 				e.data = n, n instanceof HTMLImageElement ? (e.type = p.TYPE.IMAGE, t(), URL.revokeObjectURL(n.src)) : t();
 			}).catch((t) => this.#r.errScript(`画像/動画ロード失敗です dec2res4Cripto fn:${e.name} ${String(t)}`, !1));
@@ -165,9 +165,9 @@ var g = class g {
 			xhrType: p.XHR_RESPONSE_TYPE.BUFFER
 		}).load((e, t) => {
 			for (let { data: t } of Object.values(e.resources)) {
-				let { baseTexture: e } = u.from(t), r = Object.values(o);
+				let { baseTexture: e } = d.from(t), r = Object.values(o);
 				g.#d[n.name] = {
-					aTex: r.map(({ frame: { x: t, y: n, w: r, h: i } }) => new u(e, new f(t, n, r, i))),
+					aTex: r.map(({ frame: { x: t, y: n, w: r, h: i } }) => new d(e, new f(t, n, r, i))),
 					meta: i,
 					own: !0
 				};
@@ -181,7 +181,7 @@ var g = class g {
 			let e = new m(n.aTex);
 			return e.animationSpeed = n.meta.animationSpeed ?? 1, e.play(), e;
 		}
-		if (e in d) return h.from(e);
+		if (e in l) return h.from(e);
 		let r = g.#y[e];
 		if (r) return h.from(r);
 		let i = t[e];

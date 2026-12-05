@@ -1,7 +1,7 @@
 import { d as e, h as t, s as n, t as r } from "./CmnLib.js";
 import { t as i } from "./DebugMng.js";
 import { n as a, t as o } from "./ConfigBase.js";
-import { _ as s, r as c, x as l, y as u } from "./pixi.js";
+import { C as s, r as c, v as l, x as u } from "./pixi.js";
 // src/sn/Config.ts
 var d = "userdata:/", f = "downloads:/", p = class e extends o {
 	sys;
@@ -221,7 +221,7 @@ var E = class {
 	testNoTxt(e) {
 		return this.#u.test(e);
 	}
-}, D = /* @__PURE__ */ l({ Main: () => k }), O = "skynovel", k = class e {
+}, D = /* @__PURE__ */ s({ Main: () => k }), O = "skynovel", k = class e {
 	sys;
 	static async generate(t) {
 		u();
@@ -259,10 +259,10 @@ var E = class {
 		}
 		let o = new c(n);
 		this.#i.unshift(() => {
-			s(), this.sys.destroy(), o.destroy(!1);
+			l(), this.sys.destroy(), o.destroy(!1);
 		}), this.cvs = o.view, this.cvs.id = O + "_act", a || document.body.appendChild(this.cvs);
-		let l = getComputedStyle(this.cvs);
-		l.position === "static" && (this.cvs.style.position = "relative"), l.zIndex === "auto" && (this.cvs.style.zIndex = "0");
+		let s = getComputedStyle(this.cvs);
+		s.position === "static" && (this.cvs.style.position = "relative"), s.zIndex === "auto" && (this.cvs.style.zIndex = "0");
 		let u = document.createElement("canvas").getContext("2d");
 		if (!u) throw "#init cc err";
 		r.cc4ColorName = u;

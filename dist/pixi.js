@@ -12998,6 +12998,6 @@ var ku = {
 	FXAAFilter: du,
 	NoiseFilter: hu
 };
-export { rn as _, Oc as a, M as b, Ao as c, _r as d, Z as f, tn as g, q as h, Ic as i, Co as l, Rn as m, Ou as n, Sc as o, Ta as p, yu as r, _c as s, ku as t, Mi as u, Ct as v, s as x, kt as y };
+export { s as C, M as S, tn as _, Oc as a, Ct as b, Ao as c, _r as d, Z as f, q as g, xn as h, Ic as i, Co as l, Rn as m, Ou as n, Sc as o, Ta as p, yu as r, _c as s, ku as t, Mi as u, rn as v, kt as x, Pt as y };
 
 //# sourceMappingURL=pixi.js.map

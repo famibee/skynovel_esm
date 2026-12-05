@@ -14,7 +14,7 @@
 //		・TxtLayer.#remakeBackColor … [lay b_color=] と Back.Alpha 変更でバック矩形を作り直す
 //		  経路を通ってもシナリオが停止しない（pixi Graphics なので DOM では見えない＝進行で確認）
 
-import {expect, test} from '@playwright/test';
+import {expect, test, type Page} from '@playwright/test';
 import {chStyle, clickNext, gotoSn, headStyleText, jump, jumpTo, mesStr, waitMes} from './snPage';
 
 test.beforeEach(async ({page})=> {await gotoSn(page, 'draw')});
@@ -213,3 +213,33 @@ for (const [nm, label] of [['縦書き', '*snaptate'], ['横書き', '*snapyoko'
 		expect(Math.abs(lenImg -lenDom)).toBeLessThan(12);
 	});
 }
+
+// [snapshot]で保存した画像の、舞台座標 (x, y) の色
+async function snapPixel(page: Page, label: string, x: number, y: number) {
+	const dl = page.waitForEvent('download');
+	await jump(page, label);
+	const {readFile} = await import('node:fs/promises');
+	const b64 = (await readFile(await (await dl).path())).toString('base64');
+
+	return page.evaluate(async ([src, x, y])=> {
+		const img = new Image;
+		img.src = <string>src;
+		await img.decode();
+		const c = document.createElement('canvas');
+		c.width = img.width; c.height = img.height;
+		const ctx = c.getContext('2d')!;
+		ctx.drawImage(img, 0, 0);
+		return Array.from(ctx.getImageData(<number>x, <number>y, 1, 1).data);
+	}, <const>['data:image/png;base64,'+ b64, x, y]);
+}
+
+test('[snapshot layer=]は指定のレイヤだけを撮り、b_color= で背景を塗る', async ({page})=> {
+	expect(await snapPixel(page, '*snaplayer', 250, 300)).toEqual([255, 0, 0, 255]);	// 文字レイヤのある位置
+});
+
+test('[snapshot page=back]は裏ページを撮る', async ({page})=> {
+	const [r, g] = await snapPixel(page, '*snapback', 250, 300);	// 表は赤、裏は緑の文字レイヤ
+
+	expect(r).toBe(0);
+	expect(g).toBeGreaterThan(0);
+});

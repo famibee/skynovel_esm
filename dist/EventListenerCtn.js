@@ -1,4 +1,4 @@
-import { v as e } from "./pixi.js";
+import { b as e } from "./pixi.js";
 // src/sn/EventListenerCtn.ts
 var t = class {
 	#e = /* @__PURE__ */ new Set();

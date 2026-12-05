@@ -2,7 +2,7 @@ import { i as e, m as t, n, o as r, r as i, s as a, t as o, v as s } from "./Cmn
 import { TxtLayer as c } from "./TxtLayer.js";
 import { t as l } from "./EventListenerCtn.js";
 import { Button as u } from "./Button.js";
-import { _ as d, m as f } from "./pixi.js";
+import { m as d, v as f } from "./pixi.js";
 import { t as p } from "./SysBase.js";
 import { n as m } from "./ConfigBase.js";
 import { n as h, t as g } from "./Reading.js";
@@ -27,7 +27,7 @@ var _ = class {
 			}
 			this.#t = -1;
 		};
-		if (t instanceof f) {
+		if (t instanceof d) {
 			t.on("pointerdown", i), this.#e.push({
 				btn: t,
 				on: n,
@@ -159,7 +159,7 @@ var _ = class {
 		}
 	}
 	#l(e) {
-		return e instanceof f ? !!e.parent : e.isConnected && !!e.ownerDocument.defaultView;
+		return e instanceof d ? !!e.parent : e.isConnected && !!e.ownerDocument.defaultView;
 	}
 }, v = [
 	"",
@@ -212,7 +212,7 @@ var C = class {
 	}
 	#o = /* @__PURE__ */ new Map();
 	#s(t, n) {
-		let r = this.fcs.getFocus(), i = r instanceof f ? null : r;
+		let r = this.fcs.getFocus(), i = r instanceof d ? null : r;
 		return this.#o.set(t, i), this.#l(i, e, n), i;
 	}
 	#c(e, t) {
@@ -349,7 +349,7 @@ function G(e) {
 function K(e, t) {
 	return t(e) || t(e?.closest?.("label")?.control ?? null);
 }
-var q = class f {
+var q = class d {
 	cfg;
 	hTag;
 	appPixi;
@@ -361,10 +361,10 @@ var q = class f {
 	#e = new l();
 	#t;
 	#n = /* @__PURE__ */ new Map([[0, ""], [1, "middle"]]);
-	constructor(t, n, i, a, l, u, f, p, m) {
+	constructor(t, n, i, a, l, u, d, p, m) {
 		if (this.cfg = t, this.hTag = n, this.appPixi = i, this.main = a, this.layMng = l, this.val = u, this.scrItr = p, this.sys = m, n.clear_event = (e) => h.clear_event(e), n.event = (e) => this.#y(e), n.set_cancel_skip = () => !1, n.set_focus = (e) => this.#S(e), this.#t = new _(i.view, m, () => {
 			g.cancelAutoSkip();
-		}), f.setEvtMng(this), p.setOtherObj(this, l), c.setEvtMng(this, m, p), l.setEvtMng(this), g.setFcs(this.#t), m.setFire((e, t) => g.fire(e, t)), o.isDbg) {
+		}), d.setEvtMng(this), p.setOtherObj(this, l), c.setEvtMng(this, m, p), l.setEvtMng(this), g.setFcs(this.#t), m.setFire((e, t) => g.fire(e, t)), o.isDbg) {
 			let e = { pause: () => {
 				if (!g.isWait) return;
 				let e = {};
@@ -405,7 +405,7 @@ var q = class f {
 		});
 		let x = () => u.setVal_Nochk("tmp", "const.sn.navigator.language", navigator.language);
 		this.#e.add(globalThis, "languagechange", (e) => {
-			x(), g.fire("sn:chgNavLang", e), d();
+			x(), g.fire("sn:chgNavLang", e), f();
 		}), x();
 		let S = (e) => {
 			o.isDarkMode = e.matches, u.setVal_Nochk("tmp", "const.sn.isDarkMode", o.isDarkMode);
@@ -416,7 +416,7 @@ var q = class f {
 		let T = (e, t) => {};
 		"WheelEvent" in globalThis && (this.#e.add(a.cvs, "wheel", (e) => this.#c(e), { passive: !0 }), this.#r = (e) => this.#e.add(e, "wheel", (e) => this.#c(e), { passive: !0 }), T = (e, t) => e.add(a.cvs, "wheel", (e) => {
 			e.deltaY <= 0 || (e.stopPropagation(), t());
-		})), g.init(t, n, a, u, p, l, this, f, T), this.#f = new C(this.#t), this.#f.start(), this.#e.add(document, "keyup", (e) => this.#a(e)), this.#e.add(globalThis, "blur", () => this.#o()), u.defTmp("const.sn.key.alternate", () => this.#C.Alt > 0), u.defTmp("const.sn.key.command", () => this.#C.Meta > 0), u.defTmp("const.sn.key.control", () => this.#C.Control > 0), u.defTmp("const.sn.key.end", () => this.#C.End > 0), u.defTmp("const.sn.key.escape", () => this.#C.Escape > 0), u.defTmp("const.sn.key.back", () => this.#C.GoBack > 0);
+		})), g.init(t, n, a, u, p, l, this, d, T), this.#f = new C(this.#t), this.#f.start(), this.#e.add(document, "keyup", (e) => this.#a(e)), this.#e.add(globalThis, "blur", () => this.#o()), u.defTmp("const.sn.key.alternate", () => this.#C.Alt > 0), u.defTmp("const.sn.key.command", () => this.#C.Meta > 0), u.defTmp("const.sn.key.control", () => this.#C.Control > 0), u.defTmp("const.sn.key.end", () => this.#C.End > 0), u.defTmp("const.sn.key.escape", () => this.#C.Escape > 0), u.defTmp("const.sn.key.back", () => this.#C.GoBack > 0);
 	}
 	resvFlameEvent(t) {
 		let n = [];
@@ -637,7 +637,7 @@ var q = class f {
 			for (let t = e.ownerDocument.defaultView; t && t !== t.parent;) {
 				let e = t.frameElement;
 				if (!e) break;
-				if (e.getClientRects().length === 0 || f.#x(e)) return !1;
+				if (e.getClientRects().length === 0 || d.#x(e)) return !1;
 				t = e.ownerDocument.defaultView;
 			}
 		} catch {}

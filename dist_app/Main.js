@@ -2,7 +2,7 @@ import { d as e, h as t, s as n, t as r } from "./CmnLib.js";
 import { t as i } from "./DebugMng.js";
 import { t as a } from "./Config.js";
 import { n as o } from "./ConfigBase.js";
-import { _ as s, r as c, x as l, y as u } from "./pixi.js";
+import { C as s, r as c, v as l, x as u } from "./pixi.js";
 // src/sn/AnalyzeTagArg.ts
 function d(e, t, n = 0, r = 0, i = 0) {
 	let a = e.slice(0, t).split("\n"), o = a.length;
@@ -195,7 +195,7 @@ var C = class {
 	testNoTxt(e) {
 		return this.#u.test(e);
 	}
-}, w = /* @__PURE__ */ l({ Main: () => E }), T = "skynovel", E = class e {
+}, w = /* @__PURE__ */ s({ Main: () => E }), T = "skynovel", E = class e {
 	sys;
 	static async generate(t) {
 		u();
@@ -231,10 +231,10 @@ var C = class {
 			let e = document.createElement("canvas");
 			e.id = T, n.view = e, document.body.appendChild(e), this.#i.unshift(() => document.body.removeChild(e));
 		}
-		let l = new c(n);
+		let s = new c(n);
 		this.#i.unshift(() => {
-			s(), this.sys.destroy(), l.destroy(!1);
-		}), this.cvs = l.view, this.cvs.id = T + "_act", o || document.body.appendChild(this.cvs);
+			l(), this.sys.destroy(), s.destroy(!1);
+		}), this.cvs = s.view, this.cvs.id = T + "_act", o || document.body.appendChild(this.cvs);
 		let u = getComputedStyle(this.cvs);
 		u.position === "static" && (this.cvs.style.position = "relative"), u.zIndex === "auto" && (this.cvs.style.zIndex = "0");
 		let d = document.createElement("canvas").getContext("2d");
@@ -251,13 +251,13 @@ var C = class {
 		]);
 		v.init(e);
 		let y = new f(this.sys, e, this.#e), b = new p(y, e.oCfg.init.escape);
-		this.#o = (e, t, n, r) => y.setVal_Nochk(e, t, n, r), this.#l = (e) => b.getValAmpersand(e), this.#u = (e) => b.parse(e), await Promise.allSettled(this.sys.init(this.#e, l, y));
+		this.#o = (e, t, n, r) => y.setVal_Nochk(e, t, n, r), this.#l = (e) => b.getValAmpersand(e), this.#u = (e) => b.parse(e), await Promise.allSettled(this.sys.init(this.#e, s, y));
 		let x = new m(e, this.#e, y, this, this.sys);
 		this.#i.unshift(() => x.destroy()), this.#t = new h(e, this.#e, this, y, b, x, this.sys), this.#i.unshift(() => this.#t.destroy());
 		let S = new i(this.sys, this.#e, this.#t);
 		this.#i.unshift(() => S.destroy()), this.errScript = (e, t) => {
 			if (this.stop(), i.myTrace(e), r.debugLog && console.log("🍜 SKYNovel err!"), t) throw e;
-		}, this.#n = new g(e, this.#e, l, y, this, this.#t, this.sys, x, b), this.#i.unshift(() => this.#n.destroy()), this.#r = new _(e, this.#e, l, this, this.#n, y, x, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#i.unshift(() => {
+		}, this.#n = new g(e, this.#e, s, y, this, this.#t, this.sys, x, b), this.#i.unshift(() => this.#n.destroy()), this.#r = new _(e, this.#e, s, this, this.#n, y, x, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#i.unshift(() => {
 			this.stop(), this.#s = !1;
 			let e = () => !0;
 			for (let t in this.#e) this.#e[t] = e;

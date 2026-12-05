@@ -30,7 +30,7 @@ import {DebugMng} from './DebugMng';
 import {Reading} from './Reading';
 import {Log} from './Log';
 
-import {Container, type Application, Graphics, Filter, RenderTexture, Sprite, autoDetectRenderer, Texture} from 'pixi.js';
+import {Container, type Application, Graphics, Filter, RenderTexture, Sprite, autoDetectRenderer, Texture, Matrix, utils, type AbstractRenderer} from 'pixi.js';
 
 
 export type IMakeDesignCast = (idc: DesignCast)=> void;
@@ -50,6 +50,7 @@ export class LayerMng implements T_GetFrm {
 
 	readonly	#frmMng		: FrameMng;
 	readonly	#bg_color	: number;
+	readonly	#aGrpBg		: Graphics[];	// 両ページの下地
 
 	readonly	#log;
 
@@ -179,8 +180,10 @@ export class LayerMng implements T_GetFrm {
 		.lineStyle(0, this.#bg_color)
 		.drawRect(0, 0, CmnLib.stageW, CmnLib.stageH)
 		.endFill();
-		this.#fore.addChild(grp.clone());
+		const grpFore = grp.clone();
+		this.#fore.addChild(grpFore);
 		this.#back.addChild(grp);
+		this.#aGrpBg = [grpFore, grp];
 		this.#back.visible = false;
 		this.#fore.name = 'page:A';	// 4tst
 		this.#back.name = 'page:B';	// 4tst
@@ -348,6 +351,8 @@ export class LayerMng implements T_GetFrm {
 		const url = this.cfg.searchPath(fn0);
 		const width = argChk_Num(hArg, 'width', CmnLib.stageW);
 		const height= argChk_Num(hArg, 'height', CmnLib.stageH);
+		// 撮り始めてからでは後始末が抜けて止まるので、先に確かめる
+		for (const ln of this.#getLayers(hArg.layer)) if (! this.#hPages[ln]) throw `存在しないlayer【${ln}】です`;
 		return this.#snapshot4proc(hArg, url, width, height, `snapshot dt:${dt}`);
 	}
 	#snapshot4proc :(hArg: TArg, url: string, width: number, height: number, RPN_SNAPSHOT: string)=> boolean = ()=> false;
@@ -400,7 +405,10 @@ export class LayerMng implements T_GetFrm {
 		).then(async ()=> {
 			const renTx = RenderTexture.create({width: rnd.width, height: rnd.height});	// はみ出し対策
 			try {
-				rnd.render(this.#stage, {renderTexture: renTx});
+				const c = utils.hex2rgb(b_color & 0xFFFFFF);
+				const alpha = b_color > 0x1000000 && url.endsWith('.png') ?0 :1;
+				renTx.baseTexture.clearColor = [c[0]! *alpha, c[1]! *alpha, c[2]! *alpha, alpha];
+				this.#renderSnap(rnd, renTx, pg, layer);
 				await this.sys.savePic(
 					url,
 					// eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
@@ -418,6 +426,25 @@ export class LayerMng implements T_GetFrm {
 			}
 		});
 		return true;
+	}
+
+	// 指定のページ・レイヤだけを、画像の大きさに合わせて描く。表示の切り替えは描く間だけ
+	#renderSnap(rnd: AbstractRenderer, renTx: RenderTexture, pg: 'fore' | 'back', layer: string | undefined) {
+		const aLn = this.#getLayers(layer);
+		// 下地は描かず、b_color=（省略時は下地の色）で塗った上に描く
+		const aBk = [this.#fore, this.#back, ...this.#aGrpBg, ...this.#aLayName.map(ln=> this.#hPages[ln]![pg].ctn)]
+		.map(c=> [c, c.visible] as const);
+		this.#fore.visible = pg === 'fore';
+		this.#back.visible = pg === 'back';
+		for (const g of this.#aGrpBg) g.visible = false;
+		if (layer) for (const ln of this.#aLayName) this.#hPages[ln]![pg].ctn.visible = aLn.includes(ln);
+		try {
+			rnd.render(this.#stage, {
+				renderTexture	: renTx,
+				transform		: new Matrix().scale(renTx.width /CmnLib.stageW, renTx.height /CmnLib.stageH),
+			});
+		}
+		finally {for (const [c, v] of aBk) c.visible = v}
 	}
 
 	//MARK: プラグインの読み込み
