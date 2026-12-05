@@ -149,7 +149,9 @@ export class SysApp extends SysBase {
 		const w = this.data.sys['const.sn.nativeWindow.w'] || CmnLib.stageW;
 		const h = this.data.sys['const.sn.nativeWindow.h'] || CmnLib.stageH;
 
-		this.#ipc.on('save_win_inf', (_e: IpcRendererEvent, {x, y, w, h}: SAVE_WIN_INF)=> {
+		// 値の初期化の完了（comp）は一度だけ。以後はウインドウを動かすたびの保存
+		let isInited = false;
+		this.#onIpc('save_win_inf', (_e: IpcRendererEvent, {x, y, w, h}: SAVE_WIN_INF)=> {
 // console.log(`fn:SysApp.ts save_win_inf (${x},${y},${w},${h})`);
 			this.data.sys['const.sn.nativeWindow.x'] = x;
 			this.data.sys['const.sn.nativeWindow.y'] = y;
@@ -164,6 +166,8 @@ export class SysApp extends SysBase {
 				// AIRNovel の const.flash.system.Capabilities.screenResolutionX、Y
 				// 上のメニューバーは含んでいない（たぶん an も）。含むのは workAreaSize
 
+			if (isInited) {this.flush(); return}
+			isInited = true;
 			comp(this.data);
 		});
 
@@ -181,13 +185,25 @@ export class SysApp extends SysBase {
 		const ret = super.init(hTag, appPixi, val);
 		document.body.style.backgroundColor = '#000';
 
-		this.#ipc.on('shutdown', (_e: IpcRendererEvent)=> this.main?.destroy());
+		this.#onIpc('shutdown', (_e: IpcRendererEvent)=> this.main?.destroy());
 
 		const ev = new MouseEvent('click');
-		this.#ipc.on('fire', (_e: IpcRendererEvent, KEY: string)=> this.fire(KEY, ev));
+		this.#onIpc('fire', (_e: IpcRendererEvent, KEY: string)=> this.fire(KEY, ev));
 		//this.#ipc.on('call', (_e: IpcRendererEvent, fn: string, label: string)=> main.resumeByJumpOrCall({fn, label}));	// 実験・保留コード。セキュリティ懸念
 
 		return ret;
+	}
+
+
+	// Main ごとに張る受け口。作り直しのとき外さないと、破棄した物への通知が積み重なる
+	#aOffIpc	: (()=> void)[]	= [];
+	#onIpc<E extends keyof T_IpcRendererEvent>(channel: Extract<E, string>, fnc: (e: IpcRendererEvent, ...args: T_IpcRendererEvent[E])=> void) {
+		this.#aOffIpc.push(this.#ipc.on<E>(channel, fnc));
+	}
+	override destroy() {
+		for (const off of this.#aOffIpc) off();
+		this.#aOffIpc = [];
+		super.destroy();
 	}
 
 

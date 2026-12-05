@@ -68,9 +68,9 @@ var u = class {
 		}, await this.#a();
 		let r = e["const.sn.isFirstBoot"] = await this.#t.invoke("Store_isEmpty");
 		r ? (this.data.sys = o(), this.data.mark = {}, this.data.kidoku = {}) : this.setData(await this.#t.invoke("Store_get"));
-		let a = n(this.data.sys, "const.sn.nativeWindow.x", 0), s = n(this.data.sys, "const.sn.nativeWindow.y", 0), c = this.data.sys["const.sn.nativeWindow.w"] || i.stageW, l = this.data.sys["const.sn.nativeWindow.h"] || i.stageH;
-		this.#n.on("save_win_inf", (n, { x: r, y: i, w: a, h: o }) => {
-			this.data.sys["const.sn.nativeWindow.x"] = r, this.data.sys["const.sn.nativeWindow.y"] = i, this.data.sys["const.sn.nativeWindow.w"] = a, this.data.sys["const.sn.nativeWindow.h"] = o, e["const.sn.screenResolutionX"] = screen.availWidth, e["const.sn.screenResolutionY"] = screen.availHeight, t(this.data);
+		let a = n(this.data.sys, "const.sn.nativeWindow.x", 0), s = n(this.data.sys, "const.sn.nativeWindow.y", 0), c = this.data.sys["const.sn.nativeWindow.w"] || i.stageW, l = this.data.sys["const.sn.nativeWindow.h"] || i.stageH, u = !1;
+		this.#s("save_win_inf", (n, { x: r, y: i, w: a, h: o }) => {
+			this.data.sys["const.sn.nativeWindow.x"] = r, this.data.sys["const.sn.nativeWindow.y"] = i, this.data.sys["const.sn.nativeWindow.w"] = a, this.data.sys["const.sn.nativeWindow.h"] = o, e["const.sn.screenResolutionX"] = screen.availWidth, e["const.sn.screenResolutionY"] = screen.availHeight, u ? this.flush() : (u = !0, t(this.data));
 		}), await this.#t.invoke("inited", this.cfg.oCfg, {
 			c: r,
 			x: a,
@@ -86,9 +86,17 @@ var u = class {
 	});
 	init(e, t, n) {
 		let r = super.init(e, t, n);
-		document.body.style.backgroundColor = "#000", this.#n.on("shutdown", (e) => this.main?.destroy());
+		document.body.style.backgroundColor = "#000", this.#s("shutdown", (e) => this.main?.destroy());
 		let i = new MouseEvent("click");
-		return this.#n.on("fire", (e, t) => this.fire(t, i)), r;
+		return this.#s("fire", (e, t) => this.fire(t, i)), r;
+	}
+	#o = [];
+	#s(e, t) {
+		this.#o.push(this.#n.on(e, t));
+	}
+	destroy() {
+		for (let e of this.#o) e();
+		this.#o = [], super.destroy();
 	}
 	cvsResize() {
 		if (super.cvsResize(), !this.main) return;
@@ -139,7 +147,7 @@ var u = class {
 		let { url: t } = e;
 		if (!t) throw "[update_check] urlは必須です";
 		if (!t.endsWith("/")) throw "[update_check] urlの末尾は/にして下さい";
-		return this.#s(t).then(async (e) => {
+		return this.#l(t).then(async (e) => {
 			i.debugLog && s.myTrace(`[update_check] url=${e}`, "D");
 			let t = {
 				title: "アプリ更新",
@@ -152,13 +160,13 @@ var u = class {
 			try {
 				n = await this.#r(e + "_index.json");
 			} catch (e) {
-				await this.#o(t, e);
+				await this.#c(t, e);
 				return;
 			}
-			n.ok ? await this.#c(n, e, t) : await this.#l(e, t);
+			n.ok ? await this.#u(n, e, t) : await this.#d(e, t);
 		}).catch((e) => s.myTrace(String(e), "ET")), !1;
 	};
-	async #o(e, t) {
+	async #c(e, t) {
 		s.myTrace(String(t), "E"), await this.#t.invoke("showMessageBox", {
 			...e,
 			buttons: ["OK"],
@@ -179,7 +187,7 @@ var u = class {
 		});
 		r > 0 || this.#t.invoke("navigate_to", n);
 	}
-	async #s(e) {
+	async #l(e) {
 		let t = this.$path_userdata + p;
 		try {
 			if (!await this.#t.invoke("existsSync", t)) return e;
@@ -190,22 +198,22 @@ var u = class {
 			return s.myTrace(`[update_check] ${p} 読込失敗、既定URLにフォールバック ${String(t)}`, "ET"), e;
 		}
 	}
-	async #c(e, t, n) {
+	async #u(e, t, n) {
 		i.debugLog && s.myTrace("[update_check] _index.jsonを取得しました", "D");
 		let r = JSON.parse(e.txt);
-		if (!await this.#u(r.version, n)) return;
+		if (!await this.#f(r.version, n)) return;
 		let a = this.#e.platform + "_" + this.#e.arch, o = r[a];
 		if (o) {
 			let { cn: e, path: r } = o;
-			await this.#d(t, a + "-" + e, r), await this.#f(n);
+			await this.#p(t, a + "-" + e, r), await this.#m(n);
 			return;
 		}
-		let c = "", l = RegExp("^" + this.#e.platform + "_"), u = Object.entries(r).flatMap(([e, { path: n, cn: r }]) => l.test(e) ? (c += "\n- " + n, this.#d(t, e + "-" + r, n)) : []);
+		let c = "", l = RegExp("^" + this.#e.platform + "_"), u = Object.entries(r).flatMap(([e, { path: n, cn: r }]) => l.test(e) ? (c += "\n- " + n, this.#p(t, e + "-" + r, n)) : []);
 		n.message = `CPU = ${this.#e.arch}\nに対応するファイルが見つかりません。同じOSのファイルをすべてダウンロードしますか？`, n.detail = `${String(u.length)} 個ファイルがあります` + c;
 		let { response: d } = await this.#t.invoke("showMessageBox", n);
-		d > 0 || (await Promise.allSettled(u), await this.#f(n));
+		d > 0 || (await Promise.allSettled(u), await this.#m(n));
 	}
-	async #l(e, t) {
+	async #d(e, t) {
 		let n = await this.#r(e + `latest${i.isMac ? "-mac" : ""}.yml`);
 		if (!n.ok) {
 			if (i.debugLog) throw "[update_check] .ymlが見つかりません";
@@ -214,7 +222,7 @@ var u = class {
 		i.debugLog && s.myTrace("[update_check] .ymlを取得しました", "D");
 		let r = n.txt, a = /version: (.+)/.exec(r)?.[1];
 		if (!a) throw "[update_check] .yml に version が見つかりません";
-		if (!await this.#u(a, t)) return;
+		if (!await this.#f(a, t)) return;
 		let o = /path: (.+)/.exec(r);
 		if (!o) throw "[update_check] path が見つかりません";
 		let [, c] = o;
@@ -229,16 +237,16 @@ var u = class {
 			"",
 			""
 		];
-		await this.#d(e, d + "-" + this.#e.arch + f, c), await this.#f(t);
+		await this.#p(e, d + "-" + this.#e.arch + f, c), await this.#m(t);
 	}
-	async #u(e, t) {
+	async #f(e, t) {
 		let n = this.#e.getVersion;
 		if (i.debugLog && s.myTrace(`[update_check] 現在ver=${n} 新規ver=${e}`, "D"), e === n) return i.debugLog && s.myTrace("[update_check] バージョン更新なし", "I"), !1;
 		t.detail = `現在 NOW ver ${n}\n新規 NEW ver ${e}`;
 		let { response: r } = await this.#t.invoke("showMessageBox", t);
 		return r > 0 ? !1 : (i.debugLog && s.myTrace("[update_check] アプリダウンロード開始", "D"), !0);
 	}
-	async #d(e, t, n) {
+	async #p(e, t, n) {
 		i.debugLog && s.myTrace(`[update_check] アプリファイルDL試行... url=${e + t}`, "D");
 		let r = await this.#i(e + t);
 		if (!r.ok) {
@@ -248,7 +256,7 @@ var u = class {
 		let a = this.#e.downloads + "/" + n;
 		i.debugLog && s.myTrace(`[update_check] pathDL=${a}`, "D"), await this.writeFile(a, new DataView(r.ab));
 	}
-	async #f(e) {
+	async #m(e) {
 		i.debugLog && s.myTrace("アプリファイルを保存しました", "D"), e.buttons.pop(), e.message = `アプリ【${this.cfg.oCfg.book.title}】の更新パッケージを\nダウンロードしました`, await this.#t.invoke("showMessageBox", e);
 	}
 	window = (e) => {

@@ -18,6 +18,7 @@ export declare class SysApp extends SysBase {
     protected $path_downloads: string;
     initVal(hTmp: T_H_TMP_DATA, comp: (data: T_Data4Vari) => void): Promise<void>;
     init(hTag: T_HTag, appPixi: Application, val: T_Variable): Promise<void>[];
+    destroy(): void;
     cvsResize(): void;
     readonly copyBMFolder: (from: number, to: number) => void;
     readonly eraseBMFolder: (place: number) => void;
