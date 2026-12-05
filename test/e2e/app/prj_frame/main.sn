@@ -35,6 +35,21 @@
 もどってきた[s]
 
 
+; フレーム内のホイール検査（frame.e2e.ts が直接ジャンプする）
+*wheel
+[event key=downwheel label=*wheeled]
+OKwheel[s]
+
+*wheeled
+OKwheeled[s]
+
+; フレーム内の文字入力欄にいる時のスティック左右（frame.e2e.ts が直接ジャンプする）
+*right
+[set_focus add='dom=yesno:#txt']
+[set_focus to=next]
+[event key=arrowright label=*righted]
+OKright[s]
+
 *righted
 OKrighted[s]
 
@@ -42,6 +57,21 @@ OKrighted[s]
 *ctl
 [event key=arrowright label=*righted]
 OKctl[s]
+
+
+
+; フレーム内のラジオボタン群の検査（frame.e2e.ts が項目を足してから直接ジャンプする）
+*radio
+[set_focus add='dom=yesno:#grp']
+OKradio[s]
+
+; フレーム内の select の検査（frame.e2e.ts が select を足してから直接ジャンプする）
+*select
+[event key='dom=yesno:#sel' label=*selected]
+OKselect[s]
+
+*selected
+OKselected[s]
 
 ; フレーム内のページ遷移と組み込み変数の検査（frame.e2e.ts が直接ジャンプする）
 *move
@@ -95,3 +125,7 @@ OKframe_part[s]
 OKtsy_stop[p]
 [stop_tsy id=yesno]
 OKtsy_stopped[s]
+
+*inbtn
+[set_focus add='dom=yesno:#b']
+OKinbtn[s]

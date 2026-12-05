@@ -20,6 +20,7 @@ export declare class ReadingState {
     constructor();
     static setEvt2Fnc(glb: boolean, key: string, fnc: T_Evt2Fnc): void;
     static getEvt2Fnc: (key: string) => T_Evt2Fnc | undefined;
+    static hasScenarioEvt(key: string): boolean;
     static clear_eventer(rawKeY: string, glb: boolean, key: string): void;
     static popLocalEvts(): T_HEvt2Fnc;
     static pushLocalEvts(h: T_HEvt2Fnc): void;

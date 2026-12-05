@@ -46,6 +46,13 @@ export class ReadingState {
 		else this.#hLocalEvt2Fnc[key] = fnc;
 	}
 	static	getEvt2Fnc = (key: string): T_Evt2Fnc | undefined => this.#hLocalEvt2Fnc[key] ?? this.#hGlobalEvt2Fnc[key];
+	// 今の停止点で、シナリオが予約したイベントがあるか。
+	//	[l][p]などが読み進み用に自前で足すもの（waitRsvEvent の onUserAct）は含めない
+	static	hasScenarioEvt(key: string): boolean {
+		const f = this.getEvt2Fnc(key);
+		return f !== undefined && f !== this.#fncUserAct;
+	}
+	static	#fncUserAct	: T_Evt2Fnc | undefined;
 	static	clear_eventer(rawKeY: string, glb: boolean, key: string) {
 		if (! rawKeY.startsWith('dom=')) return;
 
@@ -104,6 +111,7 @@ export class ReadingState {
 			//hTag.event({key:'click', breakout: fnc});
 			//hTag.event({key:'middleclick', breakout: fnc});
 			//	hTag.event()は内部で使わず、こうする
+			this.#fncUserAct =
 			this.#hLocalEvt2Fnc.click =
 			this.#hLocalEvt2Fnc.enter =
 			this.#hLocalEvt2Fnc.arrowdown =

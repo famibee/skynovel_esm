@@ -58,6 +58,13 @@ const anySys = <any>sys;
 (globalThis as any).__sn = {
 	sys,
 	isWait	: ()=> Reading.isWait,
+	// 押しっぱなしスキップ中か。evtMng は私有なので any で覗く
+	// eslint-disable-next-line @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access
+	isSkipping: ()=> (<any>Reading).evtMng.isSkipping,
+
+	// 自動読みすすみ中か。引数があれば切り替える（停止点の[s]が一度止めるので、着いてから立てる）
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-return
+	auto	: (v?: boolean)=> {const r = <any>Reading; if (v !== undefined) r.auto_enabled = v; return r.auto_enabled},
 
 	// シナリオの任意ラベルへ飛ぶ。元のギャラリーはボタンで選ばせていたが、
 	//	E2Eではこれで直接その項目だけを走らせる（[event]の発火と同じ経路）

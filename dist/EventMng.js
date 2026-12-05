@@ -315,7 +315,41 @@ function M(e, t, n, r) {
 	if (a > s && a > i) return t < 0 ? "swipeup" : "swipedown";
 }
 // src/sn/EventMng.ts
-var N = 8, P = 500, F = class f {
+var N = 8, P = 500, F = /^(button|checkbox|color|file|image|radio|range|reset|submit)$/;
+function I(e) {
+	let t = e;
+	return t ? t.isContentEditable || t.tagName === "TEXTAREA" || t.closest?.("select") ? !0 : t.tagName === "INPUT" && !F.test(t.type ?? "") : !1;
+}
+function L(e) {
+	return I(e) && !e.readOnly;
+}
+var R = /^Arrow(Up|Down|Left|Right)$/, z = /^(Arrow(Up|Down|Left|Right)|Home|End|Page(Up|Down))$/, B = {
+	checkbox: (e) => e === " ",
+	radio: (e) => e === " " || R.test(e),
+	range: (e) => z.test(e),
+	color: (e) => e === " " || e === "Enter",
+	file: (e) => e === " " || e === "Enter"
+};
+function V(e) {
+	let t = e;
+	return t?.tagName === "INPUT" && (t.type ?? "") in B;
+}
+function H(e) {
+	return !!e?.closest?.("select");
+}
+function U(e) {
+	return H(e.target) ? !0 : !V(e.target) || e.altKey || e.ctrlKey || e.metaKey ? !1 : B[e.target.type](e.key);
+}
+function W(e) {
+	return L(e.target) && !H(e.target) ? !0 : U(e) && !h.hasScenarioEvt((p.modKey(e) + e.key).toLowerCase());
+}
+function G(e) {
+	return L(e) || V(e);
+}
+function K(e, t) {
+	return t(e) || t(e?.closest?.("label")?.control ?? null);
+}
+var q = class f {
 	cfg;
 	hTag;
 	appPixi;
@@ -328,7 +362,9 @@ var N = 8, P = 500, F = class f {
 	#t;
 	#n = /* @__PURE__ */ new Map([[0, ""], [1, "middle"]]);
 	constructor(n, r, a, o, l, u, f, p, m) {
-		if (this.cfg = n, this.hTag = r, this.appPixi = a, this.main = o, this.layMng = l, this.val = u, this.scrItr = p, this.sys = m, r.clear_event = (e) => h.clear_event(e), r.event = (e) => this.#y(e), r.set_cancel_skip = () => !1, r.set_focus = (e) => this.#S(e), this.#t = new _(a.view, m), f.setEvtMng(this), p.setOtherObj(this, l), c.setEvtMng(this, m, p), l.setEvtMng(this), g.setFcs(this.#t), m.setFire((e, t) => g.fire(e, t)), s.isDbg) {
+		if (this.cfg = n, this.hTag = r, this.appPixi = a, this.main = o, this.layMng = l, this.val = u, this.scrItr = p, this.sys = m, r.clear_event = (e) => h.clear_event(e), r.event = (e) => this.#y(e), r.set_cancel_skip = () => !1, r.set_focus = (e) => this.#S(e), this.#t = new _(a.view, m, () => {
+			g.cancelAutoSkip();
+		}), f.setEvtMng(this), p.setOtherObj(this, l), c.setEvtMng(this, m, p), l.setEvtMng(this), g.setFcs(this.#t), m.setFire((e, t) => g.fire(e, t)), s.isDbg) {
 			let e = { pause: () => {
 				if (!g.isWait) return;
 				let e = {};
@@ -387,9 +423,13 @@ var N = 8, P = 500, F = class f {
 		n.push(this.#e.add(e, t, (e) => this.#i(e))), n.push(this.#e.add(e, "keyup", (e) => this.#a(e)));
 		let r = e.ownerDocument.defaultView;
 		return r && n.push(this.#e.add(r, "blur", () => this.#o())), n.push(this.#e.add(e, "contextmenu", (e) => {
-			g.fire(this.#s(e) + "rightclick", e, !0), e.preventDefault();
+			K(e.target, I) ? g.cancelAutoSkip() : (g.fire(this.#s(e) + "rightclick", e, !0), e.preventDefault());
 		})), n.push(this.#r(e)), n.push(this.#e.add(e, a, (e) => {
 			if (e.button > 1) return;
+			if (K(e.target, G)) {
+				g.cancelAutoSkip();
+				return;
+			}
 			let t = this.#s(e) + `${this.#n.get(e.button) ?? ""}click`;
 			g.fire(t, e, !0);
 		})), n.push(this.#e.add(e, "pointerup", () => h.resetFired())), n.push(this.#e.add(e, "pointerout", () => h.resetFired())), n.push(this.#e.add(e, "submit", (e) => {
@@ -403,7 +443,9 @@ var N = 8, P = 500, F = class f {
 	}
 	#r = (e) => () => {};
 	#i(t) {
-		t.isComposing || (t.key in this.#C && (this.#C[t.key] = t.repeat ? 2 : 1), e.unlock(), t.preventDefault(), g.fire(p.modKey(t) + t.key, t, !0));
+		if (t.isComposing) return;
+		let n = t.key !== "Escape" && t.isTrusted && W(t);
+		t.key in this.#C && (this.#C[t.key] = t.repeat && !n ? 2 : 1), e.unlock(), n ? g.cancelAutoSkip() : (t.preventDefault(), g.fire(p.modKey(t) + t.key, t, !0));
 	}
 	#a(e) {
 		h.resetFired(), e.isComposing || e.key in this.#C && (this.#C[e.key] = 0);
@@ -418,6 +460,10 @@ var N = 8, P = 500, F = class f {
 		return (e.altKey ? "alt+" : "") + (e.ctrlKey ? "ctrl+" : "") + (e.metaKey ? "meta+" : "") + (e.shiftKey ? "shift+" : "");
 	}
 	#c(e) {
+		if (I(e.target)) {
+			g.cancelAutoSkip();
+			return;
+		}
 		if (this.#l) {
 			this.#u = !0;
 			return;
@@ -551,29 +597,32 @@ var N = 8, P = 500, F = class f {
 				if (o(e, "need_err", !0)) throw `HTML内にセレクタ（${r.sel}）に対応する要素が見つかりません。存在しない場合を許容するなら、need_err=false と指定してください`;
 				return !1;
 			}
-			let i = ["click", t];
-			switch (r.el[0].type ?? "") {
+			let i = ["click", t], a = r.el[0];
+			switch (a.type ?? "") {
 				case "checkbox":
 				case "range":
 					i = ["input"];
+					break;
+				case "select-one":
+					i = ["input", "click"];
 					break;
 				case "text":
 				case "textarea": i = ["input", "change"];
 			}
 			this.#v(n);
-			let a = [], s = i.length;
-			for (let e = 0; e < s; ++e) {
+			let s = [], c = i.length;
+			for (let e = 0; e < c; ++e) {
 				let t = i[e];
 				r.el.forEach((i) => {
-					a.push(this.#e.add(i, t, (e) => {
-						if (!g.isWait || this.layMng.getFrmDisabled(r.id) || t === "keydown" && e.key !== "Enter") return;
-						let a = i.dataset;
-						for (let [e, t] of Object.entries(a)) this.val.setVal_Nochk("tmp", `sn.event.domdata.${e}`, t);
+					s.push(this.#e.add(i, t, (e) => {
+						if (!g.isWait || this.layMng.getFrmDisabled(r.id) || t === "keydown" && e.key !== "Enter" || t === "click" && e.isTrusted && a.type === "select-one") return;
+						let o = i.dataset;
+						for (let [e, t] of Object.entries(o)) this.val.setVal_Nochk("tmp", `sn.event.domdata.${e}`, t);
 						g.fire(n, e);
 					})), e === 0 && this.#t.add(i, () => this.#b(i) ? (i.focus(), !0) : !1, () => {});
 				});
 			}
-			this.#_.set(n, a);
+			this.#_.set(n, s);
 		}
 		return h.setEvt2Fnc(a, r, () => this.main.resumeByJumpOrCall(e)), !1;
 	}
@@ -639,6 +688,6 @@ var N = 8, P = 500, F = class f {
 		GoBack: 0
 	};
 };
-export { F as EventMng };
+export { q as EventMng };
 
 //# sourceMappingURL=EventMng.js.map

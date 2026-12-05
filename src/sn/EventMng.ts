@@ -40,6 +40,62 @@ const enum eDownKeys {
 }
 
 
+// input の type のうち、文字を打ち込まないもの
+const REG_NOT_TEXT_TYPE = /^(button|checkbox|color|file|image|radio|range|reset|submit)$/;
+// ホイールや右クリックをブラウザに任せる欄（文字入力欄と select。readonly も含む）か。
+//	フレーム内の要素は realm が違い instanceof が効かないので、プロパティで見る
+function isEntryField(t: EventTarget | null): boolean {
+	const el = <Partial<HTMLInputElement> | null>t;
+	if (! el) return false;
+	if (el.isContentEditable || el.tagName === 'TEXTAREA') return true;
+	// リストボックスのポインタやホイールは、対象が SELECT でなく中の OPTION などになる
+	if (el.closest?.('select')) return true;
+	return el.tagName === 'INPUT' && ! REG_NOT_TEXT_TYPE.test(el.type ?? '');
+}
+// キーやクリックもブラウザに任せる欄か。readonly の欄は打てないので、読み進みに使う
+function isEditableField(t: EventTarget | null): boolean {
+	return isEntryField(t) && ! (<Partial<HTMLInputElement>>t).readOnly;
+}
+// チェックボックスなど、操作する部品ごとの使うキー
+const REG_ARROW = /^Arrow(Up|Down|Left|Right)$/;
+const REG_RANGE_KEY = /^(Arrow(Up|Down|Left|Right)|Home|End|Page(Up|Down))$/;
+const hCtlKey: {[type: string]: (key: string)=> boolean} = {
+	checkbox	: k=> k === ' ',
+	radio		: k=> k === ' ' || REG_ARROW.test(k),
+	range		: k=> REG_RANGE_KEY.test(k),
+	color		: k=> k === ' ' || k === 'Enter',	// ピッカーを開く
+	file		: k=> k === ' ' || k === 'Enter',
+};
+function isControl(t: EventTarget | null): boolean {
+	const el = <Partial<HTMLInputElement> | null>t;
+	return el?.tagName === 'INPUT' && (el.type ?? '') in hCtlKey;
+}
+function isSelect(t: EventTarget | null): boolean {
+	return Boolean((<Partial<Element> | null>t)?.closest?.('select'));
+}
+// 部品や select が操作に使うキーか
+function isControlKey(e: KeyboardEvent): boolean {
+	if (isSelect(e.target)) return true;
+	if (! isControl(e.target) || e.altKey || e.ctrlKey || e.metaKey) return false;
+	return hCtlKey[(<HTMLInputElement>e.target).type]!(e.key);
+}
+// ブラウザに任せるキー操作か。文字入力欄は全キー。部品や select は使うキーだけで、
+//	それもシナリオがイベントを予約していれば譲る（左右キーでのフォーカス移動など）
+function isNativeKey(e: KeyboardEvent): boolean {
+	if (isEditableField(e.target) && ! isSelect(e.target)) return true;
+	return isControlKey(e)
+		&& ! ReadingState.hasScenarioEvt((SysBase.modKey(e) + e.key).toLowerCase());
+}
+// ポインタ操作をブラウザに任せる対象か
+function isNativePointer(t: EventTarget | null): boolean {
+	return isEditableField(t) || isControl(t);
+}
+// 対象そのものか、そのラベルか
+function isFieldOrLabel(t: EventTarget | null, is: (t: EventTarget | null)=> boolean): boolean {
+	return is(t) || is((<Partial<Element> | null>t)?.closest?.('label')?.control ?? null);
+}
+
+
 export class EventMng implements IEvtMng {
 	readonly	#elc		= new EventListenerCtn;
 	readonly	#fcs;
@@ -66,7 +122,7 @@ export class EventMng implements IEvtMng {
 		// ラベル・ジャンプ
 		// hTag.page		// Reading.ts内で定義		// ページ移動
 
-		this.#fcs = new FocusMng(appPixi.view, sys);
+		this.#fcs = new FocusMng(appPixi.view, sys, ()=> {Reading.cancelAutoSkip()});
 		sndMng.setEvtMng(this);
 		scrItr.setOtherObj(this, layMng);
 		TxtLayer.setEvtMng(this, sys, scrItr);
@@ -283,12 +339,22 @@ export class EventMng implements IEvtMng {
 		if (win) aOff.push(this.#elc.add(win, 'blur', ()=> this.#releaseKeysIfAway()));
 		// 右クリックは contextmenu で処理。親と合わせる
 		aOff.push(this.#elc.add(body, 'contextmenu', (e: MouseEvent)=> {
+			if (isFieldOrLabel(e.target, isEntryField)) {	// コピーや貼り付けのメニューを出す
+				Reading.cancelAutoSkip();	// 操作中に読み進まないように
+				return;
+			}
+
 			Reading.fire(this.#modKey4MouseEvent(e) +'rightclick', e, true);
 			e.preventDefault();		// イベント未登録時、メニューが出てしまうので
 		}));
 		aOff.push(this.#resvFlameEvent4Wheel(body));
 		aOff.push(this.#elc.add(body, EVNM_CLICK, (e: MouseEvent)=> {
 			if (e.button > 1) return;	// 右クリックは contextmenu で
+			// 入力欄や部品（とそのラベル）のクリックは、入力位置や値の指定なので読み進みにしない
+			if (isFieldOrLabel(e.target, isNativePointer)) {
+				Reading.cancelAutoSkip();	// 操作中に読み進まないように
+				return;
+			}
 
 			const nmEvt = this.#modKey4MouseEvent(e) +`${
 				this.#setBtnNM.get(e.button) ?? ''}click`;
@@ -318,8 +384,15 @@ export class EventMng implements IEvtMng {
 	#resvFlameEvent4Wheel = (_body: HTMLBodyElement): ()=> void=> ()=> { /* empty */ };
 	#ev_keydown(e: KeyboardEvent) {
 		if (e.isComposing) return;	// サポートしてない環境でもいける書き方
-		if (e.key in this.#hDownKeys) this.#hDownKeys[e.key] = e.repeat ?eDownKeys.PUSH_REPEATING :eDownKeys.ONE_PUSH;
+		// 入力欄や部品を操作中のキーはブラウザに任せる（preventDefault()すると打てず、読み進みもしてしまう）。
+		//	Escape は入力に使わないので、欄を閉じる操作などのため通す。
+		//	ゲームパッドの合成イベントはブラウザが処理しないので通す（でないと欄から抜けられない）
+		const isNative = e.key !== 'Escape' && e.isTrusted && isNativeKey(e);
+		// 入力中の長押し（カーソル移動など）は、押しっぱなしスキップにしない
+		if (e.key in this.#hDownKeys) this.#hDownKeys[e.key] = e.repeat && ! isNative
+			?eDownKeys.PUSH_REPEATING :eDownKeys.ONE_PUSH;
 		SndCtx.unlock();
+		if (isNative) {Reading.cancelAutoSkip(); return}	// 操作中に読み進まないように
 
 		e.preventDefault();
 		Reading.fire(SysBase.modKey(e) + e.key, e, true);
@@ -352,6 +425,7 @@ export class EventMng implements IEvtMng {
 	// 縦回転ホイール
 	#ev_wheel(e: WheelEvent) {
 		//if (! e.isTrusted) return;
+		if (isEntryField(e.target)) {Reading.cancelAutoSkip(); return}	// 入力欄はスクロールなどブラウザに任せる
 
 		if (this.#wheeling) {this.#extend_wheel = true; return}
 		this.#wheeling = true;
@@ -399,6 +473,8 @@ export class EventMng implements IEvtMng {
 		// クリックイベント予約
 		ctnBtn.interactive = true;
 		ctnBtn.cursor = 'pointer';
+		// key は呼び出し側（TxtLayer.addButton／TxtStage の文字リンク）が必ず固有の値を入れるので、
+		//	' ' が予約されることは無い
 		const key = hArg.key?.toLowerCase() ?? ' ';
 		const glb = argChk_Boolean(hArg, 'global', false);
 		ReadingState.setEvt2Fnc(glb, key, ()=> this.main.resumeByJumpOrCall(hArg));
@@ -563,6 +639,9 @@ export class EventMng implements IEvtMng {
 		//	switch (g.el[0].getAttribute('type') ?? '') { textareaで''になる
 				case 'checkbox':	aEv = ['input'];	break;
 				case 'range':		aEv = ['input'];	break;
+				// 値の変更は input。click は、決定（Enter／ゲームパッド）が発行する合成の物だけ拾う。
+				//	複数選択の select は値をパッドで切り替えられないので、従来のまま
+				case 'select-one':	aEv = ['input', 'click'];	break;
 				case 'text':
 				case 'textarea':	aEv = ['input', 'change'];	break;
 			}
@@ -577,6 +656,8 @@ export class EventMng implements IEvtMng {
 					aOff.push(this.#elc.add(elm, v, (e: KeyboardEvent)=> {
 						if (! Reading.isWait || this.layMng.getFrmDisabled(g.id)) return;
 						if (v === EVNM_KEY && e.key !== 'Enter') return;
+						// 選ぶ前の実クリックで飛ばないように
+						if (v === 'click' && e.isTrusted && inp.type === 'select-one') return;
 
 						const d = elm.dataset;
 						for (const [k, v] of Object.entries(d)) this.val.setVal_Nochk('tmp', `sn.event.domdata.${k}`, v);

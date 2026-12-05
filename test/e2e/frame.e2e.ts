@@ -10,7 +10,7 @@
 //	iframe内の実DOMを見る必要があるためブラウザでしか確かめられない
 
 import {test, expect} from '@playwright/test';
-import {gotoSn, jump, waitMes, waitStop} from './snPage';
+import {gotoSn, jump, mesStr, raf2, waitMes, waitStop} from './snPage';
 
 // clickNext()の既定クリック位置(10, 10)はiframe(#yesno)の直下に重なりpointer-eventsを
 //	奪われるため、ここだけiframeの外（右下）を狙って進める
@@ -81,6 +81,29 @@ test('フレーム内にフォーカスがあっても、下キーで続けて�
 	await waitMes(page, 'もどした');
 });
 
+test('フレーム内の文字入力欄には文字が打て、読み進みもしない', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {
+		b.insertAdjacentHTML('beforeend', '<input id="txt"><textarea id="area"></textarea><div id="edit" contenteditable="true"></div>');
+	});
+
+	await frm.locator('#txt').pressSequentially('a b');
+	await frm.locator('#txt').press('ArrowDown');
+	await frm.locator('#txt').press('Enter');
+	await expect(frm.locator('#txt')).toHaveValue('a b');
+
+	await frm.locator('#area').pressSequentially('c\nd');
+	await expect(frm.locator('#area')).toHaveValue('c\nd');
+
+	await frm.locator('#edit').pressSequentially('ef');
+	await expect(frm.locator('#edit')).toHaveText('ef');
+
+	await raf2(page);
+	expect(await mesStr(page)).not.toContain('むこうにした');
+});
+
 // アプリ版の blur() は cvs.focus() しか呼ばず、canvas に tabindex が無いので何も起きない。
 //	E2Eで動くのはWeb版（globalThis.focus()でも外れる）なので、isApp の FocusMng を直に作る。
 //	フォーカスの輪に無い要素は off() でも外れないので、blur() 自身が外せるかを見られる
@@ -102,6 +125,124 @@ test('アプリ版の FocusMng.blur()でフレーム内のフォーカスが外�
 	expect(await page.evaluate(()=> <unknown>(<any>globalThis).__key)).toBe('ArrowDown');
 });
 
+test('フレーム内の文字入力欄とそのラベルをクリックしても読み進まない', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {
+		b.innerHTML = '<input id="txt" size="5"><br><label id="lbl" for="txt">なまえ</label><br><span id="other">そと</span>';
+	});
+
+	await frm.locator('#txt').click();
+	await raf2(page);
+	await frm.locator('#lbl').click();
+	await raf2(page);
+	expect(await mesStr(page)).not.toContain('むこうにした');
+
+	// 入力欄以外のクリックはこれまで通り読み進む
+	await waitStop(page);
+	await frm.locator('#other').click();
+	await waitMes(page, 'むこうにした');
+});
+
+test('フレーム内の文字入力欄の右クリックは、ブラウザのメニューに任せる', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {
+		b.innerHTML = '<input id="txt" size="5"><br><span id="other">そと</span>';
+		// 本体側の stopImmediatePropagation() に左右されないよう、capture で掴んで後から結果を見る
+		b.ownerDocument.addEventListener('contextmenu', e=> {(<any>globalThis).__ev = e}, {capture: true});
+	});
+	const prevented = ()=> frm.locator('body').evaluate(()=> <boolean>(<any>globalThis).__ev.defaultPrevented);
+
+	await frm.locator('#txt').click({button: 'right'});
+	expect(await prevented()).toBe(false);
+
+	// 入力欄以外はこれまで通り（本体の rightclick になる）
+	await frm.locator('#other').click({button: 'right'});
+	expect(await prevented()).toBe(true);
+});
+
+test('フレーム内の文字入力欄でホイールを回しても downwheel が発火しない', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {
+		b.innerHTML = '<textarea id="area" rows="2" cols="5">1\n2\n3\n4\n5\n6</textarea><br><span id="other">そと</span>';
+	});
+	await jump(page, '*wheel');
+	await waitStop(page);
+
+	await frm.locator('#area').hover();
+	await page.mouse.wheel(0, 100);
+	await expect.poll(()=> frm.locator('#area').evaluate(e=> e.scrollTop)).toBeGreaterThan(0);
+	await page.waitForTimeout(500);	// 連続ホイールをまとめる待ち（EventMng #ev_wheel_waitstop）も抜ける
+	expect(await mesStr(page)).not.toContain('OKwheeled');
+
+	// 入力欄以外のホイールはこれまで通り発火する。
+	//	実操作のホイールは親ページまでスクロールして座標がずれることがあるので、直に送る
+	await frm.locator('#other').dispatchEvent('wheel', {deltaY: 100});
+	await waitMes(page, 'OKwheeled');
+});
+
+// ゲームパッドは合成イベントを欄へ送る。ブラウザは処理しないので、本体が受ける
+test('フレーム内の文字入力欄でも、合成のキーイベントは本体に届く', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {b.innerHTML = '<input id="txt">'});
+
+	await waitStop(page);
+	await frm.locator('#txt').dispatchEvent('keydown', {key: 'ArrowDown', bubbles: true});
+	await waitMes(page, 'むこうにした');
+});
+
+test('フレーム内の<form>の入力欄で Enter を押しても、再読み込みされない', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {
+		b.innerHTML = '<form><input id="txt"></form>';
+		b.querySelector('form')!.addEventListener('submit', ()=> {b.dataset.submitted = 'y'});
+	});
+
+	await frm.locator('#txt').fill('abc');
+	await frm.locator('#txt').press('Enter');
+	await expect(frm.locator('body')).toHaveAttribute('data-submitted', 'y');
+	await page.waitForTimeout(500);	// 遷移するなら起きるのを待つ
+	await expect(frm.locator('#txt')).toHaveValue('abc');
+});
+
+test('フレーム内の readonly の欄は、クリックや下キーで読み進められる', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {b.innerHTML = '<textarea id="area" readonly rows="2" cols="5">a</textarea>'});
+
+	await waitStop(page);
+	await frm.locator('#area').click();
+	await waitMes(page, 'むこうにした');
+	await waitStop(page);
+	await frm.locator('#area').press('ArrowDown');
+	await waitMes(page, 'もどした');
+});
+
+test('フレーム内の select はキーボードで選べ、クリックしても読み進まない', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {b.innerHTML = '<select id="sel"><option>apple</option><option>banana</option></select>'});
+	const sel = frm.locator('#sel');
+
+	await sel.click();
+	await sel.press('Escape');
+	await sel.press('b');	// 頭文字での選択
+	await expect(sel).toHaveValue('banana');
+	await raf2(page);
+	expect(await mesStr(page)).not.toContain('むこうにした');
+});
+
 const setBody = async (page: import('@playwright/test').Page, html: string)=> {
 	await gotoSn(page, 'frame');
 	await waitMes(page, 'よみこんだ');
@@ -110,6 +251,159 @@ const setBody = async (page: import('@playwright/test').Page, html: string)=> {
 	await waitStop(page);
 	return frm;
 };
+const notAdvanced = async (page: import('@playwright/test').Page)=> {
+	await page.waitForTimeout(500);
+	expect(await mesStr(page)).not.toContain('むこうにした');
+};
+const isSkipping = (page: import('@playwright/test').Page)=> page.evaluate(()=> <boolean>(<any>globalThis).__sn.isSkipping());
+
+// リストボックスは、イベントの対象が SELECT でなく OPTION になる
+test('フレーム内のリストボックスは項目をクリックで選べ、読み進まない', async ({page})=> {
+	const frm = await setBody(page, '<select id="sel" size="3"><option>a</option><optgroup label="g"><option id="o">b</option></optgroup></select>');
+
+	await frm.locator('#o').click();
+	await expect(frm.locator('#sel')).toHaveValue('b');
+	await frm.locator('#o').click({button: 'right'});
+	await frm.locator('#o').dispatchEvent('wheel', {deltaY: 100, bubbles: true});
+	await notAdvanced(page);
+});
+
+test('フレーム内のチェックボックス・ラジオ・スライダーはマウスとキーで操作でき、読み進まない', async ({page})=> {
+	const frm = await setBody(page, '<label id="lbl"><input type="checkbox" id="c">c</label><br><input type="radio" name="n" id="r1" checked><input type="radio" name="n" id="r2"><br><input type="range" id="r" min="0" max="10" value="0" style="width:100px">');
+	const c = frm.locator('#c');
+	await c.click();
+	await expect(c).toBeChecked();
+	await frm.locator('#lbl').click({position: {x: 22, y: 8}});
+	await expect(c).not.toBeChecked();
+	await c.press(' ');
+	await expect(c).toBeChecked();
+
+	await frm.locator('#r1').press('ArrowRight');
+	await expect(frm.locator('#r2')).toBeChecked();
+
+	const r = frm.locator('#r');
+	const bb = (await r.boundingBox())!;
+	await page.mouse.move(bb.x +5, bb.y +bb.height /2);
+	await page.mouse.down();
+	await page.mouse.move(bb.x +95, bb.y +bb.height /2, {steps: 5});
+	await page.mouse.up();
+	await expect(r).toHaveValue('10');
+	await r.press('ArrowLeft');
+	await expect(r).toHaveValue('9');
+	await r.press('Home');
+	await expect(r).toHaveValue('0');
+	await notAdvanced(page);
+
+	// 部品が使わないキーは、これまで通り読み進みに使う
+	await c.press('ArrowDown');
+	await waitMes(page, 'むこうにした');
+});
+
+test('入力欄でのキー長押しは、押しっぱなしスキップにならない', async ({page})=> {
+	const frm = await setBody(page, '<input id="txt"><span id="other" tabindex="0">そと</span>');
+	const repeat = (id: string)=> async ()=> {
+		await frm.locator(id).focus();
+		await page.keyboard.down('Control');
+		await page.keyboard.down('Control');	// 2回目は repeat になる
+	};
+
+	await repeat('#txt')();
+	expect(await isSkipping(page)).toBe(false);
+	await page.keyboard.up('Control');
+
+	await repeat('#other')();
+	expect(await isSkipping(page)).toBe(true);
+	// 親とフレームの間でフォーカスが移っただけの blur では、解除しない
+	const blur = ()=> frm.locator('body').evaluate(b=> new Promise<void>(re=> {
+		b.ownerDocument.defaultView!.dispatchEvent(new Event('blur'));
+		setTimeout(re, 50);
+	}));
+	await blur();
+	expect(await isSkipping(page)).toBe(true);
+	// 押したままページからフォーカスが外れたら、解除する
+	await page.evaluate(()=> {document.hasFocus = ()=> false});
+	await blur();
+	expect(await isSkipping(page)).toBe(false);
+	await page.keyboard.up('Control');
+});
+
+test('別オリジンへ遷移したフレームへフォーカスが移ったら、押しっぱなしスキップは解除する', async ({page})=> {
+	await page.route('http://other.invalid/**', r=> r.fulfill({body: '<!doctype html><p>other</p>', contentType: 'text/html'}));
+	const frm = await setBody(page, '<span id="other" tabindex="0">そと</span>');
+	await frm.locator('#other').focus();
+	await page.keyboard.down('Control');
+	await page.keyboard.down('Control');
+	expect(await isSkipping(page)).toBe(true);
+
+	await frm.locator('body').evaluate(b=> {b.ownerDocument.location.href = 'http://other.invalid/a.html'});
+	await expect(page.frameLocator('#yesno').locator('p')).toHaveText('other');
+	await page.evaluate(()=> new Promise<void>(re=> {
+		document.getElementById('yesno')!.focus();
+		globalThis.dispatchEvent(new Event('blur'));
+		setTimeout(re, 50);
+	}));
+	expect(await isSkipping(page)).toBe(false);
+	await page.keyboard.up('Control');
+});
+
+// 実機の代わりに navigator.getGamepads を差し替え、本体の GamepadMng から通す
+test('ゲームパッドのスティックは、フレーム内の入力欄にフォーカスがあっても左右が届く', async ({page})=> {
+	const frm = await setBody(page, '<input id="txt">');
+	await jump(page, '*right');
+	await waitStop(page);
+	await expect(frm.locator('#txt')).toBeFocused();
+
+	await page.evaluate(()=> {
+		const pad = {index: 0, axes: [1, 0], buttons: []};
+		Object.defineProperty(navigator, 'getGamepads', {configurable: true, value: ()=> [pad]});
+		document.hasFocus = ()=> true;
+	});
+	await waitMes(page, 'OKrighted');
+});
+
+// サンプルは左右キーをフォーカス移動に割り当てる。部品の上でもそれを優先する
+for (const [nm, html, id] of <const>[
+	['スライダー', '<input type="range" id="c" min="0" max="10" value="5">', 'c'],
+	['ラジオボタン', '<input type="radio" name="n" id="c" checked><input type="radio" name="n">', 'c'],
+	['select', '<select id="c" size="2"><option selected>a</option><option>b</option></select>', 'c'],
+]) test(`フレーム内の${nm}の上でも、シナリオがイベントを予約したキーはシナリオが受ける`, async ({page})=> {
+	const frm = await setBody(page, html);
+	const state = ()=> frm.locator(`#${id}`).evaluate(e=> {
+		const c = <HTMLInputElement>e;
+		return `${c.value} ${String(c.checked)}`;
+	});
+	await jump(page, '*ctl');
+	await waitStop(page);
+	const before = await state();
+
+	await frm.locator(`#${id}`).press('ArrowRight');
+	await waitMes(page, 'OKrighted');
+	expect(await state()).toBe(before);
+});
+
+test('フレーム内のスライダーは、予約の無いキーなら[p]待ちの下キーでも操作できる', async ({page})=> {
+	const frm = await setBody(page, '<input type="range" id="r" min="0" max="10" value="5">');
+	await frm.locator('#r').press('ArrowDown');	// [p]が読み進み用に持つキー
+	await expect(frm.locator('#r')).toHaveValue('4');
+	await notAdvanced(page);
+
+	await jump(page, '*ctl');
+	await waitStop(page);
+	await frm.locator('#r').press('ArrowLeft');	// 右だけ予約している
+	await expect(frm.locator('#r')).toHaveValue('3');
+});
+
+// 行き先を書いたフォームは意図した遷移。読み込み直した文書にもイベントが張り直される
+test('フレーム内の action を指定した<form>は送信でき、遷移先でも下キーが効く', async ({page})=> {
+	const frm = await setBody(page, '<form action="prj_frame/yesno.html"><input id="txt" name="q"></form>');
+
+	await frm.locator('#txt').press('Enter');
+	await expect(frm.locator('#btn')).toBeVisible();
+	await page.waitForTimeout(500);	// onload を待つ
+	await waitStop(page);
+	await frm.locator('#btn').press('ArrowDown');
+	await waitMes(page, 'むこうにした');
+});
 
 test('登録したラジオボタン群で実キーの上下を押しても、通知は1回', async ({page})=> {
 	const frm = await setBody(page, '<span id="g"><input type="radio" name="n" id="a" checked><input type="radio" name="n" id="b"><input type="radio" name="n" id="c"></span>');
@@ -127,6 +421,7 @@ test('登録したラジオボタン群で実キーの上下を押しても、�
 	await expect(frm.locator('body')).toHaveAttribute('data-n', '1');
 });
 
+
 // Safari と PC版 Firefox には無いもの。参照すると起動やクリックが例外で止まる
 test('DisposableStack と TouchEvent が無いブラウザでも起動し、フレーム内のクリックで読み進む', async ({page})=> {
 	await page.addInitScript(()=> {
@@ -137,6 +432,63 @@ test('DisposableStack と TouchEvent が無いブラウザでも起動し、フ�
 
 	await frm.locator('#other').click();
 	await waitMes(page, 'むこうにした');
+});
+
+test('[event dom=]で予約した部品のキー操作でも、自動読みは止まる', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {b.insertAdjacentHTML('beforeend', '<div id="grp"><input type="radio" name="g" checked><input type="radio" name="g"></div>')});
+	await jump(page, '*radio');
+	await waitMes(page, 'OKradio');
+	await waitStop(page);
+	const auto = (v?: boolean)=> page.evaluate(v=> <boolean>(<any>globalThis).__sn.auto(v ?? undefined), v ?? null);
+
+	await auto(true);
+	await frm.locator('#grp input').first().press('ArrowDown');
+	await expect.poll(()=> auto()).toBe(false);
+});
+
+test('フレーム内の入力欄や部品を操作すると、自動読みは止まる', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {
+		b.insertAdjacentHTML('beforeend', '<input id="txt" size="4"><input type="checkbox" id="chk">');
+	});
+	const auto = (v?: boolean)=> page.evaluate(v=> <boolean>(<any>globalThis).__sn.auto(v ?? undefined), v ?? null);
+
+	const aOp: [string, ()=> Promise<void>][] = [
+		['部品のクリック',	()=> frm.locator('#chk').click()],
+		['入力欄のキー',	()=> frm.locator('#txt').press('a')],
+		['入力欄の右クリック',	()=> frm.locator('#txt').click({button: 'right'})],
+		// 実操作のホイールは欄の位置しだいで届かないので、直に送る
+		['入力欄のホイール',	()=> frm.locator('#txt').dispatchEvent('wheel', {deltaY: 100, bubbles: true})],
+	];
+	await frm.locator('#txt').focus();
+	for (const [nm, op] of aOp) {
+		await auto(true);
+		await op();
+		await expect.poll(()=> auto(), {message: nm}).toBe(false);
+	}
+});
+
+test('ラジオボタン群の中で実キーの Enter を押すと、次の項目へ移る', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {
+		b.insertAdjacentHTML('beforeend', '<div id="grp"><input type="radio" name="r" id="r1" checked><input type="radio" name="r" id="r2"></div>');
+	});
+	await jump(page, '*radio');
+	await waitMes(page, 'OKradio');
+	await waitStop(page);
+	await frm.locator('#r1').focus();
+
+	await page.keyboard.press('Enter');
+	await expect(frm.locator('#r2')).toBeChecked();
+	await raf2(page);
+	expect(await mesStr(page)).toContain('OKradio');	// 読み進まない
 });
 
 test('<button formmethod="dialog"> はダイアログを閉じられる', async ({page})=> {
@@ -150,6 +502,64 @@ test('<button formmethod="dialog"> はダイアログを閉じられる', async 
 	await waitMes(page, 'OKctl');
 	await frm.locator('#cls').click();
 	await expect(frm.locator('#dlg')).not.toHaveAttribute('open');
+});
+
+test('ラジオボタン群の中の他の部品は、上下キーで操作されない', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {
+		b.insertAdjacentHTML('beforeend', '<div id="grp"><input type="radio" name="r" id="r1" checked><input type="button" id="bt" value="b" onclick="this.value+=\'!\'"><input type="radio" name="r" id="r2"><input type="text" id="tx"></div>');
+	});
+	await jump(page, '*radio');
+	await waitMes(page, 'OKradio');
+	await waitStop(page);
+
+	await frm.locator('#tx').focus();
+	await page.keyboard.press('ArrowDown');
+	await raf2(page);
+	await expect(frm.locator('#r1')).toBeChecked();
+
+	await frm.locator('#r1').focus();
+	await page.keyboard.press('Enter');
+	await expect(frm.locator('#r2')).toBeChecked();
+	await expect(frm.locator('#bt')).toHaveValue('b');
+});
+
+test('隠した選択肢は、ゲームパッドの上下で選ばれない', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {
+		b.insertAdjacentHTML('beforeend', '<select id="sel"><option>a</option><option hidden>b</option><option style="display:none">c</option><optgroup hidden label="g"><option>d</option></optgroup><option>e</option></select>');
+	});
+	await jump(page, '*select');
+	await waitMes(page, 'OKselect');
+	await waitStop(page);
+
+	// ゲームパッドと同じ合成キー。[event]で予約した select は、値の変更で飛ぶ
+	await frm.locator('#sel').dispatchEvent('keydown', {key: 'ArrowDown', bubbles: true});
+	await expect(frm.locator('#sel')).toHaveValue('e');
+	await waitMes(page, 'OKselected');
+});
+
+test('フレーム内の select をクリックしただけでは、予約したラベルへ飛ばない', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {
+		b.insertAdjacentHTML('beforeend', '<select id="sel" size="3"><option selected>a</option><option>b</option></select>');
+	});
+	await jump(page, '*select');
+	await waitMes(page, 'OKselect');
+	await waitStop(page);
+
+	// 先頭の選択済みの項目の位置を押す（WebKit は option を直接クリックできない）。選択は変わらない
+	await frm.locator('#sel').click({position: {x: 5, y: 5}});
+	await page.waitForTimeout(500);
+	expect(await mesStr(page)).not.toContain('OKselected');
+	await frm.locator('#sel').selectOption('b');
+	await waitMes(page, 'OKselected');
 });
 
 test('フレーム内でページ遷移しても、[add_frame]後に変えた組み込み変数は戻らない', async ({page})=> {
@@ -179,6 +589,19 @@ test('action の無いフォームは、name="method" の部品があっても�
 	await frm.locator('#txt').press('Enter');
 	await page.waitForTimeout(500);
 	await expect(frm.locator('#txt')).toHaveValue('v');
+});
+
+test('予約した select は、決定（Enter／ゲームパッド）でも飛ぶ', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {b.insertAdjacentHTML('beforeend', '<select id="sel"><option>a</option><option>b</option></select>')});
+	await jump(page, '*select');
+	await waitMes(page, 'OKselect');
+	await waitStop(page);
+
+	await frm.locator('#sel').dispatchEvent('keydown', {key: 'Enter', bubbles: true});
+	await waitMes(page, 'OKselected');
 });
 
 // 前の文書のリスナは張り直しの前に外す（EventListenerCtn が古い body を掴み続けないように）。
@@ -290,6 +713,18 @@ test('[tsy_frame]の path= は不透明度の相対指定が効き、数値で�
 	expect(alpha).toBeCloseTo(0.3, 5);	// 相対指定は[tsy_frame]開始時の値（0.8）が基準
 });
 
+test('フレーム内の色選択を押しても、読み進まない', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {b.innerHTML = '<input type="color" id="col">'});
+	await waitStop(page);
+
+	await frm.locator('#col').click();
+	await page.waitForTimeout(500);
+	expect(await mesStr(page)).not.toContain('むこうにした');
+});
+
 test('[frame disabled=true]はフレーム内の textarea にも効く', async ({page})=> {
 	await gotoSn(page, 'frame');
 	await waitMes(page, 'よみこんだ');
@@ -358,4 +793,18 @@ test('path= の先頭の区間が終わった後でも、[stop_tsy]で残りを�
 	await waitMes(page, 'OKtsy_stopped');
 
 	expect(await page.evaluate(()=> Number((<any>globalThis).__sn.val('tmp:const.sn.frm.yesno.x')))).toBe(300);
+});
+
+test('予約した input type=button は、実キーの Enter で一度だけ押される', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate(b=> {b.innerHTML = '<input type="button" id="b" value="0" onclick="this.value = String(Number(this.value) +1)">'});
+	await jump(page, '*inbtn');
+	await waitMes(page, 'OKinbtn');
+	await waitStop(page);
+
+	await frm.locator('#b').press('Enter');
+	await page.waitForTimeout(300);
+	await expect(frm.locator('#b')).toHaveValue('1');
 });

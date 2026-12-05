@@ -23,6 +23,10 @@
 - **ブラウザ版 `[snapshot]` で縦書き本文の位置がずれる** … サンプルの縦書き画面で `p` キーの
   スナップショットを撮ると、本文が文字枠の中でなく画面右寄りに描かれる（公開中の版でも同じ）。
 
+- **フレーム内のボタンやリンクをキーボードで押せない（仕様の判断待ち）** … `[event]` 系で
+  予約していない `<button>`・`input type=button/submit/reset`・リンクは、Space と Enter を
+  `EventMng.#ev_keydown()` が止める。ブラウザに任せると、部品にフォーカスが残る間は
+  Enter での読み進みが部品の実行に変わる。
 - **`[frame disabled=false]` は HTML で元から `disabled` の部品も有効にする（仕様の判断待ち）** …
   `FrameMng.#setDisabled()` が一律に上書きする（`input`・`select`・`button` は以前からの
   動作で、`textarea` も同じ扱い）。

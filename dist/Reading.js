@@ -3535,6 +3535,11 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		e ? this.#r[t] = n : this.#n[t] = n;
 	}
 	static getEvt2Fnc = (e) => this.#n[e] ?? this.#r[e];
+	static hasScenarioEvt(e) {
+		let t = this.getEvt2Fnc(e);
+		return t !== void 0 && t !== this.#i;
+	}
+	static #i;
 	static clear_eventer(e, t, n) {
 		if (!e.startsWith("dom=")) return;
 		let r = t ? this.#r[n] : this.#n[n];
@@ -3573,7 +3578,7 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		};
 	}
 	static waitRsvEvent(e, t) {
-		$.val.saveKidoku(), t ? this.#n.click = this.#n.enter = this.#n.arrowdown = this.#n["wheel.y>0"] = () => t() : (delete this.#n.click, delete this.#n.enter, delete this.#n.arrowdown, delete this.#n["wheel.y>0"]), this.getEvt2Fnc = e ? (e) => this.#n[e] ?? this.#r[e] : (e) => this.#n[e], $.scrItr.noticeWait(), i.debugLog && console.log("🎍 wait event... %o", {
+		$.val.saveKidoku(), t ? this.#i = this.#n.click = this.#n.enter = this.#n.arrowdown = this.#n["wheel.y>0"] = () => t() : (delete this.#n.click, delete this.#n.enter, delete this.#n.arrowdown, delete this.#n["wheel.y>0"]), this.getEvt2Fnc = e ? (e) => this.#n[e] ?? this.#r[e] : (e) => this.#n[e], $.scrItr.noticeWait(), i.debugLog && console.log("🎍 wait event... %o", {
 			local: Object.keys(this.#n),
 			global: Object.keys(this.#r)
 		});
@@ -3591,7 +3596,7 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		this.getEvt2Fnc = (t) => this.#n[t] ?? e[t];
 	}
 	fire(t, r) {
-		let i = t.toLowerCase(), a = e.#i.exec(i)?.[0] ?? "";
+		let i = t.toLowerCase(), a = e.#a.exec(i)?.[0] ?? "";
 		switch (a) {
 			case "click":
 			case "rightclick":
@@ -3612,17 +3617,17 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		let s = e.getEvt2Fnc(i);
 		s && (r.stopImmediatePropagation?.(), (i.startsWith("dom=") || !$.layMng.clickTxtLay()) && s(r));
 	}
-	static #i = /btn|\w+$/;
+	static #a = /btn|\w+$/;
 	get skip_enabled() {
 		return $.skip_enabled;
 	}
 	isWait = !1;
-	static #a = !1;
+	static #o = !1;
 	static isFirstFire() {
-		return !e.#a && (e.#a = !0, !0);
+		return !e.#o && (e.#o = !0, !0);
 	}
 	static resetFired() {
-		e.#a = !1;
+		e.#o = !1;
 	}
 	static aPage;
 	static lenPage = 0;
