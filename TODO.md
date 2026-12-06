@@ -14,10 +14,9 @@
 - **`[import]` の画面経由** … main プロセスのハンドラ（Store・unzip）は、実 Electron・Windows の実ファイルで確認済み
   （復元・壊れた .spd の拒否）。未確認は、OS のファイル選択ダイアログから `setStore`・`val` 更新・
   `sn:imported` 発火までの、アプリ本体（`tmp_esm_uc` を `file:` 参照で起動）経由。ダイアログの操作が要る。
-- **`update_check` の sha512 照合が未実装** … `SysApp.ts` の `#idxjs_not_found` は、yml から sha512 を取り出して
-  ログに出すだけで、ダウンロードしたファイルと照合していない（`_index.json` 経路にも無い）。
-  入れるかは設計判断（照合に失敗したら、保存したファイルを消して通知する形が素直）。入れるなら、
-  配布物（`latest.yml` と実ファイル）を置いた URL での検証が要る。
+- **`update_check` の sha512 照合の実機確認** … 実装済み（`chkSha512.ts`・`SysApp.ts` の `#dl_app`）。単体テストと、
+  Electron の `file://` で `crypto.subtle` が使えることは確認した。未確認は、`latest.yml`・`_index.json` と実ファイルを
+  置いた URL からの、実際のダウンロードと不一致時の通知（メッセージボックスの操作が要る）。
 
 ## 保留中（着手条件待ち・作業なし）
 
