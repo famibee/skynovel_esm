@@ -120,10 +120,12 @@ export class ReadingState {
 			this.#hLocalEvt2Fnc['wheel.y>0'] = ()=> onUserAct();
 		}
 		else {
-			delete this.#hLocalEvt2Fnc.click;
-			delete this.#hLocalEvt2Fnc.enter;
-			delete this.#hLocalEvt2Fnc.arrowdown;
-			delete this.#hLocalEvt2Fnc['wheel.y>0'];
+			// 直前の[l][p]などが足した読み進み用だけを外す。シナリオが[event]で予約した物は残す
+			const fnc = this.#fncUserAct;
+			if (fnc) for (const key of ['click', 'enter', 'arrowdown', 'wheel.y>0']) {
+				if (this.#hLocalEvt2Fnc[key] === fnc) delete this.#hLocalEvt2Fnc[key];
+			}
+			this.#fncUserAct = undefined;
 		}
 		this.getEvt2Fnc = glb
 			? key=> this.#hLocalEvt2Fnc[key]

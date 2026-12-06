@@ -458,6 +458,8 @@ top: ${String(
 	addHook(fnc: T_FncHook) {this.#aFncHook.push(fnc)}
 	callHook: T_FncHook = (_type, _o)=> { /* empty */ };
 
+	// デバッガと接続できているか（未接続ならシナリオを保留しない判断に使う）
+	get isDbgOpen() {return this.#sk?.readyState === WebSocket.OPEN}
 	send2Dbg: T_FncHook = (type, o)=> {
 //console.log(`fn:SysBase.ts 新SND isBuf:${!(this.sk)} type:${type} o:${JSON.stringify(o)}`);
 		if (this.#sk?.readyState === WebSocket.OPEN) this.#sk.send(JSON.stringify([type, o]));

@@ -55,7 +55,7 @@ var x = class x {
 			this.#c, s.addHook((e, t) => this.#c[e]?.(t)), this.isBreak = (e) => this.#y(e);
 			let e = this.analyzeInit.bind(this);
 			this.analyzeInit = () => {
-				this.analyzeInit = () => {}, this.sys.send2Dbg("hi", {});
+				this.analyzeInit = () => {}, this.sys.send2Dbg("hi", {}), this.sys.isDbgOpen && this.main.setLoop(!1);
 			}, this.#c.auth = (t) => {
 				let n = t.hBreakpoint.hFn2hLineBP;
 				for (let [e, t] of Object.entries(n)) this.#s(e, t);
@@ -71,7 +71,7 @@ var x = class x {
 					this.sys.callHook("stopOnEntry", {}), this.analyzeInit = e, this.analyzeInit();
 				} else this.noticeWait = () => {
 					this.noticeWait = () => {}, this.sys.callHook("stopOnEntry", {});
-				}, this.analyzeInit = e, this.analyzeInit();
+				}, this.analyzeInit = e, this.analyzeInit(), this.main.setLoop(!0);
 			};
 		} else this.recodeDesign = () => {};
 	}
@@ -104,13 +104,13 @@ var x = class x {
 			this.sys.send2Dbg(e.ri, { v: this.prpPrs.parse(e.txt) });
 		},
 		continue: () => {
-			this.#h() || (this.#n -= this.#m, this.#v = 3, this.main.setLoop(!0), this.main.resume());
+			this.#h() || (this.#n -= this.#m, this.#v = 3, this.main.setLoop(!0));
 		},
 		stepover: (e) => this.#d(e),
 		stepin: () => {
 			if (this.#h()) return;
 			let e = this.#e.aToken[this.#n - this.#m];
-			this.sys.callHook(`stopOnStep${this.#_e.test(e ?? "") ? "In" : ""}`, {}), this.#n -= this.#m, this.#v = this.#v === 1 ? 4 : 5, this.main.setLoop(!0), this.main.resume();
+			this.sys.callHook(`stopOnStep${this.#_e.test(e ?? "") ? "In" : ""}`, {}), this.#n -= this.#m, this.#v = this.#v === 1 ? 4 : 5, this.main.setLoop(!0);
 		},
 		stepout: (e) => {
 			this.#h() || (this.#i.length > 0 ? this.#f(!0) : this.#d(e));
@@ -130,7 +130,7 @@ var x = class x {
 		this.#_e.test(t ?? "") ? this.#f(!1) : (this.sys.callHook("stopOnStep", {}), this.#c.stepin(e));
 	}
 	#f(e) {
-		this.sys.callHook(`stopOnStep${e ? "Out" : ""}`, {}), this.#p = this.#i.length - +!!e, this.#n -= this.#m, this.#v = e ? 7 : 6, this.main.setLoop(!0), this.main.resume();
+		this.sys.callHook(`stopOnStep${e ? "Out" : ""}`, {}), this.#p = this.#i.length - +!!e, this.#n -= this.#m, this.#v = e ? 7 : 6, this.main.setLoop(!0);
 	}
 	#p = 0;
 	get #m() {

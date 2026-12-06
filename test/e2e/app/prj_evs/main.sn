@@ -1,0 +1,7 @@
+[add_lay layer=mes class=txt]
+[current layer=mes]
+[event key=click label=*hit]
+[event key=enter label=*hit]
+まち[s]
+*hit
+ヒット[l]

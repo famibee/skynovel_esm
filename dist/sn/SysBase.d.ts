@@ -47,6 +47,7 @@ export declare class SysBase implements T_SysRoots, T_SysBase {
     setFire(fire: T_Fire): void;
     addHook(fnc: T_FncHook): void;
     callHook: T_FncHook;
+    get isDbgOpen(): boolean;
     send2Dbg: T_FncHook;
     copyBMFolder: (_from: number, _to: number) => void;
     eraseBMFolder: (_place: number) => void;

@@ -3603,7 +3603,18 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		};
 	}
 	static waitRsvEvent(e, t) {
-		$.val.saveKidoku(), t ? this.#i = this.#n.click = this.#n.enter = this.#n.arrowdown = this.#n["wheel.y>0"] = () => t() : (delete this.#n.click, delete this.#n.enter, delete this.#n.arrowdown, delete this.#n["wheel.y>0"]), this.getEvt2Fnc = e ? (e) => this.#n[e] ?? this.#r[e] : (e) => this.#n[e], $.scrItr.noticeWait(), i.debugLog && console.log("🎍 wait event... %o", {
+		if ($.val.saveKidoku(), t) this.#i = this.#n.click = this.#n.enter = this.#n.arrowdown = this.#n["wheel.y>0"] = () => t();
+		else {
+			let e = this.#i;
+			if (e) for (let t of [
+				"click",
+				"enter",
+				"arrowdown",
+				"wheel.y>0"
+			]) this.#n[t] === e && delete this.#n[t];
+			this.#i = void 0;
+		}
+		this.getEvt2Fnc = e ? (e) => this.#n[e] ?? this.#r[e] : (e) => this.#n[e], $.scrItr.noticeWait(), i.debugLog && console.log("🎍 wait event... %o", {
 			local: Object.keys(this.#n),
 			global: Object.keys(this.#r)
 		});

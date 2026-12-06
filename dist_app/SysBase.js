@@ -259,6 +259,9 @@ top: ${String((r.stageH - a) / 2 * this.#a + a * (i.dy ?? 0))}px;`, n.classList.
 		this.#p.push(e);
 	}
 	callHook = (e, t) => {};
+	get isDbgOpen() {
+		return this.#u?.readyState === WebSocket.OPEN;
+	}
 	send2Dbg = (e, t) => {
 		this.#u?.readyState === WebSocket.OPEN && this.#u.send(JSON.stringify([e, t]));
 	};

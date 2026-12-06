@@ -135,6 +135,9 @@ export class ScriptIterator {
 			this.analyzeInit = ()=> {
 				this.analyzeInit = ()=> { /* empty */ };
 				this.sys.send2Dbg('hi', {});
+				// auth（stopOnEntry の指定）が届く前に、シナリオの先頭が走らないよう保留する。
+				//	ロード完了の endProc() がループを再開済みで、そのままだと冒頭停止に間に合わない
+				if (this.sys.isDbgOpen) this.main.setLoop(false);
 			};
 			this.#hHook.auth = o=> {
 				// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
@@ -177,6 +180,7 @@ export class ScriptIterator {
 
 					this.analyzeInit = fnc;
 					this.analyzeInit();
+					this.main.setLoop(true);	// 保留していたシナリオを再開
 				}
 			}
 		}
@@ -235,8 +239,7 @@ export class ScriptIterator {
 
 			this.#idxToken -= this.#idxDx4Dbg;
 			this.#breakState = BreakState.Breaking;
-			this.main.setLoop(true);
-			this.main.resume();	// jumpループ後などで停止している場合があるので
+			this.main.setLoop(true);	// 内部で resume() するので、ここで別に呼ぶと #main が二重に走る
 		},
 		stepover: o=> this.#go_stepover(o),
 		stepin: ()=> {
@@ -249,8 +252,7 @@ export class ScriptIterator {
 			this.#breakState = this.#breakState === BreakState.Wait
 				? BreakState.Step
 				: BreakState.Stepping;
-			this.main.setLoop(true);
-			this.main.resume();	// jumpループ後などで停止している場合があるので
+			this.main.setLoop(true);	// 内部で resume() するので、ここで別に呼ぶと #main が二重に走る
 		},
 		stepout: o=> {
 			if (this.#isIdxOverLast()) return;
@@ -288,7 +290,6 @@ export class ScriptIterator {
 		this.#idxToken -= this.#idxDx4Dbg;
 		this.#breakState = out ?BreakState.StepOut :BreakState.StepOuting;
 		this.main.setLoop(true);
-		this.main.resume();	// jumpループ後などで停止している場合があるので
 	}
 	#csDepth_macro_esc	= 0;
 	get #idxDx4Dbg() {
