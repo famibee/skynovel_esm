@@ -6,10 +6,12 @@ import g from "electron-store";
 import _ from "adm-zip";
 // src/unzipSave.ts
 async function v(e, t) {
-	let n = new _(e), r = t.replace(/[/\\]+$/, ""), i = r + ".import_tmp", a = r + ".import_bak";
+	let n = new _(e);
+	await x(t);
+	let r = y(t), i = r + ".import_tmp", a = b(t);
 	await h(i);
 	try {
-		await f(i), n.extractAllTo(i, !0), await y(i);
+		await f(i), n.extractAllTo(i, !0), await S(i);
 		let e = o(r);
 		e && (await h(a), await l(r, a));
 		try {
@@ -22,14 +24,19 @@ async function v(e, t) {
 		await h(i);
 	}
 }
-async function y(e) {
+var y = (e) => e.replace(/[/\\]+$/, ""), b = (e) => y(e) + ".import_bak";
+async function x(e) {
+	let t = y(e), n = b(e);
+	!o(t) && o(n) && await l(n, t);
+}
+async function S(e) {
 	if (!o(e + "/data_.json")) {
 		if (!o(e + "/data.json")) throw Error("セーブデータのファイルではありません");
 		if (!JSON.parse(await c(e + "/data.json", "utf8"))?.sys) throw Error("セーブデータの内容がありません");
 	}
 }
 // src/appMain_cmn.ts
-var b = class e {
+var C = class e {
 	bw;
 	version;
 	static init(t) {
@@ -77,8 +84,8 @@ var b = class e {
 			await u(n, a);
 		})), l.handle("navigate_to", (e, t) => a.openExternal(t));
 		let f;
-		l.handle("Store", (e, t) => {
-			f = new g(t);
+		l.handle("Store", async (e, t) => {
+			t.cwd && await x(t.cwd), f = new g(t);
 		}), l.handle("flush", (e, t) => {
 			f.store = t;
 		}), l.handle("Store_isEmpty", () => f.size === 0), l.handle("Store_get", () => f.store), l.handle("zip", async (e, t, n) => {
@@ -146,7 +153,7 @@ var b = class e {
 	sendShutdown() {}
 	sendSaveWinInf(e) {}
 	openDevTools = () => {};
-}, x = class {
+}, w = class {
 	#e = [];
 	#t = [];
 	on(e, t) {
@@ -158,15 +165,15 @@ var b = class e {
 	dispose() {
 		this.#e.forEach((e) => r.removeAllListeners(e)), this.#e = [], this.#t.forEach((e) => r.removeHandler(e)), this.#t = [];
 	}
-}, S = class {
+}, T = class {
 	send(e, t, ...n) {
 		e.send(t, ...n);
 	}
-}, C = class t extends b {
+}, E = class t extends C {
 	static initRenderer(n, r, i = "") {
 		let a, o = () => {};
 		try {
-			b.init(new x()), a = new e({
+			C.init(new w()), a = new e({
 				show: !1,
 				minWidth: 300,
 				minHeight: 300,
@@ -184,7 +191,7 @@ var b = class e {
 		}
 		return a;
 	}
-	#e = new S();
+	#e = new T();
 	sendShutdown() {
 		this.#e.send(this.bw.webContents, "shutdown");
 	}
@@ -192,6 +199,6 @@ var b = class e {
 		this.#e.send(this.bw.webContents, "save_win_inf", e);
 	}
 };
-export { C as appMain };
+export { E as appMain };
 
 //# sourceMappingURL=appMain.js.map

@@ -5,10 +5,10 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
-import {unzipSave} from '../src/unzipSave';
+import {recoverSave, unzipSave} from '../src/unzipSave';
 
 import {existsSync} from 'node:fs';
-import {mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import AdmZip from 'adm-zip';
 
@@ -81,4 +81,29 @@ it('「../」を含む項目があっても、セーブのフォルダの外へ�
 
 	expect(existsSync(root +'/evil.txt')).toBe(false);
 	expect(await readFile(dir +'/data.json', 'utf8')).toBe('{"sys":{"v":"new"}}');
+});
+
+describe('入れ替えの途中で強制終了された後', ()=> {
+	// rename(dir, bak) の直後で止まった状態：セーブのフォルダが無く、元のセーブは .import_bak にある
+	beforeEach(async ()=> {await rename(dir, dir +'.import_bak')});
+
+	it('recoverSave() が、元のセーブを戻す', async ()=> {
+		await recoverSave(dir +'/');
+		expect(await readFile(dir +'/data.json', 'utf8')).toBe('{"sys":{"v":"old"}}');
+		expect(existsSync(dir +'.import_bak')).toBe(false);
+	});
+
+	it('セーブのフォルダがあれば、recoverSave() は何もしない', async ()=> {
+		await mkdir(dir, {recursive: true});
+		await writeFile(dir +'/data.json', '{"sys":{"v":"cur"}}');
+		await recoverSave(dir);
+		expect(await readFile(dir +'/data.json', 'utf8')).toBe('{"sys":{"v":"cur"}}');
+		expect(existsSync(dir +'.import_bak')).toBe(true);
+	});
+
+	it('失敗する[import]でも、元のセーブは戻っている', async ()=> {
+		await writeFile(inp, zipOf({'readme.txt': 'a'}));
+		await expect(unzipSave(inp, dir +'/')).rejects.toThrow();
+		await expectKept();
+	});
 });

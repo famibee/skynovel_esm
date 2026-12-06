@@ -22,8 +22,7 @@
 - **Web 版 `[snapshot]` のフォント埋め込みの他ブラウザ確認** … Chromium の e2e のみ通過。
   WebKit・Firefox（`bunx playwright install webkit firefox`）と、大きなフォントでの
   「フォント無しで再試行」の経路は未確認。
-- **`[import]` の限界（Windows の報告）** … 2 回の rename の間で強制終了すると、セーブが
-  `storage.import_bak` に残る。実アプリ（Electron）の `[import]` 画面経由と、`update_check` の sha512 は未確認。
+- **`[import]` の限界** … 実アプリ（Electron）の `[import]` 画面経由と、`update_check` の sha512 は未確認。
   （暗号化プロジェクトの取り込みは Windows で確認済み）
 - **`update_check` URL上書き** … 上の項目（`sn_extension` 側の生成コマンド）。`sn_extension` の
   `Debugger.ts` に Windows のブレークポイントのパス（`/`）の修正が未コミットで残っている（別リポジトリ）。

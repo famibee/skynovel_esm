@@ -16,7 +16,7 @@ import {appendFile, readFile, writeFile} from 'node:fs/promises';
 import {copy, ensureFile, outputFile, remove} from 'fs-extra/esm';
 import Store from 'electron-store';
 import AdmZip from 'adm-zip';
-import {unzipSave} from './unzipSave';
+import {unzipSave, recoverSave} from './unzipSave';
 
 
 export	type	T_ipc_appMain_cmn = {
@@ -137,8 +137,14 @@ export class appMain_cmn {
 
 
 		let	st: Store;
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-		ipc.handle('Store', (_, o)=> {st = new Store(o); return});	// return必要、Storeをcloneしてしまうので
+		ipc.handle('Store', async (_, o)=> {
+			// [import] の入れ替え途中で強制終了されていたら、開く前に元のセーブを戻す
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument
+			if (o.cwd) await recoverSave(o.cwd);
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+			st = new Store(o);
+			return;	// return必要、Storeをcloneしてしまうので
+		});
 		// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 		ipc.handle('flush', (_, o)=> {st.store = o; return});
 		ipc.handle('Store_isEmpty', ()=> st.size === 0);

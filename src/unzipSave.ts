@@ -17,9 +17,10 @@ import AdmZip from 'adm-zip';
 export async function unzipSave(inp: string, out: string) {
 	const zip = new AdmZip(inp);	// 目次が壊れていれば例外
 
-	const dir = out.replace(/[/\\]+$/, '');
+	await recoverSave(out);
+	const dir = trimSlash(out);
 	const tmp = dir +'.import_tmp';
-	const bak = dir +'.import_bak';	// 入れ替えの途中で強制終了すると、元のセーブはここに残る
+	const bak = bakPath(out);
 	await remove(tmp);
 	try {
 		await ensureDir(tmp);
@@ -40,6 +41,16 @@ export async function unzipSave(inp: string, out: string) {
 		if (hasOld) await remove(bak).catch((e: unknown)=> console.error(e));
 	}
 	finally {await remove(tmp)}
+}
+
+const trimSlash = (p: string)=> p.replace(/[/\\]+$/, '');
+const bakPath = (out: string)=> trimSlash(out) +'.import_bak';	// 入れ替えの途中で強制終了すると、元のセーブはここに残る
+
+// 入れ替えの途中で強制終了され、セーブのフォルダが無く退避だけが残っていれば、戻す。
+//	セーブを開く前（起動時）と、[import] の最初に呼ぶ
+export async function recoverSave(out: string) {
+	const dir = trimSlash(out), bak = bakPath(out);
+	if (! existsSync(dir) && existsSync(bak)) await rename(bak, dir);
 }
 
 async function chkSave(dir: string) {
