@@ -149,19 +149,26 @@ export class ScriptIterator {
 				this.main.setLoop(false);
 				// 接続できても auth が返らない場合（拡張側の不具合など）に、保留したままにしない。
 				//	冒頭停止は諦めて始め、遅れて届いた auth はブレークポイントの登録だけにする
-				this.#tmoAuth = setTimeout(()=> {
+				this.#startWithoutAuth = (why: string)=> {
+					clearTimeout(this.#tmoAuth);
 					this.#tmoAuth = undefined;
+					this.#startWithoutAuth = undefined;
 					this.#isAuthLate = true;
-					console.warn('デバッガから auth が届かないので、冒頭停止せずに開始します');
+					console.warn(why);
 					this.analyzeInit = fnc;
 					this.analyzeInit();
-					// 切断済みなら、onclose がすでに再開している
+					// 切断済みなら、onclose が再開する
 					if (this.sys.isDbgOpen) this.main.setLoop(true);
-				}, ScriptIterator.MS_AUTH_TIMEOUT);
+				};
+				this.#tmoAuth = setTimeout(()=> this.#startWithoutAuth?.('デバッガから auth が届かないので、冒頭停止せずに開始します'), ScriptIterator.MS_AUTH_TIMEOUT);
 			};
+			// auth を待っている間に切断されたら、タイマーを待たずにすぐ始める
+			//	（待つと onclose の再開と重なり、タイマーの analyzeInit で定義が二重実行になる）
+			this.#hHook.dbgClose = ()=> this.#startWithoutAuth?.('auth を待つ間にデバッガが切断されたので、冒頭停止せずに開始します');
 			this.#hHook.auth = o=> {
 				clearTimeout(this.#tmoAuth);
 				this.#tmoAuth = undefined;
+				this.#startWithoutAuth = undefined;
 				// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
 				const hLineBP = o.hBreakpoint.hFn2hLineBP;
 				// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -218,10 +225,12 @@ export class ScriptIterator {
 	// hi を送ってから auth が届くまでの待ち。VSCode との往復は数ミリ秒なので、十分に長い
 	static	readonly	MS_AUTH_TIMEOUT = 5000;
 	#tmoAuth	: ReturnType<typeof setTimeout> | undefined;
+	#startWithoutAuth	: ((why: string)=> void) | undefined;	// auth 待ちの間だけ有効
 	#isAuthLate	= false;
 
 	destroy() {
 		clearTimeout(this.#tmoAuth);
+		this.#startWithoutAuth = undefined;
 		this.isBreak = this.#record_place = ()=> false;
 	}
 

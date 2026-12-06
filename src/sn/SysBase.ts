@@ -365,7 +365,10 @@ export class SysBase implements T_SysRoots, T_SysBase {
 //console.log(`fn:SysBase.ts RSV dbg -> sn type:${type} o:${JSON.stringify(o).slice(0, 150)}`);
 			this.callHook(type, o);
 		};
-		this.#sk.onclose = ()=> this.main?.setLoop(true);
+		this.#sk.onclose = ()=> {
+			this.callHook('dbgClose', {});	// auth 待ちなら ScriptIterator が先に始める
+			this.main?.setLoop(true);
+		};
 			// #sk は Main より長生きするので、引数の（＝古い）main を掴まない事
 
 		this.callHook = (type, o)=> {

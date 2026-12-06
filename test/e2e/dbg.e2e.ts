@@ -82,3 +82,23 @@ test('デバッガに接続できなくても（SKYNOVEL_DBG だけ付いた状�
 	expect(aLog.filter(v=> v.includes('すでに'))).toEqual([]);
 	expect(aErr).toEqual([]);
 });
+
+test('デバッガ接続：hi の後、auth が届く前に切断されても、定義が二重実行されない', async ({page})=> {
+	const aErr: string[] = [];
+	const aLog: string[] = [];
+	page.on('pageerror', e=> {aErr.push(String(e))});
+	page.on('console', m=> {aLog.push(m.text())});
+	await page.routeWebSocket(/localhost:3776/, ws=> {
+		ws.onMessage(m=> {
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+			const [type] = JSON.parse(String(m));
+			if (type === 'hi') setTimeout(()=> {void ws.close()}, 150);	// auth を返さず切る
+		});
+	});
+	await page.goto(URL_DBG);
+	await waitMes(page, 'おわり');
+	await page.waitForTimeout(6000);	// 保留のタイムアウト（5秒）が残っていても、二重に始まらない
+
+	expect(aLog.filter(v=> v.includes('すでに'))).toEqual([]);
+	expect(aErr).toEqual([]);
+});
