@@ -18,8 +18,8 @@ dist/*.tsbuildinfo
 /.claude/scheduled_tasks.lock
 
 # 非公開の記録と指示
-/CLAUDE.private.md
-/TODO.private.md
+/src/docs/CLAUDE.private.md
+/src/docs/TODO.private.md
 
 # Syncthing の目印フォルダと、受信中の一時ファイル（非公開ファイルの中身も含まれる）
 /.stfolder/
