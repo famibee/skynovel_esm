@@ -133,12 +133,19 @@ export class ScriptIterator {
 			// 差し替える前の本体を保持する（()=> this.analyzeInit() と書くと、戻した後に自分を呼び続ける）
 			const fnc = this.analyzeInit.bind(this);
 			this.analyzeInit = ()=> {
+				// デバッガに接続できていない（ポートが違う・CSP で遮断など）なら、デバッグは諦める。
+				//	差し替えたまま戻さないと、以後の [jump label=] が先頭から再実行される
+				if (! this.sys.isDbgOpen) {
+					console.warn('デバッガに接続できていないので、デバッグせずに始めます');
+					this.analyzeInit = fnc;
+					this.analyzeInit();
+					return;
+				}
+
 				this.analyzeInit = ()=> { /* empty */ };
 				this.sys.send2Dbg('hi', {});
 				// auth（stopOnEntry の指定）が届く前に、シナリオの先頭が走らないよう保留する。
 				//	ロード完了の endProc() がループを再開済みで、そのままだと冒頭停止に間に合わない
-				if (! this.sys.isDbgOpen) return;
-
 				this.main.setLoop(false);
 				// 接続できても auth が返らない場合（拡張側の不具合など）に、保留したままにしない。
 				//	冒頭停止は諦めて始め、遅れて届いた auth はブレークポイントの登録だけにする

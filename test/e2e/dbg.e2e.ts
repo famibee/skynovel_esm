@@ -68,3 +68,17 @@ test('デバッガ接続：hi に auth が返らなくても、待たされ続�
 	}
 	expect(aErr).toEqual([]);
 });
+
+test('デバッガに接続できなくても（SKYNOVEL_DBG だけ付いた状態）、シナリオは通常どおり動く', async ({page})=> {
+	const aErr: string[] = [];
+	page.on('pageerror', e=> {aErr.push(String(e))});
+	const aLog: string[] = [];
+	page.on('console', m=> {aLog.push(m.text())});
+	await page.routeWebSocket(/localhost:3776/, ws=> {ws.close()});	// 接続が成立しない
+	await page.goto(URL_DBG);
+	await waitMes(page, 'おわり');
+
+	// [jump label=] が先頭から再実行されると、[call] 先の定義が二重になって例外になる
+	expect(aLog.filter(v=> v.includes('すでに'))).toEqual([]);
+	expect(aErr).toEqual([]);
+});

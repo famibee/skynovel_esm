@@ -1,6 +1,9 @@
 ; デバッガ接続（dbg.e2e.ts が使用）。[call] の先で layer を足し、二重実行すれば「すでにあります」になる
 [call fn=sub1]
 [call fn=sub2]
+; ラベルへのジャンプ。デバッグ用に差し替えた analyzeInit が戻らないと、先頭から再実行される
+[jump label=*lbl]
+*lbl
 [add_lay layer=mes class=txt]
 [current layer=mes]
 おわり[l]

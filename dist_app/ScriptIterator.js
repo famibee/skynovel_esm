@@ -55,9 +55,9 @@ var x = class x {
 			this.#u, s.addHook((e, t) => this.#u[e]?.(t)), this.isBreak = (e) => this.#x(e);
 			let e = this.analyzeInit.bind(this);
 			this.analyzeInit = () => {
-				this.analyzeInit = () => {}, this.sys.send2Dbg("hi", {}), this.sys.isDbgOpen && (this.main.setLoop(!1), this.#c = setTimeout(() => {
+				this.sys.isDbgOpen ? (this.analyzeInit = () => {}, this.sys.send2Dbg("hi", {}), this.main.setLoop(!1), this.#c = setTimeout(() => {
 					this.#c = void 0, this.#l = !0, console.warn("デバッガから auth が届かないので、冒頭停止せずに開始します"), this.analyzeInit = e, this.analyzeInit(), this.sys.isDbgOpen && this.main.setLoop(!0);
-				}, x.MS_AUTH_TIMEOUT));
+				}, x.MS_AUTH_TIMEOUT)) : (console.warn("デバッガに接続できていないので、デバッグせずに始めます"), this.analyzeInit = e, this.analyzeInit());
 			}, this.#u.auth = (t) => {
 				clearTimeout(this.#c), this.#c = void 0;
 				let n = t.hBreakpoint.hFn2hLineBP;
