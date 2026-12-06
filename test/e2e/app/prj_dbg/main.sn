@@ -1,0 +1,6 @@
+; デバッガ接続（dbg.e2e.ts が使用）。[call] の先で layer を足し、二重実行すれば「すでにあります」になる
+[call fn=sub1]
+[call fn=sub2]
+[add_lay layer=mes class=txt]
+[current layer=mes]
+おわり[l]

@@ -1,0 +1,5 @@
+{
+	"main": {":cnt": 1, "sn": "main.sn"},
+	"sub1": {":cnt": 1, "sn": "sub1.sn"},
+	"sub2": {":cnt": 1, "sn": "sub2.sn"}
+}

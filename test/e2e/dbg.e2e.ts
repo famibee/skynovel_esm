@@ -1,0 +1,53 @@
+/* ***** BEGIN LICENSE BLOCK *****
+	Copyright (c) 2026-2026 Famibee (famibee.blog38.fc2.com)
+
+	This software is released under the MIT License.
+	http://opensource.org/licenses/mit-license.php
+** ***** END LICENSE BLOCK ***** */
+
+// デバッガ接続（?dip={"dbg":true}）の回帰確認。VSCode 拡張の代わりに、
+//	Playwright の routeWebSocket で模擬デバッグサーバーを立てる。
+//	・stopOnEntry の指定が届く前に、シナリオの先頭が走らない（冒頭で止まる）
+//	・続行で、[call] 先のロード待ちの間に別のループが古いスクリプトを走らせない
+//	  （＝ [call] や定義が二重実行されず、例外にならない）
+
+import {test, expect} from '@playwright/test';
+import {waitMes} from './snPage';
+
+const URL_DBG = '/test/e2e/app/index.html?prj=dbg&dip='+ encodeURIComponent('{"dbg":true,"port":3776}');
+
+async function connectDbg(page: import('@playwright/test').Page, onStop: (send: (type: string)=> void)=> void) {
+	const aSnd: string[] = [];	// sn → デバッガ（[type, レイヤ名]）
+	const aErr: string[] = [];
+	page.on('pageerror', e=> {aErr.push(String(e))});
+	await page.routeWebSocket(/localhost:3776/, ws=> {
+		ws.onMessage(m=> {
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+			const [type, o] = JSON.parse(String(m));
+			aSnd.push(type === '_recodeDesign' ?`${type}:${String(o.layer)}` :String(type));
+			if (type === 'hi') setTimeout(()=> {
+				ws.send(JSON.stringify(['auth', {t: '', stopOnEntry: true,
+					hBreakpoint: {hFn2hLineBP: {}, aFunc: [], aData: []}}]));
+			}, 300);	// 実機のように、少し遅れて届く
+			if (type === 'stopOnEntry') onStop(t=> {ws.send(JSON.stringify([t, {ri: 'r1'}]))});
+		});
+	});
+	return {aSnd, aErr};
+}
+
+test('デバッガ接続：冒頭で止まり、続行で[call]先の定義が一度ずつ実行される', async ({page})=> {
+	const {aSnd, aErr} = await connectDbg(page, send=> {setTimeout(()=> {send('continue')}, 500)});
+	await page.goto(URL_DBG);
+	await waitMes(page, 'おわり');
+
+	// stopOnEntry の前に、シナリオのタグは1つも走っていない
+	const iStop = aSnd.indexOf('stopOnEntry');
+	expect(iStop).toBeGreaterThanOrEqual(0);
+	expect(aSnd.slice(0, iStop).filter(v=> v.startsWith('_recodeDesign'))).toEqual([]);
+
+	// 続行後は、各レイヤの追加が一度ずつ
+	for (const lay of ['a1', 'a2', 'mes']) {
+		expect(aSnd.filter(v=> v === `_recodeDesign:${lay}`), lay).toHaveLength(1);
+	}
+	expect(aErr).toEqual([]);
+});
