@@ -125,3 +125,35 @@ test('デバッガ接続：続行後に[l]で止まっているとき切断し�
 	expect(await mesStr(page)).not.toContain('つづき');
 	expect(aErr).toEqual([]);
 });
+
+// デバッガが止めている間（冒頭停止・ブレーク）の切断は、再開してシナリオを続ける
+for (const [nm, aFunc, stopType] of <[string, {name: string}[], string][]>[
+	['冒頭停止', [], 'stopOnEntry'],
+	['関数ブレーク', [{name: 'add_lay'}], 'stopOnBreakpoint'],
+]) test(`デバッガ接続：${nm}で止まっているとき切断すると、再開してシナリオが進む`, async ({page})=> {
+	const aErr: string[] = [];
+	const aLog: string[] = [];
+	page.on('pageerror', e=> {aErr.push(String(e))});
+	page.on('console', m=> {aLog.push(m.text())});
+	let close = ()=> { /* empty */ };
+	let isStopped = false;
+	await page.routeWebSocket(/localhost:3776/, ws=> {
+		close = ()=> {void ws.close()};
+		ws.onMessage(m=> {
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+			const [type] = JSON.parse(String(m));
+			if (type === 'hi') setTimeout(()=> {ws.send(JSON.stringify(['auth', {t: '', stopOnEntry: aFunc.length === 0,
+				hBreakpoint: {hFn2hLineBP: {}, aFunc, aData: []}}]))}, 100);
+			if (type === stopType) isStopped = true;
+		});
+	});
+	await page.goto(URL_DBG);
+	await expect.poll(()=> isStopped, {timeout: 10000}).toBe(true);
+	await page.waitForTimeout(500);
+	expect(await mesStr(page)).not.toContain('おわり');	// 止まっている
+
+	close();
+	await waitMes(page, 'おわり');	// 切断で再開した
+	expect(aLog.filter(v=> v.includes('すでに'))).toEqual([]);
+	expect(aErr).toEqual([]);
+});
