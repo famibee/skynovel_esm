@@ -5,25 +5,15 @@
 > （release-please が `CHANGELOG.md` を自動生成しているため、bluesnovel 方式の手動転記は行わない）。
 > 冒頭から少しずつ進める。
 
-- **`update_check` URL上書き機構の生成コマンド（`sn_extension`側）** … 配布済みアプリ側の
-  読込・優先処理は `SysApp.ts` の `update_check`（`#resolveUpdUrl()`）に実装済み
-  （`userData` 直下の `upd_url.json` を確認し、あれば `dec('json', tx)` で復号して優先使用、
-  無ければ従来通りスクリプト内蔵の既定URLにフォールバック）。
-  残作業：上書きファイルの生成をこのリポジトリとは別の `sn_extension` にCLI/コマンドとして
-  追加すること（プロジェクトごとの `pass.json` の鍵で `Encryptor.enc()` した結果を
-  `upd_url.json` として出力）。配布は作者のブログ等、既存の告知手段を想定（署名検証等の
-  改竄対策は不要と判断——任意ファイル設置が可能な状況は既により重大な侵害のため）。
-
-- **デバッガの確認（VSCode の画面から）** … 冒頭停止と続行の修正は、模擬サーバー（`dbg.e2e.ts`）と
-  `tmp_esm_uc` で確認済み。VSCode 拡張からの実接続は未確認。
+- **デバッガのアプリ版（Electron）での確認** … 冒頭停止と続行の修正は、Web 版は VSCode 実接続（Windows、
+  stopOnEntry=true、アタッチ・切断 3 回、ステップ・続行で例外なし）と模擬サーバー（`dbg.e2e.ts`）で確認済み。
+  Electron のアプリ版（`SKYNOVEL_DBG`）は未確認。
 - **eslint が動かない** … `typescript-eslint` が TypeScript 7.0 に未対応（`bunx eslint` が落ちる）。
   対応版が出るか、TS 6 の API で動かす設定を入れるまで、lint は未実行。
 - **Web 版 `[snapshot]` の「フォント無しで再試行」の経路** … 大きなフォントでの再試行は未確認。
   Firefox・WebKit の [snapshot] の e2e は通過（`SN_E2E_BROWSERS=firefox,webkit` で実行。目視はしていない）。
 - **`[import]` の限界** … 実アプリ（Electron）の `[import]` 画面経由と、`update_check` の sha512 は未確認。
   （暗号化プロジェクトの取り込みは Windows で確認済み）
-- **`update_check` URL上書き** … 上の項目（`sn_extension` 側の生成コマンド）。`sn_extension` の
-  `Debugger.ts` に Windows のブレークポイントのパス（`/`）の修正が未コミットで残っている（別リポジトリ）。
 
 ## 保留中（着手条件待ち・作業なし）
 
