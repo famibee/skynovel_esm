@@ -101,6 +101,12 @@ describe('入れ替えの途中で強制終了された後', ()=> {
 		expect(existsSync(dir +'.import_bak')).toBe(true);
 	});
 
+	it('zip でないファイルを選んで失敗する[import]でも、元のセーブは戻っている', async ()=> {
+		await writeFile(inp, 'zip ではない');
+		await expect(unzipSave(inp, dir +'/')).rejects.toThrow();
+		await expectKept();
+	});
+
 	it('失敗する[import]でも、元のセーブは戻っている', async ()=> {
 		await writeFile(inp, zipOf({'readme.txt': 'a'}));
 		await expect(unzipSave(inp, dir +'/')).rejects.toThrow();

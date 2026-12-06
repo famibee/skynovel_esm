@@ -6,9 +6,8 @@ import g from "electron-store";
 import _ from "adm-zip";
 // src/unzipSave.ts
 async function v(e, t) {
-	let n = new _(e);
 	await x(t);
-	let r = y(t), i = r + ".import_tmp", a = b(t);
+	let n = new _(e), r = y(t), i = r + ".import_tmp", a = b(t);
 	await h(i);
 	try {
 		await f(i), n.extractAllTo(i, !0), await S(i);

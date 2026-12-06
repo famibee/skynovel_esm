@@ -15,9 +15,9 @@ import AdmZip from 'adm-zip';
 //	別の場所へ展開し、中身まで読めてセーブデータだと確かめてから入れ替えるので、
 //	失敗しても今のセーブは残る
 export async function unzipSave(inp: string, out: string) {
+	await recoverSave(out);	// zip が壊れていて失敗する場合でも、先に元のセーブを戻しておく
 	const zip = new AdmZip(inp);	// 目次が壊れていれば例外
 
-	await recoverSave(out);
 	const dir = trimSlash(out);
 	const tmp = dir +'.import_tmp';
 	const bak = bakPath(out);
