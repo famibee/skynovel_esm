@@ -13,6 +13,7 @@ import type {T_Variable, T_Data4Vari, T_Main, T_SysBaseParams, T_SysBaseLoadedPa
 import {creSYS_DATA} from './CmnInterface';
 import type {SAVE_WIN_INF, T_FETCH, T_IpcEvents, T_IpcRendererEvent} from '../preload';
 import {DebugMng} from './DebugMng';
+import {chkSha512} from './chkSha512';
 import {PROTOCOL_USERDATA} from './Config';
 
 import type {Application, Loader} from 'pixi.js';
@@ -420,8 +421,8 @@ export class SysApp extends SysBase {
 			// アーキテクチャがない場合の動作テスト
 		const k = oIdx[key];
 		if (k) {
-			const {cn, path} = k;
-			await this.#dl_app(url, key +'-'+ cn, path);
+			const {cn, path, sha512} = k;
+			await this.#dl_app(url, key +'-'+ cn, path, sha512);
 			await this.#dl_comp(mbo);
 			return;
 		}
@@ -429,8 +430,9 @@ export class SysApp extends SysBase {
 		let d = '';
 		const regOldSameKey = new RegExp('^'+ this.#hInfo.platform +'_');
 		const a = Object.entries(<{[nm: string]: {
-			path: string,
-			cn	: string,
+			path	: string,
+			cn		: string,
+			sha512?	: string,
 		}}>oIdx)
 		.filter(([nm])=> regOldSameKey.test(nm));
 		for (const [, {path}] of a) d += '\n- '+ path;
@@ -441,7 +443,7 @@ export class SysApp extends SysBase {
 		if (response > 0) return;
 
 		// ダウンロードは了解を得てから
-		const aRes = await Promise.allSettled(a.map(([nm, {path, cn}])=> this.#dl_app(url, nm +'-'+ cn, path)));
+		const aRes = await Promise.allSettled(a.map(([nm, {path, cn, sha512}])=> this.#dl_app(url, nm +'-'+ cn, path, sha512)));
 		const ng = aRes.find(r=> r.status === 'rejected');
 		if (ng) throw ng.reason;
 		await this.#dl_comp(mbo);
@@ -474,7 +476,7 @@ export class SysApp extends SysBase {
 
 		// (id)-1.0.0-arm64.dmg
 		const [,id, arch] = /(.+)(\.\w+)/.exec(path) ?? ['', '', ''];
-		await this.#dl_app(url, id + '-' + this.#hInfo.arch + arch, path);
+		await this.#dl_app(url, id + '-' + this.#hInfo.arch + arch, path, sha);
 		await this.#dl_comp(mbo);
 	}
 
@@ -495,10 +497,14 @@ export class SysApp extends SysBase {
 
 		return true;
 	}
-	async #dl_app(url: string, urlApp: string, fn: string) {
+	// sha：配布側が書いた sha512（base64）。あれば、保存の前に照合する
+	async #dl_app(url: string, urlApp: string, fn: string, sha?: string) {
 		if (CmnLib.debugLog) DebugMng.myTrace(`[update_check] アプリファイルDL試行... url=${url + urlApp}`, 'D');
 		const o = await this.#fetchAb2web(url + urlApp);
 		if (! o.ok) throw `[update_check] アプリファイルが見つかりません url=${url + urlApp}`;
+
+		if (sha) await chkSha512(o.ab, sha, fn);
+		else DebugMng.myTrace(`[update_check] 配布元に sha512 の指定が無く、照合できません file=${fn}`, 'W');
 
 		const pathDL = this.#hInfo.downloads +'/'+ fn;
 		if (CmnLib.debugLog) DebugMng.myTrace(`[update_check] pathDL=${pathDL}`, 'D');
