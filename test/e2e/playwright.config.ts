@@ -53,6 +53,9 @@ export default defineConfig({
 	projects	: [{name: 'chromium', use: {...devices['Desktop Chrome']}}],
 
 	webServer	: {
+		// 注意：実行中に src/ のファイルが書き換わると（Syncthing の同期を含む）、vite が
+		//	ページを丸ごと再読み込みして、その時に走っているテストが落ちる（変数が消える・
+		//	「Execution context was destroyed」）。実行中は編集しない
 		// viteのルートはリポジトリルート、テストページは /test/e2e/app/index.html
 		command				: `bunx vite --port ${String(PORT)} --strictPort`,
 		cwd					: ROOT,
