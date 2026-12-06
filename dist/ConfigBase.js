@@ -71,16 +71,6 @@ var r = class {
 			for (let [e, t] of Object.entries(n)) e !== ":cnt" && (n[e] = this.sys.arg.cur + t);
 		}
 		this.#e = this.matchPath("^breakline$", "png|jpg|jpeg|json|svg|webp|mp4|webm").length > 0, this.#t = this.matchPath("^breakpage$", "png|jpg|jpeg|json|svg|webp|mp4|webm").length > 0;
-		let a = {};
-		if (this.sys.arg.crypto) for (let [e, t] of Object.entries(this.hPathFn2Exts)) for (let [n, r] of Object.entries(t)) {
-			if (!n.startsWith(":")) {
-				a[e] = n;
-				continue;
-			}
-			if (!n.endsWith(":id")) continue;
-			let i = r.slice(r.lastIndexOf("/") + 1), o = t[n.slice(0, -10)] ?? "", s = await (await this.sys.fetch(o)).text();
-			if (i !== this.sys.hash(s)) throw `ファイル改竄エラーです fn:${o}`;
-		}
 	}
 	#e = !1;
 	get existsBreakline() {
