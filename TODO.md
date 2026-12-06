@@ -10,10 +10,13 @@
   Electron のアプリ版（`SKYNOVEL_DBG`）は未確認。
 - **eslint が動かない** … `typescript-eslint` が TypeScript 7.0 に未対応（`bunx eslint` が落ちる）。
   対応版が出るか、TS 6 の API で動かす設定を入れるまで、lint は未実行。
-- **Web 版 `[snapshot]` の「フォント無しで再試行」の経路** … 大きなフォントでの再試行は未確認。
-  Firefox・WebKit の [snapshot] の e2e は通過（`SN_E2E_BROWSERS=firefox,webkit` で実行。目視はしていない）。
-- **`[import]` の限界** … 実アプリ（Electron）の `[import]` 画面経由と、`update_check` の sha512 は未確認。
-  （暗号化プロジェクトの取り込みは Windows で確認済み）
+- **`[import]` の画面経由** … main プロセスのハンドラ（Store・unzip）は、実 Electron・Windows の実ファイルで確認済み
+  （復元・壊れた .spd の拒否）。未確認は、OS のファイル選択ダイアログから `setStore`・`val` 更新・
+  `sn:imported` 発火までの、アプリ本体（`tmp_esm_uc` を `file:` 参照で起動）経由。ダイアログの操作が要る。
+- **`update_check` の sha512 照合が未実装** … `SysApp.ts` の `#idxjs_not_found` は、yml から sha512 を取り出して
+  ログに出すだけで、ダウンロードしたファイルと照合していない（`_index.json` 経路にも無い）。
+  入れるかは設計判断（照合に失敗したら、保存したファイルを消して通知する形が素直）。入れるなら、
+  配布物（`latest.yml` と実ファイル）を置いた URL での検証が要る。
 
 ## 保留中（着手条件待ち・作業なし）
 
