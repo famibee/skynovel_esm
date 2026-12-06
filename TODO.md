@@ -5,9 +5,10 @@
 > （release-please が `CHANGELOG.md` を自動生成しているため、bluesnovel 方式の手動転記は行わない）。
 > 冒頭から少しずつ進める。
 
-- **デバッガのアプリ版（Electron）での確認** … 冒頭停止と続行の修正は、Web 版は VSCode 実接続（Windows、
-  stopOnEntry=true、アタッチ・切断 3 回、ステップ・続行で例外なし）と模擬サーバー（`dbg.e2e.ts`）で確認済み。
-  Electron のアプリ版（`SKYNOVEL_DBG`）は未確認。
+- **サンプル（`tmp_esm_uc`）の CSP がデバッガの接続を遮断する** … `src/renderer/index.html` の CSP が
+  `default-src 'self'` だけで `connect-src` が無く、アプリ版は `SKYNOVEL_DBG` を付けても `ws://localhost` へ
+  接続できない（接続できない場合のエンジンの挙動は直した）。デバッグする時の CSP をどうするか
+  （拡張機能が足す／テンプレートに入れる）は未決。本リポジトリの外の話なので、決まったら該当側で。
 - **eslint が動かない** … `typescript-eslint` が TypeScript 7.0 に未対応（`bunx eslint` が落ちる）。
   対応版が出るか、TS 6 の API で動かす設定を入れるまで、lint は未実行。
 - **`[import]` の画面経由** … main プロセスのハンドラ（Store・unzip）は、実 Electron・Windows の実ファイルで確認済み
