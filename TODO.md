@@ -18,9 +18,8 @@
   `tmp_esm_uc` で確認済み。VSCode 拡張からの実接続は未確認。
 - **eslint が動かない** … `typescript-eslint` が TypeScript 7.0 に未対応（`bunx eslint` が落ちる）。
   対応版が出るか、TS 6 の API で動かす設定を入れるまで、lint は未実行。
-- **Web 版 `[snapshot]` のフォント埋め込みの他ブラウザ確認** … Chromium の e2e のみ通過。
-  WebKit・Firefox（`bunx playwright install webkit firefox`）と、大きなフォントでの
-  「フォント無しで再試行」の経路は未確認。
+- **Web 版 `[snapshot]` の「フォント無しで再試行」の経路** … 大きなフォントでの再試行は未確認。
+  Firefox・WebKit の [snapshot] の e2e は通過（`SN_E2E_BROWSERS=firefox,webkit` で実行。目視はしていない）。
 - **`[import]` の限界** … 実アプリ（Electron）の `[import]` 画面経由と、`update_check` の sha512 は未確認。
   （暗号化プロジェクトの取り込みは Windows で確認済み）
 - **`update_check` URL上書き** … 上の項目（`sn_extension` 側の生成コマンド）。`sn_extension` の

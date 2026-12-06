@@ -107,7 +107,9 @@ test('フレーム内の文字入力欄には文字が打て、読み進みも�
 // アプリ版の blur() は cvs.focus() しか呼ばず、canvas に tabindex が無いので何も起きない。
 //	E2Eで動くのはWeb版（globalThis.focus()でも外れる）なので、isApp の FocusMng を直に作る。
 //	フォーカスの輪に無い要素は off() でも外れないので、blur() 自身が外せるかを見られる
-test('アプリ版の FocusMng.blur()でフレーム内のフォーカスが外れ、下キーが親に届く', async ({page})=> {
+test('アプリ版の FocusMng.blur()でフレーム内のフォーカスが外れ、下キーが親に届く', async ({page, browserName})=> {
+	// アプリ版は Electron（＝Chromium）だけ。WebKit は iframe.blur() で外れない（Web 版の globalThis.focus() では外れる）
+	test.skip(browserName !== 'chromium', 'アプリ版の経路は Chromium のみ');
 	await gotoSn(page, 'frame');
 	await waitMes(page, 'よみこんだ');
 	await page.frameLocator('#yesno').locator('#btn').focus();
@@ -258,7 +260,8 @@ const notAdvanced = async (page: import('@playwright/test').Page)=> {
 const isSkipping = (page: import('@playwright/test').Page)=> page.evaluate(()=> <boolean>(<any>globalThis).__sn.isSkipping());
 
 // リストボックスは、イベントの対象が SELECT でなく OPTION になる
-test('フレーム内のリストボックスは項目をクリックで選べ、読み進まない', async ({page})=> {
+test('フレーム内のリストボックスは項目をクリックで選べ、読み進まない', async ({page, browserName})=> {
+	test.skip(browserName === 'webkit', 'Playwright の WebKit は option の位置を返せず、click できない');
 	const frm = await setBody(page, '<select id="sel" size="3"><option>a</option><optgroup label="g"><option id="o">b</option></optgroup></select>');
 
 	await frm.locator('#o').click();

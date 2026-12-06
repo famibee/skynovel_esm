@@ -50,7 +50,16 @@ export default defineConfig({
 		launchOptions	: {args: ['--mute-audio']},
 	},
 
-	projects	: [{name: 'chromium', use: {...devices['Desktop Chrome']}}],
+	// 既定は Chromium のみ。他は SN_E2E_BROWSERS=firefox,webkit で足す
+	//	（bunx playwright install firefox webkit が必要。WebKit は Safari そのものではない）
+	projects	: [
+		{name: 'chromium', use: {...devices['Desktop Chrome']}},
+		...(process.env.SN_E2E_BROWSERS ?? '').split(',').flatMap(nm=> nm === 'firefox'
+			? [{name: 'firefox', use: {...devices['Desktop Firefox']}}]
+			: nm === 'webkit'
+				? [{name: 'webkit', use: {...devices['Desktop Safari']}}]
+				: []),
+	],
 
 	webServer	: {
 		// 注意：実行中に src/ のファイルが書き換わると（Syncthing の同期を含む）、vite が

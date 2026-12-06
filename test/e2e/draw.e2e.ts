@@ -152,7 +152,8 @@ test('しおりを読み込むと、操作対象の文字レイヤもその時�
 test('[lay back_clear=true]は背景を消す', async ({page})=> {
 	const aDump: string[] = [];
 	page.on('console', async m=> {
-		if (! m.text().includes('dump_lay') && m.args().length < 3) return;
+		// ダンプは、Chromium は引数3つ（%c の書式つき）、Firefox は書式を除いた2つで届く
+		if (! m.text().includes('dump_lay') && m.args().length < 2) return;
 		const a = await Promise.all(m.args().map(v=> v.jsonValue().catch(()=> '')));
 		aDump.push(JSON.stringify(a));
 	});
