@@ -255,7 +255,7 @@ function N(e, t, n, r, i, a = !0, o, s = !1) {
 				}
 				let r = new FileReader();
 				r.onloadend = function() {
-					t(r.result.toString().split(/,/)[1]);
+					r.result === null ? a("cannot encode resource: " + e) : t(r.result.toString().split(/,/)[1]);
 				}, r.readAsDataURL(n.response);
 			}
 			function i() {

@@ -145,8 +145,12 @@ export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T
 
 						const encoder = new FileReader;
 						encoder.onloadend = function() {
+							// 大きすぎて読めないと result が null になる。例外にすると、resolve されないまま
+							//	画像化が止まり、フォント無しのやり直しにも進めない
+							if (encoder.result === null) {fail('cannot encode resource: ' + url); return}
+
 							// eslint-disable-next-line @typescript-eslint/no-base-to-string
-							const content = encoder.result!.toString().split(/,/)[1];
+							const content = encoder.result.toString().split(/,/)[1];
 							resolve(content);
 						};
 						encoder.readAsDataURL(request.response);

@@ -232,6 +232,18 @@ test('原寸の[snapshot]は、本文のプロジェクトのフォントで描�
 	expect(ib -it).toBeLessThan(8);
 });
 
+// フォントが大きすぎて読めない（FileReader の result が null になる）と、以前は画像化が
+//	resolve されないまま止まり、フォント無しのやり直しにも進めず、[snapshot] が終わらなかった
+test('フォントを読めなくても[snapshot]は終わり、代わりの書体で描かれる', async ({page})=> {
+	// ページは beforeEach で開いてあるので、addInitScript ではなく今のページを差し替える
+	await page.evaluate(()=> {
+		Object.defineProperty(FileReader.prototype, 'result', {get: ()=> null});
+	});
+	const {img: [, it, , ib]} = await snapBox(page, '*snapfont');
+
+	expect(ib -it).toBeGreaterThan(8);	// プロジェクトのフォント（棒）ではない
+});
+
 test('縮小した[snapshot]は、全体が縮み、フォントは埋め込まない', async ({page})=> {
 	const aReq: string[] = [];
 	page.on('request', q=> {if (q.url().endsWith('.ttf') && q.resourceType() === 'xhr') aReq.push(q.url())});
