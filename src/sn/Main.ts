@@ -79,7 +79,7 @@ export class Main implements T_Main {
 			c.id = SN_ID;
 			hApp.view = c;
 			document.body.appendChild(c);
-			this.#aDest.unshift(()=> document.body.removeChild(c));
+			this.#aDest.unshift(()=> c.remove());	// destroy()で先に外していても例外にしない
 		}
 
 		const app = new Application(hApp);

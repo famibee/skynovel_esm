@@ -129,3 +129,16 @@ OKtsy_stopped[s]
 *inbtn
 [set_focus add='dom=yesno:#b']
 OKinbtn[s]
+
+; ボタンにいる時の、予約されたキー（frame.e2e.ts が直接ジャンプする）
+*press_resv
+; [s]はローカルの click・enter・arrowdown の予約を消すので、グローバルに予約する
+[event key=enter label=*pressed global=true]
+OKpress_resv[s]
+
+*pressed
+OKpressed[s]
+
+*press_dom
+[event key='dom=yesno:#btn' label=*pressed]
+OKpress_dom[s]

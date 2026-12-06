@@ -315,41 +315,50 @@ function M(e, t, n, r) {
 	if (a > s && a > i) return t < 0 ? "swipeup" : "swipedown";
 }
 // src/sn/EventMng.ts
-var N = 8, P = 500, F = /^(button|checkbox|color|file|image|radio|range|reset|submit)$/;
-function I(e) {
+var N = 8, P = 500, F = /^(button|checkbox|color|file|image|radio|range|reset|submit)$/, I = /^(button|image|reset|submit)$/;
+function L(e) {
 	let t = e;
 	return t ? t.isContentEditable || t.tagName === "TEXTAREA" || t.closest?.("select") ? !0 : t.tagName === "INPUT" && !F.test(t.type ?? "") : !1;
 }
-function L(e) {
-	return I(e) && !e.readOnly;
+function R(e) {
+	return L(e) && !e.readOnly;
 }
-var R = /^Arrow(Up|Down|Left|Right)$/, z = /^(Arrow(Up|Down|Left|Right)|Home|End|Page(Up|Down))$/, B = {
+var z = /^Arrow(Up|Down|Left|Right)$/, B = /^(Arrow(Up|Down|Left|Right)|Home|End|Page(Up|Down))$/, V = {
 	checkbox: (e) => e === " ",
-	radio: (e) => e === " " || R.test(e),
-	range: (e) => z.test(e),
+	radio: (e) => e === " " || z.test(e),
+	range: (e) => B.test(e),
 	color: (e) => e === " " || e === "Enter",
 	file: (e) => e === " " || e === "Enter"
 };
-function V(e) {
-	let t = e;
-	return t?.tagName === "INPUT" && (t.type ?? "") in B;
-}
 function H(e) {
-	return !!e?.closest?.("select");
+	let t = e;
+	return t?.tagName === "INPUT" && (t.type ?? "") in V;
 }
 function U(e) {
-	return H(e.target) ? !0 : !V(e.target) || e.altKey || e.ctrlKey || e.metaKey ? !1 : B[e.target.type](e.key);
+	return !!e?.closest?.("select");
 }
 function W(e) {
-	return L(e.target) && !H(e.target) ? !0 : U(e) && !h.hasScenarioEvt((p.modKey(e) + e.key).toLowerCase());
+	return U(e.target) ? !0 : !H(e.target) || e.altKey || e.ctrlKey || e.metaKey ? !1 : V[e.target.type](e.key);
 }
 function G(e) {
-	return L(e) || V(e);
+	let t = e;
+	return t?.tagName === "BUTTON" || t?.tagName === "INPUT" && I.test(t.type ?? "") ? "button" : e?.closest?.("a[href]") ? "link" : "";
 }
-function K(e, t) {
+function K(e) {
+	if (e.altKey || e.ctrlKey || e.metaKey) return !1;
+	let t = G(e.target);
+	return t !== "" && (e.key === "Enter" || t === "button" && e.key === " ");
+}
+function q(e) {
+	return R(e.target) && !U(e.target) ? !0 : (W(e) || K(e)) && !h.hasScenarioEvt((p.modKey(e) + e.key).toLowerCase());
+}
+function J(e) {
+	return R(e) || H(e);
+}
+function Y(e, t) {
 	return t(e) || t(e?.closest?.("label")?.control ?? null);
 }
-var q = class d {
+var X = class d {
 	cfg;
 	hTag;
 	appPixi;
@@ -423,10 +432,10 @@ var q = class d {
 		n.push(this.#e.add(t, e, (e) => this.#i(e))), n.push(this.#e.add(t, "keyup", (e) => this.#a(e)));
 		let r = t.ownerDocument.defaultView;
 		return r && n.push(this.#e.add(r, "blur", () => this.#o())), n.push(this.#e.add(t, "contextmenu", (e) => {
-			K(e.target, I) ? g.cancelAutoSkip() : (g.fire(this.#s(e) + "rightclick", e, !0), e.preventDefault());
+			Y(e.target, L) ? g.cancelAutoSkip() : (g.fire(this.#s(e) + "rightclick", e, !0), e.preventDefault());
 		})), n.push(this.#r(t)), n.push(this.#e.add(t, i, (e) => {
 			if (e.button > 1) return;
-			if (K(e.target, G)) {
+			if (Y(e.target, J)) {
 				g.cancelAutoSkip();
 				return;
 			}
@@ -444,7 +453,7 @@ var q = class d {
 	#r = (e) => () => {};
 	#i(e) {
 		if (e.isComposing) return;
-		let t = e.key !== "Escape" && e.isTrusted && W(e);
+		let t = e.key !== "Escape" && e.isTrusted && q(e);
 		e.key in this.#C && (this.#C[e.key] = e.repeat && !t ? 2 : 1), s.unlock(), t ? g.cancelAutoSkip() : (e.preventDefault(), g.fire(p.modKey(e) + e.key, e, !0));
 	}
 	#a(e) {
@@ -460,7 +469,7 @@ var q = class d {
 		return (e.altKey ? "alt+" : "") + (e.ctrlKey ? "ctrl+" : "") + (e.metaKey ? "meta+" : "") + (e.shiftKey ? "shift+" : "");
 	}
 	#c(e) {
-		if (I(e.target)) {
+		if (L(e.target)) {
 			g.cancelAutoSkip();
 			return;
 		}
@@ -688,6 +697,6 @@ var q = class d {
 		GoBack: 0
 	};
 };
-export { q as EventMng };
+export { X as EventMng };
 
 //# sourceMappingURL=EventMng.js.map

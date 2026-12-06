@@ -79,3 +79,23 @@ test.describe('Main の破棄', ()=> {
 		expect(await mesStr(page)).toBe('はじめ。');
 	});
 });
+
+
+// HTML に canvas が無いと Main が自分で作り、破棄のときに二度外すことになる
+test('HTML に canvas が無くても、一度の操作で作り直せる', async ({page})=> {
+	await page.route('**/test/e2e/app/index.html*', async route=> {
+		const res = await route.fetch();
+		await route.fulfill({response: res, body: (await res.text()).replace('<canvas id="skynovel"></canvas>', '')});
+	});
+	const aErr: string[] = [];
+	page.on('pageerror', e=> aErr.push(e.message));
+	await gotoSn(page);
+	await clickNext(page);
+	await waitMes(page, 'おと。');
+
+	await page.locator('#reload').click();
+
+	await waitMes(page, 'はじめ。');
+	expect(aErr).toEqual([]);
+	await expect(page.locator('canvas#skynovel_act')).toHaveCount(1);
+});

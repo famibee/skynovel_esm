@@ -229,7 +229,7 @@ var C = class {
 			this.#i.unshift(() => t.appendChild(e));
 		} else {
 			let e = document.createElement("canvas");
-			e.id = T, n.view = e, document.body.appendChild(e), this.#i.unshift(() => document.body.removeChild(e));
+			e.id = T, n.view = e, document.body.appendChild(e), this.#i.unshift(() => e.remove());
 		}
 		let s = new c(n);
 		this.#i.unshift(() => {

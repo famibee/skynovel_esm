@@ -42,6 +42,8 @@ const enum eDownKeys {
 
 // input の type のうち、文字を打ち込まないもの
 const REG_NOT_TEXT_TYPE = /^(button|checkbox|color|file|image|radio|range|reset|submit)$/;
+// input の type のうち、ボタンとして実行するもの
+const REG_PRESS_TYPE = /^(button|image|reset|submit)$/;
 // ホイールや右クリックをブラウザに任せる欄（文字入力欄と select。readonly も含む）か。
 //	フレーム内の要素は realm が違い instanceof が効かないので、プロパティで見る
 function isEntryField(t: EventTarget | null): boolean {
@@ -79,11 +81,26 @@ function isControlKey(e: KeyboardEvent): boolean {
 	if (! isControl(e.target) || e.altKey || e.ctrlKey || e.metaKey) return false;
 	return hCtlKey[(<HTMLInputElement>e.target).type]!(e.key);
 }
+// ボタン（'button'）かリンク（'link'）か。それ以外は ''。
+//	マウスのクリックは読み進みや予約イベントに使うので、isNativePointer には含めない
+function pressKind(t: EventTarget | null): '' | 'button' | 'link' {
+	const el = <Partial<HTMLInputElement> | null>t;
+	if (el?.tagName === 'BUTTON'
+	|| el?.tagName === 'INPUT' && REG_PRESS_TYPE.test(el.type ?? '')) return 'button';
+	const a = (<Partial<Element> | null>t)?.closest?.('a[href]');
+	return a ?'link' :'';
+}
+// ボタンやリンクを実行するキーか。リンクは Space では実行されない
+function isPressKey(e: KeyboardEvent): boolean {
+	if (e.altKey || e.ctrlKey || e.metaKey) return false;
+	const k = pressKind(e.target);
+	return k !== '' && (e.key === 'Enter' || k === 'button' && e.key === ' ');
+}
 // ブラウザに任せるキー操作か。文字入力欄は全キー。部品や select は使うキーだけで、
 //	それもシナリオがイベントを予約していれば譲る（左右キーでのフォーカス移動など）
 function isNativeKey(e: KeyboardEvent): boolean {
 	if (isEditableField(e.target) && ! isSelect(e.target)) return true;
-	return isControlKey(e)
+	return (isControlKey(e) || isPressKey(e))
 		&& ! ReadingState.hasScenarioEvt((SysBase.modKey(e) + e.key).toLowerCase());
 }
 // ポインタ操作をブラウザに任せる対象か

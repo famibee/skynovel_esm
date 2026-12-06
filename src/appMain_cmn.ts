@@ -13,9 +13,10 @@ import {app, dialog, screen, shell} from 'electron';
 
 import {existsSync, type WriteFileOptions} from 'node:fs';
 import {appendFile, readFile, writeFile} from 'node:fs/promises';
-import {copy, ensureFile, ensureDir, outputFile, remove} from 'fs-extra/esm';
+import {copy, ensureFile, outputFile, remove} from 'fs-extra/esm';
 import Store from 'electron-store';
 import AdmZip from 'adm-zip';
+import {unzipSave} from './unzipSave';
 
 
 export	type	T_ipc_appMain_cmn = {
@@ -148,14 +149,7 @@ export class appMain_cmn {
 			zip.addLocalFolder(inp);
 			await zip.writeZipPromise(out);
 		});
-		ipc.handle('unzip', async (_, inp: string, out: string)=> {
-			const zip = new AdmZip(inp);
-			zip.getEntries();	// 壊れたファイルならここで例外。今のセーブデータを消す前に確かめる
-
-			await remove(out);
-			await ensureDir(out);	// ディレクトリ、なければ作る
-			zip.extractAllTo(out, true);
-		});
+		ipc.handle('unzip', (_, inp: string, out: string)=> unzipSave(inp, out));
 
 
 		ipc.handle('isSimpleFullScreen', ()=> bw.simpleFullScreen);

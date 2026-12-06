@@ -808,3 +808,59 @@ test('予約した input type=button は、実キーの Enter で一度だけ押
 	await page.waitForTimeout(300);
 	await expect(frm.locator('#b')).toHaveValue('1');
 });
+
+for (const [nm, html, key, clicks] of <const>[
+	['button の Enter', '<button id="b" value="0">B</button>', 'Enter', '1'],
+	['button の Space', '<button id="b" value="0">B</button>', ' ', '1'],
+	['input type=submit の Enter', '<input type="submit" id="b" value="0">', 'Enter', '1'],
+	['リンクの Enter', '<a id="b" href="#x">B</a>', 'Enter', '1'],
+]) test(`予約していないフレーム内の${nm}は、部品を実行して読み進まない`, async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	const frm = page.frameLocator('#yesno');
+	await frm.locator('body').evaluate((b, h)=> {
+		b.innerHTML = h;
+		b.querySelector('#b')!.addEventListener('click', e=> {
+			e.preventDefault();	// リンクの移動やフォーム送信はしない
+			const t = <HTMLElement>e.currentTarget;
+			t.dataset.n = String(Number(t.dataset.n ?? 0) +1);
+		});
+	}, html);
+	await waitStop(page);
+
+	await frm.locator('#b').press(key === ' ' ?'Space' :key);
+	await page.waitForTimeout(500);
+	await expect(frm.locator('#b')).toHaveAttribute('data-n', clicks);
+	expect(await mesStr(page)).toContain('よみこんだ');
+});
+
+test('フレーム内のボタンにいても、予約されたキーはシナリオが受ける', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	await jump(page, '*press_resv');
+	await waitMes(page, 'OKpress_resv');
+	await waitStop(page);
+
+	await page.frameLocator('#yesno').locator('#btn').press('Enter');
+	await waitMes(page, 'OKpressed');
+});
+
+test('dom= で予約したフレーム内のボタンは、実キーの Space でも発火する', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	await jump(page, '*press_dom');
+	await waitMes(page, 'OKpress_dom');
+	await waitStop(page);
+
+	await page.frameLocator('#yesno').locator('#btn').press('Space');
+	await waitMes(page, 'OKpressed');
+});
+
+test('フレーム内のボタンのマウスクリックは、従来通り読み進む', async ({page})=> {
+	await gotoSn(page, 'frame');
+	await waitMes(page, 'よみこんだ');
+	await waitStop(page);
+
+	await page.frameLocator('#yesno').locator('#btn').click();
+	await waitMes(page, 'むこうにした');
+});

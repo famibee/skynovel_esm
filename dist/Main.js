@@ -255,7 +255,7 @@ var E = class {
 			this.#i.unshift(() => t.appendChild(e));
 		} else {
 			let e = document.createElement("canvas");
-			e.id = O, n.view = e, document.body.appendChild(e), this.#i.unshift(() => document.body.removeChild(e));
+			e.id = O, n.view = e, document.body.appendChild(e), this.#i.unshift(() => e.remove());
 		}
 		let o = new c(n);
 		this.#i.unshift(() => {

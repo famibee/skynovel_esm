@@ -1,0 +1,71 @@
+/* ***** BEGIN LICENSE BLOCK *****
+	Copyright (c) 2026-2026 Famibee (famibee.blog38.fc2.com)
+
+	This software is released under the MIT License.
+	http://opensource.org/licenses/mit-license.php
+** ***** END LICENSE BLOCK ***** */
+
+import {unzipSave} from '../src/unzipSave';
+
+import {existsSync} from 'node:fs';
+import {mkdir, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import AdmZip from 'adm-zip';
+
+let root = '', dir = '', inp = '';
+beforeEach(async ()=> {
+	root = await mkdtemp(tmpdir() +'/sn_unzip_');
+	dir = root +'/storage';
+	inp = root +'/in.spd';
+	await mkdir(dir +'/1', {recursive: true});
+	await writeFile(dir +'/data.json', '{"sys":{"v":"old"}}');
+	await writeFile(dir +'/1/mark.txt', 'old');
+});
+afterEach(async ()=> rm(root, {recursive: true, force: true}));
+
+const zipOf = (h: {[nm: string]: string})=> {
+	const z = new AdmZip;
+	for (const [nm, v] of Object.entries(h)) z.addFile(nm, Buffer.from(v));
+	return z.toBuffer();
+};
+const expectKept = async ()=> {
+	expect(await readFile(dir +'/data.json', 'utf8')).toBe('{"sys":{"v":"old"}}');
+	expect(await readFile(dir +'/1/mark.txt', 'utf8')).toBe('old');
+	expect((await readdir(root)).filter(f=> f.startsWith('storage'))).toEqual(['storage']);
+};
+
+it('セーブの zip で入れ替える', async ()=> {
+	await writeFile(inp, zipOf({'data.json': '{"sys":{"v":"new"}}'}));
+	await unzipSave(inp, dir +'/');
+
+	expect(await readFile(dir +'/data.json', 'utf8')).toBe('{"sys":{"v":"new"}}');
+	expect(existsSync(dir +'/1')).toBe(false);
+	expect((await readdir(root)).filter(f=> f.startsWith('storage'))).toEqual(['storage']);
+});
+
+it('圧縮データだけが壊れた zip では、今のセーブを残す', async ()=> {
+	const buf = zipOf({'data.json': JSON.stringify({sys: Array.from({length: 500}, (_, i)=> i)})});
+	buf.fill(0xFF, 30 +'data.json'.length, 30 +'data.json'.length +20);	// 先頭の項目の圧縮データ
+	await writeFile(inp, buf);
+
+	await expect(unzipSave(inp, dir +'/')).rejects.toThrow();
+	await expectKept();
+});
+
+for (const [nm, h] of <const>[
+	['セーブでない zip', {'readme.txt': 'a'}],
+	['data.json が壊れた zip', {'data.json': '{'}],
+	['data.json が空の zip', {'data.json': '{}'}],
+]) it(`${nm}では、今のセーブを残す`, async ()=> {
+	await writeFile(inp, zipOf(h));
+
+	await expect(unzipSave(inp, dir +'/')).rejects.toThrow();
+	await expectKept();
+});
+
+it('zip でないファイルでは、今のセーブを残す', async ()=> {
+	await writeFile(inp, 'not a zip');
+
+	await expect(unzipSave(inp, dir +'/')).rejects.toThrow();
+	await expectKept();
+});

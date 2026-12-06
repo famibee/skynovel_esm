@@ -1572,7 +1572,7 @@ Sinusoidal.In、Sinusoidal.InOut、Sinusoidal.Out<br/>
 <tr><td>dive</td><td></td><td>何もしない</td><td>フレーム名</td><td>フレームをdiveで指定したフレームのすぐ後ろに潜り込ませる</td></tr>
 <tr><td>rotate</td><td></td><td>0</td><td>-360〜360；回転角度</td><td>正の値は時計回り</td></tr>
 <tr><td>visible</td><td></td><td>true</td><td>true、false</td><td>trueで行末クリック待ち記号を表示、falseで非表示</td></tr>
-<tr><td>disabled</td><td></td><td>false</td><td>true、false</td><td>trueでスライダーなど操作不可・[event]の【dom=系】イベント無効、falseで可能</td></tr>
+<tr><td>disabled</td><td></td><td>false</td><td>true、false</td><td>trueでスライダーなど操作不可・[event]の【dom=系】イベント無効、falseで可能<br/>メモ：フレーム内の input・select・button・textarea をまとめて切り替えます。falseを指定すると、HTML側で元から disabled にしていた部品も有効になります</td></tr>
 <tr><td>b_color</td><td></td><td>透過</td><td>色指定。0x000000など</td><td>背後の矩形色。初期値は 透過（htmlで画像を表示すれば表示）</td></tr>
 <tr><td>x</td><td></td><td>0</td><td>実数；横座標</td><td>画面左上を原点とする画面内におけるフレームの横位置を指定</td></tr>
 <tr><td>y</td><td></td><td>0</td><td>実数；縦座標</td><td>画面左上を原点とする画面内におけるフレームの縦位置を指定</td></tr>
@@ -1678,6 +1678,9 @@ Sinusoidal.In、Sinusoidal.InOut、Sinusoidal.Out<br/>
 	HTML内にセレクタ（key属性）に対応する要素が見つからない場合にエラーを出すか
 </td></tr>
 </table>
+
+	メモ：フレーム内のボタン（&lt;button&gt;、type が button・submit・reset・image の &lt;input&gt;）にフォーカスがある時の Space と Enter、リンクにフォーカスがある時の Enter は、その部品を実行し、読み進みはしません。そのキーを[event]で予約している間は、予約が優先されます。<br/>
+	<br/>
 
 	※1 イベント名は以下の表を参考に。<br/>
 	<br/>
