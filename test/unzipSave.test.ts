@@ -69,3 +69,16 @@ it('zip でないファイルでは、今のセーブを残す', async ()=> {
 	await expect(unzipSave(inp, dir +'/')).rejects.toThrow();
 	await expectKept();
 });
+
+it('「../」を含む項目があっても、セーブのフォルダの外へは書かない', async ()=> {
+	// addFile() は名前を正規化するので、同じ長さの名前で作ってから、バイト列を書き換える
+	const buf = zipOf({'data.json': '{"sys":{"v":"new"}}', 'ab/evil.txt': 'x'});
+	let n = 0;
+	for (let i=buf.indexOf('ab/evil.txt'); i>=0; i=buf.indexOf('ab/evil.txt', i +1), ++n) buf.write('../evil.txt', i);
+	expect(n).toBe(2);	// ローカルヘッダと中央ディレクトリ
+	await writeFile(inp, buf);
+	await unzipSave(inp, dir +'/');
+
+	expect(existsSync(root +'/evil.txt')).toBe(false);
+	expect(await readFile(dir +'/data.json', 'utf8')).toBe('{"sys":{"v":"new"}}');
+});
