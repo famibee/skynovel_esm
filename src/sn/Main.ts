@@ -152,6 +152,7 @@ export class Main implements T_Main {
 		// イベント
 		this.#evtMng = new EventMng(cfg, this.#hTag, app, this, this.#layMng, val, sndMng, this.#scrItr, this.sys);
 		this.#aDest.unshift(()=> this.#evtMng.destroy());
+		this.#isReady = true;
 
 		this.#aDest.unshift(()=> {
 			this.stop();
@@ -203,7 +204,11 @@ export class Main implements T_Main {
 	}
 		#setVal_Nochk = (_scope: Scope, _nm: string, _val: T_VAL_BSNU, _autocast = false)=> { /* empty */ }
 
+	// 初期化（動的import待ち）の途中は、各Mngがまだ無い。
+	//	この間にデバッガ切断などで resume() が呼ばれても、何もしない（初期化後の起動は別経路）
+	#isReady = false;
 	resume() {
+		if (! this.#isReady) return;
 // console.log(`📜🟢 resume!`);
 		// スクリプトが動くとき、ブレイクマークなど消去
 		this.#layMng.clearBreak();

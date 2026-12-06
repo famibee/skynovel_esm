@@ -277,14 +277,14 @@ var E = class {
 		]);
 		v.init(e);
 		let y = new d(this.sys, e, this.#e), b = new f(y, e.oCfg.init.escape);
-		this.#o = (e, t, n, r) => y.setVal_Nochk(e, t, n, r), this.#l = (e) => b.getValAmpersand(e), this.#u = (e) => b.parse(e), await Promise.allSettled(this.sys.init(this.#e, o, y));
+		this.#o = (e, t, n, r) => y.setVal_Nochk(e, t, n, r), this.#u = (e) => b.getValAmpersand(e), this.#d = (e) => b.parse(e), await Promise.allSettled(this.sys.init(this.#e, o, y));
 		let x = new m(e, this.#e, y, this, this.sys);
 		this.#i.unshift(() => x.destroy()), this.#t = new h(e, this.#e, this, y, b, x, this.sys), this.#i.unshift(() => this.#t.destroy());
 		let S = new i(this.sys, this.#e, this.#t);
 		this.#i.unshift(() => S.destroy()), this.errScript = (e, t) => {
 			if (this.stop(), i.myTrace(e), r.debugLog && console.log("🍜 SKYNovel err!"), t) throw e;
-		}, this.#n = new g(e, this.#e, o, y, this, this.#t, this.sys, x, b), this.#i.unshift(() => this.#n.destroy()), this.#r = new _(e, this.#e, o, this, this.#n, y, x, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#i.unshift(() => {
-			this.stop(), this.#s = !1;
+		}, this.#n = new g(e, this.#e, o, y, this, this.#t, this.sys, x, b), this.#i.unshift(() => this.#n.destroy()), this.#r = new _(e, this.#e, o, this, this.#n, y, x, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#s = !0, this.#i.unshift(() => {
+			this.stop(), this.#c = !1;
 			let e = () => !0;
 			for (let t in this.#e) this.#e[t] = e;
 		});
@@ -312,22 +312,23 @@ var E = class {
 		}
 	}
 	#o = (e, t, n, r = !1) => {};
+	#s = !1;
 	resume() {
-		this.#n.clearBreak(), this.#t.noticeBreak(!1), this.#r.hideHint(), queueMicrotask(() => {
-			this.#c();
-		});
+		this.#s && (this.#n.clearBreak(), this.#t.noticeBreak(!1), this.#r.hideHint(), queueMicrotask(() => {
+			this.#l();
+		}));
 	}
 	stop = () => {
 		this.#t.noticeBreak(!0);
 	};
 	setLoop(e, t = "") {
-		(this.#s = e) ? this.resume() : this.stop(), this.sys.setTitleInfo(t ? ` -- ${t}中` : "");
+		(this.#c = e) ? this.resume() : this.stop(), this.sys.setTitleInfo(t ? ` -- ${t}中` : "");
 	}
-	#s = !0;
-	async #c() {
+	#c = !0;
+	async #l() {
 		let e = "";
 		try {
-			for (; this.#s;) {
+			for (; this.#c;) {
 				let t = this.#t.nextToken();
 				if (!t) return;
 				let n = t.charCodeAt(0);
@@ -347,11 +348,11 @@ var E = class {
 							if (!t.endsWith("&")) {
 								if (e = "変数計算", this.#t.isBreak(t)) return;
 								let n = T(t.slice(1));
-								n.name = this.#l(n.name), n.text = String(this.#u(n.text)), this.#e.let(n);
+								n.name = this.#u(n.name), n.text = String(this.#d(n.text)), this.#e.let(n);
 								continue;
 							}
 							if (e = "変数操作", t.charAt(1) === "&") throw Error("「&表示&」書式では「&」指定が不要です");
-							t = String(this.#u(t.slice(1, -1)));
+							t = String(this.#d(t.slice(1, -1)));
 						} else if (n === 59) continue;
 						else if (n === 42 && t.length > 1) continue;
 						e = "文字表示", this.#n.setNormalChWait(), this.#n.currentTxtlayForeNeedErr.tagCh(t);
@@ -362,8 +363,8 @@ var E = class {
 			this.errScript(`${e} ${t instanceof Error ? `mes=${t.message}(${t.name})` : String(t)}`, !1);
 		}
 	}
-	#l = (e) => "";
-	#u;
+	#u = (e) => "";
+	#d;
 };
 export { k as Main, C as a, d as c, w as i, E as n, h as o, S as r, f as s, D as t };
 
