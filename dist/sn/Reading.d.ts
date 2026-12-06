@@ -30,7 +30,7 @@ export declare class ReadingState {
         id: string;
         sel: string;
     };
-    static waitRsvEvent(glb: boolean, onUserAct?: () => void): void;
+    static waitRsvEvent(glb: boolean, onUserAct?: () => void, isKeepScenarioEvt?: boolean): void;
     static waitRsvEvent4Paging(): void;
     fire(rawKeY: string, e: Event): void;
     get skip_enabled(): boolean;

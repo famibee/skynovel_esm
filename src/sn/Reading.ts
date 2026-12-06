@@ -104,7 +104,8 @@ export class ReadingState {
 		}
 
 	// 予約イベントの発生待ち
-	static	waitRsvEvent(glb: boolean, onUserAct?: ()=> void): void {
+	// isKeepScenarioEvt：onUserAct 無しのとき、シナリオが[event]で予約した click 等を残すか（[s]用）
+	static	waitRsvEvent(glb: boolean, onUserAct?: ()=> void, isKeepScenarioEvt = false): void {
 		Reading.val.saveKidoku();
 
 		if (onUserAct) {
@@ -120,10 +121,14 @@ export class ReadingState {
 			this.#hLocalEvt2Fnc['wheel.y>0'] = ()=> onUserAct();
 		}
 		else {
-			// 直前の[l][p]などが足した読み進み用だけを外す。シナリオが[event]で予約した物は残す
+			// 直前の[l][p]などが足した読み進み用を外す。
+			//	[s]は、シナリオが[event]で予約した物（読み進み用と別の関数）は残す
 			const fnc = this.#fncUserAct;
-			if (fnc) for (const key of ['click', 'enter', 'arrowdown', 'wheel.y>0']) {
-				if (this.#hLocalEvt2Fnc[key] === fnc) delete this.#hLocalEvt2Fnc[key];
+			for (const key of ['click', 'enter', 'arrowdown', 'wheel.y>0']) {
+				if (isKeepScenarioEvt && this.#hLocalEvt2Fnc[key] !== fnc) continue;
+
+				// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+				delete this.#hLocalEvt2Fnc[key];
 			}
 			this.#fncUserAct = undefined;
 		}
@@ -428,7 +433,7 @@ export class ReadingState_wait4Tag extends ReadingState {
 			case 'wait':	return;	// 予約イベント待ち【しない】
 
 			case 's':
-				ReadingState.waitRsvEvent(glb);	// ユーザーイベントに反応しない
+				ReadingState.waitRsvEvent(glb, undefined, true);	// ユーザーイベントに反応しない
 				return;
 
 			case 'p':

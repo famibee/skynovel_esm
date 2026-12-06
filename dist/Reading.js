@@ -3602,16 +3602,16 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 			sel: n
 		};
 	}
-	static waitRsvEvent(e, t) {
+	static waitRsvEvent(e, t, n = !1) {
 		if ($.val.saveKidoku(), t) this.#i = this.#n.click = this.#n.enter = this.#n.arrowdown = this.#n["wheel.y>0"] = () => t();
 		else {
 			let e = this.#i;
-			if (e) for (let t of [
+			for (let t of [
 				"click",
 				"enter",
 				"arrowdown",
 				"wheel.y>0"
-			]) this.#n[t] === e && delete this.#n[t];
+			]) n && this.#n[t] !== e || delete this.#n[t];
 			this.#i = void 0;
 		}
 		this.getEvt2Fnc = e ? (e) => this.#n[e] ?? this.#r[e] : (e) => this.#n[e], $.scrItr.noticeWait(), i.debugLog && console.log("🎍 wait event... %o", {
@@ -3749,7 +3749,7 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		switch (e[":タグ名"]) {
 			case "wait": return;
 			case "s":
-				Q.waitRsvEvent(n);
+				Q.waitRsvEvent(n, void 0, !0);
 				return;
 			case "p":
 				t = () => {
