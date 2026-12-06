@@ -16,23 +16,25 @@ import {waitMes} from './snPage';
 
 const URL_DBG = '/test/e2e/app/index.html?prj=dbg&dip='+ encodeURIComponent('{"dbg":true,"port":3776}');
 
-async function connectDbg(page: import('@playwright/test').Page, onStop: (send: (type: string)=> void)=> void) {
+async function connectDbg(page: import('@playwright/test').Page, onStop: (send: (type: string)=> void)=> void, isReplyAuth = true) {
 	const aSnd: string[] = [];	// sn → デバッガ（[type, レイヤ名]）
 	const aErr: string[] = [];
+	let sendAuth = ()=> { /* empty */ };	// 遅れて auth を返す用
 	page.on('pageerror', e=> {aErr.push(String(e))});
 	await page.routeWebSocket(/localhost:3776/, ws=> {
 		ws.onMessage(m=> {
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 			const [type, o] = JSON.parse(String(m));
 			aSnd.push(type === '_recodeDesign' ?`${type}:${String(o.layer)}` :String(type));
-			if (type === 'hi') setTimeout(()=> {
+			sendAuth = ()=> {
 				ws.send(JSON.stringify(['auth', {t: '', stopOnEntry: true,
 					hBreakpoint: {hFn2hLineBP: {}, aFunc: [], aData: []}}]));
-			}, 300);	// 実機のように、少し遅れて届く
+			};
+			if (type === 'hi' && isReplyAuth) setTimeout(sendAuth, 300);	// 実機のように、少し遅れて届く
 			if (type === 'stopOnEntry') onStop(t=> {ws.send(JSON.stringify([t, {ri: 'r1'}]))});
 		});
 	});
-	return {aSnd, aErr};
+	return {aSnd, aErr, sendAuth: ()=> {sendAuth()}};
 }
 
 test('デバッガ接続：冒頭で止まり、続行で[call]先の定義が一度ずつ実行される', async ({page})=> {
@@ -46,6 +48,21 @@ test('デバッガ接続：冒頭で止まり、続行で[call]先の定義が�
 	expect(aSnd.slice(0, iStop).filter(v=> v.startsWith('_recodeDesign'))).toEqual([]);
 
 	// 続行後は、各レイヤの追加が一度ずつ
+	for (const lay of ['a1', 'a2', 'mes']) {
+		expect(aSnd.filter(v=> v === `_recodeDesign:${lay}`), lay).toHaveLength(1);
+	}
+	expect(aErr).toEqual([]);
+});
+
+test('デバッガ接続：hi に auth が返らなくても、待たされ続けずにシナリオが始まる', async ({page})=> {
+	const {aSnd, aErr, sendAuth} = await connectDbg(page, ()=> { /* empty */ }, false);
+	await page.goto(URL_DBG);
+	await waitMes(page, 'おわり');	// 保留のタイムアウト（5秒）の後に始まる
+
+	// 遅れて届いた auth では、冒頭停止の読み飛ばしをしない（止まらず、二重実行もしない）
+	sendAuth();
+	await page.waitForTimeout(500);
+	expect(aSnd).not.toContain('stopOnEntry');
 	for (const lay of ['a1', 'a2', 'mes']) {
 		expect(aSnd.filter(v=> v === `_recodeDesign:${lay}`), lay).toHaveLength(1);
 	}

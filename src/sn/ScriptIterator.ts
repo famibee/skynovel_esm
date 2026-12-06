@@ -137,9 +137,24 @@ export class ScriptIterator {
 				this.sys.send2Dbg('hi', {});
 				// auth（stopOnEntry の指定）が届く前に、シナリオの先頭が走らないよう保留する。
 				//	ロード完了の endProc() がループを再開済みで、そのままだと冒頭停止に間に合わない
-				if (this.sys.isDbgOpen) this.main.setLoop(false);
+				if (! this.sys.isDbgOpen) return;
+
+				this.main.setLoop(false);
+				// 接続できても auth が返らない場合（拡張側の不具合など）に、保留したままにしない。
+				//	冒頭停止は諦めて始め、遅れて届いた auth はブレークポイントの登録だけにする
+				this.#tmoAuth = setTimeout(()=> {
+					this.#tmoAuth = undefined;
+					this.#isAuthLate = true;
+					console.warn('デバッガから auth が届かないので、冒頭停止せずに開始します');
+					this.analyzeInit = fnc;
+					this.analyzeInit();
+					// 切断済みなら、onclose がすでに再開している
+					if (this.sys.isDbgOpen) this.main.setLoop(true);
+				}, ScriptIterator.MS_AUTH_TIMEOUT);
 			};
 			this.#hHook.auth = o=> {
+				clearTimeout(this.#tmoAuth);
+				this.#tmoAuth = undefined;
 				// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
 				const hLineBP = o.hBreakpoint.hFn2hLineBP;
 				// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
@@ -151,6 +166,8 @@ export class ScriptIterator {
 					// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
 					ScriptIterator.#hFuncBP[v.name] = 1;
 				}
+
+				if (this.#isAuthLate) return;	// すでに始めている
 
 				// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
 				if (o.stopOnEntry) {
@@ -191,7 +208,15 @@ export class ScriptIterator {
 		ScriptIterator.#hFn2hLineBP[this.#cnvSnPath4Dbg(fn)] = o;
 	}
 
-	destroy() {this.isBreak = this.#record_place = ()=> false}
+	// hi を送ってから auth が届くまでの待ち。VSCode との往復は数ミリ秒なので、十分に長い
+	static	readonly	MS_AUTH_TIMEOUT = 5000;
+	#tmoAuth	: ReturnType<typeof setTimeout> | undefined;
+	#isAuthLate	= false;
+
+	destroy() {
+		clearTimeout(this.#tmoAuth);
+		this.isBreak = this.#record_place = ()=> false;
+	}
 
 	// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
 	readonly #hHook	: {[nm: string]: (o: any)=> void;} = {

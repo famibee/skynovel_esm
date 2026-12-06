@@ -27,6 +27,7 @@ export declare class ScriptIterator {
     jumpJustBefore(): void;
     constructor(cfg: Config, hTag: T_HTag, main: T_Main, val: T_Variable, prpPrs: T_PropParser, sndMng: SoundMng, sys: SysBase);
     noticeWait: () => void;
+    static readonly MS_AUTH_TIMEOUT = 5000;
     destroy(): void;
     isBreak: (_token: string) => boolean;
     タグ解析(tag_name: string, args: string): Promise<boolean>;
