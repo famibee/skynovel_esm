@@ -15,6 +15,10 @@
 import {expect, type Page} from '@playwright/test';
 import type {T_TARGET} from './app/probe';
 
+// Windows は vite dev サーバーの初回の読込が重く（playwright.config.ts の timeout も参照）、
+//	新しいファイルを同期した直後の最初の数回は、待ち時間が足りなくなる
+const MS_LOAD = process.platform === 'win32' ?120_000 :30_000;
+
 export type T_PRJ = 'leak' | 'crypto' | 'sound' | 'tsy' | 'gesture' | 'frame' | 'draw' | 'snap' | 'evs' | 'dbg';
 
 // 文字レイヤ本体。TxtStage は canvas の親（＝body）へ直に足すので、位置ではなくクラスで拾う。
@@ -26,11 +30,11 @@ const SEL_TX = 'span.sn_tx';
 export async function gotoSn(page: Page, prj: T_PRJ = 'leak') {
 	await page.goto(`/test/e2e/app/index.html?prj=${prj}`);
 	// 計装は src/ より先に評価される。ここが出来ていなければ import 順が壊れている
-	await page.waitForFunction(()=> Boolean((<any>globalThis).__probe), undefined, {timeout: 30_000});
+	await page.waitForFunction(()=> Boolean((<any>globalThis).__probe), undefined, {timeout: MS_LOAD});
 	// 文字が出るまで＝Main の生成とシナリオの1停止点までが済むまで
 	await page.waitForFunction(
 		sel=> Array.from(document.querySelectorAll(sel)).some(e=> (e.textContent ?? '') !== ''),
-		SEL_TX, {timeout: 30_000},
+		SEL_TX, {timeout: MS_LOAD},
 	);
 	await waitStop(page);
 }
@@ -41,7 +45,7 @@ export async function gotoSn(page: Page, prj: T_PRJ = 'leak') {
 export async function waitStop(page: Page) {
 	await page.waitForFunction(
 		()=> ((<any>globalThis).__sn?.isWait() as boolean | undefined) === true,
-		undefined, {timeout: 30_000},
+		undefined, {timeout: MS_LOAD},
 	);
 	await raf2(page);
 }
@@ -73,7 +77,7 @@ export async function mesStr(page: Page): Promise<string> {
 //	改ページしても直前のページの文字が同じ span に残るため、完全一致では見ない。
 //	本文そのものの検証はこのE2Eの目的ではなく、進行の目印として使うだけ
 export async function waitMes(page: Page, s: string) {
-	await expect.poll(()=> mesStr(page), {timeout: 15_000}).toContain(s);
+	await expect.poll(()=> mesStr(page), {timeout: MS_LOAD /2}).toContain(s);
 }
 
 // 読み進め。キャンバスのクリックで次へ進む。
@@ -102,7 +106,7 @@ export async function reloadMain(page: Page) {
 			const a = Array.from(document.querySelectorAll(sel!));
 			return a.some(e=> (e.textContent ?? '') !== '') && a.length > 0 && prev !== null;
 		},
-		[SEL_TX, before] as const, {timeout: 30_000},
+		[SEL_TX, before] as const, {timeout: MS_LOAD},
 	);
 	await raf2(page);
 }
