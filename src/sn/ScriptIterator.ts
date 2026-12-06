@@ -157,14 +157,16 @@ export class ScriptIterator {
 					console.warn(why);
 					this.analyzeInit = fnc;
 					this.analyzeInit();
-					// 切断済みなら、onclose が再開する
-					if (this.sys.isDbgOpen) this.main.setLoop(true);
+					this.main.setLoop(true);
 				};
 				this.#tmoAuth = setTimeout(()=> this.#startWithoutAuth?.('デバッガから auth が届かないので、冒頭停止せずに開始します'), ScriptIterator.MS_AUTH_TIMEOUT);
 			};
 			// auth を待っている間に切断されたら、タイマーを待たずにすぐ始める
 			//	（待つと onclose の再開と重なり、タイマーの analyzeInit で定義が二重実行になる）
-			this.#hHook.dbgClose = ()=> this.#startWithoutAuth?.('auth を待つ間にデバッガが切断されたので、冒頭停止せずに開始します');
+			this.#hHook.dbgClose = ()=> {
+				if (this.#startWithoutAuth) this.#startWithoutAuth('auth を待つ間にデバッガが切断されたので、冒頭停止せずに開始します');
+				else this.#hHook.disconnect!({});	// 拡張側からの disconnect と同じ後始末（ブレークの解除、停止中なら再開）
+			};
 			this.#hHook.auth = o=> {
 				clearTimeout(this.#tmoAuth);
 				this.#tmoAuth = undefined;
@@ -243,7 +245,12 @@ export class ScriptIterator {
 			ScriptIterator.#hFuncBP = {};
 			this.isBreak = ()=> false;
 
-			this.#hHook.continue!({});
+			// デバッガの停止中だけ再開する。シナリオ自身の停止（[s] など）まで再開すると、
+			//	#idxToken を戻した上で先へ流れ込み、[s] の次の定義などを誤って実行してしまう
+			const isHalt = this.#breakState === BreakState.Wait
+				|| this.#breakState === BreakState.Break
+				|| this.#breakState === BreakState.Step;
+			if (isHalt) this.#hHook.continue!({});
 			this.#breakState = BreakState.Running;
 		},
 		restart: ()=> {this.isBreak = ()=> false},

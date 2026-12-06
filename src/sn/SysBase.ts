@@ -366,8 +366,9 @@ export class SysBase implements T_SysRoots, T_SysBase {
 			this.callHook(type, o);
 		};
 		this.#sk.onclose = ()=> {
-			this.callHook('dbgClose', {});	// auth 待ちなら ScriptIterator が先に始める
-			this.main?.setLoop(true);
+			// 再開するかは ScriptIterator が決める（デバッガの停止中だけ。シナリオ自身の停止
+			//	［s］などまで setLoop(true) すると、先へ流れ込んで誤実行する）
+			this.callHook('dbgClose', {});
 		};
 			// #sk は Main より長生きするので、引数の（＝古い）main を掴まない事
 

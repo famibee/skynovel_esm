@@ -12,7 +12,7 @@
 //	  （＝ [call] や定義が二重実行されず、例外にならない）
 
 import {test, expect} from '@playwright/test';
-import {waitMes} from './snPage';
+import {waitMes, mesStr} from './snPage';
 
 const URL_DBG = '/test/e2e/app/index.html?prj=dbg&dip='+ encodeURIComponent('{"dbg":true,"port":3776}');
 
@@ -100,5 +100,28 @@ test('デバッガ接続：hi の後、auth が届く前に切断されても、
 	await page.waitForTimeout(6000);	// 保留のタイムアウト（5秒）が残っていても、二重に始まらない
 
 	expect(aLog.filter(v=> v.includes('すでに'))).toEqual([]);
+	expect(aErr).toEqual([]);
+});
+
+test('デバッガ接続：続行後に[l]で止まっているとき切断しても、シナリオは先へ進まない', async ({page})=> {
+	const aErr: string[] = [];
+	page.on('pageerror', e=> {aErr.push(String(e))});
+	let close = ()=> { /* empty */ };
+	await page.routeWebSocket(/localhost:3776/, ws=> {
+		close = ()=> {void ws.close()};
+		ws.onMessage(m=> {
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+			const [type] = JSON.parse(String(m));
+			if (type === 'hi') setTimeout(()=> {ws.send(JSON.stringify(['auth', {t: '', stopOnEntry: true,
+				hBreakpoint: {hFn2hLineBP: {}, aFunc: [], aData: []}}]))}, 100);
+			if (type === 'stopOnEntry') setTimeout(()=> {ws.send(JSON.stringify(['continue', {ri: 'r1'}]))}, 100);
+		});
+	});
+	await page.goto(URL_DBG);
+	await waitMes(page, 'おわり');	// [l] のクリック待ち
+
+	close();	// デバッガ側の都合の切断。シナリオ自身の停止（[l]）を解いてはいけない
+	await page.waitForTimeout(1500);
+	expect(await mesStr(page)).not.toContain('つづき');
 	expect(aErr).toEqual([]);
 });
