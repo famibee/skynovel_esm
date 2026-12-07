@@ -106,9 +106,9 @@ var I = class e {
 		if (this.val.getVal(`tmp:${u}`)) throw `frame【${r}】はすでにあります`;
 		let d = o(t, "visible", !0), p = t.b_color ? ` background-color: ${t.b_color};` : "", m = this.#f(t);
 		e.#n.cvs.insertAdjacentHTML("beforebegin", `<iframe id="${r}" style="opacity: ${String(a)}; ${p} position: absolute; left:${String(e.#t.ofsLeft4elm + m.x * e.#t.cvsScale)}px; top: ${String(e.#t.ofsTop4elm + m.y * e.#t.cvsScale)}px; z-index: ${String(L)}; border: 0px; overflow: hidden; display: ${d ? "inline" : "none"}; transform: scale(${String(s)}, ${String(c)}) rotate(${String(l)}deg);" width="${String(m.width * e.#t.cvsScale)}" height="${String(m.height * e.#t.cvsScale)}"></iframe>`), this.#o.push(e.#n.cvs.previousElementSibling);
-		let h = f.procID + `add_frame id:${r}`;
+		let h = f.procID + `add_frame id:${r}`, g = e.#e.searchPath(i, S.HTML);
 		f.beginProc(h);
-		let g = e.#e.searchPath(i, S.HTML), _ = new k().add({
+		let _ = new k().add({
 			name: i,
 			url: g,
 			xhrType: P.XHR_RESPONSE_TYPE.TEXT
@@ -463,7 +463,6 @@ var V = class n {
 		}), !0;
 	}
 	#y(e, n, r, i, a) {
-		f.beginProc(a);
 		let s = t(e, "b_color", this.#i), c = A({
 			width: r,
 			height: i,
@@ -473,7 +472,7 @@ var V = class n {
 			backgroundColor: s & 0xffffff,
 			autoDensity: !0
 		}), l = e.page === "back" ? "back" : "fore", { layer: d } = e;
-		return Promise.allSettled(this.#z(d).map((e) => new Promise((t) => this.#w[e][l].snapshot(c, t)))).then(async () => {
+		return f.beginProc(a), Promise.allSettled(this.#z(d).map((e) => new Promise((t) => this.#w[e][l].snapshot(c, t)))).then(async () => {
 			let e = E.create({
 				width: c.width,
 				height: c.height

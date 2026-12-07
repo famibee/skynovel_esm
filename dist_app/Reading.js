@@ -3654,7 +3654,7 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 			}
 		}
 		let s = e.getEvt2Fnc(i);
-		s && (this.isWait || !e.#i.has(s)) && (r.stopImmediatePropagation?.(), (i.startsWith("dom=") || !$.layMng.clickTxtLay()) && s(r));
+		s && (!e.#i.has(s) || this.isWait && (r.type !== "wheel" || r.target?.ownerDocument === document)) && (r.stopImmediatePropagation?.(), (i.startsWith("dom=") || !$.layMng.clickTxtLay()) && s(r));
 	}
 	static #a = /btn|\w+$/;
 	get skip_enabled() {

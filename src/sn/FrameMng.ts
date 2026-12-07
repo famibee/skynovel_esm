@@ -112,8 +112,9 @@ export class FrameMng implements T_GetFrm {
 		this.#aElmFrm.push(<HTMLIFrameElement>FrameMng.#main.cvs.previousElementSibling);
 
 		const RPN_ADD_FRAME = Reading.procID +`add_frame id:${id}`;
-		Reading.beginProc(RPN_ADD_FRAME);
+		// 例外になりうるので beginProc() より前に。後だと読み込み中のまま入力が捨てられ続ける
 		const url = FrameMng.#cfg.searchPath(src, SEARCH_PATH_ARG_EXT.HTML);
+		Reading.beginProc(RPN_ADD_FRAME);
 		const ld = (new Loader)
 		.add({name: src, url, xhrType: LoaderResource.XHR_RESPONSE_TYPE.TEXT});
 		if (FrameMng.#sys.arg.crypto) ld.use(

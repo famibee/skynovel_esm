@@ -5,6 +5,7 @@
 [current layer=mes]
 ; テンプレートの履歴表示と同じ形の予約
 [event key=upwheel label=*wheel global=true call=true]
+[event key=z label=*wheel global=true call=true]
 はじめ。[s]
 
 ; --- canskip=false の待ちは、押しっぱなしでも飛ばせない ---
@@ -78,6 +79,18 @@
 よみすすんだ。[s]
 *rsv
 よやくさき。[s]
+
+; --- 読み込みの開始で失敗しても、読み込み中のままにならない ---
+*nofile_snd
+[playse fn=nai]
+*nofile_frm
+[add_frame id=nai src=nai width=100 height=100]
+
+; --- フレーム内のホイール（スクロール）は読み進みにしない ---
+*frmwheel
+[add_frame id=frm src=frm width=200 height=200 x=300 y=100]
+ふれーむ。[p]
+ふれーむのつぎ。[s]
 
 *wheel
 &tmp:wheeled = 1

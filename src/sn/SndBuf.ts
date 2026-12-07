@@ -209,6 +209,9 @@ export class SndBuf {
 		val.flush();
 
 
+		// 例外になりうるので beginProc() より前に。後だと読み込み中のまま入力が捨てられ続ける
+		const src = this.src = SndBuf.#cfg.searchPath(fn, SEARCH_PATH_ARG_EXT.SOUND);
+
 		let cmn_loaded = ()=> { /* empty */ };
 		if (join) {
 			const RPN_LOADED = procID +` loaded buf:${buf} fn:${fn}`;
@@ -223,8 +226,6 @@ export class SndBuf {
 			cmn_loaded();
 			hArg.fnc?.();	// なにか使ってたっけ？
 		};
-
-		const src = this.src = SndBuf.#cfg.searchPath(fn, SEARCH_PATH_ARG_EXT.SOUND);
 
 		// 再生ノード構築：gn（自分の音量）-> [pn（パン）] -> SndCtx.master -> ctx.destination
 		const ctx = SndCtx.ctx;

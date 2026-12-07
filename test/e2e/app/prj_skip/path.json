@@ -1,5 +1,6 @@
 {
 	"main": {":cnt": 1, "sn": "main.sn"},
+	"frm": {":cnt": 1, "htm": "frm.html"},
 	"pic": {":cnt": 1, "png": "pic.png"},
 	"sub_jump": {":cnt": 1, "sn": "sub_jump.sn"},
 	"sub_call": {":cnt": 1, "sn": "sub_call.sn"}

@@ -182,3 +182,26 @@ for (const [nm, label] of [['ローカル', '*wheelrsv'], ['グローバル', '*
 		expect(await mesStr(page)).not.toContain('よみすすんだ。');
 	});
 }
+
+for (const [tag, label] of [['playse', '*nofile_snd'], ['add_frame', '*nofile_frm']] as const) {
+	test(`[${tag}]のファイルが無くても、読み込み中のままにならない`, async ({page})=> {
+		await page.evaluate(l=> {(<any>globalThis).__sn.jump(l)}, label);
+		await page.waitForTimeout(1000);
+		await page.keyboard.press('z');	// グローバル予約
+
+		await expect.poll(()=> val(page, 'tmp:wheeled')).toBeTruthy();
+	});
+}
+
+test('フレーム内のホイールは読み進みにしない', async ({page})=> {
+	await toLabel(page, '*frmwheel', 'ふれーむ。');
+	const box = await page.locator('iframe#frm').boundingBox();
+	await page.waitForTimeout(400);
+	await page.mouse.move(box!.x +box!.width /2, box!.y +box!.height /2);
+	await page.mouse.wheel(0, 100);
+	await page.waitForTimeout(600);
+	expect(await mesStr(page)).not.toContain('ふれーむのつぎ。');
+
+	await wheelDown(page);	// フレームの外なら読み進む
+	await waitMes(page, 'ふれーむのつぎ。');
+});

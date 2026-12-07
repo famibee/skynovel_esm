@@ -385,7 +385,6 @@ export class LayerMng implements T_GetFrm {
 		return true;
 	}
 	#snapshot4web(hArg: TArg, url: string, width: number, height: number, RPN_SNAPSHOT: string): boolean {
-		Reading.beginProc(RPN_SNAPSHOT);
 		const b_color = argChk_Color(hArg, 'b_color', this.#bg_color);
 		const rnd = autoDetectRenderer({
 			width,
@@ -398,6 +397,7 @@ export class LayerMng implements T_GetFrm {
 		});
 		const pg = hArg.page !== 'back' ?'fore' :'back';
 		const {layer} = hArg;
+		Reading.beginProc(RPN_SNAPSHOT);	// 上の指定の誤りは例外になるので、その後で
 		void Promise.allSettled(
 			this.#getLayers(layer).map(ln=> new Promise<void>(
 				re=> this.#hPages[ln]![pg].snapshot(rnd, re)

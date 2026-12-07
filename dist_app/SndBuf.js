@@ -74,25 +74,25 @@ var g = class h {
 			case "BGM": T *= f;
 		}
 		b ? (d[t] = o, s.setVal_Nochk("save", "const.sn.loopPlaying", JSON.stringify(d))) : p(t), s.setVal_Nochk("save", C + "start_ms", _), s.setVal_Nochk("save", C + "end_ms", v), s.setVal_Nochk("save", C + "ret_ms", y), s.setVal_Nochk("tmp", C + "playing", !0), s.flush();
-		let E = () => {};
+		let E = this.src = h.#e.searchPath(o, r.SOUND), D = () => {};
 		if (g) {
 			let e = u + ` loaded buf:${t} fn:${o}`;
-			i.beginProc(e), E = () => i.endProc(e);
+			i.beginProc(e), D = () => i.endProc(e);
 		}
 		this.#n = () => {
-			this.#n = () => {}, E(), e.fnc?.();
+			this.#n = () => {}, D(), e.fnc?.();
 		};
-		let D = this.src = h.#e.searchPath(o, r.SOUND), O = n.ctx, k = this.gn = O.createGain();
+		let O = n.ctx, k = this.gn = O.createGain();
 		if (k.gain.value = T, this.#r = x < -1 ? -1 : x > 1 ? 1 : x, this.#r !== 0 && typeof O.createStereoPanner == "function") {
 			let e = O.createStereoPanner();
 			e.pan.value = this.#r, k.connect(e), e.connect(n.master);
 		} else k.connect(n.master);
 		h.live.add(this);
-		let A = D.endsWith(".bin"), j = () => h.#t.fetch(D).then((e) => {
+		let A = E.endsWith(".bin"), j = () => h.#t.fetch(E).then((e) => {
 			if (!e.ok) throw `fetch失敗 ${String(e.status)} ${e.statusText}`;
 			return e.arrayBuffer();
 		}), M = A ? () => j().then((e) => h.#t.decAB(e)).then((e) => e) : j;
-		n.decode(D, M).then((e) => {
+		n.decode(E, M).then((e) => {
 			this.#n(), this.#i || this.#u(e);
 		}).catch((e) => {
 			this.#n(), this.#i || (c(`SndBuf 音声のデコードに失敗しました fn:${o} ${String(e)}`, !1), this.unload());

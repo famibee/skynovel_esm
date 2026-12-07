@@ -207,7 +207,10 @@ export class ReadingState {
 		//	押しっぱなしスキップは isFirstFire() を通らないので、ここで実行すると
 		//	完了を待たずにシナリオが再開し、実行が二重になって操作を受け付けなくなる。
 		//	stopImmediatePropagation() より前に返し、canskip の打ち切りへ渡す
-		if (! this.isWait && ReadingState.#wsUserAct.has(ke)) return;
+		// フレーム内のホイールは中のスクロールなので、これも読み進みにしない。
+		//	（別の realm の要素なので instanceof は使わず、文書で見分ける）
+		if (ReadingState.#wsUserAct.has(ke) && (! this.isWait
+		|| e.type === 'wheel' && (<Node | null>e.target)?.ownerDocument !== document)) return;
 
 		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 		e.stopImmediatePropagation?.();
@@ -702,7 +705,8 @@ export class Reading {
 
 	// 予約イベントで飛ぶときは、中断した演出の待ちを取り消す。残すと、後で完了して
 	//	飛び先の[s]を越えたり、[wait]どうしは識別子が同じなので飛び先の待ちを終わらせる。
-	//	[call]は[return]で待ちタグを実行し直すので、待ち直しになる
+	//	[call]は[return]で待ちタグを実行し直すので、待ち直しになる。ただし[ws][wf]は
+	//	SndBuf が待ち中の状態のままなので、実行し直しても待たずに先へ進む
 	static	cancelWaitProc() {
 		if (this.isLoading) return;	// 読み込みは完了させる
 
