@@ -539,7 +539,9 @@ export class SysApp extends SysBase {
 	}
 
 	override capturePage(path: string, w: number, h: number, fnc: ()=> void) {
-		void this.#em.invoke('capturePage', path, w, h).then(()=> fnc());
+		void this.#em.invoke('capturePage', path, w, h)
+		.catch((e: unknown)=> DebugMng.myTrace(`[snapshot]保存に失敗しました ${String(e)}`))
+		.finally(fnc);	// 失敗してもシナリオが止まったままにならないように
 	}
 
 	override async savePic(path: string, data_url: string) {

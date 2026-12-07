@@ -463,7 +463,10 @@ export class LayerMng implements T_GetFrm {
 			addStyle(await res.text());
 			if (join) Reading.endProc(RPN_LOADPLUGIN);
 		})()
-		.catch((e: unknown)=> this.main.errScript(`[loadplugin] 読み込みに失敗しました fn:${fn} ${String(e)}`, false));
+		.catch((e: unknown)=> {
+			this.main.errScript(`[loadplugin] 読み込みに失敗しました fn:${fn} ${String(e)}`, false);
+			if (join) Reading.endProc(RPN_LOADPLUGIN);	// 読み込み中のままだと入力が捨てられ続ける
+		});
 
 		return join;
 	}

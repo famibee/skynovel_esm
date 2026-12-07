@@ -1500,8 +1500,13 @@ export class ScriptIterator {
 		CmnTween.stopEndTrans();	// 実行中の[trans]/[quake]は終了状態まで進めて後始末する
 		CmnTween.stopAllTw();
 
-		const p = Promise.allSettled([...ap, ...this.#layMng.playback(this.#mark.hPages)])
-		.then(()=> this.#layMng.cover(false));
+		const aPrmPlayback = this.#layMng.playback(this.#mark.hPages);
+		Reading.isRestoring = true;	// 上が例外なら立てない
+		const p = Promise.allSettled([...ap, ...aPrmPlayback])
+		.then(()=> {
+			Reading.isRestoring = false;
+			this.#layMng.cover(false);
+		});
 		const {index, fn} = hArg;
 		if (index) {	// ページ移動用
 			if (CmnLib.debugLog) console.log(`📜 %cloadFromMark index:${String(index)} move!%c fn:${fn ?? ''}`, 'color:#3B0;', '');

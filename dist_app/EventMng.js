@@ -1,8 +1,7 @@
 import { i as e, m as t, n, o as r, r as i, s as a, t as o, v as s } from "./CmnLib.js";
 import { TxtLayer as c } from "./TxtLayer.js";
-import { t as l } from "./EventListenerCtn.js";
-import { Button as u } from "./Button.js";
-import { m as d, v as f } from "./pixi.js";
+import { h as l, t as u, y as d } from "./EventListenerCtn.js";
+import { Button as f } from "./Button.js";
 import { t as p } from "./SysBase.js";
 import { n as m } from "./ConfigBase.js";
 import { n as h, t as g } from "./Reading.js";
@@ -11,7 +10,7 @@ var _ = class {
 	onKey;
 	#e = [];
 	#t = -1;
-	#n = new l();
+	#n = new u();
 	constructor(e, t, n = () => {}) {
 		this.onKey = n, this.#s = t.isApp ? () => e.focus() : () => globalThis.focus();
 	}
@@ -27,7 +26,7 @@ var _ = class {
 			}
 			this.#t = -1;
 		};
-		if (t instanceof d) {
+		if (t instanceof l) {
 			t.on("pointerdown", i), this.#e.push({
 				btn: t,
 				on: n,
@@ -68,7 +67,7 @@ var _ = class {
 				t < 0 && (t = 0), c.setSelectionRange(t, t);
 			};
 		}
-		let l = this.#n.add(t, e, (e) => {
+		let u = this.#n.add(t, e, (e) => {
 			(e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Enter") && (e.stopImmediatePropagation(), this.onKey(), s(e) ? t.dispatchEvent(new MouseEvent("click")) : o(e));
 		}, { passive: !0 });
 		t.hasAttribute("tabindex") || (t.tabIndex = 0), this.#e.push({
@@ -76,7 +75,7 @@ var _ = class {
 			on: n,
 			off: r,
 			offEvt: () => {
-				a(), l();
+				a(), u();
 			}
 		});
 	}
@@ -159,7 +158,7 @@ var _ = class {
 		}
 	}
 	#l(e) {
-		return e instanceof d ? !!e.parent : e.isConnected && !!e.ownerDocument.defaultView;
+		return e instanceof l ? !!e.parent : e.isConnected && !!e.ownerDocument.defaultView;
 	}
 }, v = [
 	"",
@@ -212,7 +211,7 @@ var C = class {
 	}
 	#o = /* @__PURE__ */ new Map();
 	#s(t, n) {
-		let r = this.fcs.getFocus(), i = r instanceof d ? null : r;
+		let r = this.fcs.getFocus(), i = r instanceof l ? null : r;
 		return this.#o.set(t, i), this.#l(i, e, n), i;
 	}
 	#c(e, t) {
@@ -358,7 +357,7 @@ function J(e) {
 function Y(e, t) {
 	return t(e) || t(e?.closest?.("label")?.control ?? null);
 }
-var X = class d {
+var X = class l {
 	cfg;
 	hTag;
 	appPixi;
@@ -367,13 +366,13 @@ var X = class d {
 	val;
 	scrItr;
 	sys;
-	#e = new l();
+	#e = new u();
 	#t;
 	#n = /* @__PURE__ */ new Map([[0, ""], [1, "middle"]]);
-	constructor(t, n, i, a, l, u, d, p, m) {
+	constructor(t, n, i, a, l, u, f, p, m) {
 		if (this.cfg = t, this.hTag = n, this.appPixi = i, this.main = a, this.layMng = l, this.val = u, this.scrItr = p, this.sys = m, n.clear_event = (e) => h.clear_event(e), n.event = (e) => this.#y(e), n.set_cancel_skip = () => !1, n.set_focus = (e) => this.#S(e), this.#t = new _(i.view, m, () => {
 			g.cancelAutoSkip();
-		}), d.setEvtMng(this), p.setOtherObj(this, l), c.setEvtMng(this, m, p), l.setEvtMng(this), g.setFcs(this.#t), m.setFire((e, t) => g.fire(e, t)), o.isDbg) {
+		}), f.setEvtMng(this), p.setOtherObj(this, l), c.setEvtMng(this, m, p), l.setEvtMng(this), g.setFcs(this.#t), m.setFire((e, t) => g.fire(e, t)), o.isDbg) {
 			let e = { pause: () => {
 				if (!g.isWait) return;
 				let e = {};
@@ -414,7 +413,7 @@ var X = class d {
 		});
 		let x = () => u.setVal_Nochk("tmp", "const.sn.navigator.language", navigator.language);
 		this.#e.add(globalThis, "languagechange", (e) => {
-			x(), g.fire("sn:chgNavLang", e), f();
+			x(), g.fire("sn:chgNavLang", e), d();
 		}), x();
 		let S = (e) => {
 			o.isDarkMode = e.matches, u.setVal_Nochk("tmp", "const.sn.isDarkMode", o.isDarkMode);
@@ -424,8 +423,8 @@ var X = class d {
 		});
 		let T = (e, t) => {};
 		"WheelEvent" in globalThis && (this.#e.add(a.cvs, "wheel", (e) => this.#c(e), { passive: !0 }), this.#r = (e) => this.#e.add(e, "wheel", (e) => this.#c(e), { passive: !0 }), T = (e, t) => e.add(a.cvs, "wheel", (e) => {
-			e.deltaY <= 0 || (e.stopPropagation(), t());
-		})), g.init(t, n, a, u, p, l, this, d, T), this.#f = new C(this.#t), this.#f.start(), this.#e.add(document, "keyup", (e) => this.#a(e)), this.#e.add(globalThis, "blur", () => this.#o()), u.defTmp("const.sn.key.alternate", () => this.#C.Alt > 0), u.defTmp("const.sn.key.command", () => this.#C.Meta > 0), u.defTmp("const.sn.key.control", () => this.#C.Control > 0), u.defTmp("const.sn.key.end", () => this.#C.End > 0), u.defTmp("const.sn.key.escape", () => this.#C.Escape > 0), u.defTmp("const.sn.key.back", () => this.#C.GoBack > 0);
+			e.deltaY <= 0 || (e.stopPropagation(), t(), h.resetFired());
+		})), g.init(t, n, a, u, p, l, this, f, T), this.#f = new C(this.#t), this.#f.start(), this.#e.add(document, "keyup", (e) => this.#a(e)), this.#e.add(globalThis, "blur", () => this.#o()), u.defTmp("const.sn.key.alternate", () => this.#C.Alt > 0), u.defTmp("const.sn.key.command", () => this.#C.Meta > 0), u.defTmp("const.sn.key.control", () => this.#C.Control > 0), u.defTmp("const.sn.key.end", () => this.#C.End > 0), u.defTmp("const.sn.key.escape", () => this.#C.Escape > 0), u.defTmp("const.sn.key.back", () => this.#C.GoBack > 0);
 	}
 	resvFlameEvent(t) {
 		let n = [];
@@ -503,18 +502,18 @@ var X = class d {
 		h.setEvt2Fnc(l, c, () => this.main.resumeByJumpOrCall(e)), t.on(n, (e) => {
 			e.preventDefault?.(), g.fire(c, e, !0);
 		});
-		let d = e.hint ? () => this.#g(e, t) : () => {}, f = () => {
+		let u = e.hint ? () => this.#g(e, t) : () => {}, d = () => {
 			r(), this.#p.hidden = !0;
-		}, p = () => (d(), i());
+		}, p = () => (u(), i());
 		t.on("pointerover", p), t.on("pointerout", () => {
-			this.#t.isFocus(t) ? p() : f();
+			this.#t.isFocus(t) ? p() : d();
 		}), t.on("pointerdown", () => {
 			this.#p.hidden = !0;
 			let e = this.#t.getFocus();
-			s(), e instanceof u && e.normal();
-		}), t.on("pointerup", o.isMobile ? f : () => {
-			this.#t.isFocus(t) ? p() : f();
-		}), this.#t.add(t, p, f);
+			s(), e instanceof f && e.normal();
+		}), t.on("pointerup", o.isMobile ? d : () => {
+			this.#t.isFocus(t) ? p() : d();
+		}), this.#t.add(t, p, d);
 		let _ = (e, n, r) => {
 			e && (this.cfg.searchPath(e, m.SOUND), t.on(r, () => this.hTag.playse({
 				fn: e,
@@ -545,7 +544,7 @@ var X = class d {
 	#m;
 	#h;
 	#g(e, n) {
-		let r = n instanceof u ? n.getBtnBounds() : n.getBounds();
+		let r = n instanceof f ? n.getBtnBounds() : n.getBounds();
 		if (e[":タグ名"] !== "link") {
 			let e = n.parent.parent;
 			r.x += e.x, r.y += e.y;
@@ -574,8 +573,8 @@ var X = class d {
 			height: globalThis.innerHeight
 		}, c = O(a, o, i.placement, i.dist, s), l = A(k(a, o, c, i.skid, i.dist), o, s);
 		this.#p.style.left = `${String(l.left)}px`, this.#p.style.top = `${String(l.top)}px`, this.#p.dataset.hintPlace = c;
-		let d = c === "top" || c === "bottom", f = `${String(j(a, o, l, c))}px`;
-		this.#h.style.left = d ? f : "", this.#h.style.top = d ? "" : f;
+		let u = c === "top" || c === "bottom", d = `${String(j(a, o, l, c))}px`;
+		this.#h.style.left = u ? d : "", this.#h.style.top = u ? "" : d;
 	}
 	hideHint() {
 		this.#p.hidden = !0;
@@ -646,7 +645,7 @@ var X = class d {
 			for (let t = e.ownerDocument.defaultView; t && t !== t.parent;) {
 				let e = t.frameElement;
 				if (!e) break;
-				if (e.getClientRects().length === 0 || d.#x(e)) return !1;
+				if (e.getClientRects().length === 0 || l.#x(e)) return !1;
 				t = e.ownerDocument.defaultView;
 			}
 		} catch {}

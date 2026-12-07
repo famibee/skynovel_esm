@@ -52,6 +52,7 @@ export declare class ReadingState {
     s(hArg: TArg): boolean;
     wait(hArg: TArg): boolean;
     page(hArg: TArg): boolean;
+    static killWaitTw(): void;
     static destroy(): void;
 }
 export declare class ReadingState_wait4Tag extends ReadingState {
@@ -65,9 +66,12 @@ export declare class Reading {
     static notifyEndProc(proc_id: string): void;
     static endProc(proc_id: string): void;
     static get procID(): string;
+    static cancelWaitProc(): void;
     static fire(KeY: string, e: Event, cancelAutoSkip?: boolean): void;
     static get isSkipping(): boolean;
     static get isWait(): boolean;
+    static isRestoring: boolean;
+    static get isLoading(): boolean;
     static tagL_enabled: boolean;
     static skip_all: boolean;
     static skip_enabled: boolean;

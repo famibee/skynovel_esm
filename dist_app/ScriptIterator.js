@@ -7,7 +7,7 @@ import { t as h } from "./DebugMng.js";
 import { n as g } from "./ConfigBase.js";
 import { n as _, r as v, t as y } from "./Reading.js";
 import "./SndBuf.js";
-import { c as b } from "./pixi.js";
+import { l as b } from "./EventListenerCtn.js";
 // src/sn/ScriptIterator.ts
 var x = class x {
 	cfg;
@@ -716,21 +716,25 @@ var x = class x {
 			time: String(this.val.getVal("save:const.sn.autowc.time@str") ?? "")
 		};
 		this.hTag.autowc(o), this.#V = [...this.#Ce.aIfStk], this.#i = [], v.stopEndTrans(), v.stopAllTw();
-		let c = Promise.allSettled([...a, ...this.#j.playback(this.#Ce.hPages)]).then(() => this.#j.cover(!1)), { index: l, fn: u } = e;
-		if (l) return i.debugLog && console.log(`📜 %cloadFromMark index:${String(l)} move!%c fn:${u ?? ""}`, "color:#3B0;", ""), c.then(() => {
-			this.#Q(u, "", l) || this.main.resume();
+		let c = this.#j.playback(this.#Ce.hPages);
+		y.isRestoring = !0;
+		let l = Promise.allSettled([...a, ...c]).then(() => {
+			y.isRestoring = !1, this.#j.cover(!1);
+		}), { index: u, fn: d } = e;
+		if (u) return i.debugLog && console.log(`📜 %cloadFromMark index:${String(u)} move!%c fn:${d ?? ""}`, "color:#3B0;", ""), l.then(() => {
+			this.#Q(d, "", u) || this.main.resume();
 		}).catch((e) => console.error("loadFromMark e:%o", e)), !0;
 		this.#j.cover(!0);
-		let d = String(this.val.getVal("save:const.sn.scriptFn")), f = Number(this.val.getVal("save:const.sn.scriptIdx"));
-		delete this.#oe[d];
-		let { label: p } = e;
-		return c.then(p ? () => {
-			this.#t = d, this.#n = f, this.hTag.call({
-				...u ? { fn: u } : {},
-				label: p
+		let f = String(this.val.getVal("save:const.sn.scriptFn")), p = Number(this.val.getVal("save:const.sn.scriptIdx"));
+		delete this.#oe[f];
+		let { label: m } = e;
+		return l.then(m ? () => {
+			this.#t = f, this.#n = p, this.hTag.call({
+				...d ? { fn: d } : {},
+				label: m
 			}) || this.main.resume();
 		} : () => {
-			this.#Q(d, "", f) || this.main.resume();
+			this.#Q(f, "", p) || this.main.resume();
 		}).catch((e) => console.error("loadFromMark e:%o", e)), !0;
 	}
 	#Se(e) {

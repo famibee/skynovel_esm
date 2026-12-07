@@ -2,7 +2,7 @@ import { t as e } from "./Layer.js";
 import { l as t, s as n, t as r } from "./CmnLib.js";
 import { t as i } from "./SpritesMng.js";
 import { t as a } from "./Reading.js";
-import { C as o, d as s, n as c, o as l } from "./pixi.js";
+import { C as o, f as s, r as c, s as l } from "./EventListenerCtn.js";
 // src/sn/DesignCast.ts
 var u = class {
 	bg_col;

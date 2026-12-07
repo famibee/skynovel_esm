@@ -1,0 +1,84 @@
+; ***** 下キー押しっぱなしスキップ検査用シナリオ（skip.e2e.ts が使用）*****
+;	読み進み用の予約（[l][p]が足すもの）が、停止点の外や[s]で働かないことを見る
+[add_lay layer=base class=grp]
+[add_lay layer=mes class=txt]
+[current layer=mes]
+; テンプレートの履歴表示と同じ形の予約
+[event key=upwheel label=*wheel global=true call=true]
+はじめ。[s]
+
+; --- canskip=false の待ちは、押しっぱなしでも飛ばせない ---
+*noskip
+まつまえ。[p]
+[tsy layer=base time=60000 x=200]
+[wait_tsy layer=base canskip=false]
+まちぬけ。[s]
+
+; --- 別ファイルの読み込み中に押し続けても、読み込み前の続きを実行しない ---
+*load
+よむまえ。[p]
+[jump fn=sub_jump]
+よみこみまえをじっこう。[s]
+
+; --- [call]から戻った後の[s]は、クリックや下キーで越えられない ---
+*call
+よぶまえ。[p]
+[call fn=sub_call]
+もどり。[s]
+とおりぬけ。[s]
+
+; --- しおりの復元中（画像の読み込み中）の入力は捨てる ---
+*mksave
+[lay layer=base fn=pic]
+[record_place]
+[save place=1]
+ほぞん。[s]
+*restore
+[load place=1]
+
+; --- 待ちの最中に予約で飛んだら、元の待ちは取り消す ---
+*waitjump
+[event key=downwheel label=*menu]
+まつまえに。[p]
+[wait time=1500]
+まちあけ。[s]
+*menu
+[s]
+つきぬけ。[s]
+*waitlong
+[event key=downwheel label=*menu2]
+ながいまちまえ。[p]
+[wait time=1500]
+まちあけ。[s]
+*menu2
+[wait time=60000]
+はやすぎ。[s]
+
+; --- ホイールで待ちを打ち切った直後のキーも効く ---
+*wheelskip
+うちきるまえ。[p]
+[wait time=60000]
+あけた。[p]
+つぎへ。[s]
+
+; --- 下ホイールは、[l][p]では読み進み、[s]は越えない ---
+*wheelnext
+ほいーるで。[p]
+すすんだ。[s]
+とおった。[s]
+
+; --- シナリオが予約した下ホイールは、[p]の読み進みより優先する ---
+*wheelrsv
+[event key=downwheel label=*rsv]
+よやくあり。[p]
+よみすすんだ。[s]
+*wheelrsv_g
+[event key=downwheel label=*rsv global=true]
+よやくあり。[p]
+よみすすんだ。[s]
+*rsv
+よやくさき。[s]
+
+*wheel
+&tmp:wheeled = 1
+ホイール。[return]

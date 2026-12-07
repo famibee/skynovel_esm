@@ -329,6 +329,9 @@ export class EventMng implements IEvtMng {
 
 				e.stopPropagation();
 				fnc();
+				// 打ち切りは二重発火除けのフラグを立てるが、ホイールには戻す keyup や pointerup が
+				//	無い。戻さないと、次のキーや右クリックが1回無視される
+				ReadingState.resetFired();
 			});
 		}
 		Reading.init(cfg, hTag, main, val, scrItr, layMng, this, sndMng, procWheel4wle);

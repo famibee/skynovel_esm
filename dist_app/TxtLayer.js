@@ -3,7 +3,7 @@ import { _ as t, a as n, c as r, f as i, l as a, o, s, t as c } from "./CmnLib.j
 import { a as l, r as u, t as d } from "./Reading.js";
 import { t as f } from "./SpritesMng.js";
 import { t as p } from "./DebugMng.js";
-import { C as m, f as h, g, m as _, o as v, s as y } from "./pixi.js";
+import { C as m, _ as h, c as g, h as _, p as v, s as y } from "./EventListenerCtn.js";
 import { t as b } from "./RubySpliter.js";
 import { Button as x } from "./Button.js";
 import { n as S } from "./ConfigBase.js";
@@ -199,9 +199,9 @@ function N(e, t, n, r, i, a = !0, o, s = !1) {
 			return l()[t] || "";
 		},
 		dataAsUrl: y,
-		isDataUrl: g,
-		resolveUrl: _,
-		getAndEncode: v,
+		isDataUrl: h,
+		resolveUrl: g,
+		getAndEncode: _,
 		escape: (e) => e.replaceAll(/([.*+?^${}()|[\]/\\])/g, "\\$1"),
 		asArray: (e) => {
 			let t = [], n = e.length;
@@ -234,16 +234,16 @@ function N(e, t, n, r, i, a = !0, o, s = !1) {
 	function m(e) {
 		return /\.([^./]*?)$/g.exec(e)?.[1] ?? "";
 	}
-	function g(e) {
+	function h(e) {
 		return e.search(/^(data:)/) !== -1;
 	}
-	function _(e, t) {
+	function g(e, t) {
 		let n = document.implementation.createHTMLDocument(), r = n.createElement("base");
 		n.head.appendChild(r);
 		let i = n.createElement("a");
 		return n.body.appendChild(i), r.href = t, i.href = e, i.href;
 	}
-	function v(e) {
+	function _(e) {
 		return new Promise(function(t) {
 			let n = new XMLHttpRequest();
 			n.onreadystatechange = r, n.ontimeout = i, n.responseType = "blob", n.timeout = 3e4, n.open("GET", e, !0), n.send();
@@ -350,7 +350,7 @@ function N(e, t, n, r, i, a = !0, o, s = !1) {
 		let t = document.createElement("canvas");
 		return t.width = n.$width, t.height = n.$height, t.getContext("2d").drawImage(e, 0, 0), t;
 	}), w = (e) => !!S.textContent?.trim() && e.width > 0 && e.height > 0 && e.getContext("2d").getImageData(0, 0, e.width, e.height).data.every((e, t) => t % 4 != 3 || e === 0);
-	(s ? C(!0).then((e) => w(e) ? C(!1) : e).catch(() => C(!1)) : C(!1)).then((t) => e(h.from(t))).catch((e) => {
+	(s ? C(!0).then((e) => w(e) ? C(!1) : e).catch(() => C(!1)) : C(!1)).then((t) => e(v.from(t))).catch((e) => {
 		p.myTrace(`goTxt() = ${String(e)}`), o?.();
 	});
 }
@@ -378,7 +378,7 @@ var P = class e extends _ {
 	}
 	#o = document.createElement("span");
 	#s = new _();
-	#c = new y();
+	#c = new g();
 	static #l = {
 		"background-color": 0,
 		"border-bottom-width": 0,
@@ -494,31 +494,31 @@ var P = class e extends _ {
 		let a = this.sys.cvsScale, o = this.#o.getBoundingClientRect(), l = o.left + this.#f.pad_left, d = o.top + this.#f.pad_top, p;
 		if (a === 1) p = (e, t) => {
 			let n = e.getBoundingClientRect();
-			return new g(n.left - l, n.top - d, n.width, n.height + ("gjqy".includes(t) ? this.#p : 0));
+			return new h(n.left - l, n.top - d, n.width, n.height + ("gjqy".includes(t) ? this.#p : 0));
 		};
 		else {
 			let e = this.sys.ofsPadLeft_Dom2PIXI + o.left * (1 - a), t = this.sys.ofsPadTop_Dom2PIXI + o.top * (1 - a);
 			p = (n, r) => {
 				let i = n.getBoundingClientRect();
-				return new g((i.left - e) / a - l, (i.top - t) / a - d, i.width / a, (i.height + ("gjqy".includes(r) ? this.#p : 0)) / a);
+				return new h((i.left - e) / a - l, (i.top - t) / a - d, i.width / a, (i.height + ("gjqy".includes(r) ? this.#p : 0)) / a);
 			};
 		}
-		let [m, h] = this.#u.hyph(this.#o, p, this.#_, r, i);
+		let [m, g] = this.#u.hyph(this.#o, p, this.#_, r, i);
 		this.#x = m;
-		let y = u.ease(this.#P);
-		for (let t = r; t < h; ++t) {
+		let v = u.ease(this.#P);
+		for (let t = r; t < g; ++t) {
 			let n = this.#x[t], { elm: { dataset: r, parentElement: i }, rect: a } = n, o = JSON.parse(r.arg ?? "{\"delay\": 0}"), c = JSON.parse(r.add ?? "{}"), l = e.#O[c.ch_in_style];
 			if (this.#d(n), r.cmd === "grp") {
 				let e = new _();
 				this.#s.addChild(e), new f(o.pic, e, (t) => {
-					this.#E(e, o, c, a, y, l ?? {}), e.parent || e.removeChild(t);
+					this.#E(e, o, c, a, v, l ?? {}), e.parent || e.removeChild(t);
 				});
 			}
 			if (r.lnk) {
 				let n = i.closest("[data-arg]"), r = JSON.parse(n.dataset.arg ?? "{}");
 				r.key = `lnk=[${String(t)}] ` + this.name;
-				let o = new v();
-				this.#E(o, r, c, a, y, l ?? {});
+				let o = new y();
+				this.#E(o, r, c, a, v, l ?? {});
 				let u = r.style ?? "", d = u + (r.style_hover ?? ""), f = u + (r.style_clicked ?? ""), p = r.r_style ?? "", m = p + (r.r_style_hover ?? ""), h = p + (r.r_style_clicked ?? ""), g = Array.from(n.getElementsByTagName("rt"));
 				for (let e of g) e.dataset.st_r_bk = e.style.cssText;
 				let _ = n.style.cssText, b = (e, t) => {
@@ -539,14 +539,14 @@ var P = class e extends _ {
 		for (let e of b) e.className = e.className.replace("sn_ch_yet sn", "go");
 		r > 0 && ++r;
 		let x;
-		for (let e = h - 2; e >= 0; --e) {
+		for (let e = g - 2; e >= 0; --e) {
 			let { elm: t } = this.#x[e];
 			if (t.tagName === "SPAN") {
 				x = t.parentElement?.tagName === "RUBY" ? t.parentElement.parentElement ?? t : t;
 				break;
 			}
 		}
-		if (!x || n || r === h) {
+		if (!x || n || r === g) {
 			this.#T();
 			return;
 		}
@@ -698,7 +698,7 @@ var P = class e extends _ {
 	#z = void 0;
 	snapshot(e, t) {
 		N((n) => {
-			this.#z = v.from(n), this.#z.y -= this.#y, this.#s.addChild(this.#z), e.render(this.#z, { clear: !1 }), t();
+			this.#z = y.from(n), this.#z.y -= this.#y, this.#s.addChild(this.#z), e.render(this.#z, { clear: !1 }), t();
 		}, this.#o, this.#f, this.#v, this.#y, !1, t, e.width >= c.stageW && e.height >= c.stageH);
 	}
 	snapshot_end() {
@@ -944,11 +944,11 @@ var P = class e extends _ {
 		this.#_ &&= (this.ctn.removeChild(this.#_), this.#_.destroy(), void 0);
 	}
 	#M(e) {
-		this.#_ && (this.ctn.removeChild(this.#_), this.#_.destroy()), this.ctn.addChildAt((this.#_ = new y()).beginFill(this.#m, e).lineStyle(void 0).drawRect(0, 0, this.#y.getWidth, this.#y.getHeight).endFill(), 0), this.#_.name = "back(color)";
+		this.#_ && (this.ctn.removeChild(this.#_), this.#_.destroy()), this.ctn.addChildAt((this.#_ = new g()).beginFill(this.#m, e).lineStyle(void 0).drawRect(0, 0, this.#y.getWidth, this.#y.getHeight).endFill(), 0), this.#_.name = "back(color)";
 	}
 	chgBackAlpha(e) {
 		let t = this.#g ? this.#h : e * this.#h;
-		this.#_ instanceof y && this.#M(t), this.#_ && (this.#_.visible = t > 0, this.#_.alpha = t);
+		this.#_ instanceof g && this.#M(t), this.#_ && (this.#_.visible = t > 0, this.#_.alpha = t);
 	}
 	#N(e) {
 		"noffs" in e && (this.#I = e.noffs ?? "", this.#L = RegExp(`[　${this.#I}]`)), "ffs" in e && (this.#P = e.ffs ?? "", this.#F = this.#P === "" ? () => "" : (e) => this.#L.test(e) ? "" : ` font-feature-settings: ${this.#P};`);
@@ -1182,7 +1182,7 @@ var P = class e extends _ {
 		enabled: this.enabled,
 		r_cssText: this.#x.style.cssText,
 		r_align: this.#V,
-		b_do: this.#_ === void 0 ? void 0 : this.#_ instanceof v ? "Sprite" : "Graphics",
+		b_do: this.#_ === void 0 ? void 0 : this.#_ instanceof y ? "Sprite" : "Graphics",
 		b_pic: this.#v,
 		b_color: this.#m,
 		b_alpha: this.#h,
@@ -1228,7 +1228,7 @@ var P = class e extends _ {
 		for (let e of this.#C.children) e.showDesignCast();
 	}
 	dump() {
-		return this.#W("", "gotxt｜"), super.dump() + `, "enabled":"${String(this.enabled)}", ${this.#y.dump()}, "b_pic":"${this.#v}", "b_color":"${String(this.#m)}", "b_alpha":${String(this.#h)}, "b_alpha_isfixed":"${String(this.#g)}", "width":${String(this.#y.getWidth)}, "height":${String(this.#y.getHeight)}, "pixi_obj":[${this.ctn.children.map((e) => `{"class":"${e instanceof v ? "Sprite" : e instanceof y ? "Graphics" : e instanceof _ ? "Container" : "?"}", "name":"${e.name}", "alpha":${String(e.alpha)}, "x":${String(e.x)}, "y":${String(e.y)}, "visible":"${String(e.visible)}"}`).join(",")}], "button":[${this.#C.children.map((e) => e.children[0]?.name ?? "{}").join(",")}]`;
+		return this.#W("", "gotxt｜"), super.dump() + `, "enabled":"${String(this.enabled)}", ${this.#y.dump()}, "b_pic":"${this.#v}", "b_color":"${String(this.#m)}", "b_alpha":${String(this.#h)}, "b_alpha_isfixed":"${String(this.#g)}", "width":${String(this.#y.getWidth)}, "height":${String(this.#y.getHeight)}, "pixi_obj":[${this.ctn.children.map((e) => `{"class":"${e instanceof y ? "Sprite" : e instanceof g ? "Graphics" : e instanceof _ ? "Container" : "?"}", "name":"${e.name}", "alpha":${String(e.alpha)}, "x":${String(e.x)}, "y":${String(e.y)}, "visible":"${String(e.visible)}"}`).join(",")}], "button":[${this.#C.children.map((e) => e.children[0]?.name ?? "{}").join(",")}]`;
 	}
 };
 export { I as TxtLayer, P as n, F as t };

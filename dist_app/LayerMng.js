@@ -8,9 +8,8 @@ import { TxtLayer as _, n as v } from "./TxtLayer.js";
 import { t as y } from "./RubySpliter.js";
 import { n as b } from "./Config.js";
 import { n as x } from "./ConfigBase.js";
-import { c as S, d as C, f as w, h as T, l as E, m as D, o as O, p as k, s as A, u as j, y as M } from "./pixi.js";
-import { Button as N } from "./Button.js";
-import { t as P } from "./EventListenerCtn.js";
+import { b as S, c as C, d as w, f as T, g as E, h as D, l as O, m as k, p as A, s as j, t as M, u as N } from "./EventListenerCtn.js";
+import { Button as P } from "./Button.js";
 import { t as F } from "./DebugMng.js";
 // src/sn/Pages.ts
 var I = class e {
@@ -110,10 +109,10 @@ var I = class e {
 		e.#n.cvs.insertAdjacentHTML("beforebegin", `<iframe id="${r}" style="opacity: ${String(a)}; ${p} position: absolute; left:${String(e.#t.ofsLeft4elm + m.x * e.#t.cvsScale)}px; top: ${String(e.#t.ofsTop4elm + m.y * e.#t.cvsScale)}px; z-index: ${String(L)}; border: 0px; overflow: hidden; display: ${f ? "inline" : "none"}; transform: scale(${String(s)}, ${String(c)}) rotate(${String(l)}deg);" width="${String(m.width * e.#t.cvsScale)}" height="${String(m.height * e.#t.cvsScale)}"></iframe>`), this.#o.push(e.#n.cvs.previousElementSibling);
 		let h = d.procID + `add_frame id:${r}`;
 		d.beginProc(h);
-		let g = e.#e.searchPath(i, x.HTML), _ = new S().add({
+		let g = e.#e.searchPath(i, x.HTML), _ = new O().add({
 			name: i,
 			url: g,
-			xhrType: E.XHR_RESPONSE_TYPE.TEXT
+			xhrType: N.XHR_RESPONSE_TYPE.TEXT
 		});
 		return e.#t.arg.crypto && _.use((t, n) => void e.#t.dec(t.extension, t.data).then((e) => {
 			t.data = e, n();
@@ -164,14 +163,14 @@ var I = class e {
 			return;
 		}
 		this.#m[t] = [n];
-		let [o = "", s = ""] = t.split("?"), c = e.#e.searchPath(o, x.SP_GSM), l = new S().add({
+		let [o = "", s = ""] = t.split("?"), c = e.#e.searchPath(o, x.SP_GSM), l = new O().add({
 			name: t,
 			url: c,
-			xhrType: E.XHR_RESPONSE_TYPE.BUFFER
+			xhrType: N.XHR_RESPONSE_TYPE.BUFFER
 		});
 		e.#t.use4ViteElectron(t, c, l, e.#n) || e.#t.arg.crypto && c.endsWith(".bin") && l.use((t, n) => {
 			t.extension === "bin" ? e.#t.decAB(t.data).then((e) => {
-				t.data = e, e instanceof HTMLImageElement && (t.type = E.TYPE.IMAGE), n();
+				t.data = e, e instanceof HTMLImageElement && (t.type = N.TYPE.IMAGE), n();
 			}).catch((r) => {
 				e.#n.errScript(`FrameMng loadPic ロード失敗です fn:${t.name} ${String(r)}`, !1), n();
 			}) : n();
@@ -352,7 +351,7 @@ var V = class n {
 	#i;
 	#a;
 	#o;
-	#s = new P();
+	#s = new M();
 	constructor(e, t, n, i, a, o, c, l, d) {
 		this.cfg = e, this.hTag = t, this.appPixi = n, this.val = i, this.main = a, this.scrItr = o, this.sys = c;
 		let f = () => {
@@ -374,7 +373,7 @@ var V = class n {
 		}), e.existsBreakpage && (this.breakPage = (e) => {
 			delete e.visible, e.id = "break", e.pic = "breakpage", this.#h("grp｜" + B(e));
 		}), this.#i = r(String(e.oCfg.init.bg_color));
-		let v = new A();
+		let v = new C();
 		v.beginFill(this.#i).lineStyle(0, this.#i).drawRect(0, 0, s.stageW, s.stageH).endFill();
 		let y = v.clone();
 		this.#t.addChild(y), this.#n.addChild(v), this.#a = [y, v], this.#n.visible = !1, this.#t.name = "page:A", this.#n.name = "page:B", this.#e = n.stage, this.#e.addChild(this.#n), this.#e.addChild(this.#t), this.#e.addChild(this.#F), this.#e.addChild(this.#L), this.#e.name = "stage";
@@ -383,9 +382,9 @@ var V = class n {
 		};
 		b("", i.getVal("sys:TextLayer.Back.Alpha", 1)), i.defValTrg("sys:TextLayer.Back.Alpha", b);
 		let x = (e, t) => {
-			N.fontFamily = t;
+			P.fontFamily = t;
 		};
-		x("", i.getVal("tmp:sn.button.fontFamily", N.fontFamily)), i.defValTrg("tmp:sn.button.fontFamily", x), i.defTmp("const.sn.last_page_text", () => this.currentTxtlayFore?.pageText ?? ""), i.defTmp("const.sn.last_page_plain_text", () => this.currentTxtlayFore?.pagePlainText ?? ""), s.isDbg && (m.init(n, c, o, d, e, this.#w), this.cvsResizeDesign = () => m.cvsResizeDesign(), c.addHook((e, t) => {
+		x("", i.getVal("tmp:sn.button.fontFamily", P.fontFamily)), i.defValTrg("tmp:sn.button.fontFamily", x), i.defTmp("const.sn.last_page_text", () => this.currentTxtlayFore?.pageText ?? ""), i.defTmp("const.sn.last_page_plain_text", () => this.currentTxtlayFore?.pagePlainText ?? ""), s.isDbg && (m.init(n, c, o, d, e, this.#w), this.cvsResizeDesign = () => m.cvsResizeDesign(), c.addHook((e, t) => {
 			this.#c[e]?.(e, t) && delete this.#c[e];
 		}));
 	}
@@ -415,7 +414,7 @@ var V = class n {
 	getFrmDisabled = (e) => this.#r.getFrmDisabled(e);
 	#f = void 0;
 	cover(e, t = 0) {
-		this.#f &&= (this.#e.removeChild(this.#f), this.#f.destroy(), void 0), e && this.#e.addChild((this.#f = new A()).beginFill(t).lineStyle(0, t).drawRect(0, 0, s.stageW, s.stageH).endFill());
+		this.#f &&= (this.#e.removeChild(this.#f), this.#f.destroy(), void 0), e && this.#e.addChild((this.#f = new C()).beginFill(t).lineStyle(0, t).drawRect(0, 0, s.stageW, s.stageH).endFill());
 	}
 	#p;
 	setEvtMng(e) {
@@ -476,12 +475,12 @@ var V = class n {
 			autoDensity: !0
 		}), l = e.page === "back" ? "back" : "fore", { layer: u } = e;
 		return Promise.allSettled(this.#z(u).map((e) => new Promise((t) => this.#w[e][l].snapshot(c, t)))).then(async () => {
-			let e = C.create({
+			let e = T.create({
 				width: c.width,
 				height: c.height
 			});
 			try {
-				let t = M(s & 0xffffff), r = s > 16777216 && n.endsWith(".png") ? 0 : 1;
+				let t = S(s & 0xffffff), r = s > 16777216 && n.endsWith(".png") ? 0 : 1;
 				e.baseTexture.clearColor = [
 					t[0] * r,
 					t[1] * r,
@@ -510,7 +509,7 @@ var V = class n {
 		try {
 			e.render(this.#e, {
 				renderTexture: t,
-				transform: new T().scale(t.width / s.stageW, t.height / s.stageH)
+				transform: new E().scale(t.width / s.stageW, t.height / s.stageH)
 			});
 		} finally {
 			for (let [e, t] of a) e.visible = t;
@@ -525,7 +524,9 @@ var V = class n {
 			let e = await fetch(t);
 			if (!e.ok) throw Error("Network response was not ok.");
 			a(await e.text()), n && d.endProc(r);
-		})().catch((e) => this.main.errScript(`[loadplugin] 読み込みに失敗しました fn:${t} ${String(e)}`, !1)), n;
+		})().catch((e) => {
+			this.main.errScript(`[loadplugin] 読み込みに失敗しました fn:${t} ${String(e)}`, !1), n && d.endProc(r);
+		}), n;
 	}
 	#S(e) {
 		let { layer: t, class: n } = e;
@@ -590,16 +591,16 @@ var V = class n {
 		return u.stopTsyByLayer(t), !1;
 	}
 	static #N = "\nprecision mediump float;\n\nvarying vec2 vTextureCoord;\nuniform sampler2D uSampler;\n\nuniform sampler2D rule;\nuniform float vague;\nuniform float tick;\n\nuniform vec4 inputPixel;\nuniform highp vec4 outputFrame;\nvec2 getUV(vec2 coord) {\n	return coord * inputPixel.xy / outputFrame.zw;\n}\n\nvoid main() {\n	vec4 fg = texture2D(uSampler, vTextureCoord);\n	vec4 ru = texture2D(rule, getUV(vTextureCoord));\n\n	float v = ru.r - tick;\n	gl_FragColor = abs(v) < vague\n		? vec4(fg.rgb, 1) *fg.a *(0.5 +v /vague *0.5)\n		: 0.0 <= v ? fg : vec4(0);\n}";
-	#P = C.create({
+	#P = T.create({
 		width: s.stageW,
 		height: s.stageH
 	});
-	#F = new O(this.#P);
-	#I = C.create({
+	#F = new j(this.#P);
+	#I = T.create({
 		width: s.stageW,
 		height: s.stageH
 	});
-	#L = new O(this.#I);
+	#L = new j(this.#I);
 	#R(e) {
 		let { layer: t } = e, r = /* @__PURE__ */ new Set(), a = this.#z(t).map((e) => (r.add(e), this.#w[e].fore)), o = () => {
 			[this.#t, this.#n] = [this.#n, this.#t];
@@ -641,11 +642,11 @@ var V = class n {
 		};
 		if (!b && !x) return u.tween(l, e, this.#L, { alpha: 0 }, () => {}, S, () => {}), p.add(y), !1;
 		let C = {
-			rule: w.EMPTY,
+			rule: A.EMPTY,
 			vague: i(e, "vague", .04),
 			tick: 0
 		};
-		this.#L.filters = [new j(void 0, b ?? n.#N, C)];
+		this.#L.filters = [new w(void 0, b ?? n.#N, C)];
 		let T = u.tween(l, e, C, { tick: 1 }, () => {}, S, () => {}, !x);
 		return x ? new g(x, void 0, (e) => {
 			C.rule = e.texture, e.destroy(), T.isFinished || (p.add(y), T.start());

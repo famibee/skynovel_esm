@@ -10,6 +10,7 @@ import type {T_HTag, TArg} from './Grammar';
 import type {T_Main, Scope, T_VAL_BSNU, T_VAL_DATA} from './CmnInterface';
 import type {SysBase} from './SysBase';
 import {DebugMng} from './DebugMng';
+import {Reading} from './Reading';
 import {Config} from './Config';
 import {splitAmpersand, tagToken2Name_Args, numLF} from './Grammar';
 import type {ScriptIterator} from './ScriptIterator';
@@ -192,6 +193,7 @@ export class Main implements T_Main {
 		this.#setVal_Nochk('tmp', 'sn.eventArg', String(hArg.arg ?? ''));
 		this.#setVal_Nochk('tmp', 'sn.eventLabel', hArg.label ?? '');
 // console.log(`📜 %cresumeByJumpOrCall:%o`, 'color:#3B0;', hArg);
+		Reading.cancelWaitProc();
 		if (argChk_Boolean(hArg, 'call', false)) {
 			this.#scrItr.subIdxToken();	// 「コール元の次」に進めず、「コール元」に戻す
 			if (this.#hTag.call(hArg)) return;

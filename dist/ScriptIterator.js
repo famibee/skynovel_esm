@@ -3,11 +3,10 @@ import { t as a } from "./CmnInterface.js";
 import { n as o, r as s, t as c } from "./CallStack.js";
 import { a as l, i as u, n as d, o as f, r as p } from "./Main.js";
 import { t as m } from "./RubySpliter.js";
-import { t as h } from "./DebugMng.js";
-import { n as g } from "./ConfigBase.js";
-import { n as _, r as v, t as y } from "./Reading.js";
+import { n as h, o as g, r as _, t as v } from "./Reading.js";
+import { n as y } from "./ConfigBase.js";
 import "./SndBuf.js";
-import { c as b } from "./pixi.js";
+import { l as b } from "./EventListenerCtn.js";
 // src/sn/ScriptIterator.ts
 var x = class x {
 	cfg;
@@ -133,7 +132,7 @@ var x = class x {
 			this.#x = 4, this.main.setLoop(!1, "一時停止"), this.sys.send2Dbg("stopOnEntry", {});
 		}
 	};
-	#f = (e) => this.cfg.searchPath(e, g.SCRIPT);
+	#f = (e) => this.cfg.searchPath(e, y.SCRIPT);
 	#p = (e) => this.sys.pathBaseCnvSnPath4Dbg + this.#f(e);
 	#m(e) {
 		if (this.#v()) return;
@@ -257,11 +256,11 @@ var x = class x {
 			}
 			r = this.prpPrs.getValAmpersand(r ?? ""), r === "undefined" ? n !== void 0 && (r = this.prpPrs.getValAmpersand(n), r !== "undefined" && (s[e] = r)) : s[e] = r;
 		}
-		if (y.needGoTxt && this.#E.has(t)) {
+		if (v.needGoTxt && this.#E.has(t)) {
 			let { promise: t, resolve: n } = Promise.withResolvers();
-			y.beginProc(e, () => n(0), !1, () => n(0)), y.goTxt(), this.val.saveKidoku(), await t;
+			v.beginProc(e, () => n(0), !1, () => n(0)), v.goTxt(), this.val.saveKidoku(), await t;
 		}
-		this.#D.has(t) && (this.#A.hideHint(), v.stopEndTrans());
+		this.#D.has(t) && (this.#A.hideHint(), _.stopEndTrans());
 		let u = this.#O[t];
 		return u && r(s, "canskip", this.#k[t] ?? !0) && this.#A.isSkipping ? u(s) : i(s);
 	}
@@ -290,7 +289,7 @@ var x = class x {
 		"add_filter"
 	]);
 	#O = {
-		wt: () => (v.stopEndTrans(), !1),
+		wt: () => (_.stopEndTrans(), !1),
 		wait_tsy: (e) => this.hTag.stop_tsy(e),
 		wait: () => !1,
 		wb: () => this.hTag.stopfadese({ buf: "BGM" }),
@@ -447,7 +446,7 @@ var x = class x {
 	#W(e) {
 		r(e, "count", !1) || this.#me();
 		let { fn: t } = e;
-		return t && this.#f(t), this.#G({ ...e }, _.popLocalEvts()), r(e, "clear_local_event", !1) && this.hTag.clear_event({}), this.#Q(t, e.label);
+		return t && this.#f(t), this.#G({ ...e }, h.popLocalEvts()), r(e, "clear_local_event", !1) && this.hTag.clear_event({}), this.#Q(t, e.label);
 	}
 	#G(e, t) {
 		let n = {
@@ -474,7 +473,7 @@ var x = class x {
 		let r = n[":hMp"];
 		r && this.val.setMp(r);
 		let i = n[":resvToken"];
-		i ? this.nextToken = () => (this.#X(), i) : this.#X(), n[":hEvt1Time"] && _.pushLocalEvts(n[":hEvt1Time"]);
+		i ? this.nextToken = () => (this.#X(), i) : this.#X(), n[":hEvt1Time"] && h.pushLocalEvts(n[":hEvt1Time"]);
 		let { fn: a, label: o } = e;
 		return a || o ? this.#Q(a, o) : t.fn in this.#oe ? (this.#ce(t), !1) : this.#Q(t.fn, "", t.idx);
 	}
@@ -492,7 +491,7 @@ var x = class x {
 		let a = this.#oe[e];
 		if (a) return this.#e = a, this.analyzeInit(), !1;
 		let o = `jumpWork fn:${e}`;
-		y.beginProc(o);
+		v.beginProc(o);
 		let s = "", c = new b();
 		try {
 			s = this.#f(e + "@"), c.add({
@@ -515,7 +514,7 @@ var x = class x {
 				this.main.errScript(`[jump系]snロード失敗です fn:${e.name} ${String(n)}`, !1), t();
 			});
 		}).load((t, n) => {
-			if (y.endProc(o), s) {
+			if (v.endProc(o), s) {
 				let t = n[e + ":base"].data, r = n[e].data, i = t.split("\n"), a = r.split("\n"), o = i.length, s = a.length;
 				for (let e = 0; e < s && e < o; ++e) a[e] ||= i[e] ?? "";
 				n[e].data = a.join("\n"), delete n[e + ":base"];
@@ -571,19 +570,19 @@ var x = class x {
 			let n = i;
 			switch (c[2]) {
 				case "before":
-					for (; e.aToken[--n] !== s;) n === 0 && h.myTrace(`[jump系 無名ラベルbefore] 
-						${String(o)} 行目以前で ${t ? "マクロ内に" : ""} ラベル【 ${s} 】がありません`, "ET"), t && e.aToken[n].search(this.#re) > -1 && h.myTrace("[jump系 無名ラベルbefore] マクロ内にラベル【" + s + "】がありません", "ET");
+					for (; e.aToken[--n] !== s;) n === 0 && g.myTrace(`[jump系 無名ラベルbefore] 
+						${String(o)} 行目以前で ${t ? "マクロ内に" : ""} ラベル【 ${s} 】がありません`, "ET"), t && e.aToken[n].search(this.#re) > -1 && g.myTrace("[jump系 無名ラベルbefore] マクロ内にラベル【" + s + "】がありません", "ET");
 					return {
 						idx: n + 1,
 						ln: e.aLNum[n]
 					};
 				case "after":
-					for (; e.aToken[++n] !== s;) n === a && h.myTrace(`[jump系 無名ラベルafter] ${String(o)} 行目以後でマクロ内にラベル【${s}】がありません`, "ET"), e.aToken[n].search(this.#ie) > -1 && h.myTrace(`[jump系 無名ラベルafter] ${String(o)} 行目以後でマクロ内にラベル【 ${s} 】がありません`, "ET");
+					for (; e.aToken[++n] !== s;) n === a && g.myTrace(`[jump系 無名ラベルafter] ${String(o)} 行目以後でマクロ内にラベル【${s}】がありません`, "ET"), e.aToken[n].search(this.#ie) > -1 && g.myTrace(`[jump系 無名ラベルafter] ${String(o)} 行目以後でマクロ内にラベル【 ${s} 】がありません`, "ET");
 					return {
 						idx: n + 1,
 						ln: e.aLNum[n]
 					};
-				default: h.myTrace("[jump系] 無名ラベル指定【label=" + s + "】が間違っています", "ET");
+				default: g.myTrace("[jump系] 無名ラベル指定【label=" + s + "】が間違っています", "ET");
 			}
 		}
 		o = 1;
@@ -604,7 +603,7 @@ var x = class x {
 				};
 			} else r === 91 && (o += p(n), this.#a.testTagLetml(n) && (u = !0));
 		}
-		throw u ? "[let_ml]の終端・[endlet_ml]がありません" : (h.myTrace(`[jump系] ラベル【${s}】がありません`, "ET"), "Dummy");
+		throw u ? "[let_ml]の終端・[endlet_ml]がありません" : (g.myTrace(`[jump系] ラベル【${s}】がありません`, "ET"), "Dummy");
 	}
 	#oe = Object.create(null);
 	#se(e) {
@@ -636,7 +635,7 @@ var x = class x {
 			let { val: s } = o;
 			if (!s.endsWith("*")) continue;
 			e.aToken.splice(n, 1, "	", "; " + r), e.aLNum.splice(n, 1, NaN, NaN);
-			let c = i === "loadplugin" ? g.CSS : g.SN, u = this.cfg.matchPath("^" + s.slice(0, -1) + ".*", c);
+			let c = i === "loadplugin" ? y.CSS : y.SN, u = this.cfg.matchPath("^" + s.slice(0, -1) + ".*", c);
 			for (let i of u) {
 				let a = r.replace(this.#ue, "fn=" + decodeURIComponent(t(i[c])));
 				e.aToken.splice(n, 0, a), e.aLNum.splice(n, 0, NaN);
@@ -715,22 +714,26 @@ var x = class x {
 			text: String(this.val.getVal("save:const.sn.autowc.text@str") ?? ""),
 			time: String(this.val.getVal("save:const.sn.autowc.time@str") ?? "")
 		};
-		this.hTag.autowc(o), this.#V = [...this.#Ce.aIfStk], this.#i = [], v.stopEndTrans(), v.stopAllTw();
-		let c = Promise.allSettled([...a, ...this.#j.playback(this.#Ce.hPages)]).then(() => this.#j.cover(!1)), { index: l, fn: u } = e;
-		if (l) return i.debugLog && console.log(`📜 %cloadFromMark index:${String(l)} move!%c fn:${u ?? ""}`, "color:#3B0;", ""), c.then(() => {
-			this.#Q(u, "", l) || this.main.resume();
+		this.hTag.autowc(o), this.#V = [...this.#Ce.aIfStk], this.#i = [], _.stopEndTrans(), _.stopAllTw();
+		let c = this.#j.playback(this.#Ce.hPages);
+		v.isRestoring = !0;
+		let l = Promise.allSettled([...a, ...c]).then(() => {
+			v.isRestoring = !1, this.#j.cover(!1);
+		}), { index: u, fn: d } = e;
+		if (u) return i.debugLog && console.log(`📜 %cloadFromMark index:${String(u)} move!%c fn:${d ?? ""}`, "color:#3B0;", ""), l.then(() => {
+			this.#Q(d, "", u) || this.main.resume();
 		}).catch((e) => console.error("loadFromMark e:%o", e)), !0;
 		this.#j.cover(!0);
-		let d = String(this.val.getVal("save:const.sn.scriptFn")), f = Number(this.val.getVal("save:const.sn.scriptIdx"));
-		delete this.#oe[d];
-		let { label: p } = e;
-		return c.then(p ? () => {
-			this.#t = d, this.#n = f, this.hTag.call({
-				...u ? { fn: u } : {},
-				label: p
+		let f = String(this.val.getVal("save:const.sn.scriptFn")), p = Number(this.val.getVal("save:const.sn.scriptIdx"));
+		delete this.#oe[f];
+		let { label: m } = e;
+		return l.then(m ? () => {
+			this.#t = f, this.#n = p, this.hTag.call({
+				...d ? { fn: d } : {},
+				label: m
 			}) || this.main.resume();
 		} : () => {
-			this.#Q(d, "", f) || this.main.resume();
+			this.#Q(f, "", p) || this.main.resume();
 		}).catch((e) => console.error("loadFromMark e:%o", e)), !0;
 	}
 	#Se(e) {

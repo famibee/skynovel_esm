@@ -1,9 +1,10 @@
-import { d as e, h as t, s as n, t as r } from "./CmnLib.js";
-import { t as i } from "./DebugMng.js";
-import { n as a, t as o } from "./ConfigBase.js";
-import { C as s, r as c, v as l, x as u } from "./pixi.js";
+import { n as e } from "./rolldown-runtime.js";
+import { d as t, h as n, s as r, t as i } from "./CmnLib.js";
+import { o as a, t as o } from "./Reading.js";
+import { n as s, t as c } from "./ConfigBase.js";
+import { i as l, x as u, y as d } from "./EventListenerCtn.js";
 // src/sn/Config.ts
-var d = "userdata:/", f = "downloads:/", p = class e extends o {
+var f = "userdata:/", p = "downloads:/", m = class e extends c {
 	sys;
 	static async generate(t) {
 		let n = new e(t), r = t.arg.cur + "prj.json", i = await t.fetch(r);
@@ -23,21 +24,21 @@ var d = "userdata:/", f = "downloads:/", p = class e extends o {
 		return e.window ??= {
 			width: 300,
 			height: 300
-		}, r.stageW = e.window.width, r.stageH = e.window.height, r.debugLog = e.debug.debugLog, r.init(), super.load(e);
+		}, i.stageW = e.window.width, i.stageH = e.window.height, i.debugLog = e.debug.debugLog, i.init(), super.load(e);
 	}
-	searchPath(e, t = a.DEFAULT) {
+	searchPath(e, t = s.DEFAULT) {
 		return e.startsWith("downloads:/") ? this.sys.path_downloads + e.slice(11) : e.startsWith("userdata:/") ? this.sys.path_userdata + "storage/" + e.slice(10) : super.searchPath(e, t);
 	}
 };
 // src/sn/AnalyzeTagArg.ts
-function m(e, t, n = 0, r = 0, i = 0) {
+function h(e, t, n = 0, r = 0, i = 0) {
 	let a = e.slice(0, t).split("\n"), o = a.length;
 	return {
 		ln: r + o - 1,
 		ch: o < 2 ? i + 1 + n + t : a.at(-1)?.length ?? 0
 	};
 }
-var h = class {
+var g = class {
 	#e = /;[^\n]*|(?<key>[^\s="'#|;]+)(?:\s|;[^\n]*\n)*=(?:\s|;[^\n]*\n)*(?:(?<val>[^\s"'#|;]+)|(["'#])(?<val2>.*?)\3)(?:\|(?:(?<def>[^\s"'#;]+)|(["'#])(?<def2>.*?)\6))?|(?<literal>[^\s;]+)/g;
 	parse(e) {
 		this.#t = {}, this.#n = !1;
@@ -59,7 +60,7 @@ var h = class {
 			let { key: c, val: l, val2: u = "", literal: d } = e;
 			if (d) {
 				if (d.endsWith("=")) {
-					let e = d.length - 1, { ch: s } = m(a, o + e, t, n, r);
+					let e = d.length - 1, { ch: s } = h(a, o + e, t, n, r);
 					i[d.slice(0, -1)] = {
 						k_ln: n,
 						k_ch: s - e,
@@ -71,11 +72,11 @@ var h = class {
 				continue;
 			}
 			if (!c) continue;
-			let { ln: f, ch: p } = m(a, o, t, n, r), { ln: h, ch: g } = m(a, o + s.lastIndexOf(l ?? u) - +!l, t, n, r);
+			let { ln: f, ch: p } = h(a, o, t, n, r), { ln: m, ch: g } = h(a, o + s.lastIndexOf(l ?? u) - +!l, t, n, r);
 			i[c] = {
 				k_ln: f,
 				k_ch: p,
-				v_ln: h,
+				v_ln: m,
 				v_ch: g,
 				v_len: l ? l.length : u.length + 2
 			};
@@ -90,22 +91,22 @@ var h = class {
 	get isKomeParam() {
 		return this.#n;
 	}
-}, g = /(?<name>[^\s;\]]+)/, _ = /\r\n?/g, v = /^([^\]]+?])(.*)$/s, y = /^\[let_ml\s/, b = /^\[endlet_ml\s*]/, x = /\n/g;
-function S(e) {
-	return (e.match(x) ?? []).length;
-}
+}, _ = /(?<name>[^\s;\]]+)/, v = /\r\n?/g, y = /^([^\]]+?])(.*)$/s, b = /^\[let_ml\s/, x = /^\[endlet_ml\s*]/, S = /\n/g;
 function C(e) {
-	let t = g.exec(e.slice(1, -1))?.groups;
+	return (e.match(S) ?? []).length;
+}
+function w(e) {
+	let t = _.exec(e.slice(1, -1))?.groups;
 	if (!t) throw `タグ記述【${e}】異常です(タグ解析)`;
 	let n = t.name;
 	return [n, e.slice(1 + n.length, -1)];
 }
-function w(e) {
-	let t = g.exec(e.slice(1))?.groups;
+function T(e) {
+	let t = _.exec(e.slice(1))?.groups;
 	if (!t) throw `タグ記述【${e}】異常です(タグ解析)`;
 	return t.name;
 }
-function T(e) {
+function E(e) {
 	let t = e.replaceAll("===", "≡").replaceAll("==", "＝").replaceAll("!=", "≠").split("="), n = t.length;
 	if (n < 2 || n > 3) throw "「&計算」書式では「=」指定が一つか二つ必要です";
 	let [r, i, a] = t;
@@ -116,7 +117,7 @@ function T(e) {
 		...n === 3 ? { cast: a.replaceAll("≡", "===").replaceAll("＝", "==").replaceAll("≠", "!=").trim() } : {}
 	};
 }
-var E = class {
+var D = class {
 	cfg;
 	constructor(e) {
 		this.cfg = e, this.setEscape("");
@@ -159,9 +160,9 @@ var E = class {
 		this.#r += `${e}|`, this.#i += t, this.#n = RegExp(`(${this.#r}[^${this.#i}]+)`, "g");
 	}
 	resolveScript(e) {
-		let t = e.replaceAll(_, "\n").match(this.#e)?.flatMap((e) => {
+		let t = e.replaceAll(v, "\n").match(this.#e)?.flatMap((e) => {
 			if (!this.testTagLetml(e)) return e;
-			let t = v.exec(e);
+			let t = y.exec(e);
 			if (!t) return e;
 			let [, n, r] = t;
 			return [n, r];
@@ -174,31 +175,31 @@ var E = class {
 	}
 	#a = /^\[(call|loadplugin)\s/;
 	#o = /\bfn\s*=\s*[^\s\]]+/;
-	#s(t) {
-		for (let n = t.len - 1; n >= 0; --n) {
-			let r = t.aToken[n];
+	#s(e) {
+		for (let n = e.len - 1; n >= 0; --n) {
+			let r = e.aToken[n];
 			if (!this.#a.test(r)) continue;
-			let [i, o] = C(r);
-			this.#c.parse(o);
-			let s = this.#c.hPrm.fn;
-			if (!s) continue;
-			let { val: c } = s;
+			let [i, a] = w(r);
+			this.#c.parse(a);
+			let o = this.#c.hPrm.fn;
+			if (!o) continue;
+			let { val: c } = o;
 			if (!c.endsWith("*")) continue;
-			t.aToken.splice(n, 1, "	", "; " + r), t.aLNum.splice(n, 1, NaN, NaN);
-			let l = i === "loadplugin" ? a.CSS : a.SN, u = this.cfg.matchPath("^" + c.slice(0, -1) + ".*", l);
+			e.aToken.splice(n, 1, "	", "; " + r), e.aLNum.splice(n, 1, NaN, NaN);
+			let l = i === "loadplugin" ? s.CSS : s.SN, u = this.cfg.matchPath("^" + c.slice(0, -1) + ".*", l);
 			for (let i of u) {
-				let a = r.replace(this.#o, "fn=" + decodeURIComponent(e(i[l])));
-				t.aToken.splice(n, 0, a), t.aLNum.splice(n, 0, NaN);
+				let a = r.replace(this.#o, "fn=" + decodeURIComponent(t(i[l])));
+				e.aToken.splice(n, 0, a), e.aLNum.splice(n, 0, NaN);
 			}
 		}
-		t.len = t.aToken.length;
+		e.len = e.aToken.length;
 	}
-	#c = new h();
+	#c = new g();
 	testTagLetml(e) {
-		return y.test(e);
+		return b.test(e);
 	}
 	testTagEndLetml(e) {
-		return b.test(e);
+		return x.test(e);
 	}
 	#l = void 0;
 	#u;
@@ -221,7 +222,7 @@ var E = class {
 	testNoTxt(e) {
 		return this.#u.test(e);
 	}
-}, D = /* @__PURE__ */ s({ Main: () => k }), O = "skynovel", k = class e {
+}, O = /* @__PURE__ */ e({ Main: () => A }), k = "skynovel", A = class e {
 	sys;
 	static async generate(t) {
 		u();
@@ -240,33 +241,33 @@ var E = class {
 		this.sys = e;
 	}
 	async #a() {
-		let e = await p.generate(this.sys);
+		let e = await m.generate(this.sys);
 		this.sys.setMain(this, e);
-		let n = {
+		let t = {
 			width: e.oCfg.window.width,
 			height: e.oCfg.window.height,
-			backgroundColor: t(String(e.oCfg.init.bg_color)),
+			backgroundColor: n(String(e.oCfg.init.bg_color)),
 			resolution: globalThis.devicePixelRatio
-		}, a = document.getElementById(O);
-		if (a) {
-			let e = a.cloneNode(!0);
-			e.id = O, n.view = a;
-			let t = a.parentNode;
-			this.#i.unshift(() => t.appendChild(e));
+		}, r = document.getElementById(k);
+		if (r) {
+			let e = r.cloneNode(!0);
+			e.id = k, t.view = r;
+			let n = r.parentNode;
+			this.#i.unshift(() => n.appendChild(e));
 		} else {
 			let e = document.createElement("canvas");
-			e.id = O, n.view = e, document.body.appendChild(e), this.#i.unshift(() => e.remove());
+			e.id = k, t.view = e, document.body.appendChild(e), this.#i.unshift(() => e.remove());
 		}
-		let o = new c(n);
+		let o = new l(t);
 		this.#i.unshift(() => {
-			l(), this.sys.destroy(), o.destroy(!1);
-		}), this.cvs = o.view, this.cvs.id = O + "_act", a || document.body.appendChild(this.cvs);
+			d(), this.sys.destroy(), o.destroy(!1);
+		}), this.cvs = o.view, this.cvs.id = k + "_act", r || document.body.appendChild(this.cvs);
 		let s = getComputedStyle(this.cvs);
 		s.position === "static" && (this.cvs.style.position = "relative"), s.zIndex === "auto" && (this.cvs.style.zIndex = "0");
-		let u = document.createElement("canvas").getContext("2d");
-		if (!u) throw "#init cc err";
-		r.cc4ColorName = u;
-		let [{ Variable: d }, { PropParser: f }, { SoundMng: m }, { ScriptIterator: h }, { LayerMng: g }, { EventMng: _ }, { Button: v }] = await Promise.all([
+		let c = document.createElement("canvas").getContext("2d");
+		if (!c) throw "#init cc err";
+		i.cc4ColorName = c;
+		let [{ Variable: u }, { PropParser: f }, { SoundMng: p }, { ScriptIterator: h }, { LayerMng: g }, { EventMng: _ }, { Button: v }] = await Promise.all([
 			import("./Variable.js"),
 			import("./PropParser.js"),
 			import("./SoundMng.js"),
@@ -276,13 +277,13 @@ var E = class {
 			import("./Button.js")
 		]);
 		v.init(e);
-		let y = new d(this.sys, e, this.#e), b = new f(y, e.oCfg.init.escape);
+		let y = new u(this.sys, e, this.#e), b = new f(y, e.oCfg.init.escape);
 		this.#o = (e, t, n, r) => y.setVal_Nochk(e, t, n, r), this.#u = (e) => b.getValAmpersand(e), this.#d = (e) => b.parse(e), await Promise.allSettled(this.sys.init(this.#e, o, y));
-		let x = new m(e, this.#e, y, this, this.sys);
+		let x = new p(e, this.#e, y, this, this.sys);
 		this.#i.unshift(() => x.destroy()), this.#t = new h(e, this.#e, this, y, b, x, this.sys), this.#i.unshift(() => this.#t.destroy());
-		let S = new i(this.sys, this.#e, this.#t);
+		let S = new a(this.sys, this.#e, this.#t);
 		this.#i.unshift(() => S.destroy()), this.errScript = (e, t) => {
-			if (this.stop(), i.myTrace(e), r.debugLog && console.log("🍜 SKYNovel err!"), t) throw e;
+			if (this.stop(), a.myTrace(e), i.debugLog && console.log("🍜 SKYNovel err!"), t) throw e;
 		}, this.#n = new g(e, this.#e, o, y, this, this.#t, this.sys, x, b), this.#i.unshift(() => this.#n.destroy()), this.#r = new _(e, this.#e, o, this, this.#n, y, x, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#s = !0, this.#i.unshift(() => {
 			this.stop(), this.#c = !1;
 			let e = () => !0;
@@ -305,7 +306,7 @@ var E = class {
 	resumeByJumpOrCall(e) {
 		if (e.url) this.#e.navigate_to(e), this.#t.jumpJustBefore();
 		else {
-			if (this.#o("tmp", "sn.eventArg", String(e.arg ?? "")), this.#o("tmp", "sn.eventLabel", e.label ?? ""), n(e, "call", !1)) {
+			if (this.#o("tmp", "sn.eventArg", String(e.arg ?? "")), this.#o("tmp", "sn.eventLabel", e.label ?? ""), o.cancelWaitProc(), r(e, "call", !1)) {
 				if (this.#t.subIdxToken(), this.#e.call(e)) return;
 			} else if (this.#e.clear_event({}), this.#e.jump(e)) return;
 			this.resume();
@@ -336,9 +337,9 @@ var E = class {
 					if (n === 10) this.#t.addLineNum(t.length);
 					else if (n === 91) {
 						if (e = "タグ開始", this.#t.isBreak(t)) return;
-						let [n, r] = C(t);
+						let [n, r] = w(t);
 						e = `[${n}]例外`;
-						let i = S(t);
+						let i = C(t);
 						if (i > 0 && this.#t.addLineNum(i), await this.#t.タグ解析(n, r)) {
 							this.stop();
 							return;
@@ -347,7 +348,7 @@ var E = class {
 						if (n === 38) {
 							if (!t.endsWith("&")) {
 								if (e = "変数計算", this.#t.isBreak(t)) return;
-								let n = T(t.slice(1));
+								let n = E(t.slice(1));
 								n.name = this.#u(n.name), n.text = String(this.#d(n.text)), this.#e.let(n);
 								continue;
 							}
@@ -366,6 +367,6 @@ var E = class {
 	#u = (e) => "";
 	#d;
 };
-export { k as Main, C as a, d as c, w as i, E as n, h as o, S as r, f as s, D as t };
+export { A as Main, w as a, f as c, T as i, D as n, g as o, C as r, p as s, O as t };
 
 //# sourceMappingURL=Main.js.map

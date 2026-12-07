@@ -191,13 +191,15 @@ export class SpritesMng {
 
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		const fncLoaded = (_: any, hRes: {[fn: string]: LoaderResource})=> {
-			for (const {fn, fnc} of aComp) {
-				const sp = SpritesMng.#mkSprite(fn, hRes);
-				sp.name = fn;	// 4 Debug?
-				addChild(sp);
-				fnc(sp);
+			try {
+				for (const {fn, fnc} of aComp) {
+					const sp = SpritesMng.#mkSprite(fn, hRes);
+					sp.name = fn;	// 4 Debug?
+					addChild(sp);
+					fnc(sp);
+				}
 			}
-			fncAllComp(needLoad);
+			finally {fncAllComp(needLoad)}	// 失敗してもシナリオが読み込み中のままにならないように
 		}
 		if (needLoad) {
 			ldr.use((res, next)=> {
@@ -206,17 +208,24 @@ export class SpritesMng {
 						// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
 						void this.#sys.dec('json', res.data)
 						.then(str=> SpritesMng.#cacheAniSpr(str, res, next))
-						.catch((e: unknown)=> this.#main.errScript(`画像/動画ロード失敗です fn:${res.name} ${String(e)}`, false));
+						.catch((e: unknown)=> {
+							this.#main.errScript(`画像/動画ロード失敗です fn:${res.name} ${String(e)}`, false);
+							next();
+						});
 						return;
 					}
 
 					// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
 					void this.#sys.decAB(res.data)
 					.then(aiv=> SpritesMng.#cachePicMov(aiv, res, next))
-					.catch((e: unknown)=> this.#main.errScript(`画像/動画ロード失敗です fn:${res.name} ${String(e)}`, false));
+					.catch((e: unknown)=> {
+						this.#main.errScript(`画像/動画ロード失敗です fn:${res.name} ${String(e)}`, false);
+						next();
+					});
 				} catch (e) {
 					const mes = `画像/動画ロード失敗です fn:${res.name} ${String(e)}`;
 					if (SpritesMng.#evtMng.isSkipping) console.warn(mes); else console.error('%c'+ mes, 'color:#FF3300;');
+					next();
 				}
 			})
 			.load(fncLoaded);
@@ -274,6 +283,10 @@ export class SpritesMng {
 				// delete utils.TextureCache[fn];
 				// // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
 				// delete Loader.shared.resources[fn];
+			})
+			.catch((e: unknown)=> {
+				this.#main.errScript(`画像/動画ロード失敗です fn:${res.name} ${String(e)}`, false);
+				next();
 			});
 			return;
 		}
@@ -337,27 +350,32 @@ export class SpritesMng {
 				}
 				next2();
 			})
-			.catch((e: unknown)=> this.#main.errScript(`画像/動画ロード失敗です dec2res4Cripto fn:${res2.name} ${String(e)}`, false));
+			.catch((e: unknown)=> {
+				this.#main.errScript(`画像/動画ロード失敗です dec2res4Cripto fn:${res2.name} ${String(e)}`, false);
+				next2();
+			});
 		})
 		.add({name: fn, url, xhrType: LoaderResource.XHR_RESPONSE_TYPE.BUFFER})
 		.load((ldr, _hRes)=> {
-			for (const {data} of Object.values(ldr.resources)) {
-				// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-				const {baseTexture} = Texture.from(data);
-				const aFr = Object.values(<{[nm: string]: {
-					frame: {x: number; y: number; w: number; h: number;}
-				}}>frames);
-				SpritesMng.#hFn2ResAniSpr[res.name] = {
-					aTex: aFr.map(({frame: {x, y, w, h}})=> new Texture(
-						baseTexture,
-						new Rectangle(x, y, w, h),
-					)),
-					// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-					meta,
-					own	: true,	// ここだけ自前生成。destroy()で破棄する
-				};
+			try {
+				for (const {data} of Object.values(ldr.resources)) {
+					// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+					const {baseTexture} = Texture.from(data);
+					const aFr = Object.values(<{[nm: string]: {
+						frame: {x: number; y: number; w: number; h: number;}
+					}}>frames);
+					SpritesMng.#hFn2ResAniSpr[res.name] = {
+						aTex: aFr.map(({frame: {x, y, w, h}})=> new Texture(
+							baseTexture,
+							new Rectangle(x, y, w, h),
+						)),
+						// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+						meta,
+						own	: true,	// ここだけ自前生成。destroy()で破棄する
+					};
+				}
 			}
-			next();
+			finally {next()}
 		});
 	}
 

@@ -1,6 +1,6 @@
 import { t as e } from "./Layer.js";
 import { t } from "./CmnLib.js";
-import { f as n, o as r } from "./pixi.js";
+import { p as n, s as r } from "./EventListenerCtn.js";
 // src/sn/PlgLayer.ts
 var i = class i extends e {
 	static #e;

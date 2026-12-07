@@ -19,7 +19,7 @@ import type {T_TARGET} from './app/probe';
 //	新しいファイルを同期した直後の最初の数回は、待ち時間が足りなくなる
 const MS_LOAD = process.platform === 'win32' ?120_000 :30_000;
 
-export type T_PRJ = 'leak' | 'crypto' | 'sound' | 'tsy' | 'gesture' | 'frame' | 'draw' | 'snap' | 'evs' | 'dbg';
+export type T_PRJ = 'leak' | 'crypto' | 'sound' | 'tsy' | 'gesture' | 'frame' | 'draw' | 'snap' | 'evs' | 'dbg' | 'skip';
 
 // 文字レイヤ本体。TxtStage は canvas の親（＝body）へ直に足すので、位置ではなくクラスで拾う。
 //	表裏ページぶん存在し、裏は空なので「中身のある物」を採る

@@ -1,6 +1,5 @@
 import { i as e, l as t, r as n, s as r, t as i } from "./CmnLib.js";
-import { t as a } from "./EventListenerCtn.js";
-import { m as o } from "./pixi.js";
+import { h as a, t as o } from "./EventListenerCtn.js";
 // node_modules/motion-dom/dist/es/animation/GroupAnimation.mjs
 var s = class {
 	constructor(e) {
@@ -3562,9 +3561,9 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 	static getEvt2Fnc = (e) => this.#n[e] ?? this.#r[e];
 	static hasScenarioEvt(e) {
 		let t = this.getEvt2Fnc(e);
-		return t !== void 0 && t !== this.#i;
+		return t !== void 0 && !this.#i.has(t);
 	}
-	static #i;
+	static #i = /* @__PURE__ */ new WeakSet();
 	static clear_eventer(e, t, n) {
 		if (!e.startsWith("dom=")) return;
 		let r = t ? this.#r[n] : this.#n[n];
@@ -3603,16 +3602,19 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		};
 	}
 	static waitRsvEvent(e, t, n = !1) {
-		if ($.val.saveKidoku(), t) this.#i = this.#n.click = this.#n.enter = this.#n.arrowdown = this.#n["wheel.y>0"] = () => t();
-		else {
-			let e = this.#i;
-			for (let t of [
-				"click",
-				"enter",
-				"arrowdown",
-				"wheel.y>0"
-			]) n && this.#n[t] !== e || delete this.#n[t];
-			this.#i = void 0;
+		if ($.val.saveKidoku(), t) {
+			let n = () => t();
+			this.#i.add(n), this.#n.click = this.#n.enter = this.#n.arrowdown = n;
+			let r = this.#n.downwheel;
+			(!r || this.#i.has(r)) && (e && this.#r.downwheel ? delete this.#n.downwheel : this.#n.downwheel = n);
+		} else for (let e of [
+			"click",
+			"enter",
+			"arrowdown",
+			"downwheel"
+		]) {
+			let t = this.#n[e];
+			(!n && e !== "downwheel" || !t || this.#i.has(t)) && delete this.#n[e];
 		}
 		this.getEvt2Fnc = e ? (e) => this.#n[e] ?? this.#r[e] : (e) => this.#n[e], $.scrItr.noticeWait(), i.debugLog && console.log("🎍 wait event... %o", {
 			local: Object.keys(this.#n),
@@ -3632,8 +3634,9 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		this.getEvt2Fnc = (t) => this.#n[t] ?? e[t];
 	}
 	fire(t, r) {
-		let i = t.toLowerCase(), a = e.#a.exec(i)?.[0] ?? "";
-		switch (a) {
+		if ($.isLoading && !t.startsWith("sn:")) return;
+		let i = t.toLowerCase(), o = e.#a.exec(i)?.[0] ?? "";
+		switch (o) {
 			case "click":
 			case "rightclick":
 			case "middleclick":
@@ -3643,15 +3646,15 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 				if ($.evtMng.isSkipping) break;
 				if (!e.isFirstFire()) return;
 		}
-		if (a === "enter") {
+		if (o === "enter") {
 			let e = $.fcs.getFocus();
-			if (e instanceof o) {
+			if (e instanceof a) {
 				e.emit(n, new PointerEvent(n));
 				return;
 			}
 		}
 		let s = e.getEvt2Fnc(i);
-		s && (r.stopImmediatePropagation?.(), (i.startsWith("dom=") || !$.layMng.clickTxtLay()) && s(r));
+		s && (this.isWait || !e.#i.has(s)) && (r.stopImmediatePropagation?.(), (i.startsWith("dom=") || !$.layMng.clickTxtLay()) && s(r));
 	}
 	static #a = /btn|\w+$/;
 	get skip_enabled() {
@@ -3729,9 +3732,12 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		let { key: n, style: i } = t;
 		return n && (e.aKeysAtPaging = n.split(",")), i ? (e.styPaging = i, $.val.setVal_Nochk("save", "const.sn.styPaging", i), !1) : (r(t, "clear", !1) && (e.aPage = [], e.lenPage = 0, e.posPage = 0, $.val.setVal_Nochk("sys", "const.sn.aPageLog", "[]"), $.val.setVal_Nochk("save", "const.sn.styPaging", e.INI_STYPAGE)), !1);
 	}
+	static killWaitTw() {
+		for (let e of this.#e) e.kill();
+		this.#e.clear();
+	}
 	static destroy() {
-		for (let t of e.#e) t.kill();
-		e.#e.clear(), this.#n = {}, this.#r = {}, this.aPage = [], this.lenPage = 0, this.posPage = 0;
+		this.killWaitTw(), this.#n = {}, this.#r = {}, this.aPage = [], this.lenPage = 0, this.posPage = 0;
 	}
 }, ec = class extends Q {
 	constructor() {
@@ -3853,7 +3859,7 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 	}
 }, $ = class {
 	static beginProc(t, r, a = !0, o) {
-		if (i.debugLog && console.log(`📖.beginProc id:%c${t}%c onNotify:${String(r)} endProc:${String(a)} onClickSkip:${String(o)}`, "color:#3B0;", ""), this.#e(), this.#r = t, r) {
+		if (i.debugLog && console.log(`📖.beginProc id:%c${t}%c onNotify:${String(r)} endProc:${String(a)} onClickSkip:${String(o)}`, "color:#3B0;", ""), this.#e(), this.#r = t, this.#i = !r, r) {
 			let { promise: e, resolve: t } = Promise.withResolvers();
 			e.then((e) => {
 				i.debugLog && console.log(`📖.callBack id:%c${e}%c`, "color:#3B0;", ""), r(), a ? this.endProc(e) : this.#e();
@@ -3872,9 +3878,9 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		Q.rs.beginProc();
 	}
 	static #e() {
-		this.#r = "", this.#n = () => {}, this.#t.clear();
+		this.#r = "", this.#i = !1, this.#n = () => {}, this.#t.clear();
 	}
-	static #t = new a();
+	static #t = new o();
 	static #n = () => {};
 	static notifyEndProc(e) {
 		i.debugLog && console.log(`📖.notifyEndProc id:%c${e}%c=${String(this.#r === e)}`, "color:#3B0;", ""), this.#r === e && this.#n(e);
@@ -3886,6 +3892,9 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 	static get procID() {
 		return `RP_${this.scrItr.scriptFn}:${String(this.scrItr.idxToken)}_`;
 	}
+	static cancelWaitProc() {
+		this.isLoading || (this.#e(), Q.killWaitTw());
+	}
 	static fire(e, t, n = !1) {
 		n && this.cancelAutoSkip(), Q.rs.fire(e, t);
 	}
@@ -3894,6 +3903,11 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 	}
 	static get isWait() {
 		return Q.rs.isWait;
+	}
+	static #i = !1;
+	static isRestoring = !1;
+	static get isLoading() {
+		return this.#i || this.isRestoring;
 	}
 	static tagL_enabled = !0;
 	static skip_all = !1;
@@ -3928,7 +3942,7 @@ var Ys = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Js(), {
 		this.fcs = e;
 	}
 	static destroy() {
-		Q.destroy();
+		this.#e(), this.isRestoring = !1, Q.destroy();
 	}
 	static cancelAutoSkip() {
 		this.tagL_enabled || (this.tagL_enabled = !0, this.val.setVal_Nochk("tmp", "sn.tagL.enabled", !0)), this.skip_enabled && (this.skip_enabled = !1, this.val.setVal_Nochk("tmp", "sn.skip.enabled", !1)), this.auto_enabled && (this.auto_enabled = !1, this.val.setVal_Nochk("tmp", "sn.auto.enabled", !1));

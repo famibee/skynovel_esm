@@ -277,7 +277,7 @@ var d = class {
 		return this.#t.invoke("window", r(e, "centering", !1), t, a, i.stageW, i.stageH).catch((e) => s.myTrace(String(e), "ET")), this.val.setVal_Nochk("sys", "const.sn.nativeWindow.x", t), this.val.setVal_Nochk("sys", "const.sn.nativeWindow.y", a), this.val.setVal_Nochk("sys", "const.sn.nativeWindow.w", o), this.val.setVal_Nochk("sys", "const.sn.nativeWindow.h", c), this.flush(), !1;
 	};
 	capturePage(e, t, n, r) {
-		this.#t.invoke("capturePage", e, t, n).then(() => r());
+		this.#t.invoke("capturePage", e, t, n).catch((e) => s.myTrace(`[snapshot]保存に失敗しました ${String(e)}`)).finally(r);
 	}
 	async savePic(e, t) {
 		let n = t.slice(t.indexOf(",", 20) + 1);

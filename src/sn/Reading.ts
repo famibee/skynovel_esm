@@ -50,9 +50,11 @@ export class ReadingState {
 	//	[l][p]などが読み進み用に自前で足すもの（waitRsvEvent の onUserAct）は含めない
 	static	hasScenarioEvt(key: string): boolean {
 		const f = this.getEvt2Fnc(key);
-		return f !== undefined && f !== this.#fncUserAct;
+		return f !== undefined && ! this.#wsUserAct.has(f);
 	}
-	static	#fncUserAct	: T_Evt2Fnc | undefined;
+	// 読み進み用の予約すべて。最後の1つだけでは、[call]で退避され[return]で戻った
+	//	古い物を、シナリオの予約と見分けられない
+	static	readonly	#wsUserAct	= new WeakSet<T_Evt2Fnc>;
 	static	clear_eventer(rawKeY: string, glb: boolean, key: string) {
 		if (! rawKeY.startsWith('dom=')) return;
 
@@ -112,25 +114,30 @@ export class ReadingState {
 			//hTag.event({key:'click', breakout: fnc});
 			//hTag.event({key:'middleclick', breakout: fnc});
 			//	hTag.event()は内部で使わず、こうする
-			this.#fncUserAct =
+			const fnc = ()=> onUserAct();
+			this.#wsUserAct.add(fnc);
 			this.#hLocalEvt2Fnc.click =
 			this.#hLocalEvt2Fnc.enter =
-			this.#hLocalEvt2Fnc.arrowdown =
+			this.#hLocalEvt2Fnc.arrowdown = fnc;
 
-			// hTag.event({key:'downwheel', breakout: fnc});
-			this.#hLocalEvt2Fnc['wheel.y>0'] = ()=> onUserAct();
+			// 下ホイールは、シナリオの予約があればそちらを優先する
+			const f = this.#hLocalEvt2Fnc.downwheel;
+			if (! f || this.#wsUserAct.has(f)) {
+				if (glb && this.#hGlobalEvt2Fnc.downwheel) delete this.#hLocalEvt2Fnc.downwheel;
+				else this.#hLocalEvt2Fnc.downwheel = fnc;
+			}
 		}
 		else {
 			// 直前の[l][p]などが足した読み進み用を外す。
 			//	[s]は、シナリオが[event]で予約した物（読み進み用と別の関数）は残す
-			const fnc = this.#fncUserAct;
-			for (const key of ['click', 'enter', 'arrowdown', 'wheel.y>0']) {
-				if (isKeepScenarioEvt && this.#hLocalEvt2Fnc[key] !== fnc) continue;
+			for (const key of ['click', 'enter', 'arrowdown', 'downwheel']) {
+				const f = this.#hLocalEvt2Fnc[key];
+				// downwheel は読み進み用で上書きしないので、シナリオの予約はいつでも残す
+				if ((isKeepScenarioEvt || key === 'downwheel') && f && ! this.#wsUserAct.has(f)) continue;
 
 				// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
 				delete this.#hLocalEvt2Fnc[key];
 			}
-			this.#fncUserAct = undefined;
 		}
 		this.getEvt2Fnc = glb
 			? key=> this.#hLocalEvt2Fnc[key]
@@ -165,6 +172,9 @@ export class ReadingState {
 
 	fire(rawKeY: string, e: Event) {
 		//if (this.#isDbgBreak) return;
+		// 読み込み中の入力は捨てる。予約の[jump]/[call]が読み込みに割り込むと、スクリプトが
+		//	壊れて操作を受け付けなくなる。'sn:'で始まるのは操作でなく通知なので通す
+		if (Reading.isLoading && ! rawKeY.startsWith('sn:')) return;
 
 		// 予約実行
 		// meta, ctrl, alt などを除いたキー名
@@ -193,6 +203,11 @@ export class ReadingState {
 
 		const ke = ReadingState.getEvt2Fnc(key);
 		if (! ke) return;		// 予約されていないイベントなので無視
+		// 読み進み用は停止点だけで働く。待ちや読み込みの最中（proc状態）にも残っていて、
+		//	押しっぱなしスキップは isFirstFire() を通らないので、ここで実行すると
+		//	完了を待たずにシナリオが再開し、実行が二重になって操作を受け付けなくなる。
+		//	stopImmediatePropagation() より前に返し、canskip の打ち切りへ渡す
+		if (! this.isWait && ReadingState.#wsUserAct.has(ke)) return;
 
 		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 		e.stopImmediatePropagation?.();
@@ -379,9 +394,13 @@ export class ReadingState {
 	}
 
 
+	static	killWaitTw() {
+		for (const tw of this.#sTw) tw.kill();
+		this.#sTw.clear();
+	}
+
 	static	destroy() {
-		for (const tw of ReadingState.#sTw) tw.kill();
-		ReadingState.#sTw.clear();
+		this.killWaitTw();
 		this.#hLocalEvt2Fnc = {};
 		this.#hGlobalEvt2Fnc = {};
 		this.aPage = [];
@@ -413,8 +432,7 @@ class ReadingState_proc extends ReadingState {
 	// fire()は基底のまま（オーバーライドで無効化しない）：[wait_tsy canskip=false]のように
 	// 「クリックでの読み進め／打ち切りは禁止」の間も、[pause_tsy]用ボタンなど
 	// key指定の個別イベント（#hGlobalEvt2Fnc等）はここを通らないと一切発火しなくなる。
-	// 読み進め系キー（click/enter/arrowdown等）はproc中に予約されていない前提な上、
-	// 基底fire()のisFirstFire()ガードにも守られるため、素通りさせても実害はない
+	// 直前の[l][p]が足した読み進み用の予約は残っているが、基底fire()が isWait を見て弾く
 	// （2026-08-25 [pause_tsy]がproc状態継続中は一切効かない不具合の原因として特定）
 }
 
@@ -612,6 +630,7 @@ export class Reading {
 		if (CmnLib.debugLog) console.log(`📖.beginProc id:%c${proc_id}%c onNotify:${String(onNotify)} endProc:${String(endProc)} onClickSkip:${String(onClickSkip)}`, 'color:#3B0;', '');
 		this.#clearProc();
 		this.#procID = proc_id;
+		this.#isProcLoading = ! onNotify;	// 完了通知型は演出の待ち。それ以外は読み込み
 
 		// 通知時コールバック型
 		if (onNotify) {
@@ -656,6 +675,7 @@ export class Reading {
 	}
 		static	#clearProc() {
 			this.#procID = '';
+			this.#isProcLoading = false;
 			this.#rsNotify = ()=> { /* empty */ };
 			this.#elc.clear();
 		}
@@ -680,6 +700,16 @@ export class Reading {
 		static	get procID() {return `RP_${this.scrItr.scriptFn}:${String(this.scrItr.idxToken)}_`}
 
 
+	// 予約イベントで飛ぶときは、中断した演出の待ちを取り消す。残すと、後で完了して
+	//	飛び先の[s]を越えたり、[wait]どうしは識別子が同じなので飛び先の待ちを終わらせる。
+	//	[call]は[return]で待ちタグを実行し直すので、待ち直しになる
+	static	cancelWaitProc() {
+		if (this.isLoading) return;	// 読み込みは完了させる
+
+		this.#clearProc();
+		ReadingState.killWaitTw();
+	}
+
 	static	fire(KeY: string, e: Event, cancelAutoSkip = false) {
 		if (cancelAutoSkip) this.cancelAutoSkip();
 		ReadingState.rs.fire(KeY, e);
@@ -687,6 +717,10 @@ export class Reading {
 
 	static	get	isSkipping() {return ReadingState.rs.skip_enabled}
 	static	get	isWait() {return ReadingState.rs.isWait}	// 予約イベントの発生待ち中か
+
+	static	#isProcLoading	= false;
+	static	isRestoring		= false;	// しおりの復元中（beginProc()を使わない読み込み）
+	static	get	isLoading() {return this.#isProcLoading || this.isRestoring}
 
 
 		static	tagL_enabled	= true;		// 頁末まで一気に読み進むか(l無視)
@@ -742,7 +776,11 @@ export class Reading {
 	}
 	static	setFcs(fcs: FocusMng) {this.fcs = fcs}
 
-	static	destroy() {ReadingState.destroy()}
+	static	destroy() {
+		this.#clearProc();
+		this.isRestoring = false;
+		ReadingState.destroy();
+	}
 
 	static	cancelAutoSkip() {
 		if (! this.tagL_enabled) {	// 頁末まで一気に読み進むか(l無視)
