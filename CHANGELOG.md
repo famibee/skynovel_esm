@@ -6,6 +6,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.1](https://github.com/famibee/skynovel_esm/compare/v2.5.0...v2.5.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **src/sn:** 早送りや読み込み中の入力で操作不能になる件と、ホイール操作の不具合を修正 ([8913980](https://github.com/famibee/skynovel_esm/commit/89139803fe1f5f707c8b2a56d4f4d358fd271730))
+* **src/sn:** 読み込み開始の失敗で操作できなくなる件と、フレーム内ホイールで読み進む件を修正 ([95fa853](https://github.com/famibee/skynovel_esm/commit/95fa8539335aced89de624e337beb30fa028ff5f))
+
 ## [2.5.0](https://github.com/famibee/skynovel_esm/compare/v2.4.1...v2.5.0) (2026-12-06)
 
 
