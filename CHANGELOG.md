@@ -6,6 +6,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.2](https://github.com/famibee/skynovel_esm/compare/v2.5.1...v2.5.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **input:** 待ちの最中の操作が失われる件など、入力まわりを修正 ([c1ecf7e](https://github.com/famibee/skynovel_esm/commit/c1ecf7e34612133ed9b5eaa25bd6d0e6d0f1940e))
+* **save:** 閉じる・再読み込みの直前の保存が失われる件を修正 ([804c345](https://github.com/famibee/skynovel_esm/commit/804c3452fbe45e97c064d0c9606cb7c5a6a5d91b))
+
 ## [2.5.1](https://github.com/famibee/skynovel_esm/compare/v2.5.0...v2.5.1) (2026-12-07)
 
 
