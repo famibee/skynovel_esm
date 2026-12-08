@@ -13,7 +13,7 @@ import {creSAVEDATA, creSYS_DATA, creTMP_DATA} from './CmnInterface';
 import type {Config} from './Config';
 import {Areas} from './Areas';
 import {PropParser} from './PropParser';
-import {ReadingState} from './Reading';
+import {Reading, ReadingState} from './Reading';
 
 
 export class Variable implements T_Variable {
@@ -116,7 +116,7 @@ export class Variable implements T_Variable {
 		this.updateData(data);
 
 		if (this.cfg.oCfg.debug.variable) this.#dbgVariable(this.sys);
-		else this.flush = ()=> this.sys.flush();
+		else this.flush = isNow=> this.sys.flush(isNow);
 		this.flush();
 
 		this.#callHook = (type, o)=> this.sys.callHook(type, o);
@@ -139,7 +139,7 @@ export class Variable implements T_Variable {
 		sessionStorage.clear();
 		const ns = this.cfg.headNs;
 
-		this.flush = () => {
+		this.flush = isNow=> {
 			const oSys = creSYS_DATA();
 			for (const [k, v] of Object.entries(this.#hSys)) {
 				if (v instanceof Function) continue;
@@ -179,7 +179,7 @@ export class Variable implements T_Variable {
 
 			sessionStorage[ns + 'kidoku'] = JSON.stringify(this.#d4v.kidoku);
 
-			sys.flush();
+			sys.flush(isNow);
 		};
 	}
 
@@ -220,6 +220,7 @@ export class Variable implements T_Variable {
 	updateData(d4v: T_Data4Vari): void {
 		this.#d4v = d4v;
 		this.#hSys = this.#hScopes.sys = d4v.sys;
+		this.#setCfgNs();
 
 		this.#hAreaKidoku = {};
 		for (const [fn, dk] of Object.entries(d4v.kidoku)) {
@@ -227,7 +228,11 @@ export class Variable implements T_Variable {
 		}
 		// this.flush();	// saveKidoku() に任せる
 	}
-	flush	= ()=> { /* empty */ };
+	flush	= (_isNow?: boolean)=> { /* empty */ };
+
+	// [import]時の照合用。sys を差し替えるたびに入れ直す。保存データの読み込みが非同期の
+	//	環境（アプリ版など）では、読み込み前に書いた値は差し替えで失われる
+	#setCfgNs() {this.#hSys['const.sn.cfg.ns'] = this.cfg.oCfg.save_ns}
 
 	setDoRecProc(fnc: (doRec: boolean)=> void) {this.#doRecProc = fnc}
 	#doRecProc = (_doRec: boolean)=> { /* empty */ };
@@ -240,7 +245,8 @@ export class Variable implements T_Variable {
 
 	setMark(place: number, mark: T_Mark) {
 		this.#d4v.mark[place] = mark;
-		this.flush();
+		// 早送り中は後回し。改ページごとにレジュームを保存する作品だと、間隔を開けずに書き続ける
+		this.flush(! Reading.isFastReading);
 	}
 	getMark(place: number) {
 		const mark = this.#d4v.mark[place];
@@ -300,7 +306,7 @@ export class Variable implements T_Variable {
 
 		// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
 		delete this.#d4v.mark[place];
-		this.flush();
+		this.flush(true);
 
 		this.sys.eraseBMFolder(place);
 
@@ -387,7 +393,7 @@ export class Variable implements T_Variable {
 	#let_replace(hArg: TArg) {
 		if (! hArg.reg) throw 'regは必須です';
 
-		const reg = new RegExp(hArg.reg, hArg.flags || undefined);
+		const reg = new RegExp(hArg.reg, hArg.flags ?? undefined);
 		hArg.text = (hArg.text ?? '').replace(reg, String(hArg.val));
 		this.#let(hArg);
 
@@ -407,7 +413,7 @@ export class Variable implements T_Variable {
 	#let_search(hArg: TArg) {
 		if (! hArg.reg) throw 'regは必須です';
 
-		const reg = new RegExp(hArg.reg, hArg.flags || undefined);
+		const reg = new RegExp(hArg.reg, hArg.flags ?? undefined);
 		hArg.text = String((hArg.text ?? '').search(reg));
 		this.#let(hArg);
 
@@ -430,6 +436,7 @@ export class Variable implements T_Variable {
 	// システム変数の全消去
 	#clearsysvar(init = false) {
 		const sys = this.#hSys = this.#hScopes.sys = this.#d4v.sys = creSYS_DATA();
+		this.#setCfgNs();
 
 		const is_nw = typeof process !== 'undefined';
 		if (is_nw) {
@@ -462,13 +469,13 @@ export class Variable implements T_Variable {
 
 		// 上の差し替えでは値変更のトリガーが走らないので、控えを持つ項目は代入し直す
 		//	（表示ウェイトの有無・全体音量・文字レイヤの不透明度が消去前のままになる）
-		for (const [nm, v] of [
+		for (const [nm, v] of <const>[
 			['sn.tagCh.doWait', true],
 			['sn.tagCh.doWait_Kidoku', true],
 			['sn.sound.global_volume', 1],
 			['sn.sound.movie_volume', 1],
 			['TextLayer.Back.Alpha', 0.5],
-		] as const) this.setVal_Nochk('sys', nm, v);
+		]) this.setVal_Nochk('sys', nm, v);
 
 		if (! init) this.#saPageLog();
 

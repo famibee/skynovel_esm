@@ -35,8 +35,9 @@ export class SysBase implements T_SysRoots, T_SysBase {
 		if (this.#tidFlush) {
 			clearTimeout(this.#tidFlush);
 			this.#tidFlush = undefined;
-			if (this.#rsvFlush) {this.#rsvFlush = false; this.flushSub()}
+			this.#flushRsv();
 		}
+		globalThis.removeEventListener('pagehide', this.#flushRsv);
 
 		// sys は Main より長生きするが、addHook()で積まれるのは Main ごとに
 		// 作り直される Variable/LayerMng/EventMng/ScriptIterator の閉包。
@@ -110,9 +111,23 @@ export class SysBase implements T_SysRoots, T_SysBase {
 		this.data.mark = o.mark;
 		this.data.kidoku = o.kidoku;
 	}
-	flush() {
+	// isNow：間隔を開けずに書く（しおりの操作）。暗号化版の書き出しは非同期で、
+	//	ページを離れる時（pagehide）に始めても間に合わないことがある
+	flush(isNow = false) {
+		if (isNow) {
+			this.#rsvFlush = false;	// 後回しの分もここで書く
+			this.flushSub();
+			return;
+		}
+
 		// 立て続きの保存を回避し最短 500ms の間隔を開ける
-		if (this.#tidFlush) {this.#rsvFlush = true; return}	// 次の Timeout 時に予約
+		if (this.#tidFlush) {	// 次の Timeout 時に予約
+			this.#rsvFlush = true;
+			// 待つ間にページを閉じたり再読み込みすると、直前のしおりなどが失われる。
+			//	同じ関数の再登録は無視されるので、毎回呼んでよい
+			globalThis.addEventListener('pagehide', this.#flushRsv);
+			return;
+		}
 
 		this.flushSub();	// ひとまず即時
 		this.#tidFlush = setTimeout(()=> {
@@ -125,7 +140,13 @@ export class SysBase implements T_SysRoots, T_SysBase {
 	}
 	#tidFlush	: NodeJS.Timeout | undefined = undefined;
 	#rsvFlush	 = false;
-	protected	flushSub() { /* empty */ }
+	readonly	#flushRsv = ()=> {
+		if (! this.#rsvFlush) return;
+
+		this.#rsvFlush = false;
+		this.flushSub();
+	};
+	protected	flushSub(_isNow?: boolean) { /* empty */ }
 
 
 	protected	val		: T_Variable;
@@ -172,8 +193,6 @@ export class SysBase implements T_SysRoots, T_SysBase {
 		val.defTmp('const.sn.needClick2Play', ()=> CmnLib.needClick2Play());
 
 		val.defTmp('const.sn.displayState', ()=> this.isFullScr);
-
-		val.setVal_Nochk('sys', 'const.sn.cfg.ns', this.cfg.oCfg.save_ns);
 
 		val.flush();
 

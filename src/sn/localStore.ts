@@ -3,9 +3,9 @@
 // 単純なget/set（暗号化ケースはJSON文字列を渡すだけ）のみ対応。
 
 export default {
-	get(key: string): any {
+	get(key: string): unknown {
 		const raw = localStorage.getItem(key);
-		if (raw == null) return undefined;
+		if (raw === null) return undefined;
 		try {
 			return JSON.parse(raw);
 		}

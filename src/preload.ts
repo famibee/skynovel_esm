@@ -70,7 +70,7 @@ export	type	T_IpcEvents	= {
 
 	Store	: (o: object)=> void;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	flush	: (o: any)=> void;
+	flush	: (o: any, isNow?: boolean)=> void;
 	Store_isEmpty	: ()=> boolean;
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	Store_get		: ()=> any;

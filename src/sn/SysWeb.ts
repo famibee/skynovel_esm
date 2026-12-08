@@ -82,11 +82,23 @@ export class SysWeb extends SysBase {
 		hTmp['const.sn.isDebugger'] = hn === 'localhost' || hn ==='127.0.0.1';
 
 		const ns = this.cfg.headNs;
+		// 間隔を開けない保存は暗号化が重なる。完了順は呼んだ順とは限らないので、
+		//	後の分を書いた後に終わった分は捨てる（消したしおりが戻らないように）
+		let cntFlush = 0, cntWritten = 0;
 		this.flushSub = this.arg.crypto
 		? async ()=> {
-			store.set(ns +'sys_', await this.enc(JSON.stringify(this.data.sys)));
-			store.set(ns +'mark_', await this.enc(JSON.stringify(this.data.mark)));
-			store.set(ns +'kidoku_',await this.enc(JSON.stringify(this.data.kidoku)));
+			const no = ++cntFlush;
+			const [sys, mark, kidoku] = await Promise.all([
+				this.enc(JSON.stringify(this.data.sys)),
+				this.enc(JSON.stringify(this.data.mark)),
+				this.enc(JSON.stringify(this.data.kidoku)),
+			]);
+			if (no < cntWritten) return;
+
+			cntWritten = no;
+			store.set(ns +'sys_', sys);
+			store.set(ns +'mark_', mark);
+			store.set(ns +'kidoku_', kidoku);
 		}
 		: ()=> {
 			store.set(ns +'sys', this.data.sys);
@@ -117,15 +129,12 @@ export class SysWeb extends SysBase {
 		let mes = '';
 		try {
 			mes = 'sys';	// tst sys
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-			this.data.sys = <T_H_SYS_DATA>JSON.parse(await this.dec('json', store.get(ns +'sys_')));
+			this.data.sys = <T_H_SYS_DATA>JSON.parse(await this.dec('json', <string>store.get(ns +'sys_')));
 			mes += String(this.val.getVal('sys:TextLayer.Back.Alpha', 1));
 			mes = 'mark';	// tst mark
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-			this.data.mark = <T_H_VAL_MARK>JSON.parse(await this.dec('json', store.get(ns +'mark_')));
+			this.data.mark = <T_H_VAL_MARK>JSON.parse(await this.dec('json', <string>store.get(ns +'mark_')));
 			mes = 'kidoku';	// tst kidoku
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-			this.data.kidoku = <T_H_VAL_KIDOKU>JSON.parse(await this.dec('json', store.get(ns +'kidoku_')));
+			this.data.kidoku = <T_H_VAL_KIDOKU>JSON.parse(await this.dec('json', <string>store.get(ns +'kidoku_')));
 		} catch (e) {
 			console.error(`セーブデータ（${mes}）が壊れています。一度クリアする必要があります(a) %o`, e);
 		}
@@ -154,8 +163,7 @@ export class SysWeb extends SysBase {
 			}><unknown>document;	// Safariなど
 			this.tglFlscr_sub = ()=> this.isFullScr
 				? doc.webkitCancelFullScreen()
-				// eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return
-				: (<any>pCvs).webkitRequestFullscreen();
+				: (<{webkitRequestFullscreen(): Promise<void>}><unknown>pCvs).webkitRequestFullscreen();
 
 			this.elc.add(document, 'webkitfullscreenchange', ()=> {this.isFullScr = Boolean(doc.webkitFullscreenElement)});	// Escの場合もあるので
 		}

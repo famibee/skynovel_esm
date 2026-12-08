@@ -76,7 +76,7 @@ export type T_SysBaseLoadedParams = [
 export type SYS_DEC_RET = HTMLImageElement | HTMLVideoElement | ArrayBuffer;
 export type T_SysBase = {
 	initVal(hTmp: T_H_TMP_DATA, comp: (data: T_Data4Vari)=> void): Promise<void>;
-	flush(): void;
+	flush(isNow?: boolean): void;
 
 	addHook(fnc: T_FncHook): void;
 	callHook: T_FncHook;
@@ -364,7 +364,7 @@ export type T_fncSetVal = (arg_name: string, val: T_VAL_BSN, autocast?: boolean)
 
 export type T_Variable = {
 	init(): Promise<void>;
-	flush(): void;
+	flush(isNow?: boolean): void;
 	setDoRecProc(doRecProc: (doRec: boolean)=> void): void;
 
 	getVal(arg_name: string, def?: number | string, touch?: boolean): T_VAL_DATA;

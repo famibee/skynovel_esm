@@ -66,8 +66,8 @@ export class appMain_cmn {
 		userData	: app.getPath('userData'),
 		getVersion	: '',	// constructor で
 		homepage	: '',	// constructor で
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any, no-process-env
-		env			: <any>{...process.env},
+		// eslint-disable-next-line no-process-env
+		env			: {...process.env},
 		platform	: process.platform,
 		arch		: process.arch,
 	};
@@ -137,25 +137,56 @@ export class appMain_cmn {
 
 
 		let	st: Store;
+		// 立て続きの書き込みは 500ms の間隔を開け、後回しの分は最後の値だけ書く
+		let pend: {[key: string]: unknown} | undefined;
+		let tid: NodeJS.Timeout | undefined;
+		const writePend = ()=> {
+			if (! pend) return;
+
+			const o = pend;
+			pend = undefined;
+			// タイマーから投げると main のエラーダイアログになるので、記録だけする
+			try {st.store = o}
+			catch (e) {console.error(`セーブデータの書き込みに失敗しました ${String(e)}`)}
+		};
+		const startTimer = ()=> {
+			tid = setTimeout(()=> {
+				tid = undefined;
+				if (! pend) return;
+
+				writePend();
+				startTimer();
+			}, 500);
+		};
+		// テンプレの close（app.exit()）より先に登録されるので、ここで書き切れる
+		bw.on('close', writePend);
 		ipc.handle('Store', async (_, o)=> {
 			// [import] の入れ替え途中で強制終了されていたら、開く前に元のセーブを戻す
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument
 			if (o.cwd) await recoverSave(o.cwd);
+			writePend();
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
 			st = new Store(o);
 			return;	// return必要、Storeをcloneしてしまうので
 		});
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-		ipc.handle('flush', (_, o)=> {st.store = o; return});
-		ipc.handle('Store_isEmpty', ()=> st.size === 0);
-		ipc.handle('Store_get', ()=> st.store);
+		ipc.handle('flush', (_, o: {[key: string]: unknown}, isNow?: boolean)=> {
+			pend = o;
+			if (! isNow && tid) return;
+
+			writePend();
+			if (! tid) startTimer();
+		});
+		ipc.handle('Store_isEmpty', ()=> {writePend(); return st.size === 0});
+		ipc.handle('Store_get', ()=> {writePend(); return st.store});
 
 		ipc.handle('zip', async (_, inp: string, out: string)=> {
+			writePend();	// エクスポートに後回しの分も含める
 			const zip = new AdmZip;
 			zip.addLocalFolder(inp);
 			await zip.writeZipPromise(out);
 		});
-		ipc.handle('unzip', (_, inp: string, out: string)=> unzipSave(inp, out));
+		// 後回しの分が、展開した内容を後から上書きしないようにする
+		ipc.handle('unzip', (_, inp: string, out: string)=> {writePend(); return unzipSave(inp, out)});
 
 
 		ipc.handle('isSimpleFullScreen', ()=> bw.simpleFullScreen);
@@ -273,7 +304,7 @@ export class appMain_cmn {
 	}
 	#tid: NodeJS.Timeout | undefined = undefined;
 
-	#window(ic: boolean, ix: number, iy: number, iw: number, ih: number) {
+	#window(isCenter: boolean, ix: number, iy: number, iw: number, ih: number) {
 		if (this.bw.simpleFullScreen) return;
 			// 全画面時に無効にする意味合いと、
 			// winでのみ全画面移行時に【setContentSize】から発生
@@ -285,7 +316,7 @@ export class appMain_cmn {
 		// （bw.show() 自体は呼ばれている）。保存データを消して初回起動扱いにすると
 		// #inited() の c=true でセンタリングされ直り"表示されるようになる"のはこのため。
 		// → 保存座標がどの画面とも重ならない場合はセンタリングへフォールバックする
-		if (! ic && ! this.#isFullyOnAnyDisplay(ix, iy, iw, ih)) ic = true;
+		const ic = isCenter || ! this.#isFullyOnAnyDisplay(ix, iy, iw, ih);
 
 		this.#onMove = ()=> { /* empty */ };
 		const x = this.#winX = Math.round(ic

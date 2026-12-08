@@ -25,7 +25,7 @@ import type {readFile} from 'fs-extra';
 const	FLD_CRYPT_DOC	= 'doc_crypto';
 const	FN_UPD_URL_OVERRIDE	= 'upd_url.json';	// userData直下、update_checkのURLをアプリ再配布無しで差し替えるための上書きファイル
 
-type T_upd_url_override = {url: string};
+type T_upd_url_override = {url?: string};
 
 type T_upd__index_json_pkg = {
 	[pkg_name: string]: {
@@ -116,6 +116,32 @@ export class SysApp extends SysBase {
 	protected 	override $path_userdata		= '';
 	protected	override $path_downloads	= '';
 
+	// 間引かずに main へ渡し、書き込みの間隔は main 側で開ける。ここで後回しにすると、
+	//	ウインドウを閉じた時に失われる（テンプレの close は app.exit() するので pagehide が間に合わない）
+	//	全データの複製は重いので（1MBで15msほど）、続けて実行するタグの分は1回にまとめる
+	override flush(isNow = false) {
+		if (isNow) {
+			this.#rsvSend = false;
+			this.flushSub(true);
+			return;
+		}
+		if (this.#rsvSend) return;
+
+		this.#rsvSend = true;
+		// microtask では、タグ実行の await より先に走るのでまとまらない。
+		//	setTimeout は最小化中のウインドウで最大1秒遅れるので使わない
+		const {port1, port2} = new MessageChannel;
+		port1.onmessage = ()=> {port1.close(); this.#sendRsv()};
+		port2.postMessage(null);
+	}
+	#rsvSend = false;
+	readonly	#sendRsv = ()=> {
+		if (! this.#rsvSend) return;
+
+		this.#rsvSend = false;
+		this.flushSub();
+	};
+
 	override async	initVal(hTmp: T_H_TMP_DATA, comp: (data: T_Data4Vari)=> void) {
 		// システム情報
 		hTmp['const.sn.isDebugger'] = false;
@@ -126,8 +152,8 @@ export class SysApp extends SysBase {
 			? this.#hInfo.getAppPath.slice(0, -3) +'.vscode/'	// /doc → /
 			: this.#hInfo.userData.replaceAll('\\', '/') +'/';
 
-		this.flushSub = ()=> {
-			void this.#em.invoke('flush', JSON.parse(JSON.stringify(this.data)));
+		this.flushSub = isNow=> {
+			void this.#em.invoke('flush', JSON.parse(JSON.stringify(this.data)), isNow);
 		}	// 関数や undefined を無視してくれるので、structuredClone() よりいい動作
 		await this.#setStore();
 		const first = hTmp['const.sn.isFirstBoot']
@@ -249,10 +275,15 @@ export class SysApp extends SysBase {
 	};
 
 	// アプリの終了
-	protected override readonly	close = ()=> {void this.#em.invoke('win_close'); return false}
+	protected override readonly	close = ()=> {
+		this.#sendRsv();	// 閉じる指示より先に渡す
+		void this.#em.invoke('win_close');
+		return false;
+	}
 
 	// プレイデータをエクスポート
 	protected override readonly	_export = ()=> {
+		this.#sendRsv();	// まとめ待ちの保存を、zip より先に渡す
 		void this.#em.invoke('zip',
 			this.$path_userdata +'storage/',
 			this.$path_downloads + (this.arg.crypto ?'' :'no_crypto_')
@@ -280,6 +311,8 @@ export class SysApp extends SysBase {
 			if (canceled) return;
 
 			// 展開中に今のデータで上書きしないよう、保存を止める
+			// 差し替えて戻すだけで、呼ぶときは必ず this. を付ける
+			// eslint-disable-next-line @typescript-eslint/unbound-method
 			const orgFlush = this.flush;
 			this.flush = ()=> { /* empty */ };
 			let o: T_Data4Vari;
@@ -401,7 +434,7 @@ export class SysApp extends SysBase {
 
 			const tx = await this.readFile(path, <Parameters<typeof readFile>[1]><unknown>'utf8');
 			const {url} = <T_upd_url_override>JSON.parse(await this.dec('json', tx));
-			if (! url || ! url.endsWith('/')) throw `${FN_UPD_URL_OVERRIDE} の url が不正です（末尾/が必要）`;
+			if (! url?.endsWith('/')) throw `${FN_UPD_URL_OVERRIDE} の url が不正です（末尾/が必要）`;
 
 			if (CmnLib.debugLog) DebugMng.myTrace(`[update_check] ${FN_UPD_URL_OVERRIDE} でURLを上書きしました url=${url}`, 'D');
 			return url;
