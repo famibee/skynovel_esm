@@ -25,7 +25,7 @@ type Iface = {
 	fn			: string;
 	dx			: number;
 	dy			: number;
-	blendmode	: number;
+	blendmode	: BLEND_MODES;
 }
 type Ihface = { [name: string]: Iface; }
 
@@ -202,8 +202,30 @@ export class SpritesMng {
 			finally {fncAllComp(needLoad)}	// 失敗してもシナリオが読み込み中のままにならないように
 		}
 		if (needLoad) {
-			ldr.use((res, next)=> {
+			// PixiJS は動画を<source>で読むが、読めない時の error は<source>に出て video へは
+			//	伝わらず、読み込みが終わらない。capture で拾って打ち切る
+			ldr.pre((res, next)=> {
+				if (res.loadType === LoaderResource.LOAD_TYPE.VIDEO) {
+					const v = document.createElement('video');
+					v.addEventListener('error', e=> {
+						// video 自身の error は PixiJS が扱う。読み込み完了後の物は無視する
+						if (e.target !== v && ! res.isComplete) res.abort('video load error');
+					}, {capture: true});
+					res.metadata.loadElement = v;
+				}
+				next();
+			})
+			.use((res, next)=> {
 				try {
+					// 読めない動画は登録しない（空の画像になり、[wv]も待たない）
+					// 型は常に Error だが、実際は失敗した時だけ入る
+					// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+					if (res.error && res.loadType === LoaderResource.LOAD_TYPE.VIDEO) {
+						this.#main.errScript(`画像/動画ロード失敗です fn:${res.name} ${res.error.message}`, false);
+						next();
+						return;
+					}
+
 					if (res.extension === 'json') {
 						// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
 						void this.#sys.dec('json', res.data)
@@ -285,7 +307,7 @@ export class SpritesMng {
 				// delete Loader.shared.resources[fn];
 			})
 			.catch((e: unknown)=> {
-				this.#main.errScript(`画像/動画ロード失敗です fn:${res.name} ${String(e)}`, false);
+				this.#main.errScript(`画像/動画ロード失敗です fn:${String(res.name)} ${String(e)}`, false);
 				next();
 			});
 			return;
@@ -405,13 +427,15 @@ export class SpritesMng {
 		const hve = SpritesMng.#hFn2hve[fn];
 		if (! hve || hve.loop) return false;
 
-		if (SpritesMng.#evtMng.isSkipping || hve.ended) {SpritesMng.stopVideo(fn); return false}
+		// error は読めない・再生できない動画。終了が来ないので待たない
+		if (SpritesMng.#evtMng.isSkipping || hve.ended || hve.error) {SpritesMng.stopVideo(fn); return false}
 
 		const RPN_WV = 'wv fn:'+ fn;
 		const stop = argChk_Boolean(hArg, 'stop', true);
 		const fnc = ()=> {if (stop) SpritesMng.stopVideo(fn)};
 		Reading.beginProc(RPN_WV, fnc, true, argChk_Boolean(hArg, 'canskip', true) ?fnc: undefined);
-		hve.addEventListener('ended', ()=> Reading.notifyEndProc(RPN_WV), {once: true, passive: true});
+		// 待つ間の失敗も終了扱い。canskip=false だと止まったままになる
+		for (const type of ['ended', 'error']) hve.addEventListener(type, ()=> Reading.notifyEndProc(RPN_WV), {once: true, passive: true});
 
 		return true;
 	}
@@ -423,7 +447,8 @@ export class SpritesMng {
 		// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
 		delete SpritesMng.#hFn2hve[fn];
 		hve.pause();
-		hve.currentTime = hve.duration;
+		// 失敗した動画の duration は NaN で、代入すると例外になる
+		if (Number.isFinite(hve.duration)) hve.currentTime = hve.duration;
 	}
 
 

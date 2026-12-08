@@ -230,6 +230,12 @@ export class ScriptIterator {
 	#startWithoutAuth	: ((why: string)=> void) | undefined;	// auth 待ちの間だけ有効
 	#isAuthLate	= false;
 
+	// デバッガが止めている間だけ true。#breakState では、ステップ実行中に[s]などで
+	//	シナリオ自身が止まった場合と区別できない
+	#isDbgHalt	= false;
+	#dbgHalt(mes: string) {this.#isDbgHalt = true; this.main.setLoop(false, mes)}
+	#dbgGo() {this.#isDbgHalt = false; this.main.setLoop(true)}	// 内部で resume() するので、呼び出し元で別に呼ぶと #main が二重に走る
+
 	destroy() {
 		clearTimeout(this.#tmoAuth);
 		this.#startWithoutAuth = undefined;
@@ -247,10 +253,7 @@ export class ScriptIterator {
 
 			// デバッガの停止中だけ再開する。シナリオ自身の停止（[s] など）まで再開すると、
 			//	#idxToken を戻した上で先へ流れ込み、[s] の次の定義などを誤って実行してしまう
-			const isHalt = this.#breakState === BreakState.Wait
-				|| this.#breakState === BreakState.Break
-				|| this.#breakState === BreakState.Step;
-			if (isHalt) this.#hHook.continue!({});
+			if (this.#isDbgHalt) this.#hHook.continue!({});
 			this.#breakState = BreakState.Running;
 		},
 		restart: ()=> {this.isBreak = ()=> false},
@@ -263,7 +266,7 @@ export class ScriptIterator {
 
 			this.#breakState = BreakState.Wait;
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-			this.main.setLoop(false, `変数 ${String(o.dataId)}【${String(o.old_v)}】→【${String(o.new_v)}】データブレーク`);
+			this.#dbgHalt(`変数 ${String(o.dataId)}【${String(o.old_v)}】→【${String(o.new_v)}】データブレーク`);
 			this.sys.callHook('stopOnDataBreakpoint', {});	// sn全体へ通知
 			this.sys.send2Dbg('stopOnDataBreakpoint', {});
 		},
@@ -287,7 +290,7 @@ export class ScriptIterator {
 
 			this.#idxToken -= this.#idxDx4Dbg;
 			this.#breakState = BreakState.Breaking;
-			this.main.setLoop(true);	// 内部で resume() するので、ここで別に呼ぶと #main が二重に走る
+			this.#dbgGo();
 		},
 		stepover: o=> this.#go_stepover(o),
 		stepin: ()=> {
@@ -300,7 +303,7 @@ export class ScriptIterator {
 			this.#breakState = this.#breakState === BreakState.Wait
 				? BreakState.Step
 				: BreakState.Stepping;
-			this.main.setLoop(true);	// 内部で resume() するので、ここで別に呼ぶと #main が二重に走る
+			this.#dbgGo();
 		},
 		stepout: o=> {
 			if (this.#isIdxOverLast()) return;
@@ -310,12 +313,12 @@ export class ScriptIterator {
 		},
 		pause: ()=> {
 			this.#breakState = BreakState.Step;
-			this.main.setLoop(false, '一時停止');
+			this.#dbgHalt('一時停止');
 			this.sys.send2Dbg('stopOnStep', {});
 		},
 		stopOnEntry: ()=> {
 			this.#breakState = BreakState.Step;
-			this.main.setLoop(false, '一時停止');
+			this.#dbgHalt('一時停止');
 			this.sys.send2Dbg('stopOnEntry', {});
 		},
 	} as const;
@@ -337,7 +340,7 @@ export class ScriptIterator {
 		this.#csDepth_macro_esc = this.#aCallStk.length -(out ?1 :0);
 		this.#idxToken -= this.#idxDx4Dbg;
 		this.#breakState = out ?BreakState.StepOut :BreakState.StepOuting;
-		this.main.setLoop(true);
+		this.#dbgGo();
 	}
 	#csDepth_macro_esc	= 0;
 	get #idxDx4Dbg() {
@@ -365,14 +368,14 @@ export class ScriptIterator {
 				if (this.#aCallStk.length !== this.#csDepth_macro_esc) break;
 
 				this.#breakState = BreakState.Step;
-				this.main.setLoop(false, 'ステップ実行');
+				this.#dbgHalt('ステップ実行');
 				this.sys.send2Dbg('stopOnStep', {});
 				return true;	// タグを実行せず、直前停止
 
 			case BreakState.Stepping:	this.#subHitCondition();
 				this.#breakState = BreakState.Step;	break;
 			case BreakState.Step:		this.#subHitCondition();
-				this.main.setLoop(false, 'ステップ実行');
+				this.#dbgHalt('ステップ実行');
 				this.sys.send2Dbg('stopOnStep', {});
 				return true;	// タグを実行せず、直前停止
 
@@ -383,7 +386,7 @@ export class ScriptIterator {
 			{	// 関数ブレークポイント
 				if (tagToken2Name(token) in ScriptIterator.#hFuncBP) {
 					this.#breakState = BreakState.Break;
-					this.main.setLoop(false, `関数 ${token} ブレーク`);
+					this.#dbgHalt(`関数 ${token} ブレーク`);
 					this.sys.callHook('stopOnBreakpoint', {});	// sn全体へ通知
 					this.sys.send2Dbg('stopOnBreakpoint', {});
 					return true;	// タグを実行せず、直前停止
@@ -404,7 +407,7 @@ export class ScriptIterator {
 				else if ('hitCondition' in o && --o.hitCondition > 0) break;
 				const isBreak = this.#breakState === BreakState.Running;
 				this.#breakState = BreakState.Break;
-				this.main.setLoop(false, isBreak ?
+				this.#dbgHalt(isBreak ?
 					// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
 					(o.condition ? '条件' :'ヒットカウント') +'ブレーク'
 					 :'ステップ実行');
@@ -1143,7 +1146,7 @@ export class ScriptIterator {
 				delete hRes[fn +':base'];
 			}
 
-			// eslint-disable-next-line @typescript-eslint/unbound-method
+
 			this.nextToken = this.#nextToken_Proc;
 			this.#lineNum = 1;
 
@@ -1624,8 +1627,8 @@ export class ScriptIterator {
 
 
 	recodeDesign(hArg: TArg) {
-		let fn = '';
-		let idx = 0;
+		let fn: string;
+		let idx: number;
 
 		const len = this.#aCallStk.length;
 		if (hArg.design_unit && len > 0) {

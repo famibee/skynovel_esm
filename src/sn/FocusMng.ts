@@ -112,7 +112,8 @@ export class FocusMng {
 			e.stopImmediatePropagation();
 			this.onKey();	// ここで止めるので、body 側の「操作したら自動読みを止める」は呼ばれない
 			if (fnc4EnterSwitch(e)) {
-				cmp.dispatchEvent(new MouseEvent('click'));
+				// cancelable でないと、リンクの return false などが効かない
+				cmp.dispatchEvent(new MouseEvent('click', {cancelable: true}));
 				return;
 			}
 			fnc(e);
@@ -225,7 +226,7 @@ export class FocusMng {
 		// フレーム内にあるフォーカスは、親から見ると iframe が持っている。先にそれを外す
 		//	（アプリ版の cvs.focus() は canvas に tabindex が無いので何もせず、非表示にした
 		//	フレームがキー入力を受け続ける。bluesnovel FocusMng.ts の blur() と同じ手当て）
-		(document.activeElement as HTMLElement | null)?.blur();
+		(<HTMLElement | null>document.activeElement)?.blur();
 		this.#blurSub();
 	}
 	readonly	#blurSub = ()=> { /* empty */ }
@@ -241,7 +242,7 @@ export class FocusMng {
 		// 表示ツリーから外れた（＝もう使われない）btn か判定する。
 		// Container の親なし判定と同じ方針を HTMLElement にも適用する
 		#isAlive(btn: Container | HTMLElement) {
-			// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
 			if (btn instanceof Container) return Boolean(btn.parent);
 
 			// フレーム内要素は、iframe が再読込されると isConnected が

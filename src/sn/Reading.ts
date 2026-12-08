@@ -55,6 +55,11 @@ export class ReadingState {
 	// 読み進み用の予約すべて。最後の1つだけでは、[call]で退避され[return]で戻った
 	//	古い物を、シナリオの予約と見分けられない
 	static	readonly	#wsUserAct	= new WeakSet<T_Evt2Fnc>;
+	// url を開く予約。キーの押しっぱなしで何枚も開かないように見分ける
+	static	readonly	#wsUrlEvt	= new WeakSet<T_Evt2Fnc>;
+	static	addUrlEvt(fnc: T_Evt2Fnc) {this.#wsUrlEvt.add(fnc)}
+	// フォーカス中のボタンを押し続けた Enter。合成する click には repeat が無いので覚える
+	static	#isRepeatEnter	= false;
 	static	clear_eventer(rawKeY: string, glb: boolean, key: string) {
 		if (! rawKeY.startsWith('dom=')) return;
 
@@ -87,7 +92,7 @@ export class ReadingState {
 	}
 		static	getHtmlElmList(KeY: string): {el: NodeListOf<HTMLElement>, id: string, sel: string} {
 			const idx = KeY.indexOf(':');
-			let sel = '';
+			let sel: string;
 			if (idx >= 0) {		// key='dom=config:#ctrl2val
 				const id = KeY.slice(4, idx);
 				const frmnm = `const.sn.frm.${id}`;
@@ -196,7 +201,9 @@ export class ReadingState {
 		if (key_name === 'enter') {
 			const em = Reading.fcs.getFocus();
 			if (em instanceof Container) {
-				em.emit(EVNM_CLICK, new PointerEvent(EVNM_CLICK));
+				ReadingState.#isRepeatEnter = (<KeyboardEvent>e).repeat;
+				try {em.emit(EVNM_CLICK, new PointerEvent(EVNM_CLICK))}
+				finally {ReadingState.#isRepeatEnter = false}
 				return;
 			}
 		}
@@ -214,6 +221,8 @@ export class ReadingState {
 
 		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 		e.stopImmediatePropagation?.();
+		if (((<KeyboardEvent>e).repeat || ReadingState.#isRepeatEnter)
+		&& ReadingState.#wsUrlEvt.has(ke)) return;
 		if (! key.startsWith('dom=') && Reading.layMng.clickTxtLay()) return;
 
 		ke(e);
@@ -448,7 +457,7 @@ export class ReadingState_wait4Tag extends ReadingState {
 
 		// Reading.scrItr.noticeBreak(true);
 
-		let onUserAct = ()=> { /* empty */ };
+		let onUserAct: ()=> void;
 		const glb = argChk_Boolean(hArg, 'global', true);
 		switch (hArg[':タグ名']) {
 			case 'wait':	return;	// 予約イベント待ち【しない】
@@ -720,6 +729,8 @@ export class Reading {
 	}
 
 	static	get	isSkipping() {return ReadingState.rs.skip_enabled}
+	// 押しっぱなしも含めた早送り中か
+	static	get	isFastReading() {return this.evtMng.isSkipping}
 	static	get	isWait() {return ReadingState.rs.isWait}	// 予約イベントの発生待ち中か
 
 	static	#isProcLoading	= false;

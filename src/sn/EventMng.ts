@@ -107,6 +107,13 @@ function isNativeKey(e: KeyboardEvent): boolean {
 function isNativePointer(t: EventTarget | null): boolean {
 	return isEditableField(t) || isControl(t);
 }
+// ホイールの縦の回転量。正は下、負は上、0 は縦回転でない。
+//	mac のマウスは Shift+ホイールが横スクロール（deltaX だけ）になるので、その時は横の値で見る。
+//	タッチパッドの横スクロールは縦も少し混じるので、横が大きければ縦回転にしない
+function wheelDY(e: WheelEvent): number {
+	if (e.shiftKey && e.deltaY === 0) return e.deltaX;
+	return Math.abs(e.deltaY) >= Math.abs(e.deltaX) ?e.deltaY :0;
+}
 // 対象そのものか、そのラベルか
 function isFieldOrLabel(t: EventTarget | null, is: (t: EventTarget | null)=> boolean): boolean {
 	return is(t) || is((<Partial<Element> | null>t)?.closest?.('label')?.control ?? null);
@@ -116,7 +123,7 @@ function isFieldOrLabel(t: EventTarget | null, is: (t: EventTarget | null)=> boo
 export class EventMng implements IEvtMng {
 	readonly	#elc		= new EventListenerCtn;
 	readonly	#fcs;
-	readonly	#setBtnNM	= new Map<eDownKeys, string>([
+	readonly	#setBtnNM	= new Map<number, string>([	// MouseEvent.button → 名前
 		[0, ''],
 		[1, 'middle'],
 		// [2, 'right'],
@@ -243,6 +250,9 @@ export class EventMng implements IEvtMng {
 		let longPressTimer: ReturnType<typeof setTimeout> | undefined;
 
 		this.#elc.add(main.cvs, 'pointerdown', (e: PointerEvent)=> {
+			// 右ボタンは contextmenu（rightclick）だけ。長押しやスワイプも判定すると二重に実行する
+			if (e.button === 2) return;
+
 			gestureStart = {x: e.clientX, y: e.clientY};
 			longPressTimer = setTimeout(()=> {
 				pressed = true;
@@ -325,7 +335,7 @@ export class EventMng implements IEvtMng {
 
 			procWheel4wle = (elc: EventListenerCtn, fnc: ()=> void)=> elc.add(main.cvs, 'wheel', (e: WheelEvent)=> {
 				//if (! e.isTrusted) return;
-				if (e.deltaY <= 0) return;
+				if (wheelDY(e) <= 0) return;
 
 				e.stopPropagation();
 				fnc();
@@ -391,6 +401,8 @@ export class EventMng implements IEvtMng {
 		aOff.push(this.#elc.add(body, 'submit', (e: SubmitEvent)=> {
 			const frm = <HTMLFormElement>e.target;
 			// ボタン側の指定が勝つ。frm.method は name="method" の部品があるとその要素になるので属性を読む
+			// formmethod="" は指定なし扱いなので、?? にしない
+			// eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
 			const method = e.submitter?.getAttribute('formmethod') || (frm.getAttribute('method') ?? '');
 			if (method.toLowerCase() === 'dialog' || frm.getAttribute('action')
 			|| e.submitter?.getAttribute('formaction')) return;
@@ -447,13 +459,16 @@ export class EventMng implements IEvtMng {
 		//if (! e.isTrusted) return;
 		if (isEntryField(e.target)) {Reading.cancelAutoSkip(); return}	// 入力欄はスクロールなどブラウザに任せる
 
+		const dy = wheelDY(e);
+		if (dy === 0) return;
+
 		if (this.#wheeling) {this.#extend_wheel = true; return}
 		this.#wheeling = true;
 		this.#ev_wheel_waitstop();
 
 		// 今のところ縦回転ホイールのみ想定
 		const key = this.#modKey4MouseEvent(e)
-		+ (e.deltaY > 0 ?'downwheel' :'upwheel');
+		+ (dy > 0 ?'downwheel' :'upwheel');
 		Reading.fire(key, e, true);
 	}
 	#wheeling = false;
@@ -481,7 +496,14 @@ export class EventMng implements IEvtMng {
 		Reading.destroy();
 		this.#fcs.destroy();
 		this.#hOffDomEvt.clear();	// リスナ実体は #elc.clear()で外れる
+		for (const k of this.#hDomTimer.keys()) this.#clearDomTimer(k);
 		this.#elc.clear();
+	}
+
+	#setEvt(glb: boolean, key: string, hArg: TArg) {
+		const fnc = ()=> this.main.resumeByJumpOrCall(hArg);
+		if (hArg.url) ReadingState.addUrlEvt(fnc);
+		ReadingState.setEvt2Fnc(glb, key, fnc);
 	}
 
 	unButton(ctnBtn: Container) {this.#fcs.remove(ctnBtn)}
@@ -497,7 +519,7 @@ export class EventMng implements IEvtMng {
 		//	' ' が予約されることは無い
 		const key = hArg.key?.toLowerCase() ?? ' ';
 		const glb = argChk_Boolean(hArg, 'global', false);
-		ReadingState.setEvt2Fnc(glb, key, ()=> this.main.resumeByJumpOrCall(hArg));
+		this.#setEvt(glb, key, hArg);
 		// 直後にも pointer〜 があるのでダブリに見えるが、こちらが fire 用
 		ctnBtn.on(EVNM_BUTTON, (e: TouchEvent | MouseEvent)=> {
 			// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
@@ -615,6 +637,36 @@ export class EventMng implements IEvtMng {
 	// dom= イベントで張ったリスナの解除関数。del や再登録で外さないと
 	// #elc に溜まり続け、対象の DOM 要素も掴んだままになる
 	readonly	#hOffDomEvt	= new Map<string, (()=> void)[]>();
+	// 停止点を待っている、値の部品の操作（予約キーと要素ごと）
+	readonly	#hDomTimer	= new Map<string, Map<HTMLElement, ReturnType<typeof setTimeout>>>();
+	#clearDomTimer(rawKeY: string) {
+		for (const t of this.#hDomTimer.get(rawKeY)?.values() ?? []) clearTimeout(t);
+		this.#hDomTimer.delete(rawKeY);
+	}
+	// 値の部品の操作は、停止点の外（[wait]や読み込みの最中）で捨てると後の通知が来ず、
+	//	画面の値とシナリオがずれる。停止点に着くまで待ち、最後の値で実行する
+	#fireDomVal(rawKeY: string, elm: HTMLElement, fnc: ()=> void) {
+		let m = this.#hDomTimer.get(rawKeY);
+		if (! m) this.#hDomTimer.set(rawKeY, m = new Map<HTMLElement, ReturnType<typeof setTimeout>>);
+		clearTimeout(m.get(elm));
+		if (Reading.isWait && ! Reading.isLoading) {m.delete(elm); fnc(); return}
+
+		m.set(elm, setTimeout(()=> {
+			// 外されたり再読み込みされたフレームの要素は捨てる
+			if (elm.isConnected && elm.ownerDocument.defaultView) this.#fireDomVal(rawKeY, elm, fnc);
+		}, 100));
+	}
+	// <label>の文字を押すと、click は文字→部品の順に2回届く。2回目が予約先にも届くなら、
+	//	1回目は捨てる（2回実行され、しかも1回目は選択が変わる前になる）
+	#isLabelRelay(elm: Element, t: Element): boolean {
+		const lbl = t.closest('label');
+		const c = lbl?.control;
+		if (! c || c === t || ! elm.contains(c) || c.matches(':disabled')) return false;
+
+		// <label>内の別の操作部品を押した時は、部品への click が起きない
+		const i = t.closest('a[href], button, input, select, textarea');
+		return ! i || ! lbl.contains(i);
+	}
 	#offDomEvt(rawKeY: string) {
 		const aOff = this.#hOffDomEvt.get(rawKeY);
 		if (! aOff) return;
@@ -635,6 +687,7 @@ export class EventMng implements IEvtMng {
 			if (fn || label || call || url) throw 'fn/label/callとdelは同時指定できません';
 
 			this.#offDomEvt(rawKeY);
+			this.#clearDomTimer(rawKeY);	// 再登録では残し、削除でだけ捨てる
 			ReadingState.clear_eventer(rawKeY, glb, key);
 
 			// その他・キーボードイベント
@@ -674,15 +727,38 @@ export class EventMng implements IEvtMng {
 				const v = aEv[i]!;
 				g.el.forEach(elm=> {
 					aOff.push(this.#elc.add(elm, v, (e: KeyboardEvent)=> {
-						if (! Reading.isWait || this.layMng.getFrmDisabled(g.id)) return;
+						if (this.layMng.getFrmDisabled(g.id)) return;
 						if (v === EVNM_KEY && e.key !== 'Enter') return;
 						// 選ぶ前の実クリックで飛ばないように
 						if (v === 'click' && e.isTrusted && inp.type === 'select-one') return;
 
-						const d = elm.dataset;
-						for (const [k, v] of Object.entries(d)) this.val.setVal_Nochk('tmp', `sn.event.domdata.${k}`, v);
-						Reading.fire(rawKeY, e);
+						const t = <HTMLInputElement>e.target;
+						if (v === 'click' && this.#isLabelRelay(elm, t)) return;
+
+						// 入れ物や<label>に予約したときも、中の選択は値の通知
+						const elmVal = v === 'click' && (t.type === 'radio' || t.type === 'checkbox') ?t :elm;
+						const {type} = <HTMLInputElement>elmVal;
+						const fire = ()=> {
+							// 待つ間に[frame disabled=true]になったり、同じ群の別の項目が選ばれた
+							if (this.layMng.getFrmDisabled(g.id)
+							|| type === 'radio' && ! (<HTMLInputElement>elmVal).checked) return;
+
+							const d = elm.dataset;
+							for (const [k, v] of Object.entries(d)) this.val.setVal_Nochk('tmp', `sn.event.domdata.${k}`, v);
+							Reading.fire(rawKeY, e);
+						};
+						// 値の通知（input/change と、ラジオボタンなどの選択）は後で実行する。他の操作は捨てる
+						if (v === 'input' || v === 'change' || v === 'click' && (type === 'radio' || elmVal !== elm)) this.#fireDomVal(rawKeY, elmVal, fire);
+						else if (Reading.isWait) fire();
 					}));
+					// url は押しっぱなしで何枚も開かない。繰り返しの Enter は、ブラウザや FocusMng が
+					//	click に変えて repeat が分からなくなるので、その前（capture）で止める
+					if (url && i === 0) aOff.push(this.#elc.add(elm, EVNM_KEY, (e: KeyboardEvent)=> {
+						if (! e.repeat || e.key !== 'Enter' && e.key !== ' ') return;
+
+						e.preventDefault();
+						e.stopImmediatePropagation();
+					}, {capture: true}));
 
 					// フォーカス処理対象として登録
 					if (i === 0) this.#fcs.add(
@@ -702,7 +778,7 @@ export class EventMng implements IEvtMng {
 		}
 
 		// その他・キーボードイベント
-		ReadingState.setEvt2Fnc(glb, key, ()=> this.main.resumeByJumpOrCall(hArg));
+		this.#setEvt(glb, key, hArg);
 
 		return false;
 	}
