@@ -50,7 +50,7 @@ test.describe('[ch_in_style]/[ch_out_style]（#defChStyle）', ()=> {
 
 		await waitMes(page, 'ていぎ。');
 		// *dup へ飛ぶと [ch_in_style name=e2e_in]（再定義）で例外→停止し、NGdup。には着かない
-		await page.evaluate(()=> {(<any>globalThis).__sn.jump('*dup')});
+		await page.evaluate(()=> {globalThis.__sn.jump('*dup')});
 
 		await expect.poll(()=> errs.join('\n'), {timeout: 5_000}).toContain('e2e_in');
 		expect(await mesStr(page)).not.toContain('NGdup');
@@ -59,7 +59,7 @@ test.describe('[ch_in_style]/[ch_out_style]（#defChStyle）', ()=> {
 
 
 test.describe('#pctOrPx（addStyle の @keyframes）', ()=> {
-	test("x='=1.5' は 150%、y=-40 は -40px、未指定 y は 0%", async ({page})=> {
+	test('x=\'=1.5\' は 150%、y=-40 は -40px、未指定 y は 0%', async ({page})=> {
 		const css = await headStyleText(page);
 
 		// e2e_in: from に translate(150%, -40px)（'=' 付き→比率%、素の数値→px）
@@ -104,14 +104,14 @@ test('消去演出つきで[er]を重ねても、古い文字のDOMは残らな�
 });
 
 
-test("' を含むリンクを表示でき、指定の書体になる", async ({page})=> {
+test('\' を含むリンクを表示でき、指定の書体になる', async ({page})=> {
 	await jump(page, '*apos');
 
 	await expect.poll(()=> page.evaluate(()=> Array.from(document.querySelectorAll<HTMLElement>('span.sn_tx [data-arg]'))
 		.map(e=> e.style.fontFamily))).toContain('"serif"');
 });
 
-test("' を含むボタンがあるしおりを読み込める", async ({page})=> {
+test('\' を含むボタンがあるしおりを読み込める', async ({page})=> {
 	await jump(page, '*aposbtn');
 	await jump(page, '*ffs');
 
@@ -139,11 +139,11 @@ test('しおりを読み込むと、操作対象の文字レイヤもその時�
 	await jump(page, '*apos2');
 
 	// 読込で文字レイヤの DOM の並びが変わるので、全レイヤの本文を繋いで見る
-	await page.evaluate(()=> {(<any>globalThis).__sn.jump('*load_cur')});
+	await page.evaluate(()=> {globalThis.__sn.jump('*load_cur')});
 	const allMes = ()=> page.evaluate(()=> Array.from(document.querySelectorAll('span.sn_tx'), e=> {
 		const c = <HTMLElement>e.cloneNode(true);
 		c.querySelectorAll('rt, .sn_ch_last').forEach(v=> {v.remove()});
-		return (c.textContent ?? '').trim();
+		return c.textContent.trim();
 	}).join('|'));
 	await expect.poll(allMes).toContain('OKloadcur');
 	expect(await allMes()).not.toContain('ZZOKloadcur');
@@ -179,19 +179,22 @@ async function snapBox(page: Page, label: string) {
 		await img.decode();
 		const c = document.createElement('canvas');
 		c.width = img.width; c.height = img.height;
-		const ctx = c.getContext('2d')!;
+		const ctx = c.getContext('2d');
+		if (! ctx) throw new Error('2d コンテキストがありません');
 		ctx.drawImage(img, 0, 0);
 		const d = ctx.getImageData(0, 0, c.width, c.height).data;
 		let l = Infinity, t = Infinity, rt = -Infinity, b = -Infinity;
 		for (let y=0; y<c.height; ++y) for (let x=0; x<c.width; ++x) {
 			const i = (y *c.width +x) *4;
-			if (d[i]! < 200 || d[i +1]! < 200 || d[i +2]! < 200) continue;
+			if ((d[i] ?? 0) < 200 || (d[i +1] ?? 0) < 200 || (d[i +2] ?? 0) < 200) continue;
 			l = Math.min(l, x); rt = Math.max(rt, x); t = Math.min(t, y); b = Math.max(b, y);
 		}
-		const tx = Array.from(document.querySelectorAll('span.sn_tx')).find(e=> e.textContent?.includes('■'))!;
-		const cvs = document.getElementById('skynovel_act')!.getBoundingClientRect();
+		const tx = Array.from(document.querySelectorAll('span.sn_tx')).find(e=> e.textContent.includes('■'));
+		const act = document.getElementById('skynovel_act');
+		if (! tx || ! act) throw new Error('部品がありません');
+		const cvs = act.getBoundingClientRect();
 		const scale = img.width /cvs.width;
-		const aCh = Array.from(tx.querySelectorAll(':scope > span.sn_ch')).filter(e=> e.textContent?.includes('■')).map(e=> e.getBoundingClientRect());
+		const aCh = Array.from(tx.querySelectorAll(':scope > span.sn_ch')).filter(e=> e.textContent.includes('■')).map(e=> e.getBoundingClientRect());
 		return {
 			w: img.width,
 			img: [l, t, rt, b],
@@ -211,7 +214,7 @@ async function snapBox(page: Page, label: string) {
 }
 
 // 画像の文字は、画面上の本文と同じ位置・大きさで描く（表示倍率が 1 でない画面で確かめる）
-for (const [nm, label] of [['縦書き', '*snaptate'], ['横書き', '*snapyoko']] as const) {
+for (const [nm, label] of <const>[['縦書き', '*snaptate'], ['横書き', '*snapyoko']]) {
 	test(`[snapshot]の${nm}本文は、画面と同じ位置・大きさで描かれる`, async ({page})=> {
 		const r = await snapBox(page, label);
 
@@ -266,13 +269,14 @@ async function snapPixel(page: Page, label: string, x: number, y: number) {
 
 	return page.evaluate(async ([src, x, y])=> {
 		const img = new Image;
-		img.src = <string>src;
+		img.src = src;
 		await img.decode();
 		const c = document.createElement('canvas');
 		c.width = img.width; c.height = img.height;
-		const ctx = c.getContext('2d')!;
+		const ctx = c.getContext('2d');
+		if (! ctx) throw new Error('2d コンテキストがありません');
 		ctx.drawImage(img, 0, 0);
-		return Array.from(ctx.getImageData(<number>x, <number>y, 1, 1).data);
+		return Array.from(ctx.getImageData(x, y, 1, 1).data);
 	}, <const>['data:image/png;base64,'+ b64, x, y]);
 }
 

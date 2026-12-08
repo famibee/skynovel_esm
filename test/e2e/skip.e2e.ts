@@ -12,13 +12,14 @@
 
 import {expect, test, type Page} from '@playwright/test';
 import {clickNext, gotoSn, mesStr, raf2, val, waitMes, waitStop} from './snPage';
+import {must} from '../must';
 
 test.beforeEach(async ({page})=> {await gotoSn(page, 'skip')});
 
 
 // ラベルへ飛び、最初の[p]まで進む
 async function toLabel(page: Page, label: string, mark: string) {
-	await page.evaluate(l=> {(<any>globalThis).__sn.jump(l)}, label);
+	await page.evaluate(l=> {globalThis.__sn.jump(l)}, label);
 	await waitMes(page, mark);
 	await waitStop(page);
 }
@@ -102,7 +103,7 @@ test('しおりの復元中の入力は捨てる', async ({page})=> {
 	await waitMes(page, 'はじめ。');
 	await waitStop(page);
 
-	await page.evaluate(()=> {(<any>globalThis).__sn.jump('*restore')});
+	await page.evaluate(()=> {globalThis.__sn.jump('*restore')});
 	await page.waitForTimeout(300);
 	await wheelUp(page);
 
@@ -110,6 +111,42 @@ test('しおりの復元中の入力は捨てる', async ({page})=> {
 	await waitStop(page);
 	// 復元は画面を書き戻すので、本文ではなく変数で予約の実行を見る
 	expect(await val(page, 'tmp:wheeled')).toBeFalsy();
+});
+
+// 保存は 500ms の間隔を開けて書く。後回しの分は、ページを離れる時に書き出す
+test('保存の直後に再読み込みしても、失われない', async ({page})=> {
+	await page.evaluate(()=> {
+		const {sys} = globalThis.__sn;
+		sys.flush();	// 直後の保存を後回しにさせる
+		sys.data.mark = {probe: 1};
+		sys.flush();
+	});
+	await page.reload();
+
+	expect(await page.evaluate(()=> localStorage.getItem(Object.keys(localStorage).find(k=> k.endsWith('mark')) ?? '') ?? '')).toContain('probe');
+});
+
+test('早送り中のしおりの保存は、後回しにする', async ({page})=> {
+	expect(await page.evaluate(()=> {
+		const {sys} = globalThis.__sn;
+		const read = ()=> localStorage.getItem(Object.keys(localStorage).find(k=> k.endsWith('mark')) ?? '') ?? '';
+		sys.flush();	// 直後の通常の保存は後回しになる
+		globalThis.__sn.skip(true);
+		sys.val.setMark(9, {probe: 1, hSave: {}, hPages: {}, aIfStk: [-1]});
+		globalThis.__sn.skip(false);
+		return read();
+	})).not.toContain('probe');
+	await expect.poll(()=> page.evaluate(()=> localStorage.getItem(Object.keys(localStorage).find(k=> k.endsWith('mark')) ?? '') ?? '')).toContain('probe');
+});
+
+// 暗号化版は書き出しが非同期なので、しおりは後回しにしない
+test('しおりの保存は、間隔を開けずにすぐ書く', async ({page})=> {
+	expect(await page.evaluate(()=> {
+		const {sys} = globalThis.__sn;
+		sys.flush();	// 直後の通常の保存は後回しになる
+		sys.val.setMark(9, {probe: 1, hSave: {}, hPages: {}, aIfStk: [-1]});
+		return localStorage.getItem(Object.keys(localStorage).find(k=> k.endsWith('mark')) ?? '') ?? '';
+	})).toContain('probe');
 });
 
 // [wait]の最中に下ホイールの予約で飛ぶ。下ホイールは canskip の打ち切りも兼ねるが、
@@ -137,7 +174,7 @@ test('元の待ちは、飛び先の待ちを早く終わらせない', async ({
 
 test('画像の読み込みに失敗しても、読み込み中のままにならない', async ({page})=> {
 	await page.evaluate(()=> {
-		(<any>globalThis).__sn.sys.decAB = ()=> Promise.reject(new Error('テスト：復号失敗'));
+		globalThis.__sn.sys.decAB = ()=> Promise.reject(new Error('テスト：復号失敗'));
 	});
 	await toLabel(page, '*mksave', 'ほぞん。');
 });
@@ -173,7 +210,7 @@ test('下ホイールは[p]で読み進み、[s]は越えない', async ({page})
 	expect(await mesStr(page)).not.toContain('とおった。');
 });
 
-for (const [nm, label] of [['ローカル', '*wheelrsv'], ['グローバル', '*wheelrsv_g']] as const) {
+for (const [nm, label] of <const>[['ローカル', '*wheelrsv'], ['グローバル', '*wheelrsv_g']]) {
 	test(`${nm}で予約した下ホイールは、[p]の読み進みより優先する`, async ({page})=> {
 		await toLabel(page, label, 'よやくあり。');
 		await wheelDown(page);
@@ -183,9 +220,9 @@ for (const [nm, label] of [['ローカル', '*wheelrsv'], ['グローバル', '*
 	});
 }
 
-for (const [tag, label] of [['playse', '*nofile_snd'], ['add_frame', '*nofile_frm']] as const) {
+for (const [tag, label] of <const>[['playse', '*nofile_snd'], ['add_frame', '*nofile_frm']]) {
 	test(`[${tag}]のファイルが無くても、読み込み中のままにならない`, async ({page})=> {
-		await page.evaluate(l=> {(<any>globalThis).__sn.jump(l)}, label);
+		await page.evaluate(l=> {globalThis.__sn.jump(l)}, label);
 		await page.waitForTimeout(1000);
 		await page.keyboard.press('z');	// グローバル予約
 
@@ -195,9 +232,9 @@ for (const [tag, label] of [['playse', '*nofile_snd'], ['add_frame', '*nofile_fr
 
 test('フレーム内のホイールは読み進みにしない', async ({page})=> {
 	await toLabel(page, '*frmwheel', 'ふれーむ。');
-	const box = await page.locator('iframe#frm').boundingBox();
+	const b = must(await page.locator('iframe#frm').boundingBox());
 	await page.waitForTimeout(400);
-	await page.mouse.move(box!.x +box!.width /2, box!.y +box!.height /2);
+	await page.mouse.move(b.x +b.width /2, b.y +b.height /2);
 	await page.mouse.wheel(0, 100);
 	await page.waitForTimeout(600);
 	expect(await mesStr(page)).not.toContain('ふれーむのつぎ。');

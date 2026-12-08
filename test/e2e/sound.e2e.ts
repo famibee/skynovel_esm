@@ -21,7 +21,7 @@ test.beforeEach(async ({page})=> {await gotoSn(page, 'sound')});
 
 const playing = (page: Parameters<typeof val>[0], buf: string)=> val(page, `tmp:const.sn.sound.${buf}.playing`);
 const loopPlaying = async (page: Parameters<typeof val>[0])=>
-	JSON.parse(String(await val(page, 'save:const.sn.loopPlaying'))) as Record<string, string>;
+	<{[key: string]: string}>JSON.parse(String(await val(page, 'save:const.sn.loopPlaying')));
 
 
 test.describe('単発再生（非ループ）', ()=> {
@@ -264,10 +264,10 @@ test.describe('start_ms / end_ms / ret_ms', ()=> {
 // ギャラリーが形式ごとにボタンを置いていた項目。
 //	Chromium が復号できるか＝ロードが通って再生に入れるかだけを見る
 test.describe('音声形式', ()=> {
-	for (const [nm, fn] of [
+	for (const [nm, fn] of <const>[
 		['m4a', 'f_m4a.m4a'], ['ogg', 'f_ogg.ogg'], ['aac', 'f_aac.aac'],
 		['flac', 'f_flac.flac'], ['wav', 'f_wav.wav'],
-	] as const) {
+	]) {
 		test(`${nm} が読める`, async ({page})=> {
 			await jump(page, `*fmt_${nm}`);
 

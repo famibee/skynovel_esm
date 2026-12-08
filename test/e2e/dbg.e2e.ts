@@ -23,9 +23,8 @@ async function connectDbg(page: import('@playwright/test').Page, onStop: (send: 
 	page.on('pageerror', e=> {aErr.push(String(e))});
 	await page.routeWebSocket(/localhost:3776/, ws=> {
 		ws.onMessage(m=> {
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-			const [type, o] = JSON.parse(String(m));
-			aSnd.push(type === '_recodeDesign' ?`${type}:${String(o.layer)}` :String(type));
+			const [type, o] = <[string, {layer?: unknown}]>JSON.parse(String(m));
+			aSnd.push(type === '_recodeDesign' ?`${type}:${String(o.layer)}` :type);
 			sendAuth = ()=> {
 				ws.send(JSON.stringify(['auth', {t: '', stopOnEntry: true,
 					hBreakpoint: {hFn2hLineBP: {}, aFunc: [], aData: []}}]));
@@ -74,7 +73,7 @@ test('デバッガに接続できなくても（SKYNOVEL_DBG だけ付いた状�
 	page.on('pageerror', e=> {aErr.push(String(e))});
 	const aLog: string[] = [];
 	page.on('console', m=> {aLog.push(m.text())});
-	await page.routeWebSocket(/localhost:3776/, ws=> {ws.close()});	// 接続が成立しない
+	await page.routeWebSocket(/localhost:3776/, ws=> {void ws.close()});	// 接続が成立しない
 	await page.goto(URL_DBG);
 	await waitMes(page, 'おわり');
 

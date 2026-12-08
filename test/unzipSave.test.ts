@@ -52,10 +52,12 @@ it('圧縮データだけが壊れた zip では、今のセーブを残す', as
 	await expectKept();
 });
 
+// inp・dir は beforeEach で入れ替わる。テストの実行時の値を読むのが狙い
 for (const [nm, h] of <const>[
 	['セーブでない zip', {'readme.txt': 'a'}],
 	['data.json が壊れた zip', {'data.json': '{'}],
 	['data.json が空の zip', {'data.json': '{}'}],
+// eslint-disable-next-line no-loop-func
 ]) it(`${nm}では、今のセーブを残す`, async ()=> {
 	await writeFile(inp, zipOf(h));
 

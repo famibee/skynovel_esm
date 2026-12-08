@@ -15,18 +15,18 @@ const data = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset +bytes.byteLe
 const sha = createHash('sha512').update(bytes).digest('base64');
 
 it('一致すれば通る', async ()=> {
-	await chkSha512(data, sha, 'a.exe');
+	await expect(chkSha512(data, sha, 'a.exe')).resolves.toBeUndefined();
 });
 
 it('yml の引用符つきの値でも通る', async ()=> {
-	await chkSha512(data, `"${sha}"`, 'a.exe');
-	await chkSha512(data, `'${sha}'`, 'a.exe');
-	await chkSha512(data, ` ${sha}\n`, 'a.exe');
+	await expect(chkSha512(data, `"${sha}"`, 'a.exe')).resolves.toBeUndefined();
+	await expect(chkSha512(data, `'${sha}'`, 'a.exe')).resolves.toBeUndefined();
+	await expect(chkSha512(data, ` ${sha}\n`, 'a.exe')).resolves.toBeUndefined();
 });
 
 it('1 バイトでも違えば、ファイル名つきで例外にする', async ()=> {
 	const bad = new Uint8Array(bytes);
-	bad[0] = bad[0]! ^ 1;
+	bad[0] = (bad[0] ?? 0) ^ 1;
 	await expect(chkSha512(bad.buffer, sha, 'a.exe')).rejects.toMatch(/sha512.*file=a\.exe/);
 });
 

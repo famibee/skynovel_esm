@@ -9,6 +9,9 @@
 //	webServerオプションで vite dev サーバーの起動・待受・終了まで Playwright に任せるため、
 //	開発者が事前にサーバーを起動しておく必要はない。
 
+// テストの設定は環境変数で切り替える
+/* eslint-disable no-process-env */
+
 import {defineConfig, devices} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 
@@ -52,6 +55,7 @@ export default defineConfig({
 
 	// 既定は Chromium のみ。他は SN_E2E_BROWSERS=firefox,webkit で足す
 	//	（bunx playwright install firefox webkit が必要。WebKit は Safari そのものではない）
+	//	Windows の WebKit には AudioContext が無く起動できないので、足さないこと
 	projects	: [
 		{name: 'chromium', use: {...devices['Desktop Chrome']}},
 		...(process.env.SN_E2E_BROWSERS ?? '').split(',').flatMap(nm=> nm === 'firefox'

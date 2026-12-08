@@ -11,6 +11,10 @@ if (! globalThis.document) GlobalRegistrator.register();
 
 import {FocusMng} from '../src/sn/FocusMng';
 import type {SysBase} from '../src/sn/SysBase';
+import {must} from './must';
+
+// FocusMng が見るのは isApp だけ
+const sysStub = (isApp: boolean)=> <SysBase><unknown>{isApp};
 
 
 // add()/remove()が対になっているかを見る。実際のリスナ本数ではなく
@@ -21,17 +25,15 @@ function mkElm() {
 	let n = 0;
 	const oAdd = el.addEventListener.bind(el);
 	const oRmv = el.removeEventListener.bind(el);
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	el.addEventListener	= (...a: any[])=> {++n; (<any>oAdd)(...a)};
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	el.removeEventListener	= (...a: any[])=> {--n; (<any>oRmv)(...a)};
+	el.addEventListener	= (...a: Parameters<typeof oAdd>)=> {++n; oAdd(...a)};
+	el.removeEventListener	= (...a: Parameters<typeof oRmv>)=> {--n; oRmv(...a)};
 	return {el, live: ()=> n};
 }
 
 function mkFcs() {
 	return new FocusMng(
 		document.createElement('canvas'),
-		<SysBase>{isApp: false},	// #blurSub の分岐にしか使わない
+		sysStub(false),	// #blurSub の分岐にしか使わない
 	);
 }
 
@@ -99,7 +101,7 @@ it('allOff_drops_detached_element', ()=> {
 it('blur_releases_focus_in_app', ()=> {
 	const fcs = new FocusMng(
 		document.createElement('canvas'),	// tabindex が無いので focus() しても移らない
-		<SysBase>{isApp: true},
+		sysStub(true),
 	);
 	const el = document.createElement('input');
 	document.body.appendChild(el);
@@ -169,9 +171,9 @@ it('arrow_on_radio_group_skips_disabled', ()=> {
 
 
 it('unchecked_radio_group_selects_from_the_end_of_the_direction', ()=> {
-	for (const [key, want] of [['ArrowDown', 'a'], ['Enter', 'a'], ['ArrowUp', 'b']] as const) {
-		document.body.innerHTML = `<div id="g"><input type="radio" name="u" value="a"><input type="radio" name="u" value="b"><input type="radio" name="u" value="c" disabled></div>`;
-		const g = document.getElementById('g')!;
+	for (const [key, want] of <const>[['ArrowDown', 'a'], ['Enter', 'a'], ['ArrowUp', 'b']]) {
+		document.body.innerHTML = '<div id="g"><input type="radio" name="u" value="a"><input type="radio" name="u" value="b"><input type="radio" name="u" value="c" disabled></div>';
+		const g = must(document.getElementById('g'));
 		const fcs = mkFcs();
 		fcs.add(g, on, off);
 
@@ -182,7 +184,7 @@ it('unchecked_radio_group_selects_from_the_end_of_the_direction', ()=> {
 });
 
 it('unselected_select_starts_from_the_end_of_the_direction', ()=> {
-	for (const [key, want] of [['ArrowDown', 'a'], ['ArrowUp', 'b']] as const) {
+	for (const [key, want] of <const>[['ArrowDown', 'a'], ['ArrowUp', 'b']]) {
 		const sel = document.createElement('select');
 		sel.innerHTML = '<option>a</option><option>b</option><option disabled>c</option>';
 		sel.selectedIndex = -1;
@@ -196,13 +198,13 @@ it('unselected_select_starts_from_the_end_of_the_direction', ()=> {
 });
 
 it('enter_on_radio_of_second_group_moves_within_that_group', ()=> {
-	document.body.innerHTML = `<div id="g"><input type="radio" name="a" value="a1" checked><input type="radio" name="a" value="a2"><input type="radio" name="b" id="b1" value="b1" checked><input type="radio" name="b" value="b2"></div>`;
-	const g = document.getElementById('g')!;
+	document.body.innerHTML = '<div id="g"><input type="radio" name="a" value="a1" checked><input type="radio" name="a" value="a2"><input type="radio" name="b" id="b1" value="b1" checked><input type="radio" name="b" value="b2"></div>';
+	const g = must(document.getElementById('g'));
 	let n = 0;
-	const fcs = new FocusMng(document.createElement('canvas'), <SysBase>{isApp: false}, ()=> {++n});
+	const fcs = new FocusMng(document.createElement('canvas'), sysStub(false), ()=> {++n});
 	fcs.add(g, on, off);
 
-	document.getElementById('b1')!.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+	must(document.getElementById('b1')).dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
 	expect(Array.from(g.querySelectorAll<HTMLInputElement>('input:checked')).map(e=> e.value)).toEqual(['a1', 'b2']);
 	expect(n).toBe(1);	// 操作したことを知らせる（自動読みを止める）
 	fcs.destroy();
@@ -211,11 +213,11 @@ it('enter_on_radio_of_second_group_moves_within_that_group', ()=> {
 it('radio_groups_of_the_same_name_in_different_forms_are_separate', ()=> {
 	const form = (v: string)=> `<form><input type="radio" name="n" value="${v}1" checked><input type="radio" name="n" value="${v}2"></form>`;
 	document.body.innerHTML = `<div id="g">${form('a')}${form('b')}</div>`;
-	const g = document.getElementById('g')!;
+	const g = must(document.getElementById('g'));
 	const fcs = mkFcs();
 	fcs.add(g, on, off);
 
-	g.querySelector('[value=b1]')!.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+	must(g.querySelector('[value=b1]')).dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
 	expect(Array.from(g.querySelectorAll<HTMLInputElement>('input:checked')).map(e=> e.value)).toEqual(['a1', 'b2']);
 	fcs.destroy();
 });

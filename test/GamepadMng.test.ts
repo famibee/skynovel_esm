@@ -12,6 +12,7 @@ if (! globalThis.document) GlobalRegistrator.register();
 import {GamepadMng} from '../src/sn/GamepadMng';
 import type {FocusMng} from '../src/sn/FocusMng';
 import {Reading, ReadingState} from '../src/sn/Reading';
+import {must} from './must';
 
 
 // rAF を手回しにして、1フレームごとのパッド状態を与える
@@ -52,20 +53,20 @@ afterEach(()=> {
 
 
 it('button_release_dispatches_keyup', ()=> {
-	pad.buttons[0]!.pressed = true;
+	must(pad.buttons[0]).pressed = true;
 	tick(0);
 	tick(0);	// 押しっぱなしでは再送しない
-	pad.buttons[0]!.pressed = false;
+	must(pad.buttons[0]).pressed = false;
 	tick(0);
 
 	expect(aLog).toEqual(['keydown:Enter', 'keyup:Enter']);
 });
 
 it('odd_button_release_resets_fired', ()=> {
-	pad.buttons[1]!.pressed = true;
+	must(pad.buttons[1]).pressed = true;
 	tick(0);
 	ReadingState.isFirstFire();	// middleclick の発火で立つ
-	pad.buttons[1]!.pressed = false;
+	must(pad.buttons[1]).pressed = false;
 	tick(0);
 
 	expect(ReadingState.isFirstFire()).toBe(true);
@@ -92,10 +93,10 @@ it('release_dispatches_keyup_to_keydown_target_without_getFocus', ()=> {
 	a.addEventListener('keyup', ()=> aTo.push('a'));
 	b.addEventListener('keyup', ()=> aTo.push('b'));
 	focused = a;
-	pad.buttons[0]!.pressed = true;
+	must(pad.buttons[0]).pressed = true;
 	tick(0);
 	focused = b;	// 押している間にフォーカスが移った
-	pad.buttons[0]!.pressed = false;
+	must(pad.buttons[0]).pressed = false;
 	tick(0);
 
 	expect(aTo).toEqual(['a']);
@@ -135,9 +136,9 @@ it('stick_on_range_dispatches_input_only_for_up_down', ()=> {
 it('standard_dpad_buttons_dispatch_arrow_keys', ()=> {
 	pad = {index: 0, mapping: 'standard', axes: [0, 0], buttons: Array.from({length: 17}, ()=> ({pressed: false}))};
 	for (const i of [12, 13, 14, 15]) {
-		pad.buttons[i]!.pressed = true;
+		must(pad.buttons[i]).pressed = true;
 		tick(0);
-		pad.buttons[i]!.pressed = false;
+		must(pad.buttons[i]).pressed = false;
 		tick(0);
 	}
 

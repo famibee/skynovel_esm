@@ -189,7 +189,7 @@ test.describe('[pause_tsy]/[resume_tsy]', ()=> {
 
 	test('proc状態が続く間もグローバルボタンでの一時停止／再開が効く', async ({page})=> {
 		await gotoSn(page, 'tsy');
-		await page.evaluate(()=> {(<any>globalThis).__sn.jump('*pause_test')});
+		await page.evaluate(()=> {globalThis.__sn.jump('*pause_test')});
 
 		// ループが動き出す（レイヤ登録＝アニメ開始）まで待つ
 		await expect.poll(()=> layNum(page, 'ptest', 'x'), {timeout: 5_000}).toBeGreaterThanOrEqual(0);

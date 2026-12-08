@@ -139,3 +139,29 @@ it('clearsysvar_表示ウェイトの控えも初期値へ戻る', async ()=> {
 	hTag.clearsysvar({});
 	expect(v.tagCh_doWait).toBe(true);
 });
+
+
+// [import]時の照合に使う値。読み込んだ保存データや全消去で、空にならないこと
+describe('const.sn.cfg.ns', ()=> {
+	let cfg	: Config;
+	let hTag: T_HTag;
+	beforeEach(async ()=> {
+		const sys = new SysTest({}, {cur: 'test/', crypto: false, dip: ''});
+		cfg = await Config.generate(sys);
+		cfg.oCfg.save_ns = 'tst_ns';
+		hTag = <T_HTag><unknown>{};
+		val = new Variable(sys, cfg, hTag);
+	});
+
+	it('空で保存されたデータを読み込んでも、プロジェクト名が入る', ()=> {
+		val.updateData({sys: creSYS_DATA(), mark: {}, kidoku: {}});
+
+		expect(val.getVal('sys:const.sn.cfg.ns')).toBe('tst_ns');
+	});
+
+	it('[clearsysvar]の後も、プロジェクト名が入る', ()=> {
+		hTag.clearsysvar({});
+
+		expect(val.getVal('sys:const.sn.cfg.ns')).toBe('tst_ns');
+	});
+});

@@ -57,10 +57,10 @@ test('longpressでイベントが発火し、直後のクリックもpanendで�
 });
 
 for (const [dir, mes, dx, dy] of [
-	['swipeleft',  'OKswipeleft',  -350, 0] as const,
-	['swiperight', 'OKswiperight',  350, 0] as const,
-	['swipeup',    'OKswipeup',    0, -350] as const,
-	['swipedown',  'OKswipedown',  0,  350] as const,
+	<const>['swipeleft',  'OKswipeleft',  -350, 0],
+	<const>['swiperight', 'OKswiperight',  350, 0],
+	<const>['swipeup',    'OKswipeup',    0, -350],
+	<const>['swipedown',  'OKswipedown',  0,  350],
 ]) {
 	test(`${dir}でイベントが発火する`, async ({page})=> {
 		await gotoSn(page, 'gesture');

@@ -11,6 +11,7 @@
 
 import {test, expect} from '@playwright/test';
 import {gotoSn, jump, mesStr, raf2, waitMes, waitStop} from './snPage';
+import {must} from '../must';
 
 // clickNext()の既定クリック位置(10, 10)はiframe(#yesno)の直下に重なりpointer-eventsを
 //	奪われるため、ここだけiframeの外（右下）を狙って進める
@@ -40,7 +41,9 @@ test('別フレームに前面から覆われている間、[frame disabled=]無
 	await waitMes(page, 'よみこんだ');
 
 	const activeYesnoId = ()=> page.evaluate(
-		()=> (document.getElementById('yesno') as HTMLIFrameElement)
+		()=> (<HTMLIFrameElement>document.getElementById('yesno'))
+			// id が無い要素（''）も null にする
+			// eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
 			.contentDocument?.activeElement?.id || null);
 
 	await clickNextAway(page);
@@ -117,14 +120,16 @@ test('アプリ版の FocusMng.blur()でフレーム内のフォーカスが外�
 	expect(await activeTag()).toBe('IFRAME');
 
 	await page.evaluate(async path=> {
-		const {FocusMng} = await import(/* @vite-ignore */ path);
-		new FocusMng(document.createElement('canvas'), {isApp: true}).blur();
-		document.addEventListener('keydown', e=> {(<any>globalThis).__key = e.key}, {capture: true});	// 本体側の stopImmediatePropagation() より先に拾う
+		const {FocusMng} = <typeof import('../../src/sn/FocusMng')>await import(/* @vite-ignore */ path);
+		// FocusMng が見るのは isApp だけ
+		type T_SYS = ConstructorParameters<typeof FocusMng>[1];
+		new FocusMng(document.createElement('canvas'), <T_SYS><unknown>{isApp: true}).blur();
+		document.addEventListener('keydown', e=> {globalThis.__key = e.key}, {capture: true});	// 本体側の stopImmediatePropagation() より先に拾う
 	}, '/src/sn/FocusMng.ts');
 	expect(await activeTag()).toBe('BODY');
 
 	await page.keyboard.press('ArrowDown');
-	expect(await page.evaluate(()=> <unknown>(<any>globalThis).__key)).toBe('ArrowDown');
+	expect(await page.evaluate(()=> <unknown>globalThis.__key)).toBe('ArrowDown');
 });
 
 test('フレーム内の文字入力欄とそのラベルをクリックしても読み進まない', async ({page})=> {
@@ -154,9 +159,9 @@ test('フレーム内の文字入力欄の右クリックは、ブラウザの�
 	await frm.locator('body').evaluate(b=> {
 		b.innerHTML = '<input id="txt" size="5"><br><span id="other">そと</span>';
 		// 本体側の stopImmediatePropagation() に左右されないよう、capture で掴んで後から結果を見る
-		b.ownerDocument.addEventListener('contextmenu', e=> {(<any>globalThis).__ev = e}, {capture: true});
+		b.ownerDocument.addEventListener('contextmenu', e=> {globalThis.__ev = e}, {capture: true});
 	});
-	const prevented = ()=> frm.locator('body').evaluate(()=> <boolean>(<any>globalThis).__ev.defaultPrevented);
+	const prevented = ()=> frm.locator('body').evaluate(()=> globalThis.__ev.defaultPrevented);
 
 	await frm.locator('#txt').click({button: 'right'});
 	expect(await prevented()).toBe(false);
@@ -206,7 +211,7 @@ test('フレーム内の<form>の入力欄で Enter を押しても、再読み�
 	const frm = page.frameLocator('#yesno');
 	await frm.locator('body').evaluate(b=> {
 		b.innerHTML = '<form><input id="txt"></form>';
-		b.querySelector('form')!.addEventListener('submit', ()=> {b.dataset.submitted = 'y'});
+		b.querySelector('form')?.addEventListener('submit', ()=> {b.dataset.submitted = 'y'});
 	});
 
 	await frm.locator('#txt').fill('abc');
@@ -257,7 +262,7 @@ const notAdvanced = async (page: import('@playwright/test').Page)=> {
 	await page.waitForTimeout(500);
 	expect(await mesStr(page)).not.toContain('むこうにした');
 };
-const isSkipping = (page: import('@playwright/test').Page)=> page.evaluate(()=> <boolean>(<any>globalThis).__sn.isSkipping());
+const isSkipping = (page: import('@playwright/test').Page)=> page.evaluate(()=> globalThis.__sn.isSkipping());
 
 // リストボックスは、イベントの対象が SELECT でなく OPTION になる
 test('フレーム内のリストボックスは項目をクリックで選べ、読み進まない', async ({page, browserName})=> {
@@ -285,7 +290,7 @@ test('フレーム内のチェックボックス・ラジオ・スライダー�
 	await expect(frm.locator('#r2')).toBeChecked();
 
 	const r = frm.locator('#r');
-	const bb = (await r.boundingBox())!;
+	const bb = must(await r.boundingBox());
 	await page.mouse.move(bb.x +5, bb.y +bb.height /2);
 	await page.mouse.down();
 	await page.mouse.move(bb.x +95, bb.y +bb.height /2, {steps: 5});
@@ -318,7 +323,7 @@ test('入力欄でのキー長押しは、押しっぱなしスキップにな�
 	expect(await isSkipping(page)).toBe(true);
 	// 親とフレームの間でフォーカスが移っただけの blur では、解除しない
 	const blur = ()=> frm.locator('body').evaluate(b=> new Promise<void>(re=> {
-		b.ownerDocument.defaultView!.dispatchEvent(new Event('blur'));
+		b.ownerDocument.defaultView?.dispatchEvent(new Event('blur'));
 		setTimeout(re, 50);
 	}));
 	await blur();
@@ -341,7 +346,7 @@ test('別オリジンへ遷移したフレームへフォーカスが移った�
 	await frm.locator('body').evaluate(b=> {b.ownerDocument.location.href = 'http://other.invalid/a.html'});
 	await expect(page.frameLocator('#yesno').locator('p')).toHaveText('other');
 	await page.evaluate(()=> new Promise<void>(re=> {
-		document.getElementById('yesno')!.focus();
+		document.getElementById('yesno')?.focus();
 		globalThis.dispatchEvent(new Event('blur'));
 		setTimeout(re, 50);
 	}));
@@ -411,11 +416,14 @@ test('フレーム内の action を指定した<form>は送信でき、遷移先
 test('登録したラジオボタン群で実キーの上下を押しても、通知は1回', async ({page})=> {
 	const frm = await setBody(page, '<span id="g"><input type="radio" name="n" id="a" checked><input type="radio" name="n" id="b"><input type="radio" name="n" id="c"></span>');
 	await page.evaluate(async path=> {
-		const {FocusMng} = await import(/* @vite-ignore */ path);
-		const d = (<HTMLIFrameElement>document.getElementById('yesno')).contentDocument!;
-		const g = d.getElementById('g')!;
+		const {FocusMng} = <typeof import('../../src/sn/FocusMng')>await import(/* @vite-ignore */ path);
+		// FocusMng が見るのは isApp だけ
+		type T_SYS = ConstructorParameters<typeof FocusMng>[1];
+		const d = (<HTMLIFrameElement>document.getElementById('yesno')).contentDocument;
+		const g = d?.getElementById('g');
+		if (! d || ! g) throw new Error('部品がありません');
 		g.addEventListener('click', ()=> {d.body.dataset.n = String(Number(d.body.dataset.n ?? 0) +1)});
-		new FocusMng(document.createElement('canvas'), {isApp: false}).add(g, ()=> true, ()=> {});
+		new FocusMng(document.createElement('canvas'), <T_SYS><unknown>{isApp: false}).add(g, ()=> true, ()=> { /* empty */ });
 	}, '/src/sn/FocusMng.ts');
 
 	await frm.locator('#a').focus();
@@ -428,8 +436,8 @@ test('登録したラジオボタン群で実キーの上下を押しても、�
 // Safari と PC版 Firefox には無いもの。参照すると起動やクリックが例外で止まる
 test('DisposableStack と TouchEvent が無いブラウザでも起動し、フレーム内のクリックで読み進む', async ({page})=> {
 	await page.addInitScript(()=> {
-		delete (<any>globalThis).DisposableStack;
-		delete (<any>globalThis).TouchEvent;
+		Reflect.deleteProperty(globalThis, 'DisposableStack');
+		Reflect.deleteProperty(globalThis, 'TouchEvent');
 	});
 	const frm = await setBody(page, '<span id="other">そと</span>');
 
@@ -445,7 +453,7 @@ test('[event dom=]で予約した部品のキー操作でも、自動読みは�
 	await jump(page, '*radio');
 	await waitMes(page, 'OKradio');
 	await waitStop(page);
-	const auto = (v?: boolean)=> page.evaluate(v=> <boolean>(<any>globalThis).__sn.auto(v ?? undefined), v ?? null);
+	const auto = (v?: boolean)=> page.evaluate(v=> globalThis.__sn.auto(v ?? undefined), v ?? null);
 
 	await auto(true);
 	await frm.locator('#grp input').first().press('ArrowDown');
@@ -459,7 +467,7 @@ test('フレーム内の入力欄や部品を操作すると、自動読みは�
 	await frm.locator('body').evaluate(b=> {
 		b.insertAdjacentHTML('beforeend', '<input id="txt" size="4"><input type="checkbox" id="chk">');
 	});
-	const auto = (v?: boolean)=> page.evaluate(v=> <boolean>(<any>globalThis).__sn.auto(v ?? undefined), v ?? null);
+	const auto = (v?: boolean)=> page.evaluate(v=> globalThis.__sn.auto(v ?? undefined), v ?? null);
 
 	const aOp: [string, ()=> Promise<void>][] = [
 		['部品のクリック',	()=> frm.locator('#chk').click()],
@@ -571,7 +579,7 @@ test('フレーム内でページ遷移しても、[add_frame]後に変えた組
 	const frm = page.frameLocator('#yesno');
 	await jump(page, '*move');
 	await waitMes(page, 'OKmove');
-	const x = ()=> page.evaluate(()=> <unknown>(<any>globalThis).__sn.val('tmp:const.sn.frm.yesno.x'));
+	const x = ()=> page.evaluate(()=> globalThis.__sn.val('tmp:const.sn.frm.yesno.x'));
 	expect(Number(await x())).toBe(123);
 
 	await frm.locator('body').evaluate(b=> {
@@ -633,7 +641,7 @@ test('[tsy_frame]で指定した位置・不透明度・拡大・回転・大き
 
 	const get = ()=> page.evaluate(()=> {
 		const f = <HTMLIFrameElement>document.getElementById('yesno');
-		const v = (n: string)=> (<any>globalThis).__sn.val(`tmp:const.sn.frm.yesno.${n}`);
+		const v = (n: string)=> globalThis.__sn.val(`tmp:const.sn.frm.yesno.${n}`);
 		const r = f.getBoundingClientRect();
 		return {
 			left: f.style.left, top: f.style.top, opacity: f.style.opacity, transform: f.style.transform,
@@ -677,7 +685,7 @@ test('[tsy_frame]の実行中に[frame]で指定した属性は、開始前の�
 
 	expect(await page.evaluate(()=> {
 		const f = <HTMLIFrameElement>document.getElementById('yesno');
-		const v = (n: string)=> Number((<any>globalThis).__sn.val(`tmp:const.sn.frm.yesno.${n}`));
+		const v = (n: string)=> Number(globalThis.__sn.val(`tmp:const.sn.frm.yesno.${n}`));
 		return [v('x'), v('alpha'), f.style.opacity, f.style.transform];
 	})).toEqual([77, 0.2, '0.2', expect.stringMatching(/^scale\(1(, 1)?\) rotate\(45deg\)$/)]);	// 回転は path= の JSON 指定（Firefox は scale(1) と書く）
 });
@@ -687,10 +695,10 @@ test('[tsy_frame]に数値でない値を指定しても、フレームの値は
 	await waitMes(page, 'よみこんだ');
 	const aLog: string[] = [];
 	page.on('console', m=> aLog.push(m.text()));
-	await page.evaluate(()=> {(<any>globalThis).__sn.jump('*tsy_nan')});
+	await page.evaluate(()=> {globalThis.__sn.jump('*tsy_nan')});
 
 	await expect.poll(()=> aLog.join('\n')).toContain('属性 x の値【abc】が数値ではありません');
-	expect(await page.evaluate(()=> Number((<any>globalThis).__sn.val('tmp:const.sn.frm.yesno.x')))).toBe(0);
+	expect(await page.evaluate(()=> Number(globalThis.__sn.val('tmp:const.sn.frm.yesno.x')))).toBe(0);
 });
 
 test('[frame disabled=true]は、フレーム内の遷移先の部品にも効く', async ({page})=> {
@@ -711,7 +719,7 @@ test('[tsy_frame]の path= は不透明度の相対指定が効き、数値で�
 	await jump(page, '*tsy_path_alpha');
 	await waitMes(page, 'OKtsy_path_alpha');
 
-	const [x, alpha] = await page.evaluate(()=> ['x', 'alpha'].map(n=> Number((<any>globalThis).__sn.val(`tmp:const.sn.frm.yesno.${n}`))));
+	const [x, alpha] = await page.evaluate(()=> ['x', 'alpha'].map(n=> Number(globalThis.__sn.val(`tmp:const.sn.frm.yesno.${n}`))));
 	expect(x).toBe(10);
 	expect(alpha).toBeCloseTo(0.3, 5);	// 相対指定は[tsy_frame]開始時の値（0.8）が基準
 });
@@ -745,7 +753,7 @@ test('[frame]で指定しない属性は、今の値のまま', async ({page})=>
 	await jump(page, '*frame_part');
 	await waitMes(page, 'OKframe_part');
 
-	expect(await page.evaluate(()=> ['x', 'y', 'scale_x', 'rotate'].map(n=> Number((<any>globalThis).__sn.val(`tmp:const.sn.frm.yesno.${n}`))))).toEqual([77, 20, 2, 45]);
+	expect(await page.evaluate(()=> ['x', 'y', 'scale_x', 'rotate'].map(n=> Number(globalThis.__sn.val(`tmp:const.sn.frm.yesno.${n}`))))).toEqual([77, 20, 2, 45]);
 	expect(await page.evaluate(()=> (<HTMLIFrameElement>document.getElementById('yesno')).style.transform)).toBe('scale(2, 1) rotate(45deg)');
 });
 
@@ -754,7 +762,7 @@ test('[tsy_frame]にレイヤ用の属性を指定すると、分かるエラー
 	await waitMes(page, 'よみこんだ');
 	const aLog: string[] = [];
 	page.on('console', m=> aLog.push(m.text()));
-	await page.evaluate(()=> {(<any>globalThis).__sn.jump('*tsy_attr')});
+	await page.evaluate(()=> {globalThis.__sn.jump('*tsy_attr')});
 
 	await expect.poll(()=> aLog.join('\n')).toContain('属性 rotation はフレームでは使えません');
 });
@@ -795,7 +803,7 @@ test('path= の先頭の区間が終わった後でも、[stop_tsy]で残りを�
 	await clickNextAway(page);
 	await waitMes(page, 'OKtsy_stopped');
 
-	expect(await page.evaluate(()=> Number((<any>globalThis).__sn.val('tmp:const.sn.frm.yesno.x')))).toBe(300);
+	expect(await page.evaluate(()=> Number(globalThis.__sn.val('tmp:const.sn.frm.yesno.x')))).toBe(300);
 });
 
 test('予約した input type=button は、実キーの Enter で一度だけ押される', async ({page})=> {
@@ -823,7 +831,7 @@ for (const [nm, html, key, clicks] of <const>[
 	const frm = page.frameLocator('#yesno');
 	await frm.locator('body').evaluate((b, h)=> {
 		b.innerHTML = h;
-		b.querySelector('#b')!.addEventListener('click', e=> {
+		b.querySelector('#b')?.addEventListener('click', e=> {
 			e.preventDefault();	// リンクの移動やフォーム送信はしない
 			const t = <HTMLElement>e.currentTarget;
 			t.dataset.n = String(Number(t.dataset.n ?? 0) +1);

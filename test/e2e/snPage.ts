@@ -19,7 +19,7 @@ import type {T_TARGET} from './app/probe';
 //	新しいファイルを同期した直後の最初の数回は、待ち時間が足りなくなる
 const MS_LOAD = process.platform === 'win32' ?120_000 :30_000;
 
-export type T_PRJ = 'leak' | 'crypto' | 'sound' | 'tsy' | 'gesture' | 'frame' | 'draw' | 'snap' | 'evs' | 'dbg' | 'skip';
+export type T_PRJ = 'leak' | 'crypto' | 'sound' | 'tsy' | 'gesture' | 'frame' | 'draw' | 'snap' | 'evs' | 'dbg' | 'skip' | 'input';
 
 // 文字レイヤ本体。TxtStage は canvas の親（＝body）へ直に足すので、位置ではなくクラスで拾う。
 //	表裏ページぶん存在し、裏は空なので「中身のある物」を採る
@@ -30,10 +30,10 @@ const SEL_TX = 'span.sn_tx';
 export async function gotoSn(page: Page, prj: T_PRJ = 'leak') {
 	await page.goto(`/test/e2e/app/index.html?prj=${prj}`);
 	// 計装は src/ より先に評価される。ここが出来ていなければ import 順が壊れている
-	await page.waitForFunction(()=> Boolean((<any>globalThis).__probe), undefined, {timeout: MS_LOAD});
+	await page.waitForFunction(()=> '__probe' in globalThis, undefined, {timeout: MS_LOAD});
 	// 文字が出るまで＝Main の生成とシナリオの1停止点までが済むまで
 	await page.waitForFunction(
-		sel=> Array.from(document.querySelectorAll(sel)).some(e=> (e.textContent ?? '') !== ''),
+		sel=> Array.from(document.querySelectorAll(sel)).some(e=> e.textContent !== ''),
 		SEL_TX, {timeout: MS_LOAD},
 	);
 	await waitStop(page);
@@ -44,7 +44,7 @@ export async function gotoSn(page: Page, prj: T_PRJ = 'leak') {
 //	（本家 Reading）、クリックの前には必ずこれを挟む
 export async function waitStop(page: Page) {
 	await page.waitForFunction(
-		()=> ((<any>globalThis).__sn?.isWait() as boolean | undefined) === true,
+		()=> '__sn' in globalThis && globalThis.__sn.isWait(),
 		undefined, {timeout: MS_LOAD},
 	);
 	await raf2(page);
@@ -66,7 +66,7 @@ export async function mesStr(page: Page): Promise<string> {
 			// 付き、末尾にも<span class="sn_ch_last">が入る。どちらも本文ではないので外す
 			const c = <HTMLElement>e.cloneNode(true);
 			c.querySelectorAll('rt, .sn_ch_last').forEach(v=> {v.remove()});
-			const s = (c.textContent ?? '').trim();
+			const s = c.textContent.trim();
 			if (s) return s;
 		}
 		return '';
@@ -97,16 +97,12 @@ export async function clickDuring(page: Page) {
 // Main を破棄して作り直す（SysBase.run）。index.html の [data-reload] が繋がれている。
 //	CmnTween の rAF ループや gamepad が多重化しないかを見るための操作
 export async function reloadMain(page: Page) {
-	const before = await mesStr(page);
 	await page.locator('#reload').click();
 	// 作り直しが済んで初期表示に戻るまで待つ。元が初期表示のままなら
 	// 「変わらない」ので、テキストではなく canvas の入れ替わりを見る
 	await page.waitForFunction(
-		([sel, prev])=> {
-			const a = Array.from(document.querySelectorAll(sel!));
-			return a.some(e=> (e.textContent ?? '') !== '') && a.length > 0 && prev !== null;
-		},
-		[SEL_TX, before] as const, {timeout: MS_LOAD},
+		sel=> Array.from(document.querySelectorAll(sel)).some(e=> e.textContent !== ''),
+		SEL_TX, {timeout: MS_LOAD},
 	);
 	await raf2(page);
 }
@@ -118,31 +114,31 @@ export async function reloadMain(page: Page) {
 //	`once:true` は数えない（probe.ts 冒頭の注記を参照）
 export async function countLsn(page: Page, t: T_TARGET, type?: string): Promise<number> {
 	return page.evaluate(
-		([t, type])=> (<any>globalThis).__probe.countLsn(t, type) as number,
-		[t, type] as const,
+		([t, type])=> globalThis.__probe.countLsn(t, type),
+		<const>[t, type],
 	);
 }
 
 // 予約済みで未発火の requestAnimationFrame 件数。
 //	自己再帰するループは常に1件を保つので、増えたら多重化している
 export async function rafPending(page: Page): Promise<number> {
-	return page.evaluate(()=> (<any>globalThis).__probe.rafPending() as number);
+	return page.evaluate(()=> globalThis.__probe.rafPending());
 }
 
 // revoke されていない Blob URL の件数
 export async function blobLive(page: Page): Promise<number> {
-	return page.evaluate(()=> (<any>globalThis).__probe.blobLive() as number);
+	return page.evaluate(()=> globalThis.__probe.blobLive());
 }
 
 // SndBuf.live の件数。unload()でしか減らないので、解放漏れがそのまま出る
 export async function sndLive(page: Page): Promise<number> {
-	return page.evaluate(()=> (<any>globalThis).__probe.sndLive() as number);
+	return page.evaluate(()=> globalThis.__probe.sndLive());
 }
 
 // CmnTween の実行中トゥイーン登録数（[tsy]/[trans]共通）。destroy()（＝Main作り直し）
 //	後もこれが残っていれば、CmnTween側の登録漏れ
 export async function tsyLive(page: Page): Promise<number> {
-	return page.evaluate(()=> (<any>globalThis).__probe.tsyLive() as number);
+	return page.evaluate(()=> globalThis.__probe.tsyLive());
 }
 
 
@@ -178,30 +174,30 @@ export type T_SNDBUF = {
 // シナリオの任意ラベルへ飛び、そこが [s] で止まるまで待つ。
 //	元のギャラリーがボタンで選ばせていた各項目を、テストから直接呼ぶための入口
 export async function jump(page: Page, label: string) {
-	await page.evaluate(l=> {(<any>globalThis).__sn.jump(l)}, label);
+	await page.evaluate(l=> {globalThis.__sn.jump(l)}, label);
 	await waitMes(page, `OK${label.slice(1)}`);	// 各項目は OK+ラベル名 を出して [s] で止まる
 }
 
 // ラベルへ飛び、**別の目印**が出るまで待つ。[load]のように「飛んだ先とは違う場所で
 //	止まる」項目用（しおりは [record_place]した位置へ戻るので、保存側の目印が出る）
 export async function jumpTo(page: Page, label: string, mark: string) {
-	await page.evaluate(l=> {(<any>globalThis).__sn.jump(l)}, label);
+	await page.evaluate(l=> {globalThis.__sn.jump(l)}, label);
 	await waitMes(page, mark);
 }
 
 // 組み込み変数を読む（'save:const.sn.sound.SE.fn' のようにスコープ付きで）
 export async function val(page: Page, nm: string): Promise<unknown> {
-	return page.evaluate(n=> (<any>globalThis).__sn.val(n) as unknown, nm);
+	return page.evaluate(n=> globalThis.__sn.val(n), nm);
 }
 
 // 生きている SndBuf 一覧
 export async function sndBufList(page: Page): Promise<T_SNDBUF[]> {
-	return page.evaluate(()=> (<any>globalThis).__sn.sndBufs() as T_SNDBUF[]);
+	return page.evaluate(()=> globalThis.__sn.sndBufs());
 }
 
 // SndCtxのグローバル音量（sys:sn.sound.global_volume が反映される）
 export async function glbVolume(page: Page): Promise<number> {
-	return page.evaluate(()=> (<any>globalThis).__sn.glbVolume() as number);
+	return page.evaluate(()=> globalThis.__sn.glbVolume());
 }
 
 
@@ -218,8 +214,8 @@ export async function chStyle(
 	page: Page, io: 'in' | 'out', nm: string,
 ): Promise<T_CHSTYLE | undefined> {
 	return page.evaluate(
-		([io, nm])=> (<any>globalThis).__sn.chStyle(io, nm) as T_CHSTYLE | undefined,
-		[io, nm] as const,
+		([io, nm])=> globalThis.__sn.chStyle(io, nm),
+		<const>[io, nm],
 	);
 }
 
@@ -227,5 +223,5 @@ export async function chStyle(
 //	addStyle() で足す @keyframes を見る＝#pctOrPx の出力確認）
 export async function headStyleText(page: Page): Promise<string> {
 	return page.evaluate(()=> Array.from(document.querySelectorAll('style'))
-		.map(s=> s.textContent ?? '').join('\n'));
+		.map(s=> s.textContent).join('\n'));
 }

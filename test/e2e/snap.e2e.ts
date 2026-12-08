@@ -15,13 +15,16 @@ import {gotoSn, mesStr, waitMes} from './snPage';
 test('画像化に失敗しても[snapshot]は終わり、シナリオが進む', async ({page})=> {
 	// 画像化に渡る SVG を壊れた画像にすり替える
 	await page.addInitScript(()=> {
-		const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!;
+		const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+		// eslint-disable-next-line @typescript-eslint/unbound-method
+		const set = d?.set;
+		if (! set) throw new Error('src の setter がありません');
 		Object.defineProperty(HTMLImageElement.prototype, 'src', {...d, set(v: string) {
-			d.set!.call(this, String(v).startsWith('data:image/svg+xml') ?'data:image/png;base64,AAAA' :v);
+			set.call(this, v.startsWith('data:image/svg+xml') ?'data:image/png;base64,AAAA' :v);
 		}});
 	});
 	await gotoSn(page, 'snap');
-	await page.evaluate(()=> {(<any>globalThis).__sn.jump('*snap')});
+	await page.evaluate(()=> {globalThis.__sn.jump('*snap')});
 
 	await waitMes(page, 'とった。');
 	expect(await mesStr(page)).toContain('とった。');
@@ -31,7 +34,7 @@ test('画像の保存に失敗しても[snapshot]は終わり、シナリオが�
 	await gotoSn(page, 'snap');
 	await page.evaluate(()=> {
 		HTMLCanvasElement.prototype.toDataURL = ()=> {throw new Error('保存できない')};
-		(<any>globalThis).__sn.jump('*snap');
+		globalThis.__sn.jump('*snap');
 	});
 
 	await waitMes(page, 'とった。');

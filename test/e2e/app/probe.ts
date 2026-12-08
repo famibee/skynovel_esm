@@ -22,8 +22,11 @@
 
 type T_LSN = EventListenerOrEventListenerObject;
 
+// 差し替える前の実体。呼ぶときは .call() で this を渡す
+/* eslint-disable @typescript-eslint/unbound-method */
 const origAdd	= EventTarget.prototype.addEventListener;
 const origRmv	= EventTarget.prototype.removeEventListener;
+/* eslint-enable @typescript-eslint/unbound-method */
 
 // 相手ごとに `${type}|${capture}` → リスナ集合。相手がGCされれば一緒に消えるよう WeakMap
 const wmLsn = new WeakMap<EventTarget, Map<string, Set<T_LSN>>>();
@@ -99,7 +102,7 @@ URL.revokeObjectURL = (u: string)=> {sBlob.delete(u); origRev(u)};
 
 // 数える相手の指定。フレーム内も見られるようにする
 export type T_TARGET = {
-	sel		: 'document' | 'window' | 'body' | string;	// それ以外はCSSセレクタ
+	sel		: string;	// 'document'・'window'・'body'。それ以外はCSSセレクタ
 	frame?	: string;	// iframeのid。その文書の中を探す
 };
 
@@ -142,5 +145,4 @@ const probe = {
 
 export type T_PROBE = typeof probe;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(globalThis as any).__probe = probe;
+globalThis.__probe = probe;

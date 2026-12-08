@@ -24,7 +24,7 @@ const mtxOf = (build: () => InstanceType<typeof ColorMatrixFilter>) =>
 it.each<[string, TArg, () => InstanceType<typeof ColorMatrixFilter>]>([
 	['black_and_white', {}, ()=> {const f = new ColorMatrixFilter; f.blackAndWhite(false); return f}],
 	['brightness', {}, ()=> {const f = new ColorMatrixFilter; f.brightness(0.5, false); return f}],
-	['brightness', {b: '0.8', multiply: 'true'} as unknown as TArg, ()=> {const f = new ColorMatrixFilter; f.brightness(0.8, true); return f}],
+	['brightness', <TArg><unknown>{b: '0.8', multiply: 'true'}, ()=> {const f = new ColorMatrixFilter; f.brightness(0.8, true); return f}],
 	['browni', {}, ()=> {const f = new ColorMatrixFilter; f.browni(true); return f}],
 	['color_tone', {}, ()=> {const f = new ColorMatrixFilter; f.colorTone(0.5, 0.5, 0xFFE580, 0xFFE580, false); return f}],
 	['contrast', {}, ()=> {const f = new ColorMatrixFilter; f.contrast(0.5, false); return f}],
@@ -45,6 +45,6 @@ it.each<[string, TArg, () => InstanceType<typeof ColorMatrixFilter>]>([
 ])('filter %s（工場化が直接呼びと一致）', (filter, extra, expected)=> {
 	const f = Layer.bldFilters({filter, ...extra});
 	expect(f).toBeInstanceOf(ColorMatrixFilter);
-	expect(Array.from((f as InstanceType<typeof ColorMatrixFilter>).matrix))
+	expect(Array.from((<{matrix: number[]}><unknown>f).matrix))
 		.toEqual(mtxOf(expected));
 });

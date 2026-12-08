@@ -1,0 +1,109 @@
+; ***** 入力まわり検査用シナリオ（input.e2e.ts が使用）*****
+[add_lay layer=base class=grp]
+[add_lay layer=mes class=txt]
+[current layer=mes]
+[add_frame id=frm src=frm width=300 height=100 x=300 y=300]
+はじめ。[s]
+
+; --- 待ちの最中のスライダー操作は、停止点で実行する ---
+*slider
+[event key='dom=frm:#rng' label=*ranged]
+[event key='dom=frm:#chk' label=*checked]
+[wait time=5000 canskip=false]
+OKslider[s]
+*ranged
+OKranged[s]
+*checked
+OKchecked[s]
+
+; --- 読めない動画を表示しても、読み込みは終わる ---
+*broken
+[lay layer=base fn=broken]
+[wv fn=broken canskip=false]
+OKbroken[s]
+
+; --- 飛ばせない[wv]の最中に動画が失敗しても、先へ進む ---
+*wverr
+[lay layer=base fn=mov]
+OKwverr[p]
+[wv fn=mov canskip=false]
+OKwvend[s]
+
+; --- ホイール ---
+*wheel
+[event key=upwheel label=*up]
+[event key=shift+upwheel label=*sup]
+[event key=shift+downwheel label=*sdown]
+[event key=downwheel label=*down]
+OKwheel[s]
+*up
+OKup[s]
+*down
+OKdown[s]
+*sup
+OKsup[s]
+*sdown
+OKsdown[s]
+
+; --- 右ドラッグは rightclick だけ ---
+*drag
+[event key=rightclick label=*right]
+[event key=swipeleft label=*swiped]
+[event key=longpress label=*longed]
+OKdrag[s]
+*right
+[event key=swipeleft label=*swiped]
+OKright[s]
+*swiped
+OKswiped[s]
+*longed
+OKlonged[s]
+*long
+[event key=longpress label=*longed]
+OKlong[s]
+
+; --- url 予約は、キーを押し続けても1回だけ開く ---
+*url
+[event key=z url='https://example.invalid/z' global=true]
+[event key=enter url='https://example.invalid/enter' global=true]
+[event key='dom=frm:#open' url='https://example.invalid/btn' global=true]
+[event key='dom=frm:#opendiv' url='https://example.invalid/div' global=true]
+OKurl[s]
+
+; --- ゲームパッドの決定でリンクを押す ---
+*link
+[set_focus add='dom=frm:#lnk']
+OKlink[s]
+
+; --- 無いラベルへの予約（TODO の確認用） ---
+*nolabel
+[event key=z label=*nowhere]
+[event key=x label=*exists]
+OKnolabel[s]
+*exists
+OKexists[s]
+
+; --- 飛ばせない待ちの間に call 予約を2回受けても、戻り先は壊れない ---
+*callw
+[let name=tmp:cnt text=0]
+[event key=z call=true label=*subw global=true]
+[wait time=2000 canskip=false]
+OKcallw[s]
+*subw
+[let name=tmp:cnt text=&tmp:cnt+1]
+[return]
+
+; --- <label>やラジオ群の入れ物への dom= 予約 ---
+*radio
+[let name=tmp:cnt text=0]
+[event key='dom=frm:#rbox' call=true label=*picked global=true]
+[event key='dom=frm:#lb3' call=true label=*picked global=true]
+OKradio[s]
+*radiow
+[let name=tmp:cnt text=0]
+[event key='dom=frm:#rbox' call=true label=*picked global=true]
+[wait time=5000 canskip=false]
+OKradiow[s]
+*picked
+[let name=tmp:cnt text=&tmp:cnt+1]
+[return]
