@@ -373,7 +373,7 @@ var Z = class l {
 	#t;
 	#n = /* @__PURE__ */ new Map([[0, ""], [1, "middle"]]);
 	constructor(t, n, i, a, l, u, f, p, m) {
-		if (this.cfg = t, this.hTag = n, this.appPixi = i, this.main = a, this.layMng = l, this.val = u, this.scrItr = p, this.sys = m, n.clear_event = (e) => h.clear_event(e), n.event = (e) => this.#w(e), n.set_cancel_skip = () => !1, n.set_focus = (e) => this.#D(e), this.#t = new _(i.view, m, () => {
+		if (this.cfg = t, this.hTag = n, this.appPixi = i, this.main = a, this.layMng = l, this.val = u, this.scrItr = p, this.sys = m, n.clear_event = (e) => h.clear_event(e), n.event = (e) => this.#E(e), n.set_cancel_skip = () => !1, n.set_focus = (e) => this.#k(e), this.#t = new _(i.view, m, () => {
 			g.cancelAutoSkip();
 		}), f.setEvtMng(this), p.setOtherObj(this, l), c.setEvtMng(this, m, p), l.setEvtMng(this), g.setFcs(this.#t), m.setFire((e, t) => g.fire(e, t)), o.isDbg) {
 			let e = { pause: () => {
@@ -427,22 +427,27 @@ var Z = class l {
 		let T = (e, t) => {};
 		"WheelEvent" in globalThis && (this.#e.add(a.cvs, "wheel", (e) => this.#c(e), { passive: !0 }), this.#r = (e) => this.#e.add(e, "wheel", (e) => this.#c(e), { passive: !0 }), T = (e, t) => e.add(a.cvs, "wheel", (e) => {
 			Y(e) <= 0 || (e.stopPropagation(), t(), h.resetFired());
-		})), g.init(t, n, a, u, p, l, this, f, T), this.#f = new C(this.#t), this.#f.start(), this.#e.add(document, "keyup", (e) => this.#a(e)), this.#e.add(globalThis, "blur", () => this.#o()), u.defTmp("const.sn.key.alternate", () => this.#O.Alt > 0), u.defTmp("const.sn.key.command", () => this.#O.Meta > 0), u.defTmp("const.sn.key.control", () => this.#O.Control > 0), u.defTmp("const.sn.key.end", () => this.#O.End > 0), u.defTmp("const.sn.key.escape", () => this.#O.Escape > 0), u.defTmp("const.sn.key.back", () => this.#O.GoBack > 0);
+		})), g.init(t, n, a, u, p, l, this, f, T), this.#f = new C(this.#t), this.#f.start(), this.#e.add(document, "keyup", (e) => this.#a(e)), this.#e.add(globalThis, "blur", () => this.#o()), u.defTmp("const.sn.key.alternate", () => this.#A.Alt > 0), u.defTmp("const.sn.key.command", () => this.#A.Meta > 0), u.defTmp("const.sn.key.control", () => this.#A.Control > 0), u.defTmp("const.sn.key.end", () => this.#A.End > 0), u.defTmp("const.sn.key.escape", () => this.#A.Escape > 0), u.defTmp("const.sn.key.back", () => this.#A.GoBack > 0);
 	}
 	resvFlameEvent(t) {
 		let n = [];
 		n.push(this.#e.add(t, e, (e) => this.#i(e))), n.push(this.#e.add(t, "keyup", (e) => this.#a(e)));
 		let r = t.ownerDocument.defaultView;
-		return r && n.push(this.#e.add(r, "blur", () => this.#o())), n.push(this.#e.add(t, "contextmenu", (e) => {
+		r && n.push(this.#e.add(r, "blur", () => this.#o())), n.push(this.#e.add(t, "contextmenu", (e) => {
 			X(e.target, L) ? g.cancelAutoSkip() : (g.fire(this.#s(e) + "rightclick", e, !0), e.preventDefault());
-		})), n.push(this.#r(t)), n.push(this.#e.add(t, i, (e) => {
-			if (e.button > 1) return;
-			if (X(e.target, J)) {
-				g.cancelAutoSkip();
-				return;
-			}
+		})), n.push(this.#r(t));
+		let a = (e) => {
 			let t = this.#s(e) + `${this.#n.get(e.button) ?? ""}click`;
 			g.fire(t, e, !0);
+		};
+		n.push(this.#e.add(t, i, (e) => {
+			e.button > 1 || (g.cancelAutoSkip(), e.button === 1 && !X(e.target, J) && a(e));
+		}));
+		let o = !1;
+		return n.push(this.#e.add(t, "click", (e) => {
+			o = this.#w(e.target);
+		}, { capture: !0 })), n.push(this.#e.add(t, "click", (e) => {
+			s.unlock(), e.detail === 0 || e.defaultPrevented || o || X(e.target, J) || (a(e), h.resetFired());
 		})), n.push(this.#e.add(t, "pointerup", () => h.resetFired())), n.push(this.#e.add(t, "pointerout", () => h.resetFired())), n.push(this.#e.add(t, "submit", (e) => {
 			let t = e.target;
 			(e.submitter?.getAttribute("formmethod") || (t.getAttribute("method") ?? "")).toLowerCase() === "dialog" || t.getAttribute("action") || e.submitter?.getAttribute("formaction") || e.preventDefault();
@@ -456,15 +461,15 @@ var Z = class l {
 	#i(e) {
 		if (e.isComposing) return;
 		let t = e.key !== "Escape" && e.isTrusted && q(e);
-		e.key in this.#O && (this.#O[e.key] = e.repeat && !t ? 2 : 1), s.unlock(), t ? g.cancelAutoSkip() : (e.preventDefault(), g.fire(p.modKey(e) + e.key, e, !0));
+		e.key in this.#A && (this.#A[e.key] = e.repeat && !t ? 2 : 1), s.unlock(), t ? g.cancelAutoSkip() : (e.preventDefault(), g.fire(p.modKey(e) + e.key, e, !0));
 	}
 	#a(e) {
-		h.resetFired(), e.isComposing || e.key in this.#O && (this.#O[e.key] = 0);
+		h.resetFired(), e.isComposing || e.key in this.#A && (this.#A[e.key] = 0);
 	}
 	#o() {
 		setTimeout(() => {
 			let e = document.activeElement;
-			if (!document.hasFocus() || e?.tagName === "IFRAME" && !e.contentDocument?.body) for (let e of Object.keys(this.#O)) this.#O[e] = 0;
+			if (!document.hasFocus() || e?.tagName === "IFRAME" && !e.contentDocument?.body) for (let e of Object.keys(this.#A)) this.#A[e] = 0;
 		});
 	}
 	#s(e) {
@@ -496,7 +501,7 @@ var Z = class l {
 	destroy() {
 		this.#f.stop();
 		for (let e of Array.from(document.getElementsByClassName("sn_hint"))) e.parentElement?.removeChild(e);
-		g.destroy(), this.#t.destroy(), this.#v.clear();
+		g.destroy(), this.#t.destroy(), this.#v.clear(), this.#C.clear();
 		for (let e of this.#y.keys()) this.#b(e);
 		this.#e.clear();
 	}
@@ -539,7 +544,9 @@ var Z = class l {
 				call: !0,
 				key: n
 			};
-			h.setEvt2Fnc(l, n, () => this.main.resumeByJumpOrCall(r)), t.on("pointerover", (e) => g.fire(n, e));
+			h.setEvt2Fnc(l, n, () => this.main.resumeByJumpOrCall(r)), t.on("pointerover", (e) => {
+				g.isHolding || g.fire(n, e);
+			});
 		}
 		if (e.onleave) {
 			let n = c + e.onleave.toLowerCase(), r = {
@@ -548,7 +555,9 @@ var Z = class l {
 				call: !0,
 				key: n
 			};
-			h.setEvt2Fnc(l, n, () => this.main.resumeByJumpOrCall(r)), t.on("pointerout", (e) => g.fire(n, e));
+			h.setEvt2Fnc(l, n, () => this.main.resumeByJumpOrCall(r)), t.on("pointerout", (e) => {
+				g.isHolding || g.fire(n, e);
+			});
 		}
 	}
 	#m;
@@ -611,20 +620,26 @@ var Z = class l {
 		let i = t.closest("a[href], button, input, select, textarea");
 		return !i || !n.contains(i);
 	}
-	#C(e) {
+	#C = /* @__PURE__ */ new Map();
+	#w(e) {
+		for (let [t, n] of this.#C) if (h.getEvt2Fnc(t.toLowerCase()) && n.some((t) => t.contains(e))) return !0;
+		return !1;
+	}
+	#T(e) {
+		this.#C.delete(e);
 		let t = this.#v.get(e);
 		if (t) {
 			for (let e of t) e();
 			this.#v.delete(e);
 		}
 	}
-	#w(t) {
+	#E(t) {
 		let n = t.key;
 		if (!n) throw "keyは必須です";
 		let r = n.toLowerCase(), i = a(t, "call", !1), o = a(t, "global", !1), { fn: s, label: c, url: l } = t;
 		if (a(t, "del", !1)) {
 			if (s || c || i || l) throw "fn/label/callとdelは同時指定できません";
-			return this.#C(n), this.#b(n), h.clear_eventer(n, o, r), !1;
+			return this.#T(n), this.#b(n), h.clear_eventer(n, o, r), !1;
 		}
 		if (!s && !c && !l) throw "fn,label,url いずれかは必須です";
 		if (t.fn ??= this.scrItr.scriptFn, n.startsWith("dom=")) {
@@ -645,8 +660,10 @@ var Z = class l {
 				case "text":
 				case "textarea": i = ["input", "change"];
 			}
-			this.#C(n);
-			let s = [], c = i.length;
+			this.#T(n);
+			let s = [];
+			this.#C.set(n, Array.from(r.el));
+			let c = i.length;
 			for (let t = 0; t < c; ++t) {
 				let a = i[t];
 				r.el.forEach((i) => {
@@ -663,14 +680,14 @@ var Z = class l {
 						a === "input" || a === "change" || a === "click" && (c === "radio" || s !== i) ? this.#x(n, s, l) : g.isWait && l();
 					})), l && t === 0 && s.push(this.#e.add(i, e, (e) => {
 						!e.repeat || e.key !== "Enter" && e.key !== " " || (e.preventDefault(), e.stopImmediatePropagation());
-					}, { capture: !0 })), t === 0 && this.#t.add(i, () => this.#T(i) ? (i.focus(), !0) : !1, () => {});
+					}, { capture: !0 })), t === 0 && this.#t.add(i, () => this.#D(i) ? (i.focus(), !0) : !1, () => {});
 				});
 			}
 			this.#v.set(n, s);
 		}
 		return this.#p(o, r, t), !1;
 	}
-	#T(e) {
+	#D(e) {
 		if (!e || e.offsetParent === null || !e.checkVisibility({ checkVisibilityCSS: !0 })) return !1;
 		let t = e;
 		do {
@@ -681,24 +698,24 @@ var Z = class l {
 			for (let t = e.ownerDocument.defaultView; t && t !== t.parent;) {
 				let e = t.frameElement;
 				if (!e) break;
-				if (e.getClientRects().length === 0 || l.#E(e)) return !1;
+				if (e.getClientRects().length === 0 || l.#O(e)) return !1;
 				t = e.ownerDocument.defaultView;
 			}
 		} catch {}
 		return !0;
 	}
-	static #E(e) {
+	static #O(e) {
 		let t = e.getBoundingClientRect();
 		if (t.width === 0 || t.height === 0) return !1;
 		let n = e.ownerDocument.elementFromPoint(t.left + t.width / 2, t.top + t.height / 2);
 		return n !== null && n !== e;
 	}
-	#D(e) {
+	#k(e) {
 		let { add: t, del: n, to: r } = e;
 		if (t?.startsWith("dom=")) {
 			let n = h.getHtmlElmList(t);
 			if (n.el.length === 0 && a(e, "need_err", !0)) throw `HTML内にセレクタ（${n.sel}）に対応する要素が見つかりません。存在しない場合を許容するなら、need_err=false と指定してください`;
-			return n.el.forEach((e) => this.#t.add(e, () => this.#T(e) ? (e.focus(), !0) : !1, () => {})), !1;
+			return n.el.forEach((e) => this.#t.add(e, () => this.#D(e) ? (e.focus(), !0) : !1, () => {})), !1;
 		}
 		if (n?.startsWith("dom=")) {
 			let t = h.getHtmlElmList(n);
@@ -718,9 +735,9 @@ var Z = class l {
 		return !1;
 	}
 	get isSkipping() {
-		return g.isSkipping ? !0 : Object.keys(this.#O).some((e) => this.#O[e] === 2);
+		return g.isSkipping ? !0 : Object.keys(this.#A).some((e) => this.#A[e] === 2);
 	}
-	#O = {
+	#A = {
 		Alt: 0,
 		Meta: 0,
 		Control: 0,

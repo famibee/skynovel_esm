@@ -150,7 +150,7 @@ test('ゲームパッドの決定で押したリンクは、return false で止�
 	expect(await frm.locator('body').evaluate(()=> location.hash)).toBe('');
 });
 
-test('飛ばせない待ちの間に call 予約を2回受けても、戻り先は壊れない', async ({page})=> {
+test('飛ばせない待ちの間に call 予約を2回受けても、実行は1回で戻り先も壊れない', async ({page})=> {
 	await gotoSn(page, 'input');
 	await page.evaluate(()=> {globalThis.__sn.jump('*callw')});
 	await page.waitForTimeout(300);
@@ -160,7 +160,7 @@ test('飛ばせない待ちの間に call 予約を2回受けても、戻り先�
 	});
 	await waitMes(page, 'OKcallw');
 	await waitStop(page);
-	expect(await val(page, 'tmp:cnt')).toBe(2);
+	expect(await val(page, 'tmp:cnt')).toBe(1);
 });
 
 // <label>の右端（文字の部分）を押す。click は label と部品の2回起きる
@@ -195,4 +195,81 @@ test('待ちの最中のラジオ群の選択は、停止点に着いてから�
 
 	await waitMes(page, 'OKradiow');
 	await expect.poll(()=> val(page, 'tmp:cnt')).toBe(1);
+});
+
+// 待ちに入ってから返る
+async function intoWait(page: Page, label: string) {
+	await gotoSn(page, 'input');
+	await page.evaluate(l=> {globalThis.__sn.jump(l)}, label);
+	await raf2(page);
+	await raf2(page);
+}
+
+test('飛ばせない待ちの間の予約は、明けてから1回だけ実行し、[return]は待ち直さない', async ({page})=> {
+	await intoWait(page, '*hold_call');
+	await page.keyboard.press('z');
+	await page.keyboard.press('z');
+	await page.keyboard.press('x');
+	await page.waitForTimeout(300);
+	expect(await mesStr(page)).not.toContain('OKheld');
+
+	await waitMes(page, 'OKheld');
+	const t = Date.now();
+	await waitMes(page, 'OKafter');
+	expect(Date.now() -t).toBeLessThan(1000);
+	await page.waitForTimeout(300);
+	expect(await mesStr(page)).toMatch(/OKheld\s*OKafter/);
+	expect(await mesStr(page)).not.toMatch(/OKheld.*OKheld|OKxjump/);
+});
+
+test('飛ばせない待ちの間の[jump]予約は、明けてから飛び、次のタグへは進まない', async ({page})=> {
+	await intoWait(page, '*hold_jump');
+	await page.keyboard.press('x');
+	await page.waitForTimeout(300);
+	expect(await mesStr(page)).not.toContain('OKxjump');
+
+	await waitMes(page, 'OKxjump');
+	expect(await mesStr(page)).not.toContain('OKafter');
+});
+
+for (const [nm, label] of <const>[
+	['飛ばせる待ち', '*skippable'],
+	['飛ばせない[wait_tsy]', '*hold_tsy'],
+]) test(`${nm}の間の予約は、すぐ実行する`, async ({page})=> {
+	await intoWait(page, label);
+	await page.keyboard.press('x');
+	await expect.poll(()=> mesStr(page), {timeout: 3000}).toContain('OKxjump');
+});
+
+test('フレーム内の左クリックでは、[p]を読み進めない', async ({page})=> {
+	await start(page, '*frm_p');
+	await page.frameLocator('#frm').locator('#opendiv').click();
+	await stays(page, 'OKfrm_p');
+	expect(await mesStr(page)).not.toContain('OKfrmnext');
+
+	await page.locator('#skynovel_act').click({position: {x: 10, y: 10}});
+	await waitMes(page, 'OKfrmnext');
+});
+
+test('フレーム内の左クリックは、[event key=click]の予約を実行する', async ({page})=> {
+	await start(page, '*frm_ev');
+	await page.frameLocator('#frm').locator('#opendiv').click();
+	await waitMes(page, 'OKxjump');
+});
+
+test('dom= 予約のある要素のクリックは、[event key=click]へ中継しない', async ({page})=> {
+	await start(page, '*frm_dom');
+	await page.frameLocator('#frm').locator('#opendiv').click();
+	await page.waitForTimeout(300);
+	expect(await val(page, 'tmp:cnt')).toBe(1);
+	expect(await mesStr(page)).not.toContain('OKxjump');
+});
+
+test('HTML側が preventDefault() したクリックは、中継しない', async ({page})=> {
+	await start(page, '*frm_ev');
+	const el = page.frameLocator('#frm').locator('#opendiv');
+	await el.evaluate(e=> {e.addEventListener('click', ev=> {ev.preventDefault()})});
+	await el.click();
+	await stays(page, 'OKfrm_ev');
+	expect(await mesStr(page)).not.toContain('OKxjump');
 });

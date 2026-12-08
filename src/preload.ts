@@ -75,8 +75,8 @@ export	type	T_IpcEvents	= {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	Store_get		: ()=> any;
 
-	zip		: (inp: string, out: string)=> void;
-	unzip	: (inp: string, out: string)=> void;
+	zip		: (inp: string, store: string, out: string)=> void;
+	unzip	: (inp: string, out: string, o: {name: string; encryptionKey: string | undefined; ns: string})=> void;
 };
 
 //Renderer ipc events

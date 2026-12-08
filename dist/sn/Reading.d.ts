@@ -63,9 +63,11 @@ export declare class ReadingState_wait4Tag extends ReadingState {
 }
 export declare class Reading {
     #private;
-    static beginProc(proc_id: string, onNotify?: () => void, endProc?: boolean, onClickSkip?: () => void): void;
+    static beginProc(proc_id: string, onNotify?: () => void, endProc?: boolean, onClickSkip?: () => void, isNow?: boolean): void;
     static notifyEndProc(proc_id: string): void;
     static endProc(proc_id: string): void;
+    static get isHolding(): boolean;
+    static holdUntilWaitEnd(fnc: () => void): boolean;
     static get procID(): string;
     static cancelWaitProc(): void;
     static fire(KeY: string, e: Event, cancelAutoSkip?: boolean): void;

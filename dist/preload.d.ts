@@ -50,8 +50,12 @@ export type T_IpcEvents = {
     flush: (o: any, isNow?: boolean) => void;
     Store_isEmpty: () => boolean;
     Store_get: () => any;
-    zip: (inp: string, out: string) => void;
-    unzip: (inp: string, out: string) => void;
+    zip: (inp: string, store: string, out: string) => void;
+    unzip: (inp: string, out: string, o: {
+        name: string;
+        encryptionKey: string | undefined;
+        ns: string;
+    }) => void;
 };
 export type T_IpcRendererEvent = {
     log: [any];

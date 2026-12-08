@@ -505,7 +505,7 @@ export class CmnTween {
 		if (! tw) return false;
 
 		const fnc = ()=> tw.end();	// stop()とend()は別
-		Reading.beginProc(PID_HD_TW + tw_nm, fnc, true, argChk_Boolean(hArg, 'canskip', true) ?fnc: undefined);
+		Reading.beginProc(PID_HD_TW + tw_nm, fnc, true, argChk_Boolean(hArg, 'canskip', true) ?fnc: undefined, true);
 		// new ReadingState_wait4Tag(hArg);	// wt()/wait()と同じくbeginProcと二重の待ちになるため呼ばない。
 		// 呼ぶと、ここで作られる待ち状態のdefaultケース（'p'/'s'以外）がクリック一発で
 		// ReadingState_goへ遷移してしまい、[wait_tsy]の打ち切りとは別に、シナリオが

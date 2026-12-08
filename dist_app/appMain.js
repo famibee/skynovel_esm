@@ -1,45 +1,65 @@
 import { BrowserWindow as e, app as t, dialog as n, ipcMain as r, screen as i, shell as a } from "electron";
 import { existsSync as o } from "node:fs";
-import { appendFile as s, readFile as c, rename as l, writeFile as u } from "node:fs/promises";
-import { copy as d, ensureDir as f, ensureFile as p, outputFile as m, remove as h } from "fs-extra/esm";
-import g from "electron-store";
-import _ from "adm-zip";
+import { appendFile as s, readFile as c, readdir as l, rename as u, writeFile as d } from "node:fs/promises";
+import { copy as f, ensureDir as p, ensureFile as m, outputFile as h, remove as g } from "fs-extra/esm";
+import _ from "electron-store";
+import { relative as v, resolve as y, sep as b } from "node:path";
+import x from "adm-zip";
 // src/unzipSave.ts
-async function v(e, t) {
-	await x(t);
-	let n = new _(e), r = y(t), i = r + ".import_tmp", a = b(t);
-	await h(i);
+async function S(e, t, n) {
+	let r = new x();
+	for (let n of await l(e, {
+		recursive: !0,
+		withFileTypes: !0
+	})) {
+		if (!n.isFile() || n.name === ".DS_Store" || n.name.startsWith("._")) continue;
+		let i = y(n.parentPath, n.name), a = v(e, i).split(b).join("/");
+		a !== t && /^data_?\.json(\..*)?$/i.test(a.replace(/[. ]+$/, "")) || r.addFile(a, await c(i));
+	}
+	await r.writeZipPromise(n);
+}
+async function C(e, t, n) {
+	await E(t);
+	let r = new x(e), i = w(t), a = i + ".import_tmp", s = T(t);
+	await g(a);
 	try {
-		await f(i), n.extractAllTo(i, !0), await S(i);
-		let e = o(r);
-		e && (await h(a), await l(r, a));
+		await p(a), r.extractAllTo(a, !0), await D(a), n?.(a);
+		let e = o(i);
+		e && (await g(s), await u(i, s));
 		try {
-			await l(i, r);
+			await u(a, i);
 		} catch (t) {
-			throw e && await l(a, r), t;
+			throw e && await u(s, i), t;
 		}
-		e && await h(a).catch((e) => console.error(e));
+		e && await g(s).catch((e) => console.error(e));
 	} finally {
-		await h(i);
+		await g(a);
 	}
 }
-var y = (e) => e.replace(/[/\\]+$/, ""), b = (e) => y(e) + ".import_bak";
-async function x(e) {
-	let t = y(e), n = b(e);
-	!o(t) && o(n) && await l(n, t);
+var w = (e) => e.replace(/[/\\]+$/, ""), T = (e) => w(e) + ".import_bak";
+async function E(e) {
+	let t = w(e), n = T(e);
+	!o(t) && o(n) && await u(n, t);
 }
-async function S(e) {
+async function D(e) {
 	if (!o(e + "/data_.json")) {
 		if (!o(e + "/data.json")) throw Error("セーブデータのファイルではありません");
 		if (!JSON.parse(await c(e + "/data.json", "utf8"))?.sys) throw Error("セーブデータの内容がありません");
 	}
 }
+// src/chkNs.ts
+function O(e, t) {
+	let n = e?.sys;
+	if (!n) throw Error("セーブデータの内容がありません");
+	let r = n["const.sn.cfg.ns"];
+	if (r && r !== t) throw Error(`別のゲーム【プロジェクト名=${JSON.stringify(r)}】のプレイデータです`);
+}
 // src/appMain_cmn.ts
-var C = class e {
+var k = class e {
 	bw;
 	version;
 	static init(t) {
-		e.#e = t, g.initRenderer();
+		e.#e = t, _.initRenderer();
 	}
 	static #e;
 	#t;
@@ -73,38 +93,52 @@ var C = class e {
 				ok: n.ok,
 				ab: await n.arrayBuffer()
 			};
-		}), l.handle("existsSync", (e, t) => o(t)), l.handle("copy", (e, t, n) => d(t, n)), l.handle("remove", (e, t) => h(t)), l.handle("ensureFile", (e, t) => p(t)), l.handle("readFile", (e, t, n) => c(t, n)), l.handle("writeFile", (e, t, n, r) => u(t, n, r)), l.handle("appendFile", (e, t, n) => s(t, n).catch((e) => console.error(e))), l.handle("outputFile", (e, t, n) => m(t, n).catch((e) => console.error(e))), l.handle("win_close", () => t.close()), l.handle("win_setTitle", (e, n) => t.setTitle(n)), l.handle("showMessageBox", (e, r) => n.showMessageBox(t, r)), l.handle("showOpenDialog", (e, r) => n.showOpenDialog(t, r)), l.handle("capturePage", (e, n, r, i) => t.webContents.capturePage().then(async (e) => {
-			await p(n);
+		}), l.handle("existsSync", (e, t) => o(t)), l.handle("copy", (e, t, n) => f(t, n)), l.handle("remove", (e, t) => g(t)), l.handle("ensureFile", (e, t) => m(t)), l.handle("readFile", (e, t, n) => c(t, n)), l.handle("writeFile", (e, t, n, r) => d(t, n, r)), l.handle("appendFile", (e, t, n) => s(t, n).catch((e) => console.error(e))), l.handle("outputFile", (e, t, n) => h(t, n).catch((e) => console.error(e))), l.handle("win_close", () => t.close()), l.handle("win_setTitle", (e, n) => t.setTitle(n)), l.handle("showMessageBox", (e, r) => n.showMessageBox(t, r)), l.handle("showOpenDialog", (e, r) => n.showOpenDialog(t, r)), l.handle("capturePage", (e, n, r, i) => t.webContents.capturePage().then(async (e) => {
+			await m(n);
 			let t = e.resize({
 				width: r,
 				height: i,
 				quality: "best"
 			}), a = n.endsWith(".png") ? t.toPNG() : t.toJPEG(80);
-			await u(n, a);
-		})), l.handle("navigate_to", (e, t) => a.openExternal(t));
-		let f, y, b, S = () => {
-			if (!y) return;
-			let e = y;
-			y = void 0;
+			await d(n, a);
+		})), l.handle("navigate_to", async (e, t) => {
+			let { protocol: n, href: r } = new URL(t);
+			if (![
+				"http:",
+				"https:",
+				"mailto:"
+			].includes(n)) throw Error(`開けないURLです url:${t}`);
+			await a.openExternal(r);
+		});
+		let u, p, v, y = () => {
+			if (!p) return;
+			let e = p;
+			p = void 0;
 			try {
-				f.store = e;
+				u.store = e;
 			} catch (e) {
 				console.error(`セーブデータの書き込みに失敗しました ${String(e)}`);
 			}
-		}, C = () => {
-			b = setTimeout(() => {
-				b = void 0, y && (S(), C());
+		}, b = () => {
+			v = setTimeout(() => {
+				v = void 0, p && (y(), b());
 			}, 500);
 		};
-		t.on("close", S), l.handle("Store", async (e, t) => {
-			t.cwd && await x(t.cwd), S(), f = new g(t);
+		t.on("close", y), l.handle("Store", async (e, t) => {
+			t.cwd && await E(t.cwd), y(), u = new _(t);
 		}), l.handle("flush", (e, t, n) => {
-			y = t, (n || !b) && (S(), b || C());
-		}), l.handle("Store_isEmpty", () => (S(), f.size === 0)), l.handle("Store_get", () => (S(), f.store)), l.handle("zip", async (e, t, n) => {
-			S();
-			let r = new _();
-			r.addLocalFolder(t), await r.writeZipPromise(n);
-		}), l.handle("unzip", (e, t, n) => (S(), v(t, n))), l.handle("isSimpleFullScreen", () => t.simpleFullScreen), this.#t ? (l.handle("setSimpleFullScreen", (e, n) => {
+			p = t, (n || !v) && (y(), v || b());
+		}), l.handle("Store_isEmpty", () => (y(), u.size === 0)), l.handle("Store_get", () => (y(), u.store)), l.handle("zip", (e, t, n, r) => (y(), S(t, n, r))), l.handle("unzip", (e, t, n, r) => {
+			y();
+			let { name: i, encryptionKey: a, ns: o } = r;
+			return C(t, n, (e) => {
+				O(new _({
+					cwd: e,
+					name: i,
+					...a ? { encryptionKey: a } : {}
+				}).store, o);
+			});
+		}), l.handle("isSimpleFullScreen", () => t.simpleFullScreen), this.#t ? (l.handle("setSimpleFullScreen", (e, n) => {
 			this.#p = () => {}, t.setSimpleFullScreen(n), n || (t.setPosition(this.#r, this.#i), t.setContentSize(this.#a, this.#o)), this.#p = () => this.#m();
 		}), t.on("enter-full-screen", () => {
 			this.#p = () => {}, t.setContentSize(this.#d.width, this.#d.height), this.#p = () => this.#m();
@@ -167,7 +201,7 @@ var C = class e {
 	sendShutdown() {}
 	sendSaveWinInf(e) {}
 	openDevTools = () => {};
-}, w = class {
+}, A = class {
 	#e = [];
 	#t = [];
 	on(e, t) {
@@ -179,15 +213,15 @@ var C = class e {
 	dispose() {
 		this.#e.forEach((e) => r.removeAllListeners(e)), this.#e = [], this.#t.forEach((e) => r.removeHandler(e)), this.#t = [];
 	}
-}, T = class {
+}, j = class {
 	send(e, t, ...n) {
 		e.send(t, ...n);
 	}
-}, E = class t extends C {
+}, M = class t extends k {
 	static initRenderer(n, r, i = "") {
 		let a, o = () => {};
 		try {
-			C.init(new w()), a = new e({
+			k.init(new A()), a = new e({
 				show: !1,
 				minWidth: 300,
 				minHeight: 300,
@@ -205,7 +239,7 @@ var C = class e {
 		}
 		return a;
 	}
-	#e = new T();
+	#e = new j();
 	sendShutdown() {
 		this.#e.send(this.bw.webContents, "shutdown");
 	}
@@ -213,6 +247,6 @@ var C = class e {
 		this.#e.send(this.bw.webContents, "save_win_inf", e);
 	}
 };
-export { E as appMain };
+export { M as appMain };
 
 //# sourceMappingURL=appMain.js.map

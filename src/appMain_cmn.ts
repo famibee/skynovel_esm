@@ -15,8 +15,8 @@ import {existsSync, type WriteFileOptions} from 'node:fs';
 import {appendFile, readFile, writeFile} from 'node:fs/promises';
 import {copy, ensureFile, outputFile, remove} from 'fs-extra/esm';
 import Store from 'electron-store';
-import AdmZip from 'adm-zip';
-import {unzipSave, recoverSave} from './unzipSave';
+import {recoverSave, unzipSave, zipSave} from './unzipSave';
+import {chkNs} from './chkNs';
 
 
 export	type	T_ipc_appMain_cmn = {
@@ -133,7 +133,13 @@ export class appMain_cmn {
 			const d = path.endsWith('.png') ?c.toPNG() :c.toJPEG(80);
 			await writeFile(path, d);
 		}));
-		ipc.handle('navigate_to', (_, url: string)=> shell.openExternal(url));
+		// OS へ渡すのはウェブとメールだけ。他のスキームは、手元のプログラムを起動できてしまう
+		ipc.handle('navigate_to', async (_, url: string)=> {
+			const {protocol, href} = new URL(url);
+			if (! ['http:', 'https:', 'mailto:'].includes(protocol)) throw new Error(`開けないURLです url:${url}`);
+
+			await shell.openExternal(href);
+		});
 
 
 		let	st: Store;
@@ -179,14 +185,19 @@ export class appMain_cmn {
 		ipc.handle('Store_isEmpty', ()=> {writePend(); return st.size === 0});
 		ipc.handle('Store_get', ()=> {writePend(); return st.store});
 
-		ipc.handle('zip', async (_, inp: string, out: string)=> {
+		ipc.handle('zip', (_, inp: string, store: string, out: string)=> {
 			writePend();	// エクスポートに後回しの分も含める
-			const zip = new AdmZip;
-			zip.addLocalFolder(inp);
-			await zip.writeZipPromise(out);
+			return zipSave(inp, store, out);
 		});
 		// 後回しの分が、展開した内容を後から上書きしないようにする
-		ipc.handle('unzip', (_, inp: string, out: string)=> {writePend(); return unzipSave(inp, out)});
+		ipc.handle('unzip', (_, inp: string, out: string, o: {name: string; encryptionKey: string | undefined; ns: string})=> {
+			writePend();
+			const {name, encryptionKey, ns} = o;
+			return unzipSave(inp, out, cwd=> {
+				// 暗号化の有無が違う構成の物は、読む名前のファイルが無く空になって断る
+				chkNs(new Store({cwd, name, ...encryptionKey ?{encryptionKey} :{}}).store, ns);
+			});
+		});
 
 
 		ipc.handle('isSimpleFullScreen', ()=> bw.simpleFullScreen);

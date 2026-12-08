@@ -214,10 +214,12 @@ export class ReadingState {
 		//	押しっぱなしスキップは isFirstFire() を通らないので、ここで実行すると
 		//	完了を待たずにシナリオが再開し、実行が二重になって操作を受け付けなくなる。
 		//	stopImmediatePropagation() より前に返し、canskip の打ち切りへ渡す
-		// フレーム内のホイールは中のスクロールなので、これも読み進みにしない。
-		//	（別の realm の要素なので instanceof は使わず、文書で見分ける）
+		// フレーム内のホイールは中のスクロール、左クリックは中の操作なので、これも読み進みにしない。
+		//	シナリオが[event]で予約した物は実行する。
+		//	（別の realm の要素なので instanceof は使わず、文書で見分ける。合成イベントは target が無い）
+		const doc = (<Node | null>e.target)?.ownerDocument;
 		if (ReadingState.#wsUserAct.has(ke) && (! this.isWait
-		|| e.type === 'wheel' && (<Node | null>e.target)?.ownerDocument !== document)) return;
+		|| (e.type === 'wheel' || e.type === 'click') && doc && doc !== document)) return;
 
 		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 		e.stopImmediatePropagation?.();
@@ -638,11 +640,13 @@ class ReadingState_page extends ReadingState {
 
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class Reading {
-	static	beginProc(proc_id: string, onNotify?: ()=> void, endProc = true, onClickSkip?: ()=> void) {
+	// isNow：打ち切れない待ちでも、予約イベントはすぐ実行する（[wait_tsy]。一時停止ボタンなどのため）
+	static	beginProc(proc_id: string, onNotify?: ()=> void, endProc = true, onClickSkip?: ()=> void, isNow = false) {
 		if (CmnLib.debugLog) console.log(`📖.beginProc id:%c${proc_id}%c onNotify:${String(onNotify)} endProc:${String(endProc)} onClickSkip:${String(onClickSkip)}`, 'color:#3B0;', '');
 		this.#clearProc();
 		this.#procID = proc_id;
 		this.#isProcLoading = ! onNotify;	// 完了通知型は演出の待ち。それ以外は読み込み
+		this.#isHoldProc = Boolean(onNotify) && ! onClickSkip && ! isNow;
 
 		// 通知時コールバック型
 		if (onNotify) {
@@ -688,6 +692,8 @@ export class Reading {
 		static	#clearProc() {
 			this.#procID = '';
 			this.#isProcLoading = false;
+			this.#isHoldProc = false;
+			this.#fncHeld = undefined;
 			this.#rsNotify = ()=> { /* empty */ };
 			this.#elc.clear();
 		}
@@ -705,14 +711,32 @@ export class Reading {
 		if (CmnLib.debugLog) console.log(`📖.endProc id:%c${proc_id}%c=${String(this.#procID === proc_id)}`, 'color:#3B0;', '');
 		if (this.#procID !== proc_id) return;
 
+		const fnc = this.#fncHeld;
+		if (fnc) {	// 待ちの間に受けた予約があれば、次のタグへ進まずそちらを実行する
+			this.#clearProc();
+			fnc();
+			return;
+		}
+
 		ReadingState.rs.endProc();
 		this.#clearProc();
+	}
+	// 飛ばせない待ち（canskip=false）の間の予約は、待ちが明けてから実行する。
+	//	受けるのは1回だけ（[call]を重ねると戻り先が壊れる）
+	static	#isHoldProc	= false;
+	static	#fncHeld	: (()=> void) | undefined;
+	static	get	isHolding() {return this.#isHoldProc}
+	static	holdUntilWaitEnd(fnc: ()=> void): boolean {
+		if (! this.#isHoldProc) return false;
+
+		this.#fncHeld ??= fnc;
+		return true;
 	}
 		static	#procID	= '';
 		static	get procID() {return `RP_${this.scrItr.scriptFn}:${String(this.scrItr.idxToken)}_`}
 
 
-	// 予約イベントで飛ぶときは、中断した演出の待ちを取り消す。残すと、後で完了して
+	// 予約イベントで飛ぶときは、中断した演出の待ち（打ち切れる物と[wait_tsy]）を取り消す。残すと、後で完了して
 	//	飛び先の[s]を越えたり、[wait]どうしは識別子が同じなので飛び先の待ちを終わらせる。
 	//	[call]は[return]で待ちタグを実行し直すので、待ち直しになる。ただし[ws][wf]は
 	//	SndBuf が待ち中の状態のままなので、実行し直しても待たずに先へ進む

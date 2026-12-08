@@ -189,13 +189,22 @@ export class Main implements T_Main {
 			return;
 		}
 
+		// 飛ばせない待ちの間なら、明けてから。待ちは終わっているので[return]は次のタグへ戻す
+		if (Reading.holdUntilWaitEnd(()=> {
+			try {this.#jumpOrCall(hArg, false)}
+			catch (e) {this.errScript(`予約イベント例外 ${String(e)}`, false)}
+		})) return;
+
+		Reading.cancelWaitProc();
+		this.#jumpOrCall(hArg, true);
+	}
+	#jumpOrCall(hArg: TArg, isRerun: boolean) {
 		// eslint-disable-next-line @typescript-eslint/no-base-to-string
 		this.#setVal_Nochk('tmp', 'sn.eventArg', String(hArg.arg ?? ''));
 		this.#setVal_Nochk('tmp', 'sn.eventLabel', hArg.label ?? '');
 // console.log(`📜 %cresumeByJumpOrCall:%o`, 'color:#3B0;', hArg);
-		Reading.cancelWaitProc();
 		if (argChk_Boolean(hArg, 'call', false)) {
-			this.#scrItr.subIdxToken();	// 「コール元の次」に進めず、「コール元」に戻す
+			if (isRerun) this.#scrItr.subIdxToken();	// 「コール元の次」に進めず、「コール元」に戻す
 			if (this.#hTag.call(hArg)) return;
 		}
 		else {

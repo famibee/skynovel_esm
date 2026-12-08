@@ -75,6 +75,44 @@ OKurl[s]
 [set_focus add='dom=frm:#lnk']
 OKlink[s]
 
+; --- 飛ばせない待ちの間の予約は、明けてから1回だけ ---
+*hold_call
+[event key=z label=*held call=true global=true]
+[event key=x label=*xjump global=true]
+[wait time=1500 canskip=false]
+OKafter[s]
+*held
+OKheld
+[return]
+*hold_jump
+[event key=x label=*xjump]
+[wait time=1500 canskip=false]
+OKafter[s]
+*skippable
+[event key=x label=*xjump]
+[wait time=60000]
+OKafter[s]
+*hold_tsy
+[event key=x label=*xjump]
+[tsy layer=base time=60000 x=100]
+[wait_tsy layer=base canskip=false]
+OKafter[s]
+*xjump
+OKxjump[s]
+
+; --- フレーム内の左クリックは、読み進みにしない ---
+*frm_p
+OKfrm_p[p]
+OKfrmnext[s]
+*frm_ev
+[event key=click label=*xjump]
+OKfrm_ev[s]
+*frm_dom
+[let name=tmp:cnt text=0]
+[event key=click label=*xjump global=true]
+[event key='dom=frm:#opendiv' call=true label=*picked global=true]
+OKfrm_dom[s]
+
 ; --- 無いラベルへの予約（TODO の確認用） ---
 *nolabel
 [event key=z label=*nowhere]
@@ -83,7 +121,7 @@ OKnolabel[s]
 *exists
 OKexists[s]
 
-; --- 飛ばせない待ちの間に call 予約を2回受けても、戻り先は壊れない ---
+; --- 飛ばせない待ちの間に call 予約を2回受けても、実行は1回で戻り先も壊れない ---
 *callw
 [let name=tmp:cnt text=0]
 [event key=z call=true label=*subw global=true]

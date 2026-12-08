@@ -146,9 +146,12 @@ test('フレーム内の文字入力欄とそのラベルをクリックして�
 	await raf2(page);
 	expect(await mesStr(page)).not.toContain('むこうにした');
 
-	// 入力欄以外のクリックはこれまで通り読み進む
+	// 入力欄以外のクリックでも読み進まない。下キーは進む
 	await waitStop(page);
 	await frm.locator('#other').click();
+	await page.waitForTimeout(300);
+	expect(await mesStr(page)).not.toContain('むこうにした');
+	await frm.locator('body').press('ArrowDown');
 	await waitMes(page, 'むこうにした');
 });
 
@@ -221,7 +224,7 @@ test('フレーム内の<form>の入力欄で Enter を押しても、再読み�
 	await expect(frm.locator('#txt')).toHaveValue('abc');
 });
 
-test('フレーム内の readonly の欄は、クリックや下キーで読み進められる', async ({page})=> {
+test('フレーム内の readonly の欄は、下キーで読み進められ、クリックでは進まない', async ({page})=> {
 	await gotoSn(page, 'frame');
 	await waitMes(page, 'よみこんだ');
 	const frm = page.frameLocator('#yesno');
@@ -229,6 +232,9 @@ test('フレーム内の readonly の欄は、クリックや下キーで読み�
 
 	await waitStop(page);
 	await frm.locator('#area').click();
+	await page.waitForTimeout(300);
+	expect(await mesStr(page)).not.toContain('むこうにした');
+	await frm.locator('#area').press('ArrowDown');
 	await waitMes(page, 'むこうにした');
 	await waitStop(page);
 	await frm.locator('#area').press('ArrowDown');
@@ -434,15 +440,18 @@ test('登録したラジオボタン群で実キーの上下を押しても、�
 
 
 // Safari と PC版 Firefox には無いもの。参照すると起動やクリックが例外で止まる
-test('DisposableStack と TouchEvent が無いブラウザでも起動し、フレーム内のクリックで読み進む', async ({page})=> {
+test('DisposableStack と TouchEvent が無いブラウザでも起動し、フレーム内のクリックが例外にならない', async ({page})=> {
 	await page.addInitScript(()=> {
 		Reflect.deleteProperty(globalThis, 'DisposableStack');
 		Reflect.deleteProperty(globalThis, 'TouchEvent');
 	});
+	const errs: string[] = [];
+	page.on('pageerror', e=> errs.push(e.message));
 	const frm = await setBody(page, '<span id="other">そと</span>');
 
 	await frm.locator('#other').click();
-	await waitMes(page, 'むこうにした');
+	await page.waitForTimeout(300);
+	expect(errs).toEqual([]);
 });
 
 test('[event dom=]で予約した部品のキー操作でも、自動読みは止まる', async ({page})=> {
@@ -867,11 +876,12 @@ test('dom= で予約したフレーム内のボタンは、実キーの Space �
 	await waitMes(page, 'OKpressed');
 });
 
-test('フレーム内のボタンのマウスクリックは、従来通り読み進む', async ({page})=> {
+test('フレーム内のボタンのマウスクリックでは、読み進まない', async ({page})=> {
 	await gotoSn(page, 'frame');
 	await waitMes(page, 'よみこんだ');
 	await waitStop(page);
 
 	await page.frameLocator('#yesno').locator('#btn').click();
-	await waitMes(page, 'むこうにした');
+	await page.waitForTimeout(300);
+	expect(await mesStr(page)).not.toContain('むこうにした');
 });

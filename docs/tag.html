@@ -1682,6 +1682,9 @@ Sinusoidal.In、Sinusoidal.InOut、Sinusoidal.Out<br/>
 	メモ：フレーム内のボタン（&lt;button&gt;、type が button・submit・reset・image の &lt;input&gt;）にフォーカスがある時の Space と Enter、リンクにフォーカスがある時の Enter は、その部品を実行し、読み進みはしません。そのキーを[event]で予約している間は、予約が優先されます。<br/>
 	<br/>
 
+	メモ：[wait canskip=false]などの飛ばせない待ちの間に発生した予約は、待ちが終わってから実行します（受け付けるのは1回だけ）。[wait_tsy]の間はすぐ実行します。<br/>
+	<br/>
+
 	※1 イベント名は以下の表を参考に。<br/>
 	<br/>
 	技術的な話をすると、値は JavaScriptでの keydownイベントの <a href="https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key" target="_blank" rel="noopener">keyプロパティの値</a>（<a href="https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values" target="_blank" rel="noopener">Key Values - Web APIs | MDN</a>）を基本とする。<br/>
@@ -1691,7 +1694,7 @@ Sinusoidal.In、Sinusoidal.InOut、Sinusoidal.Out<br/>
 	修飾キー（shiftなど）は、その前に追加していく。（追加順は決まっており、以下を参照。ABC順）<br/>
 
 <table><tr><th>key属性の値</th><th>コメント</th></tr>
-<tr><td>Click</td><td>マウスボタンクリック（[button][link]以外のどこか）</td></tr>
+<tr><td>Click</td><td>マウスボタンクリック（[button][link]以外のどこか）<br/>HTMLフレーム内の左クリックは、[event]で予約した場合だけ実行し、[l][p]などの読み進みはしない（部品の上、【dom=】で予約した要素の上、preventDefault()した場合は除く）</td></tr>
 <tr><td>RightClick</td><td>マウス右ボタンクリック（[button][link]以外のどこか）</td></tr>
 <tr><td>MiddleClick</td><td>マウス中（ホイール）ボタンクリック（[button][link]以外のどこか）</td></tr>
 <tr><td>UpWheel</td><td>マウスホイール回転（奥に）※回転開始時に一度のみ発生</td></tr>
@@ -2586,7 +2589,7 @@ Sinusoidal.In、Sinusoidal.InOut、Sinusoidal.Out<br/>
 <p class="mb2 px1">
 	ダウンロードフォルダにプレイデータファイルが保存される。<br/>
 	ブラウザならファイルをダウンロードする。<br/>
-	プレイデータ拡張子、ウェブ版は.swpd、アプリ版は.spdで互換性はない。<br/>
+	プレイデータ拡張子、ウェブ版は.swpd、アプリ版は.spd。アプリ版の[import]は.swpdも読めるが、逆はできない。<br/>
 	暗号化するプロジェクトの場合、出力するプレイデータファイルも暗号化される。<br/>
 	関連するデータファイル（[snapshot fn='userdata:/777/pic.jpg']などと保存したサムネイル画像など）も含むが、暗号化しない。
 	<br/>
@@ -2598,7 +2601,8 @@ Sinusoidal.In、Sinusoidal.InOut、Sinusoidal.Out<br/>
 <h4>プレイデータファイルをインポートする</h4>
 <p class="mb2 px1">
 	読み込みダイアログが表示され、選択したプレイデータファイルをインポートする。<br/>
-	プレイデータ拡張子、ウェブ版は.swpd、アプリ版は.spdで互換性はない。<br/>
+	プレイデータ拡張子、ウェブ版は.swpd、アプリ版は.spd。アプリ版は.swpdも読める（画像などのファイルは含まれないので、手元の物が残る）。<br/>
+	別のゲームのプレイデータは取り込まない。<br/>
 	<br/>
 	タグはダイアログを表示次第すぐ次の処理に移り、ユーザーの選択を待たない。<br/>
 	インポート完了時には【sn:imported】というイベントを発火する。<br/>
@@ -2620,7 +2624,7 @@ Sinusoidal.In、Sinusoidal.InOut、Sinusoidal.Out<br/>
 <p class="mb2 px1">
 
 <table><tr><th>属性</th><th>必須</th><th>省略時</th><th>値域・型</th><th>コメント</th></tr>
-<tr class="y"><td>url</td><td>y</td><td></td><td>ブラウザで開けるURL</td><td>開くURL</td></tr>
+<tr class="y"><td>url</td><td>y</td><td></td><td>ブラウザで開けるURL</td><td>開くURL<br/>アプリ版で開けるのは http・https・mailto と、相対指定のページだけ</td></tr>
 </table>
 
 </p>

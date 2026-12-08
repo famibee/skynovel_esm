@@ -3612,7 +3612,7 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 		let t = this.#o(e), n = this.#e[t]?.tw;
 		if (!n) return !1;
 		let i = () => n.end();
-		return $.beginProc(ec + t, i, !0, r(e, "canskip", !0) ? i : void 0), !0;
+		return $.beginProc(ec + t, i, !0, r(e, "canskip", !0) ? i : void 0, !0), !0;
 	}
 	static #o(e) {
 		let { layer: t = "", id: n, name: r } = e, i = n ? `frm\n${n}` : r ?? t;
@@ -3751,7 +3751,9 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 			}
 		}
 		let s = e.getEvt2Fnc(i);
-		s && (!e.#i.has(s) || this.isWait && (r.type !== "wheel" || r.target?.ownerDocument === document)) && (r.stopImmediatePropagation?.(), (r.repeat || e.#o) && e.#a.has(s) || (i.startsWith("dom=") || !$.layMng.clickTxtLay()) && s(r));
+		if (!s) return;
+		let c = r.target?.ownerDocument;
+		(!e.#i.has(s) || this.isWait && (r.type !== "wheel" && r.type !== "click" || !c || c === document)) && (r.stopImmediatePropagation?.(), (r.repeat || e.#o) && e.#a.has(s) || (i.startsWith("dom=") || !$.layMng.clickTxtLay()) && s(r));
 	}
 	static #s = /btn|\w+$/;
 	get skip_enabled() {
@@ -3955,8 +3957,8 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 		$.val.setVal_Nochk("tmp", "const.sn.isPaging", !1), this.#e = !1;
 	}
 }, $ = class {
-	static beginProc(t, r, a = !0, o) {
-		if (i.debugLog && console.log(`📖.beginProc id:%c${t}%c onNotify:${String(r)} endProc:${String(a)} onClickSkip:${String(o)}`, "color:#3B0;", ""), this.#e(), this.#r = t, this.#i = !r, r) {
+	static beginProc(t, r, a = !0, o, s = !1) {
+		if (i.debugLog && console.log(`📖.beginProc id:%c${t}%c onNotify:${String(r)} endProc:${String(a)} onClickSkip:${String(o)}`, "color:#3B0;", ""), this.#e(), this.#a = t, this.#o = !r, this.#r = !!r && !o && !s, r) {
 			let { promise: e, resolve: t } = Promise.withResolvers();
 			e.then((e) => {
 				i.debugLog && console.log(`📖.callBack id:%c${e}%c`, "color:#3B0;", ""), r(), a ? this.endProc(e) : this.#e();
@@ -3975,17 +3977,27 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 		Q.rs.beginProc();
 	}
 	static #e() {
-		this.#r = "", this.#i = !1, this.#n = () => {}, this.#t.clear();
+		this.#a = "", this.#o = !1, this.#r = !1, this.#i = void 0, this.#n = () => {}, this.#t.clear();
 	}
 	static #t = new s();
 	static #n = () => {};
 	static notifyEndProc(e) {
-		i.debugLog && console.log(`📖.notifyEndProc id:%c${e}%c=${String(this.#r === e)}`, "color:#3B0;", ""), this.#r === e && this.#n(e);
+		i.debugLog && console.log(`📖.notifyEndProc id:%c${e}%c=${String(this.#a === e)}`, "color:#3B0;", ""), this.#a === e && this.#n(e);
 	}
 	static endProc(e) {
-		i.debugLog && console.log(`📖.endProc id:%c${e}%c=${String(this.#r === e)}`, "color:#3B0;", ""), this.#r === e && (Q.rs.endProc(), this.#e());
+		if (i.debugLog && console.log(`📖.endProc id:%c${e}%c=${String(this.#a === e)}`, "color:#3B0;", ""), this.#a !== e) return;
+		let t = this.#i;
+		t ? (this.#e(), t()) : (Q.rs.endProc(), this.#e());
 	}
-	static #r = "";
+	static #r = !1;
+	static #i;
+	static get isHolding() {
+		return this.#r;
+	}
+	static holdUntilWaitEnd(e) {
+		return this.#r ? (this.#i ??= e, !0) : !1;
+	}
+	static #a = "";
 	static get procID() {
 		return `RP_${this.scrItr.scriptFn}:${String(this.scrItr.idxToken)}_`;
 	}
@@ -4004,10 +4016,10 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 	static get isWait() {
 		return Q.rs.isWait;
 	}
-	static #i = !1;
+	static #o = !1;
 	static isRestoring = !1;
 	static get isLoading() {
-		return this.#i || this.isRestoring;
+		return this.#o || this.isRestoring;
 	}
 	static tagL_enabled = !0;
 	static skip_all = !1;

@@ -7,6 +7,8 @@
 
 import  type {T_HINFO} from '../appMain_cmn';
 import {SysBase} from './SysBase';
+import {chkNs} from '../chkNs';
+import {urlKind} from '../urlKind';
 import {CmnLib, getDateStr, argChk_Boolean, argChk_Num, uint} from './CmnLib';
 import type {T_HTag, TTag} from './Grammar';
 import type {T_Variable, T_Data4Vari, T_Main, T_SysBaseParams, T_SysBaseLoadedParams, T_H_TMP_DATA} from './CmnInterface';
@@ -286,6 +288,7 @@ export class SysApp extends SysBase {
 		this.#sendRsv();	// まとめ待ちの保存を、zip より先に渡す
 		void this.#em.invoke('zip',
 			this.$path_userdata +'storage/',
+			(this.arg.crypto ?'data_' :'data') +'.json',
 			this.$path_downloads + (this.arg.crypto ?'' :'no_crypto_')
 			+ this.cfg.headNs + getDateStr('-', '_', '') +'.spd',
 		).then(()=> {
@@ -301,15 +304,26 @@ export class SysApp extends SysBase {
 	protected override readonly	_import = ()=> {
 		this.#em.invoke('showOpenDialog', {
 			title	: 'play data import',
-			filters	: [{name: 'sn import', extensions: ['spd']}],
+			filters	: [{name: 'sn import', extensions: ['spd', 'swpd']}],
 			properties: [
 				'openFile',	// - ファイルを選択するのを許可します。
 				// openDirectory - ディレクトリを選択するのを許可します。
 				// multiSelections - 複数のパスを選択するのを許可します。
 			],
 		}).then(async ({canceled, filePaths: [inp]})=> {
-			if (canceled) return;
+			if (canceled || ! inp) return;
 
+			if (/\.swpd$/i.test(inp)) await this.#importSwpd(inp);
+			else await this.#importSpd(inp);
+
+			if (CmnLib.debugLog) console.log('プレイデータをインポートしました');
+			this.fire('sn:imported', new MouseEvent('click'));
+		})
+		.catch((e: unknown)=> console.error(`[import] err: ${String(e)}`));
+
+		return false;
+	}
+		async #importSpd(inp: string) {
 			// 展開中に今のデータで上書きしないよう、保存を止める
 			// 差し替えて戻すだけで、呼ぶときは必ず this. を付ける
 			// eslint-disable-next-line @typescript-eslint/unbound-method
@@ -317,8 +331,11 @@ export class SysApp extends SysBase {
 			this.flush = ()=> { /* empty */ };
 			let o: T_Data4Vari;
 			try {
-				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-				await this.#em.invoke('unzip', inp!, this.$path_userdata +'storage/');
+				await this.#em.invoke('unzip', inp, this.$path_userdata +'storage/', {
+					name	: this.arg.crypto ?'data_' :'data',
+					encryptionKey	: this.arg.crypto ?this.stk() :undefined,
+					ns		: this.cfg.oCfg.save_ns,
+				});
 
 				await this.#setStore();
 				o = <T_Data4Vari>await this.#em.invoke('Store_get');
@@ -327,21 +344,35 @@ export class SysApp extends SysBase {
 			finally {this.flush = orgFlush}
 			this.flush();
 			this.val.updateData(o);
+		}
+		// ウェブ版の[export]（.swpd）。画像などのファイルは入っていないので、userdata:/ はそのまま
+		async #importSwpd(inp: string) {
+			const tx = await this.readFile(inp, <Parameters<typeof readFile>[1]><unknown>'utf8');
+			const o = <Partial<T_Data4Vari> | null>JSON.parse(this.arg.crypto ?await this.dec('json', tx) :tx);
+			chkNs(o, this.cfg.oCfg.save_ns);
+			const {sys, mark, kidoku} = <T_Data4Vari>o;
+			// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+			if (! mark || ! kidoku) throw new Error('セーブデータの内容がありません');
 
-			if (CmnLib.debugLog) console.log('プレイデータをインポートしました');
-			this.fire('sn:imported', new MouseEvent('click'));
-		})
-		.catch((e: unknown)=> console.log(`[import] err: ${String(e)}`));
-
-		return false;
-	}
+			// ウインドウの位置と大きさは、この機器の値を残す
+			for (const [k, v] of Object.entries(this.data.sys)) {
+				if (k.startsWith('const.sn.nativeWindow.')) (<{[k: string]: unknown}><unknown>sys)[k] = v;
+			}
+			this.setData({sys, mark, kidoku});
+			this.flush(true);
+			this.val.updateData({sys, mark, kidoku});
+		}
 
 	// ＵＲＬを開く
 	protected override readonly	navigate_to: TTag = hArg=> {
 		const {url} = hArg;
 		if (! url) throw '[navigate_to] urlは必須です';
 
-		void this.#em.invoke('navigate_to', url);
+		const kind = urlKind(url);
+		if (kind === 'page') globalThis.open(url, '_blank');	// アプリ内の相対指定のページ
+		else if (kind === 'os') void this.#em.invoke('navigate_to', url.startsWith('//') ?'https:'+ url :url)
+			.catch((e: unknown)=> DebugMng.myTrace(`[navigate_to] ${String(e)}`, 'ET'));
+		else DebugMng.myTrace(`[navigate_to] 開けるのは http・https・mailto と相対指定だけです url:${url}`, 'ET');
 
 		return false;
 	}

@@ -6,15 +6,33 @@
 ** ***** END LICENSE BLOCK ***** */
 
 import {existsSync} from 'node:fs';
-import {readFile, rename} from 'node:fs/promises';
+import {readdir, readFile, rename} from 'node:fs/promises';
+import {relative, resolve, sep} from 'node:path';
 import {ensureDir, remove} from 'fs-extra/esm';
 import AdmZip from 'adm-zip';
 
 
+// [export]：書き出すのは今の保存データ（store）と userdata:/ の中身だけ。
+//	控えや別構成の保存データ、OSが作るファイルは入れない（分家 bluesnovel src/SaveZip.ts）
+export async function zipSave(dir: string, store: string, out: string) {
+	const zip = new AdmZip;
+	for (const d of await readdir(dir, {recursive: true, withFileTypes: true})) {
+		if (! d.isFile() || d.name === '.DS_Store' || d.name.startsWith('._')) continue;
+
+		const p = resolve(d.parentPath, d.name);
+		const fn = relative(dir, p).split(sep).join('/');
+		// Windows は末尾の点と空白を落とすので、その書き方も同じ扱い
+		if (fn !== store && /^data_?\.json(\..*)?$/i.test(fn.replace(/[. ]+$/, ''))) continue;
+
+		zip.addFile(fn, await readFile(p));
+	}
+	await zip.writeZipPromise(out);
+}
+
 // プレイデータの[import]で、セーブのフォルダ out を zip の内容へ入れ替える。
 //	別の場所へ展開し、中身まで読めてセーブデータだと確かめてから入れ替えるので、
 //	失敗しても今のセーブは残る
-export async function unzipSave(inp: string, out: string) {
+export async function unzipSave(inp: string, out: string, chk?: (dir: string)=> void) {
 	await recoverSave(out);	// zip が壊れていて失敗する場合でも、先に元のセーブを戻しておく
 	const zip = new AdmZip(inp);	// 目次が壊れていれば例外
 
@@ -26,6 +44,7 @@ export async function unzipSave(inp: string, out: string) {
 		await ensureDir(tmp);
 		zip.extractAllTo(tmp, true);	// 圧縮データが壊れていれば例外
 		await chkSave(tmp);
+		chk?.(tmp);	// 入れ替える前なので、例外なら今のセーブは残る
 
 		const hasOld = existsSync(dir);
 		if (hasOld) {

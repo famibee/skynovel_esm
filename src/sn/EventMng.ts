@@ -378,18 +378,32 @@ export class EventMng implements IEvtMng {
 			e.preventDefault();		// イベント未登録時、メニューが出てしまうので
 		}));
 		aOff.push(this.#resvFlameEvent4Wheel(body));
-		aOff.push(this.#elc.add(body, EVNM_CLICK, (e: MouseEvent)=> {
-			if (e.button > 1) return;	// 右クリックは contextmenu で
-			// 入力欄や部品（とそのラベル）のクリックは、入力位置や値の指定なので読み進みにしない
-			if (isFieldOrLabel(e.target, isNativePointer)) {
-				Reading.cancelAutoSkip();	// 操作中に読み進まないように
-				return;
-			}
-
+		// 左クリックは、HTML側の preventDefault() を見られる click で中継する（[l][p]などの読み進みには
+		//	使わず、シナリオの予約だけを実行する）。中ボタンは click が起きないので、押した時
+		const fireClick = (e: MouseEvent)=> {
 			const nmEvt = this.#modKey4MouseEvent(e) +`${
 				this.#setBtnNM.get(e.button) ?? ''}click`;
 // console.log(`fn:EventMng.ts -Flame tap- nmEvt:${nmEvt} e:%o`, e);
 			Reading.fire(nmEvt, e, true);
+		};
+		aOff.push(this.#elc.add(body, EVNM_CLICK, (e: MouseEvent)=> {
+			if (e.button > 1) return;	// 右クリックは contextmenu で
+
+			Reading.cancelAutoSkip();	// 操作中に読み進まないように
+			if (e.button === 1 && ! isFieldOrLabel(e.target, isNativePointer)) fireClick(e);
+		}));
+		// dom= の処理が予約を外す前（capture）に、予約のある要素の上かを見ておく
+		let isOnDomEvt = false;
+		aOff.push(this.#elc.add(body, 'click', (e: MouseEvent)=> {isOnDomEvt = this.#isOnDomEvt(<Node>e.target)}, {capture: true}));
+		aOff.push(this.#elc.add(body, 'click', (e: MouseEvent)=> {
+			SndCtx.unlock();
+			// detail=0 はキー操作やスクリプトによる click。dom= の上は二重に実行しない。
+			//	入力欄や部品（とそのラベル）のクリックは、入力位置や値の指定
+			if (e.detail === 0 || e.defaultPrevented || isOnDomEvt
+			|| isFieldOrLabel(e.target, isNativePointer)) return;
+
+			fireClick(e);
+			ReadingState.resetFired();	// pointerup より後なので、ここで戻さないと次のキーを1回捨てる
 		}));
 		aOff.push(this.#elc.add(body, 'pointerup', ()=> ReadingState.resetFired()));
 		aOff.push(this.#elc.add(body, 'pointerout', ()=> ReadingState.resetFired()));
@@ -496,6 +510,7 @@ export class EventMng implements IEvtMng {
 		Reading.destroy();
 		this.#fcs.destroy();
 		this.#hOffDomEvt.clear();	// リスナ実体は #elc.clear()で外れる
+		this.#hDomElm.clear();
 		for (const k of this.#hDomTimer.keys()) this.#clearDomTimer(k);
 		this.#elc.clear();
 	}
@@ -564,16 +579,18 @@ export class EventMng implements IEvtMng {
 			const k = key + hArg.onenter.toLowerCase();
 			const o: TArg = {fn: hArg.fn, label: hArg.onenter, call: true, key: k};
 			ReadingState.setEvt2Fnc(glb, k, ()=> this.main.resumeByJumpOrCall(o));
+			// マウスの出入りは、飛ばせない待ちの間は捨てる（出入りの片方だけが残り、後の操作も受けなくなる）
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-			ctnBtn.on('pointerover', e=> Reading.fire(k, e));
+			ctnBtn.on('pointerover', e=> {if (! Reading.isHolding) Reading.fire(k, e)});
 		}
 		if (hArg.onleave) {
 			// マウス外れ（フォーカス外れ）時、ラベルコール。必ず[return]で戻ること
 			const k = key + hArg.onleave.toLowerCase();
 			const o: TArg = {fn: hArg.fn, label: hArg.onleave, call: true, key: k};
 			ReadingState.setEvt2Fnc(glb, k, ()=> this.main.resumeByJumpOrCall(o));
+			// マウスの出入りは、飛ばせない待ちの間は捨てる（出入りの片方だけが残り、後の操作も受けなくなる）
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-			ctnBtn.on('pointerout', e=> Reading.fire(k, e));
+			ctnBtn.on('pointerout', e=> {if (! Reading.isHolding) Reading.fire(k, e)});
 		}
 	}
 	readonly	#elmHint	: HTMLElement;
@@ -667,7 +684,15 @@ export class EventMng implements IEvtMng {
 		const i = t.closest('a[href], button, input, select, textarea');
 		return ! i || ! lbl.contains(i);
 	}
+	readonly	#hDomElm	= new Map<string, Element[]>();	// dom= 予約を張った要素
+	#isOnDomEvt(t: Node): boolean {
+		for (const [rawKeY, a] of this.#hDomElm) {
+			if (ReadingState.getEvt2Fnc(rawKeY.toLowerCase()) && a.some(el=> el.contains(t))) return true;
+		}
+		return false;
+	}
 	#offDomEvt(rawKeY: string) {
+		this.#hDomElm.delete(rawKeY);
 		const aOff = this.#hOffDomEvt.get(rawKeY);
 		if (! aOff) return;
 
@@ -721,6 +746,7 @@ export class EventMng implements IEvtMng {
 
 			this.#offDomEvt(rawKeY);	// 同じキーの再登録で多重に張らない
 			const aOff: (()=> void)[] = [];
+			this.#hDomElm.set(rawKeY, Array.from(g.el));
 
 			const len = aEv.length;
 			for (let i=0; i<len; ++i) {

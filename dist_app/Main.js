@@ -252,14 +252,14 @@ var w = class {
 		]);
 		v.init(e);
 		let y = new f(this.sys, e, this.#e), b = new p(y, e.oCfg.init.escape);
-		this.#o = (e, t, n, r) => y.setVal_Nochk(e, t, n, r), this.#u = (e) => b.getValAmpersand(e), this.#d = (e) => b.parse(e), await Promise.allSettled(this.sys.init(this.#e, s, y));
+		this.#s = (e, t, n, r) => y.setVal_Nochk(e, t, n, r), this.#d = (e) => b.getValAmpersand(e), this.#f = (e) => b.parse(e), await Promise.allSettled(this.sys.init(this.#e, s, y));
 		let x = new m(e, this.#e, y, this, this.sys);
 		this.#i.unshift(() => x.destroy()), this.#t = new h(e, this.#e, this, y, b, x, this.sys), this.#i.unshift(() => this.#t.destroy());
 		let S = new i(this.sys, this.#e, this.#t);
 		this.#i.unshift(() => S.destroy()), this.errScript = (e, t) => {
 			if (this.stop(), i.myTrace(e), r.debugLog && console.log("🍜 SKYNovel err!"), t) throw e;
-		}, this.#n = new g(e, this.#e, s, y, this, this.#t, this.sys, x, b), this.#i.unshift(() => this.#n.destroy()), this.#r = new _(e, this.#e, s, this, this.#n, y, x, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#s = !0, this.#i.unshift(() => {
-			this.stop(), this.#c = !1;
+		}, this.#n = new g(e, this.#e, s, y, this, this.#t, this.sys, x, b), this.#i.unshift(() => this.#n.destroy()), this.#r = new _(e, this.#e, s, this, this.#n, y, x, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#c = !0, this.#i.unshift(() => {
+			this.stop(), this.#l = !1;
 			let e = () => !0;
 			for (let t in this.#e) this.#e[t] = e;
 		});
@@ -278,32 +278,38 @@ var w = class {
 	}
 	errScript = (e, t = !0) => {};
 	resumeByJumpOrCall(e) {
-		if (e.url) this.#e.navigate_to(e), this.#t.jumpJustBefore();
-		else {
-			if (this.#o("tmp", "sn.eventArg", String(e.arg ?? "")), this.#o("tmp", "sn.eventLabel", e.label ?? ""), a.cancelWaitProc(), n(e, "call", !1)) {
-				if (this.#t.subIdxToken(), this.#e.call(e)) return;
-			} else if (this.#e.clear_event({}), this.#e.jump(e)) return;
-			this.resume();
-		}
+		e.url ? (this.#e.navigate_to(e), this.#t.jumpJustBefore()) : a.holdUntilWaitEnd(() => {
+			try {
+				this.#o(e, !1);
+			} catch (e) {
+				this.errScript(`予約イベント例外 ${String(e)}`, !1);
+			}
+		}) || (a.cancelWaitProc(), this.#o(e, !0));
 	}
-	#o = (e, t, n, r = !1) => {};
-	#s = !1;
+	#o(e, t) {
+		if (this.#s("tmp", "sn.eventArg", String(e.arg ?? "")), this.#s("tmp", "sn.eventLabel", e.label ?? ""), n(e, "call", !1)) {
+			if (t && this.#t.subIdxToken(), this.#e.call(e)) return;
+		} else if (this.#e.clear_event({}), this.#e.jump(e)) return;
+		this.resume();
+	}
+	#s = (e, t, n, r = !1) => {};
+	#c = !1;
 	resume() {
-		this.#s && (this.#n.clearBreak(), this.#t.noticeBreak(!1), this.#r.hideHint(), queueMicrotask(() => {
-			this.#l();
+		this.#c && (this.#n.clearBreak(), this.#t.noticeBreak(!1), this.#r.hideHint(), queueMicrotask(() => {
+			this.#u();
 		}));
 	}
 	stop = () => {
 		this.#t.noticeBreak(!0);
 	};
 	setLoop(e, t = "") {
-		(this.#c = e) ? this.resume() : this.stop(), this.sys.setTitleInfo(t ? ` -- ${t}中` : "");
+		(this.#l = e) ? this.resume() : this.stop(), this.sys.setTitleInfo(t ? ` -- ${t}中` : "");
 	}
-	#c = !0;
-	async #l() {
+	#l = !0;
+	async #u() {
 		let e = "";
 		try {
-			for (; this.#c;) {
+			for (; this.#l;) {
 				let t = this.#t.nextToken();
 				if (!t) return;
 				let n = t.charCodeAt(0);
@@ -323,11 +329,11 @@ var w = class {
 							if (!t.endsWith("&")) {
 								if (e = "変数計算", this.#t.isBreak(t)) return;
 								let n = C(t.slice(1));
-								n.name = this.#u(n.name), n.text = String(this.#d(n.text)), this.#e.let(n);
+								n.name = this.#d(n.name), n.text = String(this.#f(n.text)), this.#e.let(n);
 								continue;
 							}
 							if (e = "変数操作", t.charAt(1) === "&") throw Error("「&表示&」書式では「&」指定が不要です");
-							t = String(this.#d(t.slice(1, -1)));
+							t = String(this.#f(t.slice(1, -1)));
 						} else if (n === 59) continue;
 						else if (n === 42 && t.length > 1) continue;
 						e = "文字表示", this.#n.setNormalChWait(), this.#n.currentTxtlayForeNeedErr.tagCh(t);
@@ -338,8 +344,8 @@ var w = class {
 			this.errScript(`${e} ${t instanceof Error ? `mes=${t.message}(${t.name})` : String(t)}`, !1);
 		}
 	}
-	#u = (e) => "";
-	#d;
+	#d = (e) => "";
+	#f;
 };
 export { D as Main, x as a, S as i, w as n, p as o, b as r, T as t };
 
