@@ -2,9 +2,9 @@ import { _ as e, l as t, p as n, s as r } from "./CmnLib.js";
 import { n as i } from "./CallStack.js";
 import { n as a, r as o, t as s } from "./CmnInterface.js";
 import { PropParser as c } from "./PropParser.js";
-import { n as l } from "./Reading.js";
+import { n as l, t as u } from "./Reading.js";
 // src/sn/Areas.ts
-var u = class e {
+var d = class e {
 	#e = {};
 	clear() {
 		this.#e = {};
@@ -49,7 +49,7 @@ var u = class e {
 		for (let t of Object.keys(this.#e).map((e) => parseInt(e)).sort((e, t) => e - t)) e += t === this.#e[t] ? "," + String(t) : "," + String(t) + "~" + String(this.#e[String(t)]);
 		return e;
 	}
-}, d = class d {
+}, f = class f {
 	sys;
 	cfg;
 	#e = s();
@@ -62,7 +62,7 @@ var u = class e {
 		mark: {}
 	};
 	constructor(t, n, r) {
-		this.sys = t, this.cfg = n, r.let = (e) => this.#m(e), r.let_abs = (e) => this.#h(e), r.let_char_at = (e) => this.#g(e), r.let_index_of = (e) => this.#_(e), r.let_length = (e) => this.#v(e), r.let_replace = (e) => this.#y(e), r.let_round = (e) => this.#b(e), r.let_search = (e) => this.#x(e), r.let_substr = (e) => this.#S(e), r.clearsysvar = () => this.#C(), r.clearvar = () => this.#w(), r.dump_val = () => this.#k(), r.copybookmark = (e) => this.#f(e), r.erasebookmark = (e) => this.#p(e), this.defTmp("const.sn.bookmark.json", () => {
+		this.sys = t, this.cfg = n, r.let = (e) => this.#h(e), r.let_abs = (e) => this.#g(e), r.let_char_at = (e) => this.#_(e), r.let_index_of = (e) => this.#v(e), r.let_length = (e) => this.#y(e), r.let_replace = (e) => this.#b(e), r.let_round = (e) => this.#x(e), r.let_search = (e) => this.#S(e), r.let_substr = (e) => this.#C(e), r.clearsysvar = () => this.#w(), r.clearvar = () => this.#T(), r.dump_val = () => this.#A(), r.copybookmark = (e) => this.#p(e), r.erasebookmark = (e) => this.#m(e), this.defTmp("const.sn.bookmark.json", () => {
 			let t = [];
 			for (let [n, r] of Object.entries(this.#r.mark)) {
 				let i = { ...r.json };
@@ -81,28 +81,28 @@ var u = class e {
 	#o;
 	async init() {
 		return this.sys.initVal(this.#t, (e) => {
-			this.updateData(e), this.cfg.oCfg.debug.variable ? this.#s(this.sys) : this.flush = () => this.sys.flush(), this.flush(), this.#o = (e, t) => this.sys.callHook(e, t), this.sys.addHook((e, t) => this.#l[e]?.(e, t)), n(this.getVal("sys:sn.tagCh.msecWait", -1)) === -1 && this.#C(!0), this.#j = !!this.getVal("sys:sn.tagCh.doWait"), this.#M = !!this.getVal("sys:sn.tagCh.doWait_Kidoku"), this.#N = n(this.getVal("sys:sn.tagCh.msecWait")), this.#P = n(this.getVal("sys:sn.tagCh.msecWait_Kidoku")), this.#c();
+			this.updateData(e), this.cfg.oCfg.debug.variable ? this.#s(this.sys) : this.flush = (e) => this.sys.flush(e), this.flush(), this.#o = (e, t) => this.sys.callHook(e, t), this.sys.addHook((e, t) => this.#l[e]?.(e, t)), n(this.getVal("sys:sn.tagCh.msecWait", -1)) === -1 && this.#w(!0), this.#M = !!this.getVal("sys:sn.tagCh.doWait"), this.#N = !!this.getVal("sys:sn.tagCh.doWait_Kidoku"), this.#P = n(this.getVal("sys:sn.tagCh.msecWait")), this.#F = n(this.getVal("sys:sn.tagCh.msecWait_Kidoku")), this.#c();
 		});
 	}
 	#s(e) {
 		sessionStorage.clear();
 		let t = this.cfg.headNs;
-		this.flush = () => {
-			let r = a();
-			for (let [e, t] of Object.entries(this.#i)) t instanceof Function || (r[e] = t);
-			sessionStorage[t + "sys"] = JSON.stringify(r);
-			let c = s();
-			for (let [e, t] of Object.entries(this.#e)) c[e] = t;
-			sessionStorage[t + "save"] = JSON.stringify(c);
-			let l = o();
-			for (let [e, t] of Object.entries(this.#t)) l[e] = t instanceof Function ? t() : t;
-			sessionStorage[t + "tmp"] = JSON.stringify(l);
-			let u = i();
-			for (let [e, t] of Object.entries(this.#n.mp)) u[e] = t;
-			sessionStorage[t + "mp"] = JSON.stringify(u);
-			let d = {};
-			for (let [e, t] of Object.entries(this.#r.mark)) d[n(e)] = t instanceof Function ? t() : t;
-			sessionStorage[t + "mark"] = JSON.stringify(d), sessionStorage[t + "kidoku"] = JSON.stringify(this.#r.kidoku), e.flush();
+		this.flush = (r) => {
+			let c = a();
+			for (let [e, t] of Object.entries(this.#i)) t instanceof Function || (c[e] = t);
+			sessionStorage[t + "sys"] = JSON.stringify(c);
+			let l = s();
+			for (let [e, t] of Object.entries(this.#e)) l[e] = t;
+			sessionStorage[t + "save"] = JSON.stringify(l);
+			let u = o();
+			for (let [e, t] of Object.entries(this.#t)) u[e] = t instanceof Function ? t() : t;
+			sessionStorage[t + "tmp"] = JSON.stringify(u);
+			let d = i();
+			for (let [e, t] of Object.entries(this.#n.mp)) d[e] = t;
+			sessionStorage[t + "mp"] = JSON.stringify(d);
+			let f = {};
+			for (let [e, t] of Object.entries(this.#r.mark)) f[n(e)] = t instanceof Function ? t() : t;
+			sessionStorage[t + "mark"] = JSON.stringify(f), sessionStorage[t + "kidoku"] = JSON.stringify(this.#r.kidoku), e.flush(r);
 		};
 	}
 	#c() {
@@ -113,29 +113,32 @@ var u = class e {
 		var: (e, t) => this.sys.send2Dbg(t.ri, { v: this.#n[t.scope] ?? {} }),
 		set_var: (e, t) => {
 			try {
-				this.#T(t.nm, t.val), this.sys.send2Dbg(t.ri, {});
+				this.#E(t.nm, t.val), this.sys.send2Dbg(t.ri, {});
 			} catch {}
 		},
 		set_data_break: (e, t) => {
 			this.#u(t.a), this.sys.send2Dbg(t.ri, {});
 		},
 		disconnect: (e) => {
-			d.#E = {};
+			f.#D = {};
 		}
 	};
 	#u(e) {
-		d.#E = {};
-		for (let t of e) d.#E[t.dataId] = 1;
+		f.#D = {};
+		for (let t of e) f.#D[t.dataId] = 1;
 	}
 	updateData(e) {
-		this.#r = e, this.#i = this.#n.sys = e.sys, this.#a = {};
-		for (let [t, n] of Object.entries(e.kidoku)) this.#a[t] = u.from(n);
+		this.#r = e, this.#i = this.#n.sys = e.sys, this.#d(), this.#a = {};
+		for (let [t, n] of Object.entries(e.kidoku)) this.#a[t] = d.from(n);
 	}
-	flush = () => {};
+	flush = (e) => {};
+	#d() {
+		this.#i["const.sn.cfg.ns"] = this.cfg.oCfg.save_ns;
+	}
 	setDoRecProc(e) {
-		this.#d = e;
+		this.#f = e;
 	}
-	#d = (e) => {};
+	#f = (e) => {};
 	defTmp(e, t) {
 		this.#t[e] = t;
 	}
@@ -146,7 +149,7 @@ var u = class e {
 		this.#n.mp = e;
 	}
 	setMark(e, t) {
-		this.#r.mark[e] = t, this.flush();
+		this.#r.mark[e] = t, this.flush(!u.isFastReading);
 	}
 	getMark(e) {
 		let t = this.#r.mark[e];
@@ -157,10 +160,10 @@ var u = class e {
 		return { ...this.#n.save };
 	}
 	mark2save(e) {
-		this.#e = this.#n.save = { ...e.hSave }, this.#A = this.#e["sn.doRecLog"];
+		this.#e = this.#n.save = { ...e.hSave }, this.#j = this.#e["sn.doRecLog"];
 	}
 	touchAreaKidoku(e) {
-		return this.#a[e] || (this.#r.kidoku[e] = {}, this.#a[e] = new u());
+		return this.#a[e] || (this.#r.kidoku[e] = {}, this.#a[e] = new d());
 	}
 	getAreaKidoku(e) {
 		let t = this.#a[e];
@@ -171,18 +174,18 @@ var u = class e {
 		for (let [e, t] of Object.entries(this.#a)) this.#r.kidoku[e] = t.val();
 		this.flush();
 	}
-	#f(e) {
+	#p(e) {
 		let n = t(e, "from", NaN), r = t(e, "to", NaN);
 		if (n === r) return !1;
 		let i = this.#r.mark[n];
 		if (!i) throw `from:${String(n)} のセーブデータは存在しません`;
 		return this.setMark(r, { ...i }), this.sys.copyBMFolder(n, r), !1;
 	}
-	#p(e) {
+	#m(e) {
 		let n = t(e, "place", NaN);
-		return delete this.#r.mark[n], this.flush(), this.sys.eraseBMFolder(n), !1;
+		return delete this.#r.mark[n], this.flush(!0), this.sys.eraseBMFolder(n), !1;
 	}
-	#m(i) {
+	#h(i) {
 		if (!i.name) throw "nameは必須です";
 		let a = !0;
 		if (i.cast) switch (i.cast) {
@@ -203,45 +206,45 @@ var u = class e {
 				break;
 			default: throw "cast【" + i.cast + "】は未定義です";
 		}
-		return this.#T(i.name, i.text, a), !1;
-	}
-	#h(e) {
-		let n = t(e, "text", 0);
-		return e.text = String(n < 0 ? -n : n), this.#m(e), !1;
+		return this.#E(i.name, i.text, a), !1;
 	}
 	#g(e) {
-		return e.text = (e.text ?? "").charAt(t(e, "pos", 0)), this.#m(e), !1;
+		let n = t(e, "text", 0);
+		return e.text = String(n < 0 ? -n : n), this.#h(e), !1;
 	}
 	#_(e) {
+		return e.text = (e.text ?? "").charAt(t(e, "pos", 0)), this.#h(e), !1;
+	}
+	#v(e) {
 		let { val: n } = e;
 		if (!n) throw "valは必須です";
 		let r = t(e, "start", 0);
-		return e.text = String((e.text ?? "").indexOf(n, r)), this.#m(e), !1;
-	}
-	#v(e) {
-		return e.text = String((e.text ?? "").length), this.#m(e), !1;
+		return e.text = String((e.text ?? "").indexOf(n, r)), this.#h(e), !1;
 	}
 	#y(e) {
-		if (!e.reg) throw "regは必須です";
-		let t = new RegExp(e.reg, e.flags || void 0);
-		return e.text = (e.text ?? "").replace(t, String(e.val)), this.#m(e), !1;
+		return e.text = String((e.text ?? "").length), this.#h(e), !1;
 	}
 	#b(e) {
-		let n = t(e, "text", 0);
-		return e.text = String(Math.round(n)), this.#m(e), !1;
+		if (!e.reg) throw "regは必須です";
+		let t = new RegExp(e.reg, e.flags ?? void 0);
+		return e.text = (e.text ?? "").replace(t, String(e.val)), this.#h(e), !1;
 	}
 	#x(e) {
-		if (!e.reg) throw "regは必須です";
-		let t = new RegExp(e.reg, e.flags || void 0);
-		return e.text = String((e.text ?? "").search(t)), this.#m(e), !1;
+		let n = t(e, "text", 0);
+		return e.text = String(Math.round(n)), this.#h(e), !1;
 	}
 	#S(e) {
-		let r = t(e, "pos", 0);
-		return e.text = e.len === "all" ? (e.text ?? "").slice(r) : (e.text ?? "").slice(r, r + n(t(e, "len", 1))), this.#m(e), !1;
+		if (!e.reg) throw "regは必須です";
+		let t = new RegExp(e.reg, e.flags ?? void 0);
+		return e.text = String((e.text ?? "").search(t)), this.#h(e), !1;
 	}
-	#C(e = !1) {
+	#C(e) {
+		let r = t(e, "pos", 0);
+		return e.text = e.len === "all" ? (e.text ?? "").slice(r) : (e.text ?? "").slice(r, r + n(t(e, "len", 1))), this.#h(e), !1;
+	}
+	#w(e = !1) {
 		let n = this.#i = this.#n.sys = this.#r.sys = a();
-		typeof process < "u" || (this.setVal_Nochk("sys", "const.sn.window.x", 0), this.setVal_Nochk("sys", "const.sn.window.y", 0)), this.setVal_Nochk("sys", "sn.tagCh.msecWait", this.cfg.oCfg.init.tagch_msecwait), this.setVal_Nochk("sys", "sn.tagCh.msecWait_Kidoku", this.cfg.oCfg.init.tagch_msecwait), this.setVal_Nochk("sys", "sn.auto.msecPageWait", t(n, "sn.auto.msecPageWait", this.cfg.oCfg.init.auto_msecpagewait)), this.setVal_Nochk("sys", "sn.auto.msecPageWait_Kidoku", t(n, "sn.auto.msecPageWait", this.cfg.oCfg.init.auto_msecpagewait));
+		this.#d(), typeof process < "u" || (this.setVal_Nochk("sys", "const.sn.window.x", 0), this.setVal_Nochk("sys", "const.sn.window.y", 0)), this.setVal_Nochk("sys", "sn.tagCh.msecWait", this.cfg.oCfg.init.tagch_msecwait), this.setVal_Nochk("sys", "sn.tagCh.msecWait_Kidoku", this.cfg.oCfg.init.tagch_msecwait), this.setVal_Nochk("sys", "sn.auto.msecPageWait", t(n, "sn.auto.msecPageWait", this.cfg.oCfg.init.auto_msecpagewait)), this.setVal_Nochk("sys", "sn.auto.msecPageWait_Kidoku", t(n, "sn.auto.msecPageWait", this.cfg.oCfg.init.auto_msecpagewait));
 		for (let e of Object.values(this.#a)) e.clear();
 		this.#n.mark = this.#r.mark = {};
 		for (let [e, t] of [
@@ -253,11 +256,11 @@ var u = class e {
 		]) this.setVal_Nochk("sys", e, t);
 		return e || this.#c(), this.flush(), !1;
 	}
-	#w() {
+	#T() {
 		let e = this.#e["const.sn.mesLayer"], t = this.#e["sn.doRecLog"], n = this.#e["const.sn.sLog"], r = this.#e["const.sn.styPaging"];
 		return this.#e = this.#n.save = s(), this.setVal_Nochk("save", "const.sn.mesLayer", e), this.setVal_Nochk("save", "sn.doRecLog", t), this.setVal_Nochk("save", "const.sn.sLog", n), this.setVal_Nochk("save", "const.sn.styPaging", r), !1;
 	}
-	#T(e, t, n = !0) {
+	#E(e, t, n = !0) {
 		if (!e) throw "[変数に値セット] nameは必須です";
 		if (t === void 0) throw "[変数に値セット] textは必須です（空文字はOK）";
 		let r = c.getValName(e);
@@ -267,8 +270,8 @@ var u = class e {
 		this.setVal_Nochk(i, a, t, n);
 	}
 	setVal_Nochk(e, t, n, r = !1) {
-		let i = this.#n[e], a = r ? this.#D(n) : n, o = e + ":" + t;
-		if (o in d.#E) {
+		let i = this.#n[e], a = r ? this.#O(n) : n, o = e + ":" + t;
+		if (o in f.#D) {
 			let e = i[t];
 			e != a && this.#o("data_break", {
 				dataId: o,
@@ -276,16 +279,16 @@ var u = class e {
 				new_v: a
 			});
 		}
-		i[t] = a, this.#F[o]?.(t, a ?? "");
+		i[t] = a, this.#I[o]?.(t, a ?? "");
 	}
-	static #E = {};
+	static #D = {};
 	getVal(e, t, n = !1) {
 		if (!e) throw "[変数参照] nameは必須です";
 		let r = c.getValName(e);
 		if (!r) throw "[変数参照] name(" + e + ")が変数名として異常です";
 		let { scope: i = "tmp", name: a, at: o } = r, s = this.#n[i], l = s[a];
 		if (!(a in s)) {
-			if (l = t, n) return s[a] = t, o === "@str" ? l : this.#D(l);
+			if (l = t, n) return s[a] = t, o === "@str" ? l : this.#O(l);
 			let e = "", r = a.split("."), i = r.length;
 			for (let n = 0; n < i; ++n, e += ".") {
 				if (e += r[n], !(e in s)) continue;
@@ -318,17 +321,17 @@ var u = class e {
 				break;
 			}
 		}
-		return l instanceof Function && (l = l()), o === "@str" ? l : this.#D(l);
+		return l instanceof Function && (l = l()), o === "@str" ? l : this.#O(l);
 	}
-	#D(e) {
+	#O(e) {
 		let t = e;
 		if (t === "true") return !0;
 		if (t === "false") return !1;
 		if (t === "null") return null;
-		if (t !== "undefined") return this.#O.test(t) ? parseFloat(t) : e;
+		if (t !== "undefined") return this.#k.test(t) ? parseFloat(t) : e;
 	}
-	#O = /^-?[\d.]+$/;
-	#k() {
+	#k = /^-?[\d.]+$/;
+	#A() {
 		let e = {
 			tmp: {},
 			sys: {},
@@ -341,46 +344,46 @@ var u = class e {
 		}
 		return console.info("🥟 [dump_val]", e), !1;
 	}
-	#A = !1;
-	doRecLog() {
-		return this.#A;
-	}
 	#j = !1;
-	get tagCh_doWait() {
+	doRecLog() {
 		return this.#j;
 	}
 	#M = !1;
-	get tagCh_doWait_Kidoku() {
+	get tagCh_doWait() {
 		return this.#M;
 	}
-	#N = 0;
-	get tagCh_msecWait() {
+	#N = !1;
+	get tagCh_doWait_Kidoku() {
 		return this.#N;
 	}
 	#P = 0;
-	get tagCh_msecWait_Kidoku() {
+	get tagCh_msecWait() {
 		return this.#P;
 	}
-	#F = {
+	#F = 0;
+	get tagCh_msecWait_Kidoku() {
+		return this.#F;
+	}
+	#I = {
 		"sys:sn.tagCh.doWait": (e) => {
-			this.#j = this.#I(e);
+			this.#M = this.#L(e);
 		},
 		"sys:sn.tagCh.doWait_Kidoku": (e) => {
-			this.#M = this.#I(e);
-		},
-		"sys:sn.tagCh.msecWait": (e) => {
 			this.#N = this.#L(e);
 		},
-		"sys:sn.tagCh.msecWait_Kidoku": (e) => {
+		"sys:sn.tagCh.msecWait": (e) => {
 			this.#P = this.#R(e);
 		},
-		"sys:sn.tagCh.canskip": (e) => this.#I(e),
-		"sys:sn.auto.msecPageWait": (e) => this.#z(e),
-		"sys:sn.auto.msecPageWait_Kidoku": (e) => this.#z(e),
-		"sys:sn.auto.msecLineWait": (e) => this.#B(e),
-		"sys:sn.auto.msecLineWait_Kidoku": (e) => this.#B(e),
+		"sys:sn.tagCh.msecWait_Kidoku": (e) => {
+			this.#F = this.#z(e);
+		},
+		"sys:sn.tagCh.canskip": (e) => this.#L(e),
+		"sys:sn.auto.msecPageWait": (e) => this.#B(e),
+		"sys:sn.auto.msecPageWait_Kidoku": (e) => this.#B(e),
+		"sys:sn.auto.msecLineWait": (e) => this.#V(e),
+		"sys:sn.auto.msecLineWait_Kidoku": (e) => this.#V(e),
 		"save:sn.doRecLog": (e) => {
-			this.#d(this.#A = this.#V(e));
+			this.#f(this.#j = this.#H(e));
 		},
 		"save:sn.userFnTail": (e, t) => {
 			let n = String(t);
@@ -390,17 +393,17 @@ var u = class e {
 		"tmp:flash.desktop.NativeApplication.nativeApplication.systemIdleMode": () => {}
 	};
 	defValTrg(e, t) {
-		this.#F[e] = t;
+		this.#I[e] = t;
 	}
-	#I = (e) => r(this.#i, e, !0);
-	#L = (e) => t(this.#i, e, 10);
-	#R = (e) => t(this.#i, e, this.cfg.oCfg.init.tagch_msecwait ?? 10);
-	#z = (e) => t(this.#i, e, this.cfg.oCfg.init.auto_msecpagewait ?? 3500);
-	#B = (e) => t(this.#i, e, 500);
-	#V(e) {
+	#L = (e) => r(this.#i, e, !0);
+	#R = (e) => t(this.#i, e, 10);
+	#z = (e) => t(this.#i, e, this.cfg.oCfg.init.tagch_msecwait ?? 10);
+	#B = (e) => t(this.#i, e, this.cfg.oCfg.init.auto_msecpagewait ?? 3500);
+	#V = (e) => t(this.#i, e, 500);
+	#H(e) {
 		return r(this.#e, e, !0);
 	}
 };
-export { d as Variable };
+export { f as Variable };
 
 //# sourceMappingURL=Variable.js.map

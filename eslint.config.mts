@@ -1,8 +1,7 @@
-// ※現状このリポジトリのESLintは動かない（塩漬け）。typescript-eslintが
-//	TypeScript 7 非対応と明示的にthrowするため
-//	（https://github.com/typescript-eslint/typescript-eslint/issues/10940 ）。TS 7.1対応待ち。
-//	`@typescript/typescript6` は `import ts6 from '@typescript/typescript6'` と明示的に
-//	書けるツールにしか効かず、`require('typescript')`決め打ちのtypescript-eslintには届かない
+// typescript-eslint は TypeScript 7 に未対応（TS 7.1対応待ち。
+//	https://github.com/typescript-eslint/typescript-eslint/issues/10940 ）なので、package.json で
+//	`typescript` を TS 6 の API（@typescript/typescript6）に向け、型検査とビルドの TS 7 は
+//	別名の `@typescript/native` で入れている
 
 import {defineConfig, globalIgnores} from 'eslint/config'
 import js from '@eslint/js'
@@ -21,6 +20,8 @@ export default defineConfig([
 // ]);const a = ([	// 一時的 OFF 用
 	globalIgnores([
 		'eslint.config.mts',	// このファイル自身はチェックせず
+		'dist/', 'dist_app/',	// ビルド成果物
+		'test/**/*.mjs',	// 素材を作る補助スクリプト。tsconfig の対象外
 	]),
 	js.configs.recommended,
 	configs.recommendedTypeChecked,

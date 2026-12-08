@@ -209,14 +209,14 @@ export class Layer {
 		}
 	}
 
-	static getBlendmodeNum(bm_name: string): number {
+	static getBlendmodeNum(bm_name: string): BLEND_MODES {
 		if (! bm_name) return BLEND_MODES.NORMAL;	// 省略時にデフォルトを返す
 
 		const bmn = Layer.#hBlendmode[bm_name];
 		if (bmn !== undefined) return bmn;
 		throw `${bm_name} はサポートされない blendmode です`;
 	}
-	static	readonly	#hBlendmode: {[bm_name: string]: number} = {
+	static	readonly	#hBlendmode: {[bm_name: string]: BLEND_MODES} = {
 		'normal'		: BLEND_MODES.NORMAL,
 		'add'			: BLEND_MODES.ADD,
 		'multiply'		: BLEND_MODES.MULTIPLY,
@@ -456,7 +456,7 @@ export class Layer {
 
 		const {b_width, b_height} = Layer.#scaledWH(base, ret);
 
-		let c = 0;	// 忘れたけど、プルプルするからintなんだっけ
+		let c: number;	// 忘れたけど、プルプルするからintなんだっけ
 		if (! pos || pos === 'c') {c = CmnLib.stageW *0.5}
 		else if (pos === 'r') {c = CmnLib.stageW - b_width *0.5}
 		else if (pos === 'l') {c = b_width *0.5}

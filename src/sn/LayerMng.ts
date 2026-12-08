@@ -313,7 +313,7 @@ export class LayerMng implements T_GetFrm {
 			const {fore, back} = this.#hPages[ln]!;
 			if (! (fore instanceof TxtLayer)) continue;
 			fore.chgBackAlpha(g_alpha);
-			(<TxtLayer>back).chgBackAlpha(g_alpha);
+			if (back instanceof TxtLayer) back.chgBackAlpha(g_alpha);
 		}
 	}
 
@@ -433,7 +433,7 @@ export class LayerMng implements T_GetFrm {
 		const aLn = this.#getLayers(layer);
 		// 下地は描かず、b_color=（省略時は下地の色）で塗った上に描く
 		const aBk = [this.#fore, this.#back, ...this.#aGrpBg, ...this.#aLayName.map(ln=> this.#hPages[ln]![pg].ctn)]
-		.map(c=> [c, c.visible] as const);
+		.map(c=> <const>[c, c.visible]);
 		this.#fore.visible = pg === 'fore';
 		this.#back.visible = pg === 'back';
 		for (const g of this.#aGrpBg) g.visible = false;
@@ -544,7 +544,7 @@ export class LayerMng implements T_GetFrm {
 		}
 		else if (hArg.dive) {
 			const {dive} = hArg;
-			let idx_dive = 0;
+			let idx_dive: number;
 			if (ln === dive) throw '[lay] 属性 layerとdiveが同じ【'+ dive +'】です';
 
 			const pg_dive = this.#hPages[dive];
@@ -880,8 +880,7 @@ void main() {
 		// 乱数範囲の指定があるので、変換は一度だけ（arrive の値と動かす先を一致させる）
 		CmnTween.tween(name ?? layer, hArg, lay, hTo, ()=> { /* empty */ }, finishBlendLayer, ()=> {
 			if (arrive) Object.assign(lay, hTo);
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-explicit-any
-			if (backlay) for (const nm of CmnTween.aLayerPrpNm) (<any>spBack)[nm] = lay[nm];
+			if (backlay) for (const nm of CmnTween.aLayerPrpNm) (<{[nm: string]: unknown}><unknown>spBack)[nm] = (<{[nm: string]: unknown}><unknown>lay)[nm];
 		}, true, ln, finishBlendLayer);	// ln＝[er]/[clear_lay]でこのレイヤが片付くときトゥイーンを畳む手掛かり
 		if (render) lay.renderStart(isSkipping);	// [tsy]が例外になるときは始めない
 		// hArg[':id'] = pg.fore.name.slice(0, -7);
@@ -997,7 +996,8 @@ void main() {
 		for (const ln of this.#aLayName) {
 			const {fore, back} = this.#hPages[ln]!;
 			if (! (fore instanceof TxtLayer)) continue;
-			fore.isCur = (<TxtLayer>back).isCur = ln === layer;
+			fore.isCur = ln === layer;
+			if (back instanceof TxtLayer) back.isCur = fore.isCur;
 		}
 	}
 	get currentTxtlayForeNeedErr(): TxtLayer {
@@ -1007,7 +1007,9 @@ void main() {
 	get currentTxtlayFore(): TxtLayer | null {
 		if (! this.#pgTxtlay) return null;
 
-		return <TxtLayer>this.#pgTxtlay.fore;
+		// 表裏は同じクラス。#pgTxtlay には文字レイヤだけを入れる
+		const {fore} = this.#pgTxtlay;
+		return fore instanceof TxtLayer ?fore :null;
 	}
 	#pgTxtlay	: Pages | undefined	= undefined;	// カレントテキストレイヤ
 	#chkTxtLay	: ()=> void	= ()=> {throw '文字レイヤーがありません。文字表示や操作する前に、[add_lay layer=（レイヤ名） class=txt]で文字レイヤを追加して下さい'};

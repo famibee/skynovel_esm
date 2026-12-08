@@ -214,7 +214,7 @@ var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = o, f = class o {
 	}
 	static setXYByPos(e, t, r) {
 		if (t === "stay") return;
-		let { b_width: a, b_height: s } = o.#r(e, r), c = 0;
+		let { b_width: a, b_height: s } = o.#r(e, r), c;
 		c = !t || t === "c" ? i.stageW * .5 : t === "r" ? i.stageW - a * .5 : t === "l" ? a * .5 : n(t), r.x = n(c - a * .5), r.y = i.stageH - s, r.scale.x < 0 && (r.x += a), r.scale.y < 0 && (r.y += s);
 	}
 	static setXYCenter(e) {

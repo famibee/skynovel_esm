@@ -21,10 +21,9 @@ var f = class f extends l {
 		try {
 			a = JSON.parse(i);
 		} catch (e) {
-			throw e instanceof SyntaxError ? Error(n(t, r, e.message)) : "fn:Button.ts " + r;
+			throw e instanceof SyntaxError ? Error(n(t, r, e.message), { cause: e }) : "fn:Button.ts " + r;
 		}
-		for (let [t, n] of Object.entries(a)) e[t] = n;
-		return a;
+		return Object.assign(e, a), a;
 	}
 	setText(e) {}
 	getBtnBounds = () => this.#r;

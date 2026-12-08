@@ -18,6 +18,7 @@ type IpcEventMap = IpcListenEventMap | IpcHandleEventMap;
 type ExtractArgs<T> = T extends IpcListenEventMap ? T : never;
 type ExtractHandler<T> = T extends IpcHandleEventMap ? T : never;
 
+type T_LISTENER = (e: IpcRendererEvent, ...args: unknown[])=> void;
 type T_IPC_RENDERER = {
 	send(channel: string, ...args: unknown[]): void;
 	invoke(channel: string, ...args: unknown[]): Promise<unknown>;
@@ -25,6 +26,8 @@ type T_IPC_RENDERER = {
 	once(channel: string, listener: (e: IpcRendererEvent, ...args: unknown[])=> void): ()=> void;
 };
 declare global {
+	// 既存の Window への宣言追加は interface でしかできない
+	// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 	interface Window {electron: {ipcRenderer: T_IPC_RENDERER}}
 }
 
@@ -34,18 +37,16 @@ export class IpcEmitter<T extends IpcEventMap> {
 	}
 
 	invoke<E extends keyof ExtractHandler<T>>(channel: Extract<E, string>, ...args: Parameters<ExtractHandler<T>[E]>) {
-		return window.electron.ipcRenderer.invoke(channel, ...args) as Promise<ReturnType<ExtractHandler<T>[E]>>;
+		return <Promise<ReturnType<ExtractHandler<T>[E]>>>window.electron.ipcRenderer.invoke(channel, ...args);
 	}
 }
 
 export class IpcListener<T extends IpcListenEventMap> {
 	on<E extends keyof T>(channel: Extract<E, string>, listener: (e: IpcRendererEvent, ...args: T[E])=> void) {
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		return window.electron.ipcRenderer.on(channel, listener as any);
+		return window.electron.ipcRenderer.on(channel, <T_LISTENER><unknown>listener);
 	}
 
 	once<E extends keyof T>(channel: Extract<E, string>, listener: (e: IpcRendererEvent, ...args: T[E])=> void | Promise<void>) {
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		return window.electron.ipcRenderer.once(channel, listener as any);
+		return window.electron.ipcRenderer.once(channel, <T_LISTENER><unknown>listener);
 	}
 }

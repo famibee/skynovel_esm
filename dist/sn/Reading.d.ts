@@ -21,6 +21,7 @@ export declare class ReadingState {
     static setEvt2Fnc(glb: boolean, key: string, fnc: T_Evt2Fnc): void;
     static getEvt2Fnc: (key: string) => T_Evt2Fnc | undefined;
     static hasScenarioEvt(key: string): boolean;
+    static addUrlEvt(fnc: T_Evt2Fnc): void;
     static clear_eventer(rawKeY: string, glb: boolean, key: string): void;
     static popLocalEvts(): T_HEvt2Fnc;
     static pushLocalEvts(h: T_HEvt2Fnc): void;
@@ -69,6 +70,7 @@ export declare class Reading {
     static cancelWaitProc(): void;
     static fire(KeY: string, e: Event, cancelAutoSkip?: boolean): void;
     static get isSkipping(): boolean;
+    static get isFastReading(): boolean;
     static get isWait(): boolean;
     static isRestoring: boolean;
     static get isLoading(): boolean;

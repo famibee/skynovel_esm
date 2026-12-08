@@ -3,7 +3,7 @@ import type { TArg } from './Grammar';
 import type { Layer } from './Layer';
 export declare class Tw {
     #private;
-    constructor(target: any);
+    constructor(target: unknown);
     to(hTo: any, time_ms: number): this;
     onUpdate(fn: (d: any) => void): this;
     onComplete(fn: () => void): this;

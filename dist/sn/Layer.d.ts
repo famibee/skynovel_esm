@@ -48,7 +48,7 @@ export declare class Layer {
         [nm: string]: (hArg: TArg) => Filter;
     };
     static setBlendmode(cnt: Container, hArg: TArg): void;
-    static getBlendmodeNum(bm_name: string): number;
+    static getBlendmodeNum(bm_name: string): BLEND_MODES;
     static getNum2Blendmode(bmn: number): string;
     get containMovement(): boolean;
     renderStart(_isSkipping: boolean): void;

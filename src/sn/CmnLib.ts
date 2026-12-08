@@ -150,7 +150,7 @@ export function parseColor(v: string): number {
 	if (v === 'black') return 0;
 	// 解釈できない指定では fillStyle が変わらないので、二つの下地で確かめる
 	const ctx = CmnLib.cc4ColorName;
-	const cnv = (base: string)=> {ctx.fillStyle = base; ctx.fillStyle = v; return <string>ctx.fillStyle};
+	const cnv = (base: string)=> {ctx.fillStyle = base; ctx.fillStyle = v; return ctx.fillStyle};
 	const cc = cnv('#000000');
 	if (cc === '#000000' && cnv('#ffffff') === '#ffffff') throw `色名前 ${v} が異常です`;
 

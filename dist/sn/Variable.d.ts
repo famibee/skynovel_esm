@@ -10,7 +10,7 @@ export declare class Variable implements T_Variable {
     constructor(sys: T_SysBase, cfg: Config, hTag: T_HTag);
     init(): Promise<void>;
     updateData(d4v: T_Data4Vari): void;
-    flush: () => void;
+    flush: (_isNow?: boolean) => void;
     setDoRecProc(fnc: (doRec: boolean) => void): void;
     defTmp(name: string, fnc: T_ProcVal): void;
     cloneMp(): {

@@ -50,11 +50,10 @@ export class Button extends Container {
 		// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 		try {o = JSON.parse(raw)}
 		catch (e) {
-			if (e instanceof SyntaxError) throw new Error(mesErrJSON(hArg, nm, e.message));
+			if (e instanceof SyntaxError) throw new Error(mesErrJSON(hArg, nm, e.message), {cause: e});
 			throw 'fn:Button.ts ' + nm;
 		}
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		for (const [k, v] of Object.entries(o)) (<any>style)[k] = v;
+		Object.assign(style, o);
 		return o;
 	}
 

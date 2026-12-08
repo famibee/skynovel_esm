@@ -186,7 +186,7 @@ export class Hyphenation {
 
 	hyph(htmTxt: HTMLSpanElement, cnvRect :(rng: Range, ch: string)=> Rectangle, tategaki: boolean, begin: number, bkHtm: string): [IChRect[], number] {
 		let a: IChRect[];
-		let len = 0;
+		let len: number;
 		let i = 2;		// 本来 1 だがひと文字目の行頭禁則文字を無視したいので
 		let fncFirstChk = (len: number)=> {
 			fncFirstChk = ()=> false;
@@ -320,8 +320,6 @@ export class Hyphenation {
 				elm	: rng.startContainer.parentElement!,
 			});
 		}
-		rng.detach();
-
 		return ret;
 	}
 

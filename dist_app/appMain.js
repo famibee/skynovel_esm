@@ -82,15 +82,29 @@ var C = class e {
 			}), a = n.endsWith(".png") ? t.toPNG() : t.toJPEG(80);
 			await u(n, a);
 		})), l.handle("navigate_to", (e, t) => a.openExternal(t));
-		let f;
-		l.handle("Store", async (e, t) => {
-			t.cwd && await x(t.cwd), f = new g(t);
-		}), l.handle("flush", (e, t) => {
-			f.store = t;
-		}), l.handle("Store_isEmpty", () => f.size === 0), l.handle("Store_get", () => f.store), l.handle("zip", async (e, t, n) => {
+		let f, y, b, S = () => {
+			if (!y) return;
+			let e = y;
+			y = void 0;
+			try {
+				f.store = e;
+			} catch (e) {
+				console.error(`セーブデータの書き込みに失敗しました ${String(e)}`);
+			}
+		}, C = () => {
+			b = setTimeout(() => {
+				b = void 0, y && (S(), C());
+			}, 500);
+		};
+		t.on("close", S), l.handle("Store", async (e, t) => {
+			t.cwd && await x(t.cwd), S(), f = new g(t);
+		}), l.handle("flush", (e, t, n) => {
+			y = t, (n || !b) && (S(), b || C());
+		}), l.handle("Store_isEmpty", () => (S(), f.size === 0)), l.handle("Store_get", () => (S(), f.store)), l.handle("zip", async (e, t, n) => {
+			S();
 			let r = new _();
 			r.addLocalFolder(t), await r.writeZipPromise(n);
-		}), l.handle("unzip", (e, t, n) => v(t, n)), l.handle("isSimpleFullScreen", () => t.simpleFullScreen), this.#t ? (l.handle("setSimpleFullScreen", (e, n) => {
+		}), l.handle("unzip", (e, t, n) => (S(), v(t, n))), l.handle("isSimpleFullScreen", () => t.simpleFullScreen), this.#t ? (l.handle("setSimpleFullScreen", (e, n) => {
 			this.#p = () => {}, t.setSimpleFullScreen(n), n || (t.setPosition(this.#r, this.#i), t.setContentSize(this.#a, this.#o)), this.#p = () => this.#m();
 		}), t.on("enter-full-screen", () => {
 			this.#p = () => {}, t.setContentSize(this.#d.width, this.#d.height), this.#p = () => this.#m();
@@ -138,15 +152,16 @@ var C = class e {
 	#h = void 0;
 	#g(e, t, n, r, i) {
 		if (this.bw.simpleFullScreen) return;
-		!e && !this.#f(t, n, r, i) && (e = !0), this.#p = () => {};
-		let a = this.#r = Math.round(e ? (this.#d.width - r) * .5 : t), o = this.#i = Math.round(e ? (this.#d.height - i) * .5 : n);
-		this.bw.setPosition(a, o);
-		let s = this.#a = Math.round(r), c = this.#o = Math.round(i);
-		this.bw.setContentSize(s, c), e || this.#u(), this.sendSaveWinInf({
-			x: a,
-			y: o,
-			w: s,
-			h: c
+		let a = e || !this.#f(t, n, r, i);
+		this.#p = () => {};
+		let o = this.#r = Math.round(a ? (this.#d.width - r) * .5 : t), s = this.#i = Math.round(a ? (this.#d.height - i) * .5 : n);
+		this.bw.setPosition(o, s);
+		let c = this.#a = Math.round(r), l = this.#o = Math.round(i);
+		this.bw.setContentSize(c, l), a || this.#u(), this.sendSaveWinInf({
+			x: o,
+			y: s,
+			w: c,
+			h: l
 		}), this.#p = () => this.#m();
 	}
 	sendShutdown() {}
@@ -156,7 +171,7 @@ var C = class e {
 	#e = [];
 	#t = [];
 	on(e, t) {
-		this.#e.push(e), r.on(e, t);
+		this.#e.push(e), r.on(e, (e, ...n) => void t(e, ...n));
 	}
 	handle(e, t) {
 		this.#t.push(e), r.handle(e, t);

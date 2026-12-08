@@ -29,7 +29,7 @@ export class IpcListener<T extends IpcEventMap> {
 		listener: (e: IpcMainEvent, ...args: ExtractArgs<T>[E])=> void | Promise<void>,
 	) {
 		this.#listeners.push(channel);
-		ipcMain.on(channel, listener);
+		ipcMain.on(channel, (e, ...args)=> void listener(e, ...<ExtractArgs<T>[E]>args));
 	}
 
 	handle<E extends keyof ExtractHandler<T>>(

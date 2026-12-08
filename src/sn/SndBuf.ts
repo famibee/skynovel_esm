@@ -86,7 +86,7 @@ export	function xchgbuf({buf: buf1 = BUF_SE, buf2 = BUF_SE}: TArg) {
 	val.setVal_Nochk('save', n1 +'fn', f2);
 	val.setVal_Nochk('save', n2 +'fn', f1);
 	// 再生位置の指定と再生中フラグも音に付いていく
-	for (const [scope, nm] of [['save', 'start_ms'], ['save', 'end_ms'], ['save', 'ret_ms'], ['tmp', 'playing']] as const) {
+	for (const [scope, nm] of <const>[['save', 'start_ms'], ['save', 'end_ms'], ['save', 'ret_ms'], ['tmp', 'playing']]) {
 		const a = <number | boolean>val.getVal(`${scope}:${n1}${nm}`);
 		val.setVal_Nochk(scope, n1 + nm, <number | boolean>val.getVal(`${scope}:${n2}${nm}`));
 		val.setVal_Nochk(scope, n2 + nm, a);

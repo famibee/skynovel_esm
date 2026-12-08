@@ -24,8 +24,8 @@ export declare class SysBase implements T_SysRoots, T_SysBase {
     protected readonly data: T_Data4Vari;
     initVal(_hTmp: T_H_TMP_DATA, _comp: (data: T_Data4Vari) => void): Promise<void>;
     protected setData(o: T_Data4Vari): void;
-    flush(): void;
-    protected flushSub(): void;
+    flush(isNow?: boolean): void;
+    protected flushSub(_isNow?: boolean): void;
     protected val: T_Variable;
     init(hTag: T_HTag, appPixi: Application, val: T_Variable): Promise<void>[];
     get cvsWidth(): number;

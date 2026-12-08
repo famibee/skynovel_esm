@@ -100,8 +100,20 @@ var g = class g {
 				n(i);
 			}
 		};
-		return i ? s.use((e, t) => {
+		return i ? s.pre((e, t) => {
+			if (e.loadType === m.LOAD_TYPE.VIDEO) {
+				let t = document.createElement("video");
+				t.addEventListener("error", (n) => {
+					n.target !== t && !e.isComplete && e.abort("video load error");
+				}, { capture: !0 }), e.metadata.loadElement = t;
+			}
+			t();
+		}).use((e, t) => {
 			try {
+				if (e.error && e.loadType === m.LOAD_TYPE.VIDEO) {
+					this.#r.errScript(`画像/動画ロード失敗です fn:${e.name} ${e.error.message}`, !1), t();
+					return;
+				}
 				if (e.extension === "json") {
 					this.#n.dec("json", e.data).then((n) => g.#g(n, e, t)).catch((n) => {
 						this.#r.errScript(`画像/動画ロード失敗です fn:${e.name} ${String(n)}`, !1), t();
@@ -138,7 +150,7 @@ var g = class g {
 		t.data = e, e instanceof HTMLImageElement ? d.fromLoader(e, t.url, t.name).then((r) => {
 			t.texture = r, t.type = m.TYPE.IMAGE, n(), URL.revokeObjectURL(e.src);
 		}).catch((e) => {
-			this.#r.errScript(`画像/動画ロード失敗です fn:${t.name} ${String(e)}`, !1), n();
+			this.#r.errScript(`画像/動画ロード失敗です fn:${String(t.name)} ${String(e)}`, !1), n();
 		}) : (e instanceof HTMLVideoElement && (e.volume = g.#a, g.#y[t.name] = g.#h(e), t.type = m.TYPE.VIDEO), n());
 	}
 	static #h(e) {
@@ -209,18 +221,20 @@ var g = class g {
 		if (!t) throw "fnは必須です";
 		let n = g.#y[t];
 		if (!n || n.loop) return !1;
-		if (g.#o.isSkipping || n.ended) return g.stopVideo(t), !1;
+		if (g.#o.isSkipping || n.ended || n.error) return g.stopVideo(t), !1;
 		let i = "wv fn:" + t, o = r(e, "stop", !0), s = () => {
 			o && g.stopVideo(t);
 		};
-		return a.beginProc(i, s, !0, r(e, "canskip", !0) ? s : void 0), n.addEventListener("ended", () => a.notifyEndProc(i), {
+		a.beginProc(i, s, !0, r(e, "canskip", !0) ? s : void 0);
+		for (let e of ["ended", "error"]) n.addEventListener(e, () => a.notifyEndProc(i), {
 			once: !0,
 			passive: !0
-		}), !0;
+		});
+		return !0;
 	}
 	static stopVideo(e) {
 		let t = g.#y[e];
-		t && (delete g.#y[e], t.pause(), t.currentTime = t.duration);
+		t && (delete g.#y[e], t.pause(), Number.isFinite(t.duration) && (t.currentTime = t.duration));
 	}
 	static add_face(e) {
 		let { name: n } = e;

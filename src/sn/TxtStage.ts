@@ -636,7 +636,7 @@ export class TxtStage extends Container {
 
 		const x = String(hArg.x ?? '=0');
 		const y = String(hArg.y ?? '=0');
-		return hStore[name] = {
+		const o: T_ChInOutStyle = {
 			wait	: argChk_Num(hArg, 'wait', 500),	// アニメ・FI時間
 			alpha	: argChk_Num(hArg, 'alpha', 0),
 			x,	// 初期x値
@@ -655,6 +655,8 @@ export class TxtStage extends Container {
 						// 文字を順番に出すか（true）同時か（false）
 			ease	: hArg.ease ?? 'ease-out',
 		};
+		hStore[name] = o;
+		return o;
 	}
 
 	static	readonly	#cntBreak	= new Container;

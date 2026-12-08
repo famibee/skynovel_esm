@@ -309,14 +309,12 @@ export class FrameMng implements T_GetFrm {
 		const win = f.contentWindow!;
 		if (! Object.hasOwn(win, var_name)) throw `frame【${id}】に変数/関数【${var_name}】がありません。変数は var付きにして下さい`;
 
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-		const v = win[<keyof Window>var_name];
+		const v = (<{[nm: string]: unknown}><unknown>win)[var_name];
 		// var変数 / 関数実行の戻り値 -> 組み込み変数
 		this.val.setVal_Nochk(
 			'tmp',
 			vn +'.'+ var_name,
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call
-			argChk_Boolean(hArg, 'function', false) ?v() :v
+			argChk_Boolean(hArg, 'function', false) ?(<()=> string>v)() :<string>v
 		);
 
 		return false;
@@ -450,7 +448,7 @@ export class FrameMng implements T_GetFrm {
 		});
 		const hTo = CmnTween.cnvTweenArg(hArg, hNow);
 		for (const nm of Object.keys(hTo)) if (! (nm in hApply)) throw `[tsy_frame]属性 ${nm} はフレームでは使えません`;
-		for (const [nm, v] of Object.entries(hTo)) if (Number.isNaN(v)) throw `[tsy_frame]属性 ${nm} の値【${String(hArg[<keyof TArg>nm])}】が数値ではありません`;
+		for (const [nm, v] of Object.entries(hTo)) if (Number.isNaN(v)) throw `[tsy_frame]属性 ${nm} の値【${String((<{[nm: string]: unknown}>hArg)[nm])}】が数値ではありません`;
 
 		const fncEnd = ()=> {this.appPixi.stage.interactive = true};
 		CmnTween.tween(`frm\n${id}`, hArg, hNow, hTo, ()=> { /* empty */ }, fncEnd, ()=> { /* empty */ }, true, '', fncEnd);

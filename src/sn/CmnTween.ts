@@ -33,10 +33,9 @@ import {animate, type AnimationPlaybackControls} from 'motion';
 //     [tsy]はUIの付随演出ではなく作者が明示的に指定する演出そのものなので、OSのアクセシビリティ
 //     設定を暗黙に継承すべきではない → `reduceMotion: false`で明示的にOFFにする
 //     （実機ログで確認・2026-08-24。bluesnovelのTw.tsも同日この対策済み）
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
 export class Tw {
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	readonly #target: any;
+	readonly #target: {[k: string]: unknown};
 	#hTo		: {[k: string]: number}	= {};
 	#durationSec= 0;
 	#delaySec	= 0;
@@ -52,8 +51,7 @@ export class Tw {
 	#ctrl		: AnimationPlaybackControls | undefined;
 	#finished	= false;
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	constructor(target: any) {this.#target = target}
+	constructor(target: unknown) {this.#target = <{[k: string]: unknown}>target}
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	to(hTo: any, time_ms: number): this {
@@ -72,9 +70,8 @@ export class Tw {
 	chain(next: Tw): this {this.#nextInChain = next; return this}
 	// 自分（path= があれば最後の区間）の終了後に next を始める。複数登録できる
 	follow(next: Tw): this {
-		let last: Tw = this;
-		while (last.#nextInChain) last = last.#nextInChain;
-		last.#aFollow.push(next);
+		if (this.#nextInChain) this.#nextInChain.follow(next);
+		else this.#aFollow.push(next);
 		return this;
 	}
 	get isKilled() {return this.#killed}
@@ -97,12 +94,12 @@ export class Tw {
 		const proxy: {[k: string]: number} = {};
 		for (const k of Object.keys(this.#hTo)) proxy[k] = <number>this.#target[k];
 
-		this.#ctrl = animate(<any>proxy, this.#hTo, {
+		this.#ctrl = animate(<object>proxy, this.#hTo, {
 			duration	: this.#durationSec,
 			delay		: this.#delaySec,
 			ease		: this.#ease,
 			repeat		: this.#repeatN,
-			...this.#yoyo ?{repeatType: 'reverse' as const} :{},
+			...this.#yoyo ?{repeatType: <const>'reverse'} :{},
 			// 上のコメント参照：OSのreduce-motion設定でx/y/width/height/scale_*等が
 			//	勝手に瞬時完了にされるのを防ぐ
 			reduceMotion: false,
@@ -135,7 +132,7 @@ export class Tw {
 		for (const n of aNode) {
 			n.#ctrl?.stop();
 			n.#finished = true;	// 以後そのnodeのonUpdateがproxyの続きを反映しないよう先に立てる
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+
 			Object.assign(n.#target, n.#hTo);
 		}
 		for (const n of aNode) n.#onUpdateFn?.(n.#target);
@@ -220,6 +217,8 @@ export class CmnTween {
 	}
 	// @tweenjs/tween.js の Easing 実装を移植（同ライブラリはMITなので式そのものは流用可）。
 	// motion移行に伴い削除する依存の代わりに、31種の式を自前で持つ
+	// tween.js の式をそのまま持つので、引数への再代入は許す
+	/* eslint-disable no-param-reassign */
 	static	#bounceOut(k: number): number {
 		if (k < 1 / 2.75) return 7.5625 * k * k;
 		if (k < 2 / 2.75) return 7.5625 * (k -= 1.5 / 2.75) * k + 0.75;
@@ -301,10 +300,11 @@ export class CmnTween {
 			return 0.5 *((k -= 2) *k*k*k*k +2);
 		},
 		'Quintic.Out'		: k=> --k*k*k*k*k +1,
-		'Sinusoidal.In'		: k=> 1 -Math.sin(((1.0 -k) *Math.PI) /2),
+		'Sinusoidal.In'		: k=> 1 -Math.sin((1.0 -k) *Math.PI /2),
 		'Sinusoidal.InOut'	: k=> 0.5 *(1 -Math.sin(Math.PI *(0.5 -k))),
-		'Sinusoidal.Out'	: k=> Math.sin((k *Math.PI) /2),
+		'Sinusoidal.Out'	: k=> Math.sin(k *Math.PI /2),
 	};
+	/* eslint-enable no-param-reassign */
 	static	ease(nm: string | undefined): (k: number)=> number {
 		if (! nm) return k=> k;
 
@@ -329,7 +329,7 @@ export class CmnTween {
 	static cnvTweenArg(hArg: TArg, lay: any): TArg {
 		const hTo: {[val_name: string]: number} = {};
 		// rotate は[tsy_frame]だけが持つ属性名（レイヤは rotation）
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+
 		const aNm = 'rotate' in lay ?[...CmnTween.aLayerPrpNm, <keyof Layer>'rotate'] :CmnTween.aLayerPrpNm;
 		for (const nm of aNm) {
 			const arg = hArg[<keyof TArg>nm];

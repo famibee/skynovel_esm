@@ -25,7 +25,7 @@ var c = class e {
 		return e.myTrace(t.text || `(text is ${String(t.text)})`, "I"), !1;
 	}
 	static trace_beforeNew = (e, t = "E") => {
-		let n = `{${t}} ` + e, r = "";
+		let n = `{${t}} ` + e, r;
 		switch (t) {
 			case "D":
 				r = `color:#${i.isDarkMode ? "49F" : "05A"};`;
@@ -49,7 +49,7 @@ var c = class e {
 	static #s = (t, n = "E") => {
 		let r = `{${n}} ` + e.strPos() + t;
 		e.#c(r, n);
-		let a = "";
+		let a;
 		switch (n) {
 			case "D":
 				a = `color:#${i.isDarkMode ? "49F" : "05A"};`;
@@ -70,7 +70,7 @@ var c = class e {
 		console.info("%c" + r, a);
 	};
 	static #c = (t, n) => {
-		let r = "";
+		let r;
 		switch (n) {
 			case "D":
 				r = "color:#05A;";
@@ -3391,9 +3391,7 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 		return this.#l = e, this;
 	}
 	follow(e) {
-		let t = this;
-		for (; t.#l;) t = t.#l;
-		return t.#u.push(e), this;
+		return this.#l ? this.#l.follow(e) : this.#u.push(e), this;
 	}
 	get isKilled() {
 		return this.#d;
@@ -3653,6 +3651,11 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 		return t !== void 0 && !this.#i.has(t);
 	}
 	static #i = /* @__PURE__ */ new WeakSet();
+	static #a = /* @__PURE__ */ new WeakSet();
+	static addUrlEvt(e) {
+		this.#a.add(e);
+	}
+	static #o = !1;
 	static clear_eventer(e, t, n) {
 		if (!e.startsWith("dom=")) return;
 		let r = t ? this.#r[n] : this.#n[n];
@@ -3671,7 +3674,7 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 		return t ? this.#r = {} : this.#n = {}, !1;
 	}
 	static getHtmlElmList(e) {
-		let t = e.indexOf(":"), n = "";
+		let t = e.indexOf(":"), n;
 		if (t >= 0) {
 			let r = e.slice(4, t), i = `const.sn.frm.${r}`;
 			if (!$.val.getVal(`tmp:${i}`, 0)) throw `HTML【${r}】が読み込まれていません`;
@@ -3724,7 +3727,7 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 	}
 	fire(t, r) {
 		if ($.isLoading && !t.startsWith("sn:")) return;
-		let i = t.toLowerCase(), a = e.#a.exec(i)?.[0] ?? "";
+		let i = t.toLowerCase(), a = e.#s.exec(i)?.[0] ?? "";
 		switch (a) {
 			case "click":
 			case "rightclick":
@@ -3736,26 +3739,31 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 				if (!e.isFirstFire()) return;
 		}
 		if (a === "enter") {
-			let e = $.fcs.getFocus();
-			if (e instanceof o) {
-				e.emit(n, new PointerEvent(n));
+			let t = $.fcs.getFocus();
+			if (t instanceof o) {
+				e.#o = r.repeat;
+				try {
+					t.emit(n, new PointerEvent(n));
+				} finally {
+					e.#o = !1;
+				}
 				return;
 			}
 		}
 		let s = e.getEvt2Fnc(i);
-		s && (!e.#i.has(s) || this.isWait && (r.type !== "wheel" || r.target?.ownerDocument === document)) && (r.stopImmediatePropagation?.(), (i.startsWith("dom=") || !$.layMng.clickTxtLay()) && s(r));
+		s && (!e.#i.has(s) || this.isWait && (r.type !== "wheel" || r.target?.ownerDocument === document)) && (r.stopImmediatePropagation?.(), (r.repeat || e.#o) && e.#a.has(s) || (i.startsWith("dom=") || !$.layMng.clickTxtLay()) && s(r));
 	}
-	static #a = /btn|\w+$/;
+	static #s = /btn|\w+$/;
 	get skip_enabled() {
 		return $.skip_enabled;
 	}
 	isWait = !1;
-	static #o = !1;
+	static #c = !1;
 	static isFirstFire() {
-		return !e.#o && (e.#o = !0, !0);
+		return !e.#c && (e.#c = !0, !0);
 	}
 	static resetFired() {
-		e.#o = !1;
+		e.#c = !1;
 	}
 	static aPage;
 	static lenPage = 0;
@@ -3840,7 +3848,7 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 }, ic = class extends Q {
 	constructor(e) {
 		super(), i.debugLog && console.log("📖 => %cReadingState_wait", "color:#3B0;");
-		let t = () => {}, n = r(e, "global", !0);
+		let t, n = r(e, "global", !0);
 		switch (e[":タグ名"]) {
 			case "wait": return;
 			case "s":
@@ -3989,6 +3997,9 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 	}
 	static get isSkipping() {
 		return Q.rs.skip_enabled;
+	}
+	static get isFastReading() {
+		return this.evtMng.isSkipping;
 	}
 	static get isWait() {
 		return Q.rs.isWait;

@@ -5,7 +5,7 @@ var r = "userdata:/", i = "downloads:/", a = class r extends n {
 	sys;
 	static async generate(e) {
 		let t = new r(e), n = e.arg.cur + "prj.json", i = await e.fetch(n);
-		if (!i.ok) throw Error(`プロジェクトが見つかりません: ${n} (${i.status} ${i.statusText})`);
+		if (!i.ok) throw Error(`プロジェクトが見つかりません: ${n} (${String(i.status)} ${i.statusText})`);
 		let a = await e.dec(n, await i.text()), o;
 		try {
 			o = JSON.parse(a);

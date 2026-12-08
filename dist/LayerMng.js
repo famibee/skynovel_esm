@@ -426,7 +426,7 @@ var V = class n {
 	#m(e) {
 		for (let t of this.#T) {
 			let { fore: n, back: r } = this.#w[t];
-			n instanceof v && (n.chgBackAlpha(e), r.chgBackAlpha(e));
+			n instanceof v && (n.chgBackAlpha(e), r instanceof v && r.chgBackAlpha(e));
 		}
 	}
 	#h = (e, t = this.currentTxtlayForeNeedErr, n = !0) => t.tagCh("｜&emsp;《" + e + "》");
@@ -560,7 +560,7 @@ var V = class n {
 		if (o(e, "float", !1)) this.#n.setChildIndex(r, this.#n.children.length - 1), this.#t.setChildIndex(a, this.#t.children.length - 1), this.#k();
 		else if (e.index) i(e, "index", 0) && (this.#n.setChildIndex(r, e.index), this.#t.setChildIndex(a, e.index), this.#k());
 		else if (e.dive) {
-			let { dive: n } = e, i = 0;
+			let { dive: n } = e, i;
 			if (t === n) throw "[lay] 属性 layerとdiveが同じ【" + n + "】です";
 			let o = this.#w[n];
 			if (!o) throw "[lay] 属性 dive【" + n + "】が不正です。レイヤーがありません";
@@ -765,14 +765,16 @@ var V = class n {
 		this.#ee = t, this.#E = e, this.val.setVal_Nochk("save", "const.sn.mesLayer", e);
 		for (let t of this.#T) {
 			let { fore: n, back: r } = this.#w[t];
-			n instanceof v && (n.isCur = r.isCur = t === e);
+			n instanceof v && (n.isCur = t === e, r instanceof v && (r.isCur = n.isCur));
 		}
 	}
 	get currentTxtlayForeNeedErr() {
 		return this.#te(), this.currentTxtlayFore;
 	}
 	get currentTxtlayFore() {
-		return this.#ee ? this.#ee.fore : null;
+		if (!this.#ee) return null;
+		let { fore: e } = this.#ee;
+		return e instanceof v ? e : null;
 	}
 	#ee = void 0;
 	#te = () => {

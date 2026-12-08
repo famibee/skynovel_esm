@@ -42,6 +42,8 @@ export class appMain extends appMain_cmn {
 			// console.log = (arg: unknown)=> bw.webContents.send('log', arg);
 				// 有効にするとエラーにもならず終了
 
+			// 型の取り込み元（electron と electron/main）が違うだけで、同じクラス
+			// eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
 			const am = new appMain(bw, version, homepage);
 			opLocalDevTools = ()=> am.openDevTools();
 		}

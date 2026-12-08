@@ -46,7 +46,7 @@ export class Pages {
 			x:			l=> l.x,
 			y:			l=> l.y,
 		};
-		for (const side of ['fore', 'back'] as const) {
+		for (const side of <const>['fore', 'back']) {
 			for (const [prop, get] of Object.entries(hGetter)) {
 				val.defTmp(`${valnm}.${side}.${prop}`, ()=> get(this.#pg[side]));
 			}

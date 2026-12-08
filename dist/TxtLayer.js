@@ -77,7 +77,7 @@ var C = "、。，．）］｝〉」』】〕”〟ぁぃぅぇぉっゃゅょ�
 		e && (this.#u(e.行頭禁則 ?? C, e.行末禁則 ?? w, e.分割禁止 ?? T, e.ぶら下げ ?? E), this.break_fixed = e.break_fixed, this.break_fixed_left = e.break_fixed_left, this.break_fixed_top = e.break_fixed_top, this.bura = e.bura);
 	}
 	hyph(e, t, n, r, i) {
-		let a, o = 0, s = 2, c = (t) => (c = () => !1, r === t ? (r > 0 && (e.innerHTML = i.replaceAll("class=\"sn_ch\"", "class=\"sn_ch sn_ch_in_default\"")), !0) : t < 2);
+		let a, o, s = 2, c = (t) => (c = () => !1, r === t ? (r > 0 && (e.innerHTML = i.replaceAll("class=\"sn_ch\"", "class=\"sn_ch sn_ch_in_default\"")), !0) : t < 2);
 		do {
 			if (a = this.#f(e, t), o = a.length, c(o)) break;
 			let r = -1e400;
@@ -129,7 +129,7 @@ var C = "、。，．）］｝〉」』】〕”〟ぁぃぅぇぉっゃゅょ�
 				elm: r.startContainer.parentElement
 			});
 		}
-		return r.detach(), n;
+		return n;
 	}
 	hyph_alg(e, t, n, r, i) {
 		let a = r;
@@ -349,7 +349,7 @@ function N(e, t, n, r, i, a = !0, o, s = !1) {
 	}).then((e) => new Promise((t) => setTimeout(() => t(e), 100))).then((e) => {
 		let t = document.createElement("canvas");
 		return t.width = n.$width, t.height = n.$height, t.getContext("2d").drawImage(e, 0, 0), t;
-	}), w = (e) => !!S.textContent?.trim() && e.width > 0 && e.height > 0 && e.getContext("2d").getImageData(0, 0, e.width, e.height).data.every((e, t) => t % 4 != 3 || e === 0);
+	}), w = (e) => !!S.textContent.trim() && e.width > 0 && e.height > 0 && e.getContext("2d").getImageData(0, 0, e.width, e.height).data.every((e, t) => t % 4 != 3 || e === 0);
 	(s ? C(!0).then((e) => w(e) ? C(!1) : e).catch(() => C(!1)) : C(!1)).then((t) => e(v.from(t))).catch((e) => {
 		d.myTrace(`goTxt() = ${String(e)}`), o?.();
 	});
@@ -607,8 +607,7 @@ var P = class e extends _ {
 		if (!i) throw "nameは必須です";
 		if (e.#k.test(i)) throw `name【${i}】に使えない文字が含まれます`;
 		if (i in n) throw `name【${i}】はすでにあります`;
-		let a = String(t.x ?? "=0"), s = String(t.y ?? "=0");
-		return n[i] = {
+		let a = String(t.x ?? "=0"), s = String(t.y ?? "=0"), l = {
 			wait: o(t, "wait", 500),
 			alpha: o(t, "alpha", 0),
 			x: a,
@@ -621,6 +620,7 @@ var P = class e extends _ {
 			join: c(t, "join", r),
 			ease: t.ease ?? "ease-out"
 		};
+		return n[i] = l, l;
 	}
 	static #M = new _();
 	static #N = new m();
@@ -967,7 +967,7 @@ var P = class e extends _ {
 		if (!n) return ` style='${r}'`;
 		let i = e.length * 2;
 		if (i - t.length < 0) return ` style='text-align: ${n}; ${r}'`;
-		let a = "";
+		let a;
 		switch (n) {
 			case "justify":
 				a = this.#z("0", i);
@@ -990,7 +990,7 @@ var P = class e extends _ {
 		if (!n) return ` style='${r}'`;
 		let i = e.length * 2;
 		if (i - t.length < 0) return ` style='text-align: ${n}; ${r}'`;
-		let a = "";
+		let a;
 		switch (n) {
 			case "left":
 				a = "ruby-align: start;";
@@ -1030,7 +1030,7 @@ var P = class e extends _ {
 	#W = (t, r) => {
 		let i = r;
 		e.#e.oCfg.debug.putCh && console.log(`🖊 文字表示 text:\`${t}\`(${t.charCodeAt(0).toString(16)}) ruby:\`${i}\` name:\`${this.name_}\``);
-		let a = i.split("｜"), o = "", [s, ...c] = a, u = c.join("｜");
+		let a = i.split("｜"), o, [s, ...c] = a, u = c.join("｜");
 		switch (a.length) {
 			case 1:
 				if (this.#U = !0, t === "\n") {

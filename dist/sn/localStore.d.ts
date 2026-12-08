@@ -1,5 +1,5 @@
 declare const _default: {
-    get(key: string): any;
+    get(key: string): unknown;
     set(key: string, value: unknown): void;
     remove(key: string): void;
 };

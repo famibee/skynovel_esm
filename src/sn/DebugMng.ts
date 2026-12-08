@@ -82,7 +82,7 @@ export class DebugMng {
 	// private禁止、galleryでエラーになる
 	static readonly trace_beforeNew: T_TRACE = (txt, lvl = 'E')=> {
 		let mes = `{${lvl}} `+ txt;
-		let sty = '';
+		let sty: string;
 		switch (lvl) {
 			case 'D':	sty = `color:#${CmnLib.isDarkMode ?'49F' :'05A'};`;	break;
 			case 'W':	sty = 'color:#FF8800;';	break;
@@ -101,7 +101,7 @@ export class DebugMng {
 		let mes = `{${lvl}} `+ DebugMng.strPos() + txt;
 		DebugMng.#dspDbg(mes, lvl);
 
-		let sty = '';
+		let sty: string;
 		switch (lvl) {
 			case 'D':	sty = `color:#${CmnLib.isDarkMode ?'49F' :'05A'};`;	break;
 			case 'W':	sty = 'color:#F80;';	break;
@@ -128,7 +128,7 @@ export class DebugMng {
 	}
 
 	static readonly	#dspDbg: T_TRACE = (mes, lvl)=> {
-		let sty = '';
+		let sty: string;
 		switch (lvl) {
 			case 'D':	sty = 'color:#05A;';	break;
 			case 'W':	sty = 'color:#F80;';	break;

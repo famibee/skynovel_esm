@@ -364,7 +364,7 @@ export function htm2tx(fnc: (tx2: any)=> void, htmTxt: HTMLSpanElement, infTL :T
 
 		// フォントを埋め込むと大きすぎて画像化できないブラウザがある（WebKit は本文が消える）ので、
 		//	失敗したり何も描かれなかったりしたら、埋め込まずにやり直す
-		const isBlank = (c: HTMLCanvasElement)=> Boolean(cln.textContent?.trim())
+		const isBlank = (c: HTMLCanvasElement)=> Boolean(cln.textContent.trim())
 			&& c.width > 0 && c.height > 0
 			&& c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data.every((v, i)=> i %4 !== 3 || v === 0);
 		(withFont

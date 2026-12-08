@@ -6,7 +6,7 @@ import { t as o } from "./PlgLayer.js";
 var s = {
 	get(e) {
 		let t = localStorage.getItem(e);
-		if (t != null) try {
+		if (t !== null) try {
 			return JSON.parse(t);
 		} catch {
 			return;
@@ -68,14 +68,19 @@ var p = class a extends e {
 	async initVal(e, t) {
 		let n = encodeURIComponent(document.location.hostname);
 		e["const.sn.isDebugger"] = n === "localhost" || n === "127.0.0.1";
-		let r = this.cfg.headNs;
+		let r = this.cfg.headNs, i = 0, a = 0;
 		this.flushSub = this.arg.crypto ? async () => {
-			s.set(r + "sys_", await this.enc(JSON.stringify(this.data.sys))), s.set(r + "mark_", await this.enc(JSON.stringify(this.data.mark))), s.set(r + "kidoku_", await this.enc(JSON.stringify(this.data.kidoku)));
+			let e = ++i, [t, n, o] = await Promise.all([
+				this.enc(JSON.stringify(this.data.sys)),
+				this.enc(JSON.stringify(this.data.mark)),
+				this.enc(JSON.stringify(this.data.kidoku))
+			]);
+			e < a || (a = e, s.set(r + "sys_", t), s.set(r + "mark_", n), s.set(r + "kidoku_", o));
 		} : () => {
 			s.set(r + "sys", this.data.sys), s.set(r + "mark", this.data.mark), s.set(r + "kidoku", this.data.kidoku);
 		};
-		let i = r + (this.arg.crypto ? "sys_" : "sys");
-		if (e["const.sn.isFirstBoot"] = s.get(i) === void 0) {
+		let o = r + (this.arg.crypto ? "sys_" : "sys");
+		if (e["const.sn.isFirstBoot"] = s.get(o) === void 0) {
 			this.data.sys = {}, this.data.mark = {}, this.data.kidoku = {}, t(this.data);
 			return;
 		}
@@ -83,11 +88,11 @@ var p = class a extends e {
 			this.data.sys = s.get(r + "sys"), this.data.mark = s.get(r + "mark"), this.data.kidoku = s.get(r + "kidoku"), t(this.data);
 			return;
 		}
-		let a = "";
+		let c = "";
 		try {
-			a = "sys", this.data.sys = JSON.parse(await this.dec("json", s.get(r + "sys_"))), a += String(this.val.getVal("sys:TextLayer.Back.Alpha", 1)), a = "mark", this.data.mark = JSON.parse(await this.dec("json", s.get(r + "mark_"))), a = "kidoku", this.data.kidoku = JSON.parse(await this.dec("json", s.get(r + "kidoku_")));
+			c = "sys", this.data.sys = JSON.parse(await this.dec("json", s.get(r + "sys_"))), c += String(this.val.getVal("sys:TextLayer.Back.Alpha", 1)), c = "mark", this.data.mark = JSON.parse(await this.dec("json", s.get(r + "mark_"))), c = "kidoku", this.data.kidoku = JSON.parse(await this.dec("json", s.get(r + "kidoku_")));
 		} catch (e) {
-			console.error(`セーブデータ（${a}）が壊れています。一度クリアする必要があります(a) %o`, e);
+			console.error(`セーブデータ（${c}）が壊れています。一度クリアする必要があります(a) %o`, e);
 		}
 		t(this.data);
 	}

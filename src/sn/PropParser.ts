@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call */
+
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
@@ -98,18 +98,21 @@ export class PropParser implements T_PropParser {
 			 || (m = REG_TOK_FLOAT.exec(rest))) {
 				aTok.push({t: 'NUM', v: ['!num!', Number(m[0])]}); pos += m[0].length; continue;
 			}
-			if ((m = REG_TOK_INT.exec(rest))) {
+			m = REG_TOK_INT.exec(rest);
+			if (m) {
 				aTok.push({t: 'NUM', v: ['!num!', int(m[0])]}); pos += m[0].length; continue;
 			}
 
 			// null・true/false（単語境界のチェックは無い）
 			if (rest.startsWith('null')) {aTok.push({t: 'NULL', v: ['!str!', null]}); pos += 4; continue}
-			if ((m = REG_TOK_BOOL.exec(rest))) {
+			m = REG_TOK_BOOL.exec(rest);
+			if (m) {
 				aTok.push({t: 'BOOL', v: ['!bool!', m[0] === 'true']}); pos += m[0].length; continue;
 			}
 
 			// 文字列リテラル
-			if ((m = this.#reStr.exec(rest))) {
+			m = this.#reStr.exec(rest);
+			if (m) {
 				aTok.push({t: 'STR', v: ['!str!', m[0].slice(1, -1).replaceAll(this.#ce, '')]});
 				pos += m[0].length; continue;
 			}
@@ -136,7 +139,8 @@ export class PropParser implements T_PropParser {
 			}
 
 			// 変数参照。末尾の@strはVarStore側の自動キャスト抑制フラグなのでそのまま含めて渡す
-			if ((m = this.#reVar.exec(rest))) {
+			m = this.#reVar.exec(rest);
+			if (m) {
 				let text = m[0];
 				if (rest.slice(text.length, text.length + 4) === '@str') text += '@str';
 				aTok.push({t: 'VAR', v: text}); pos += text.length; continue;
@@ -159,15 +163,15 @@ export class PropParser implements T_PropParser {
 			if (! tok) throw Error('(PropParser)式が終端しています');
 
 			switch (tok.t) {
-			case 'NUM': case 'NULL': case 'BOOL': case 'STR': return tok.v as any[];
-			case 'VAR': return this.#resolveVar(tok.v as string);
+			case 'NUM': case 'NULL': case 'BOOL': case 'STR': return <any[]>tok.v;
+			case 'VAR': return this.#resolveVar(<string>tok.v);
 			case 'FUNC': {
 				if (peek()?.t !== '(') throw Error('(PropParser)関数呼び出しには開き括弧「(」が要ります');
 				++i;
 				const arg = parseExpr(0);
 				if (peek()?.t !== ')') throw Error('(PropParser)関数呼び出しの閉じ括弧「)」がありません');
 				++i;
-				return [tok.v as string, arg];
+				return [<string>tok.v, arg];
 			}
 			case '(': {
 				const inner = parseExpr(0);
@@ -211,7 +215,7 @@ export class PropParser implements T_PropParser {
 				if (! info || info.bp < minBp) break;
 				++i;
 				const right = parseExpr(info.right ? info.bp : info.bp + 1);
-				left = [tok!.t, left, right];
+				left = [tok.t, left, right];
 			}
 			return left;
 		};
@@ -224,7 +228,7 @@ export class PropParser implements T_PropParser {
 	// 変数参照1件をASTリーフへ。[...]添字は中身を独立した式として先に評価し、
 	//	「.」区切りの名前へ組み立て直してから引く
 	#resolveVar(b: string): any[] {
-		const s = b.replaceAll(REG_BRACKETS, v=> '.'+ this.parse(v.slice(1, -1)));
+		const s = b.replaceAll(REG_BRACKETS, v=> '.'+ String(this.parse(v.slice(1, -1))));
 		const v = this.val.getVal(s);
 		if (v === null || v === undefined) return ['!str!', v];	// v == null は eqeqeq違反
 		if (typeof v === 'boolean') return ['!bool!', v];
@@ -410,7 +414,7 @@ export class PropParser implements T_PropParser {
 	static	readonly	#A_SCOPE = ['tmp', 'sys', 'save', 'mp'];
 
 	static	#getValName_B2D(str: string): string {
-		let i = 0, e = 0, s = str;
+		let i: number, e: number, s = str;
 		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 		while (true) {
 			i = s.indexOf('["');
@@ -427,7 +431,6 @@ export class PropParser implements T_PropParser {
 
 			s = s.slice(0, i) +'.'+ s.slice(i+2, e)
 				+ s.slice(e+2);
-			i = e-2;	// -3+1
 		}
 
 		return s;

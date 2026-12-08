@@ -324,7 +324,7 @@ export class TxtLayer extends Layer {
 		: this.#txs.tategaki
 			? v=> `text-align: justify; text-align-last: justify; padding-top: ${v}; padding-bottom: ${v};`
 			: v=> `text-align: justify; text-align-last: justify; padding-left: ${v}; padding-right: ${v};`;
-		// eslint-disable-next-line @typescript-eslint/unbound-method
+
 		if (CmnLib.isFirefox) this.#mkStyle_r_align = this.#mkStyle_r_align4ff;
 
 		if ('r_style' in hArg) {
@@ -516,7 +516,7 @@ export class TxtLayer extends Layer {
 		const len = ch.length *2;
 		if (len -rb.length < 0) return ` style='text-align: ${r_align}; ${add_sty}'`;
 
-		let st = '';
+		let st: string;
 		switch (r_align) {
 		case 'justify':
 			st = this.#ruby_pd('0', len);	break;
@@ -538,7 +538,7 @@ export class TxtLayer extends Layer {
 		const len = ch.length *2;
 		if (len -rb.length < 0) return ` style='text-align: ${r_align}; ${add_sty}'`;
 
-		let st = '';
+		let st: string;
 		switch (r_align) {
 			case 'left':	st = 'ruby-align: start;';	break;
 			case 'center':	st = 'ruby-align: center;';	break;
@@ -571,7 +571,7 @@ export class TxtLayer extends Layer {
 		if (TxtLayer.#cfg.oCfg.debug.putCh) console.log(`🖊 文字表示 text:\`${ch}\`(${ch.charCodeAt(0).toString(16)}) ruby:\`${ruby}\` name:\`${this.name_}\``);
 
 		const a_ruby = ruby.split('｜');
-		let add_htm = '';
+		let add_htm: string;
 		const [a0, ...a1_] = a_ruby;
 		const a1 = a1_.join('｜');
 		switch (a_ruby.length) {

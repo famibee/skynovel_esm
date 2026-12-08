@@ -126,10 +126,11 @@ void Promise.allSettled(aP).then(aRes=> {
 	//	ここは status を見て終了コードに反映する（この Promise.allSettled は例外を握り潰すので、
 	//	プラグイン方式だと失敗しても無言だった）
 	//	node_modules/.bin の実行ファイル名は OS や導入方法で違う（Windows の bun は tsc.cmd を
-	//	作らない）ので、本体のスクリプトを直接起動する。起動の失敗は status が null になる
+	//	作らない）ので、本体のスクリプトを直接起動する。起動の失敗は status が null になる。
+	//	`typescript` は typescript-eslint 用に TS 6 の API を指すので、TS 7 は別名の方を使う
 	const {status, error} = spawnSync(
 		process.execPath,
-		[`${ROOT}node_modules/typescript/bin/tsc`, '-p', `${ROOT}tsconfig.dts.json`],
+		[`${ROOT}node_modules/@typescript/native/bin/tsc`, '-p', `${ROOT}tsconfig.dts.json`],
 		{stdio: 'inherit'},
 	);
 	if (error) console.error(error);

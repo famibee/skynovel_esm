@@ -59,7 +59,7 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 				}), c += d[0].length;
 				continue;
 			}
-			if (d = i.exec(u)) {
+			if (d = i.exec(u), d) {
 				s.push({
 					t: "NUM",
 					v: ["!num!", e(d[0])]
@@ -73,14 +73,14 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 				}), c += 4;
 				continue;
 			}
-			if (d = a.exec(u)) {
+			if (d = a.exec(u), d) {
 				s.push({
 					t: "BOOL",
 					v: ["!bool!", d[0] === "true"]
 				}), c += d[0].length;
 				continue;
 			}
-			if (d = this.#t.exec(u)) {
+			if (d = this.#t.exec(u), d) {
 				s.push({
 					t: "STR",
 					v: ["!str!", d[0].slice(1, -1).replaceAll(this.#e, "")]
@@ -119,7 +119,7 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 				t: "FUNC",
 				v: h[0]
 			}), c += h[0].length;
-			else if (d = this.#n.exec(u)) {
+			else if (d = this.#n.exec(u), d) {
 				let e = d[0];
 				u.slice(e.length, e.length + 4) === "@str" && (e += "@str"), s.push({
 					t: "VAR",
@@ -184,7 +184,7 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 		return c;
 	}
 	#a(e) {
-		let n = e.replaceAll(t, (e) => "." + this.parse(e.slice(1, -1))), r = this.val.getVal(n);
+		let n = e.replaceAll(t, (e) => "." + String(this.parse(e.slice(1, -1)))), r = this.val.getVal(n);
 		return r == null ? ["!str!", r] : typeof r == "boolean" ? ["!bool!", r] : s(r) ? ["!str!", String(r)] : ["!num!", Number(r)];
 	}
 	parse(e) {
@@ -306,14 +306,14 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 		"mp"
 	];
 	static #m(e) {
-		let t = 0, n = 0, r = e;
+		let t, n, r = e;
 		for (;;) {
 			if (t = r.indexOf("[\""), t < 0) {
 				if (t = r.indexOf("['"), t < 0) break;
 				n = r.indexOf("']", t + 2);
 			} else n = r.indexOf("\"]", t + 2);
 			if (n < 0) break;
-			r = r.slice(0, t) + "." + r.slice(t + 2, n) + r.slice(n + 2), t = n - 2;
+			r = r.slice(0, t) + "." + r.slice(t + 2, n) + r.slice(n + 2);
 		}
 		return r;
 	}

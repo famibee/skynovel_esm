@@ -257,7 +257,7 @@ export class Main implements T_Main {
 					const cl = numLF(token);
 					if (cl > 0) this.#scrItr.addLineNum(cl);
 					if (await this.#scrItr.タグ解析(
-						<keyof T_HTag>tag_name, args
+						tag_name, args
 					)) {this.stop(); return}
 					continue;
 				}

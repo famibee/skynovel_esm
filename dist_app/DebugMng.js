@@ -24,7 +24,7 @@ var n = class n {
 		return n.myTrace(e.text || `(text is ${String(e.text)})`, "I"), !1;
 	}
 	static trace_beforeNew = (t, n = "E") => {
-		let r = `{${n}} ` + t, i = "";
+		let r = `{${n}} ` + t, i;
 		switch (n) {
 			case "D":
 				i = `color:#${e.isDarkMode ? "49F" : "05A"};`;
@@ -48,7 +48,7 @@ var n = class n {
 	static #s = (t, r = "E") => {
 		let i = `{${r}} ` + n.strPos() + t;
 		n.#c(i, r);
-		let a = "";
+		let a;
 		switch (r) {
 			case "D":
 				a = `color:#${e.isDarkMode ? "49F" : "05A"};`;
@@ -69,7 +69,7 @@ var n = class n {
 		console.info("%c" + i, a);
 	};
 	static #c = (e, t) => {
-		let r = "";
+		let r;
 		switch (t) {
 			case "D":
 				r = "color:#05A;";
