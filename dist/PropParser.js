@@ -59,7 +59,7 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 				}), c += d[0].length;
 				continue;
 			}
-			if (d = i.exec(u), d) {
+			if (d = i.exec(u)) {
 				s.push({
 					t: "NUM",
 					v: ["!num!", e(d[0])]
@@ -73,14 +73,14 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 				}), c += 4;
 				continue;
 			}
-			if (d = a.exec(u), d) {
+			if (d = a.exec(u)) {
 				s.push({
 					t: "BOOL",
 					v: ["!bool!", d[0] === "true"]
 				}), c += d[0].length;
 				continue;
 			}
-			if (d = this.#t.exec(u), d) {
+			if (d = this.#t.exec(u)) {
 				s.push({
 					t: "STR",
 					v: ["!str!", d[0].slice(1, -1).replaceAll(this.#e, "")]
@@ -119,7 +119,7 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 				t: "FUNC",
 				v: h[0]
 			}), c += h[0].length;
-			else if (d = this.#n.exec(u), d) {
+			else if (d = this.#n.exec(u)) {
 				let e = d[0];
 				u.slice(e.length, e.length + 4) === "@str" && (e += "@str"), s.push({
 					t: "VAR",

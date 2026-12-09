@@ -210,7 +210,7 @@ var m = /* @__PURE__ */ e((/* @__PURE__ */ t(((e, t) => {
 	}
 	t.exports = o() ? Object.assign : function(e, t) {
 		for (var o, s = a(e), c, l = 1; l < arguments.length; l++) {
-			for (var u in o = Object(arguments[l]), o) r.call(o, u) && (s[u] = o[u]);
+			for (var u in o = Object(arguments[l])) r.call(o, u) && (s[u] = o[u]);
 			if (n) {
 				c = n(o);
 				for (var d = 0; d < c.length; d++) i.call(o, c[d]) && (s[c[d]] = o[c[d]]);
@@ -819,7 +819,7 @@ var W = {
 		function k(e) {
 			return E(e, function(e) {
 				var t = "";
-				return e > 65535 && (e -= 65536, t += C(e >>> 10 & 1023 | 55296), e = 56320 | e & 1023), t += C(e), t;
+				return e > 65535 && (e -= 65536, t += C(e >>> 10 & 1023 | 55296), e = 56320 | e & 1023), t += C(e);
 			}).join("");
 		}
 		function A(e) {
@@ -1029,7 +1029,7 @@ var W = {
 		}
 		if (Be(t)) {
 			for (var ie = "<" + S.call(String(t.nodeName)), ae = t.attributes || [], V = 0; V < ae.length; V++) ie += " " + ae[V].name + "=" + pe(me(ae[V].value), "double", f);
-			return ie += ">", t.childNodes && t.childNodes.length && (ie += "..."), ie += "</" + S.call(String(t.nodeName)) + ">", ie;
+			return ie += ">", t.childNodes && t.childNodes.length && (ie += "..."), ie += "</" + S.call(String(t.nodeName)) + ">";
 		}
 		if (ge(t)) {
 			if (t.length === 0) return "[]";
@@ -3839,7 +3839,7 @@ An.prototype.containerUpdateTransform = An.prototype.updateTransform;
 // node_modules/@pixi/extensions/dist/esm/extensions.mjs
 var jn = function() {
 	return jn = Object.assign || function(e) {
-		for (var t = arguments, n, r = 1, i = arguments.length; r < i; r++) for (var a in n = t[r], n) Object.prototype.hasOwnProperty.call(n, a) && (e[a] = n[a]);
+		for (var t = arguments, n, r = 1, i = arguments.length; r < i; r++) for (var a in n = t[r]) Object.prototype.hasOwnProperty.call(n, a) && (e[a] = n[a]);
 		return e;
 	}, jn.apply(this, arguments);
 }, J;
@@ -4138,7 +4138,7 @@ function Y(e, t) {
 }
 var Hn = function() {
 	return Hn = Object.assign || function(e) {
-		for (var t = arguments, n, r = 1, i = arguments.length; r < i; r++) for (var a in n = t[r], n) Object.prototype.hasOwnProperty.call(n, a) && (e[a] = n[a]);
+		for (var t = arguments, n, r = 1, i = arguments.length; r < i; r++) for (var a in n = t[r]) Object.prototype.hasOwnProperty.call(n, a) && (e[a] = n[a]);
 		return e;
 	}, Hn.apply(this, arguments);
 };
@@ -4956,7 +4956,7 @@ var Z = function(e) {
 	}, e.prototype.returnFilterTexture = function(e) {
 		this.returnTexture(e);
 	}, e.prototype.clear = function(e) {
-		if (e = e !== !1, e) for (var t in this.texturePool) {
+		if (e = e !== !1) for (var t in this.texturePool) {
 			var n = this.texturePool[t];
 			if (n) for (var r = 0; r < n.length; r++) n[r].destroy(!0);
 		}
@@ -7178,7 +7178,7 @@ var va = function() {
 		var t = "";
 		t += "\n", t += "\n";
 		for (var n = 0; n < e; n++) n > 0 && (t += "\nelse "), n < e - 1 && (t += "if(vTextureId < " + n + ".5)"), t += "\n{", t += "\n	color = texture2D(uSamplers[" + n + "], vTextureCoord);", t += "\n}";
-		return t += "\n", t += "\n", t;
+		return t += "\n", t += "\n";
 	}, e;
 }(), Ca = function(e) {
 	Y(t, e);
@@ -10197,9 +10197,9 @@ var Tc = { willReadFrequently: !0 }, Ec = function() {
 				}
 			} else b + a > m && (p = !1, s += e.addLine(o), o = "", a = 0), (o.length > 0 || !e.isBreakingSpace(_) || p) && (o += _, a += b);
 		}
-		return s += e.addLine(o, !1), s;
+		return s += e.addLine(o, !1);
 	}, e.addLine = function(t, n) {
-		return n === void 0 && (n = !0), t = e.trimRight(t), t = n ? t + "\n" : t, t;
+		return n === void 0 && (n = !0), t = e.trimRight(t), t = n ? t + "\n" : t;
 	}, e.getFromCache = function(e, t, n, r) {
 		var i = n[e];
 		if (typeof i != "number") {
@@ -11636,7 +11636,7 @@ function Rl(e, t) {
 		var s = a.replace("%index%", o.toString());
 		s = s.replace("%sampleIndex%", o - (n - 1) + ".0"), i += s, i += "\n";
 	}
-	return r = r.replace("%blur%", i), r = r.replace("%size%", e.toString()), r;
+	return r = r.replace("%blur%", i), r = r.replace("%size%", e.toString());
 }
 var zl = {
 	5: [
@@ -11690,7 +11690,7 @@ function Vl(e) {
 		var c = a.replace("%index%", s.toString());
 		o = s, s >= n && (o = e - s - 1), c = c.replace("%value%", t[o].toString()), i += c, i += "\n";
 	}
-	return r = r.replace("%blur%", i), r = r.replace("%size%", e.toString()), r;
+	return r = r.replace("%blur%", i), r = r.replace("%size%", e.toString());
 }
 var Hl = function(e) {
 	Il(t, e);
