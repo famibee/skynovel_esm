@@ -1611,7 +1611,11 @@ export class ScriptIterator {
 	//MARK: しおりの保存
 	#save(hArg: TArg) {
 		if (! ('place' in hArg)) throw 'placeは必須です';
-		const place = hArg.place;
+		// 型は number だが、実行時の hArg.place はタグ引数の文字列。数値へ直してから使う
+		//	（文字列のまま数値の now_sp と === で比べると常に偽になり、「次のセーブplace」が進まず、
+		//	新規保存が毎回 place=1 を上書きしていた。'01' のような値で保存キーがずれるのも防ぐ）
+		if (! /^\d+$/.test(String(hArg.place))) throw `placeは0以上の整数で指定して下さい place=${String(hArg.place)}`;
+		const place = argChk_Num(hArg, 'place', 0);
 
 		delete hArg[':タグ名'];
 		delete hArg.place;

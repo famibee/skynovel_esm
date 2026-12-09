@@ -792,10 +792,11 @@ var x = class x {
 	}
 	#Oe(e) {
 		if (!("place" in e)) throw "placeは必須です";
-		let t = e.place;
+		if (!/^\d+$/.test(String(e.place))) throw `placeは0以上の整数で指定して下さい place=${String(e.place)}`;
+		let t = n(e, "place", 0);
 		delete e[":タグ名"], delete e.place, e.text = e.text ?? "", this.#Ee.json = e, this.val.setMark(t, this.#Ee);
-		let n = Number(this.val.getVal("sys:const.sn.save.place"));
-		return t === n && this.val.setVal_Nochk("sys", "const.sn.save.place", n + 1), !1;
+		let r = Number(this.val.getVal("sys:const.sn.save.place"));
+		return t === r && this.val.setVal_Nochk("sys", "const.sn.save.place", r + 1), !1;
 	}
 	recodeDesign(e) {
 		let t, n, r = this.#i.length;
