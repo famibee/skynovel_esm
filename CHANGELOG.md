@@ -6,6 +6,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.4](https://github.com/famibee/skynovel_esm/compare/v2.5.3...v2.5.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* **src/sn/Main.ts:** 画面ごと上へずれうる土台を解消 ([5dad17f](https://github.com/famibee/skynovel_esm/commit/5dad17fd6df1ddb2f22747a60613f54717c95f9f))
+* **src/sn/ScriptIterator.ts:** 新規保存が常にスロット1に入る件を修正 ([69bed6d](https://github.com/famibee/skynovel_esm/commit/69bed6deb32236266aa83e09efd6fb4eb507a0cb))
+* **src:** アプリ版のしおり保存でセーブ画面自身がサムネイルに写る件を修正 ([60eace4](https://github.com/famibee/skynovel_esm/commit/60eace49d29cf5b7e13c06cea3ab09138c615dcc))
+
 ## [2.5.3](https://github.com/famibee/skynovel_esm/compare/v2.5.2...v2.5.3) (2026-12-08)
 
 
