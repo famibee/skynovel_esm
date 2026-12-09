@@ -235,13 +235,15 @@ var w = class {
 		let s = new l(n);
 		this.#i.unshift(() => {
 			d(), this.sys.destroy(), s.destroy(!1);
-		}), this.cvs = s.view, this.cvs.id = E + "_act", a || document.body.appendChild(this.cvs);
-		let c = getComputedStyle(this.cvs);
-		c.position === "static" && (this.cvs.style.position = "relative"), c.zIndex === "auto" && (this.cvs.style.zIndex = "0");
-		let u = document.createElement("canvas").getContext("2d");
-		if (!u) throw "#init cc err";
-		r.cc4ColorName = u;
-		let [{ Variable: f }, { PropParser: p }, { SoundMng: m }, { ScriptIterator: h }, { LayerMng: g }, { EventMng: _ }, { Button: v }] = await Promise.all([
+		});
+		let { plugins: c } = s.renderer, u = c.accessibility;
+		u && (u.destroy(), delete c.accessibility), this.cvs = s.view, this.cvs.id = E + "_act", a || document.body.appendChild(this.cvs);
+		let f = getComputedStyle(this.cvs);
+		f.position === "static" && (this.cvs.style.position = "relative"), f.zIndex === "auto" && (this.cvs.style.zIndex = "0"), f.verticalAlign === "baseline" && (this.cvs.style.verticalAlign = "top");
+		let p = document.createElement("canvas").getContext("2d");
+		if (!p) throw "#init cc err";
+		r.cc4ColorName = p;
+		let [{ Variable: m }, { PropParser: h }, { SoundMng: g }, { ScriptIterator: _ }, { LayerMng: v }, { EventMng: y }, { Button: b }] = await Promise.all([
 			import("./Variable.js"),
 			import("./PropParser.js"),
 			import("./SoundMng.js"),
@@ -250,15 +252,15 @@ var w = class {
 			import("./EventMng.js"),
 			import("./Button.js")
 		]);
-		v.init(e);
-		let y = new f(this.sys, e, this.#e), b = new p(y, e.oCfg.init.escape);
-		this.#s = (e, t, n, r) => y.setVal_Nochk(e, t, n, r), this.#d = (e) => b.getValAmpersand(e), this.#f = (e) => b.parse(e), await Promise.allSettled(this.sys.init(this.#e, s, y));
-		let x = new m(e, this.#e, y, this, this.sys);
-		this.#i.unshift(() => x.destroy()), this.#t = new h(e, this.#e, this, y, b, x, this.sys), this.#i.unshift(() => this.#t.destroy());
-		let S = new i(this.sys, this.#e, this.#t);
-		this.#i.unshift(() => S.destroy()), this.errScript = (e, t) => {
+		b.init(e);
+		let x = new m(this.sys, e, this.#e), S = new h(x, e.oCfg.init.escape);
+		this.#s = (e, t, n, r) => x.setVal_Nochk(e, t, n, r), this.#d = (e) => S.getValAmpersand(e), this.#f = (e) => S.parse(e), await Promise.allSettled(this.sys.init(this.#e, s, x));
+		let C = new g(e, this.#e, x, this, this.sys);
+		this.#i.unshift(() => C.destroy()), this.#t = new _(e, this.#e, this, x, S, C, this.sys), this.#i.unshift(() => this.#t.destroy());
+		let w = new i(this.sys, this.#e, this.#t);
+		this.#i.unshift(() => w.destroy()), this.errScript = (e, t) => {
 			if (this.stop(), i.myTrace(e), r.debugLog && console.log("🍜 SKYNovel err!"), t) throw e;
-		}, this.#n = new g(e, this.#e, s, y, this, this.#t, this.sys, x, b), this.#i.unshift(() => this.#n.destroy()), this.#r = new _(e, this.#e, s, this, this.#n, y, x, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#c = !0, this.#i.unshift(() => {
+		}, this.#n = new v(e, this.#e, s, x, this, this.#t, this.sys, C, S), this.#i.unshift(() => this.#n.destroy()), this.#r = new y(e, this.#e, s, this, this.#n, x, C, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#c = !0, this.#i.unshift(() => {
 			this.stop(), this.#l = !1;
 			let e = () => !0;
 			for (let t in this.#e) this.#e[t] = e;

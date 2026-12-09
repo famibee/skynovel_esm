@@ -90,6 +90,19 @@ export class Main implements T_Main {
 			app.destroy(false);	// remove canvas from DOM が非同期なのでウチがやる
 		});
 
+		// PIXI のアクセシビリティ機能は、Tab キーが押されると canvas 全体を覆う空の DIV
+		//	（物理ピクセル寸法。表示倍率2倍なら 2048×1536）を body へ足す。このエンジンは
+		//	accessible を使わないので無益なうえ、body のスクロール範囲を最大 768px 広げ、
+		//	focus() 等で画面ごとずれる土台になる。先に外す（renderer 破棄時の二重 destroy を避けて削除）
+		//	（pixi.js 6.5.x の renderer.plugins.accessibility が前提。更新で名前や仕組みが変わると
+		//	この処理は何もしなくなるので、更新時は Tab 押下後の body.scrollHeight を確かめること）
+		const {plugins} = app.renderer;
+		const acc = <{destroy: ()=> void} | undefined>plugins.accessibility;
+		if (acc) {
+			acc.destroy();
+			delete plugins.accessibility;
+		}
+
 		this.cvs = app.view;
 		this.cvs.id = SN_ID +'_act';
 		if (! cvs) document.body.appendChild(this.cvs);
@@ -100,6 +113,12 @@ export class Main implements T_Main {
 		const csCvs = getComputedStyle(this.cvs);
 		if (csCvs.position === 'static') this.cvs.style.position = 'relative';
 		if (csCvs.zIndex === 'auto') this.cvs.style.zIndex = '0';
+		// インラインの canvas は baseline に揃うので、下に文字の下端ぶんの隙間（約5〜6px。表示倍率の丸めで
+		//	4.67px など）ができ、body が canvas より高くなる。body は overflow:hidden でも
+		//	プログラムからはスクロールでき、フレーム内の focus() や scrollIntoView() で
+		//	ゲーム画面ごと上へずれて、しおりのサムネイルの最下部に帯が出る。
+		//	display:block にすると text-align による中央寄せが効かなくなるので、揃え位置だけ変える
+		if (csCvs.verticalAlign === 'baseline') this.cvs.style.verticalAlign = 'top';
 
 
 		const cc = document.createElement('canvas').getContext('2d');
