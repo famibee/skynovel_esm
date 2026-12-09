@@ -360,7 +360,7 @@ export class LayerMng implements T_GetFrm {
 		this.#frmMng.hideAllFrame();
 		Reading.beginProc(RPN_SNAPSHOT);
 		if (! layer) {
-			this.sys.capturePage(url, width, height, ()=> {
+			this.#capture(url, width, height, ()=> {
 				this.#frmMng.restoreAllFrame();
 				Reading.endProc(RPN_SNAPSHOT);
 			});
@@ -377,12 +377,22 @@ export class LayerMng implements T_GetFrm {
 		});
 		for (const ln of this.#getLayers(layer)) this.#hPages[ln]!.fore.ctn.visible = true;
 
-		this.sys.capturePage(url, width, height, ()=> {
+		this.#capture(url, width, height, ()=> {
 			for (const [sp, v] of aBk) sp.visible = v;
 			this.#frmMng.restoreAllFrame();
 			Reading.endProc(RPN_SNAPSHOT);
 		});
 		return true;
+	}
+	// 非表示にした内容が画面へ反映されてから撮る。DOM（フレームの display:none）も PIXI（ctn.visible）も
+	//	次の描画まで画面は変わらず、同期的に撮ると反映前の画面が写る
+	//	（フレーム製のセーブ画面自身がしおりのサムネイルに写る）。
+	//	requestAnimationFrame を2回待つ程度（約30ms）では足りない場合があった。
+	//	主な対策は撮影側（appMain_cmn.ts の Page.captureScreenshot が描画の反映を待つ）で、
+	//	ここの待ちは余裕を見た二重の備え。待ち 0ms と 300ms の差は、mac・Windows とも各12回では
+	//	検出できなかった（0ms でも setTimeout を挟むだけで描画が追いつく）ため、安全側で300ms としている
+	#capture(url: string, width: number, height: number, fnc: ()=> void) {
+		setTimeout(()=> this.sys.capturePage(url, width, height, fnc), 300);
 	}
 	#snapshot4web(hArg: TArg, url: string, width: number, height: number, RPN_SNAPSHOT: string): boolean {
 		const b_color = argChk_Color(hArg, 'b_color', this.#bg_color);

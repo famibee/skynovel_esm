@@ -9,7 +9,7 @@ import type {SAVE_WIN_INF, TAG_WINDOW} from './preload';
 import type {T_CFG} from './sn/ConfigBase';
 
 import type {BrowserWindow, MessageBoxOptions, OpenDialogOptions, Size} from 'electron/main';
-import {app, dialog, screen, shell} from 'electron';
+import {app, dialog, nativeImage, screen, shell} from 'electron';
 
 import {existsSync, type WriteFileOptions} from 'node:fs';
 import {appendFile, readFile, writeFile} from 'node:fs/promises';
@@ -125,8 +125,58 @@ export class appMain_cmn {
 		ipc.handle('showMessageBox', (_, o: MessageBoxOptions)=> dialog.showMessageBox(bw, o));
 		ipc.handle('showOpenDialog', (_, o: OpenDialogOptions)=> dialog.showOpenDialog(bw, o));
 
-		ipc.handle('capturePage', (_, path: string, width: number, height: number)=> bw.webContents.capturePage()
+		// webContents.capturePage() は、直前に DOM を変えても（フレームを display:none にした直後など）、
+		//	反映前の合成済み画面を撮ることがある（しおりのサムネイルにセーブ画面自身が写る）。
+		//	DevTools プロトコルの Page.captureScreenshot は、描画の反映を待ってから撮るので、こちらを使う。
+		//	使えない時（すでに別の呼び出し元がデバッガを使っているなど）は capturePage() に戻す
+		// ウィンドウが最小化・隠れている時など、撮影の応答が返らないことに備え、各経路を3秒で区切る
+		//	（Page.captureScreenshot の時間切れ後の capturePage() も別に3秒なので、最悪は約6秒。返らないと [snapshot] の待ちが終わらず、スクリプトが止まったままになる。
+		//	時間切れは例外になり、呼び出し側の .finally でシナリオは進む）
+		const bounded = async <T>(p: Promise<T>, what: string)=> {
+			let tm: ReturnType<typeof setTimeout> | undefined;
+			return Promise.race([
+				p,
+				new Promise<never>((_, rej)=> {tm = setTimeout(()=> rej(new Error(`${what}が時間内に返りません`)), 3000)}),
+			]).finally(()=> clearTimeout(tm));
+		};
+		const capture1 = async ()=> {
+			const wc = bw.webContents;
+			if (wc.debugger.isAttached()) {
+				console.error('capturePage: すでにデバッガが使われているので capturePage() で撮ります');
+				return bounded(wc.capturePage(), 'capturePage()');
+			}
+
+			try {
+				wc.debugger.attach('1.3');
+			}
+			catch (e) {
+				console.error(`capturePage: デバッガを使えないので capturePage() で撮ります ${String(e)}`);
+				return bounded(wc.capturePage(), 'capturePage()');
+			}
+			try {
+				const {data} = await bounded(<Promise<{data: string}>>wc.debugger.sendCommand('Page.captureScreenshot', {format: 'png', fromSurface: true}), 'Page.captureScreenshot');
+				return nativeImage.createFromBuffer(Buffer.from(data, 'base64'));
+			}
+			catch (e) {
+				console.error(`capturePage: Page.captureScreenshot に失敗したので capturePage() で撮ります ${String(e)}`);
+				return await bounded(wc.capturePage(), 'capturePage()');
+			}
+			finally {
+				// 撮れた画像を、後始末の失敗で捨てない
+				try {wc.debugger.detach()} catch {/* 既に切れている */}
+			}
+		};
+		// 撮影は1つずつ順に行う。重なると、後の呼び出しが「デバッガ使用中」と見て、
+		//	反映前の画面を撮りうる capturePage() へ回ってしまう
+		let qCapture: Promise<unknown> = Promise.resolve();
+		const capture = ()=> {
+			const p = qCapture.then(capture1, capture1);
+			qCapture = p.catch(()=> {/* 次の撮影へ影響させない */});
+			return p;
+		};
+		ipc.handle('capturePage', (_, path: string, width: number, height: number)=> capture()
 		.then(async ni=> {
+			if (ni.isEmpty()) throw new Error('撮影した画像が空です');	// 空の画像を保存しない
 			await ensureFile(path);	// 【必須】ディレクトリ、なければ作る
 
 			const c = ni.resize({width, height, quality: 'best'});
