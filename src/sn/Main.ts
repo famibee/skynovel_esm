@@ -158,7 +158,7 @@ export class Main implements T_Main {
 		// デバッグ・その他
 		const dbgMng = new DebugMng(this.sys, this.#hTag, this.#scrItr);
 		this.#aDest.unshift(()=> dbgMng.destroy());
-		this.errScript = (mes, isThrow)=> {
+		this.errScript = (mes, isThrow = true)=> {
 			this.stop();
 			DebugMng.myTrace(mes);
 			if (CmnLib.debugLog) console.log('🍜 SKYNovel err!');

@@ -19,7 +19,10 @@ export type T_SYS_PEEK = {
 		getVal(nm: string): unknown;
 		setMark(place: number | string, mark: object): void;
 	};
-	main?	: {resumeByJumpOrCall(hArg: {label: string}): void};
+	main?	: {
+		resumeByJumpOrCall(hArg: {label: string}): void;
+		errScript(mes: string, isThrow?: boolean): void;
+	};
 	decAB	: (ab: ArrayBuffer)=> Promise<unknown>;
 };
 

@@ -198,7 +198,7 @@ export class ReadingState {
 				break;
 		}
 
-		if (key_name === 'enter') {
+		if (key === 'enter') {	// alt+enter 等は対象外（予約イベントへ届ける）
 			const em = Reading.fcs.getFocus();
 			if (em instanceof Container) {
 				ReadingState.#isRepeatEnter = (<KeyboardEvent>e).repeat;

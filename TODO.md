@@ -20,3 +20,9 @@
   Firefox / Safari 未対応で、JS フォールバック（現 `HintPos.ts`）必須ゆえコード増。
   anchor positioning が Baseline widely available になったら再評価。詳細は
   [.claude/docs/refactor-candidates.md](.claude/docs/refactor-candidates.md) 末尾。
+
+## 凍結
+
+- **マクロ呼び出しで `design_unit` を引き継がない疑い**（デザインモードそのものと同じく凍結。再検討しない）
+  … `src/sn/ScriptIterator.ts` の `hArgM.design_unit = hArg.design_unit;`（1429行付近）がコメントアウトされている。
+  6976bdb「howler@2.2.4 へ」で入った。影響は未確認。

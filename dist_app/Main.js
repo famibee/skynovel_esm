@@ -258,7 +258,7 @@ var w = class {
 		let C = new g(e, this.#e, x, this, this.sys);
 		this.#i.unshift(() => C.destroy()), this.#t = new _(e, this.#e, this, x, S, C, this.sys), this.#i.unshift(() => this.#t.destroy());
 		let w = new i(this.sys, this.#e, this.#t);
-		this.#i.unshift(() => w.destroy()), this.errScript = (e, t) => {
+		this.#i.unshift(() => w.destroy()), this.errScript = (e, t = !0) => {
 			if (this.stop(), i.myTrace(e), r.debugLog && console.log("🍜 SKYNovel err!"), t) throw e;
 		}, this.#n = new v(e, this.#e, s, x, this, this.#t, this.sys, C, S), this.#i.unshift(() => this.#n.destroy()), this.#r = new y(e, this.#e, s, this, this.#n, x, C, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#c = !0, this.#i.unshift(() => {
 			this.stop(), this.#l = !1;

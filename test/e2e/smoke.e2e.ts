@@ -26,3 +26,17 @@ test('計装（__probe）が生きている', async ({page})=> {
 	// SndBuf は読み込まれているが、まだ何も再生していない
 	expect(await sndLive(page)).toBe(0);
 });
+
+// Main#errScript は既定で投げる（呼び出し側が「投げる前提」で書かれている）
+test('errScript は既定で投げ、isThrow=false なら投げない', async ({page})=> {
+	await gotoSn(page);
+	const r = await page.evaluate(()=> {
+		const main = (<any>window).__sn.sys.main;	// eslint-disable-line @typescript-eslint/no-explicit-any
+		const f = (isThrow?: boolean)=> {
+			try {isThrow === undefined ? main.errScript('x') : main.errScript('x', isThrow); return false}
+			catch {return true}
+		};
+		return {def: f(), no: f(false)};
+	});
+	expect(r).toEqual({def: true, no: false});
+});

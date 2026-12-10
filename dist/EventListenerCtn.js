@@ -320,20 +320,20 @@ var L;
 (function(e) {
 	e[e.NONE = 0] = "NONE", e[e.SCISSOR = 1] = "SCISSOR", e[e.STENCIL = 2] = "STENCIL", e[e.SPRITE = 3] = "SPRITE", e[e.COLOR = 4] = "COLOR";
 })(L ||= {});
-var ee;
-(function(e) {
-	e[e.RED = 1] = "RED", e[e.GREEN = 2] = "GREEN", e[e.BLUE = 4] = "BLUE", e[e.ALPHA = 8] = "ALPHA";
-})(ee ||= {});
 var R;
 (function(e) {
-	e[e.NONE = 0] = "NONE", e[e.LOW = 2] = "LOW", e[e.MEDIUM = 4] = "MEDIUM", e[e.HIGH = 8] = "HIGH";
+	e[e.RED = 1] = "RED", e[e.GREEN = 2] = "GREEN", e[e.BLUE = 4] = "BLUE", e[e.ALPHA = 8] = "ALPHA";
 })(R ||= {});
 var z;
 (function(e) {
-	e[e.ELEMENT_ARRAY_BUFFER = 34963] = "ELEMENT_ARRAY_BUFFER", e[e.ARRAY_BUFFER = 34962] = "ARRAY_BUFFER", e[e.UNIFORM_BUFFER = 35345] = "UNIFORM_BUFFER";
+	e[e.NONE = 0] = "NONE", e[e.LOW = 2] = "LOW", e[e.MEDIUM = 4] = "MEDIUM", e[e.HIGH = 8] = "HIGH";
 })(z ||= {});
+var B;
+(function(e) {
+	e[e.ELEMENT_ARRAY_BUFFER = 34963] = "ELEMENT_ARRAY_BUFFER", e[e.ARRAY_BUFFER = 34962] = "ARRAY_BUFFER", e[e.UNIFORM_BUFFER = 35345] = "UNIFORM_BUFFER";
+})(B ||= {});
 // node_modules/@pixi/settings/dist/esm/settings.mjs
-var te = {
+var ee = {
 	createCanvas: function(e, t) {
 		var n = document.createElement("canvas");
 		return n.width = e, n.height = t, n;
@@ -350,7 +350,7 @@ var te = {
 	fetch: function(e, t) {
 		return fetch(e, t);
 	}
-}, ne = /iPhone/i, B = /iPod/i, re = /iPad/i, ie = /\biOS-universal(?:.+)Mac\b/i, ae = /\bAndroid(?:.+)Mobile\b/i, V = /Android/i, H = /(?:SD4930UR|\bSilk(?:.+)Mobile\b)/i, oe = /Silk/i, U = /Windows Phone/i, se = /\bWindows(?:.+)ARM\b/i, ce = /BlackBerry/i, le = /BB10/i, ue = /Opera Mini/i, de = /\b(CriOS|Chrome)(?:.+)Mobile/i, fe = /Mobile(?:.+)Firefox\b/i, pe = function(e) {
+}, te = /iPhone/i, ne = /iPod/i, re = /iPad/i, ie = /\biOS-universal(?:.+)Mac\b/i, ae = /\bAndroid(?:.+)Mobile\b/i, V = /Android/i, H = /(?:SD4930UR|\bSilk(?:.+)Mobile\b)/i, oe = /Silk/i, U = /Windows Phone/i, se = /\bWindows(?:.+)ARM\b/i, ce = /BlackBerry/i, le = /BB10/i, ue = /Opera Mini/i, de = /\b(CriOS|Chrome)(?:.+)Mobile/i, fe = /Mobile(?:.+)Firefox\b/i, pe = function(e) {
 	return e !== void 0 && e.platform === "MacIntel" && typeof e.maxTouchPoints == "number" && e.maxTouchPoints > 1 && typeof MSStream > "u";
 };
 function me(e) {
@@ -377,11 +377,11 @@ function he(e) {
 	r[1] !== void 0 && (n = r[0]), r = n.split("Twitter"), r[1] !== void 0 && (n = r[0]);
 	var i = me(n), a = {
 		apple: {
-			phone: i(ne) && !i(U),
-			ipod: i(B),
-			tablet: !i(ne) && (i(re) || pe(t)) && !i(U),
+			phone: i(te) && !i(U),
+			ipod: i(ne),
+			tablet: !i(te) && (i(re) || pe(t)) && !i(U),
 			universal: i(ie),
-			device: (i(ne) || i(B) || i(re) || i(ie) || pe(t)) && !i(U)
+			device: (i(te) || i(ne) || i(re) || i(ie) || pe(t)) && !i(U)
 		},
 		amazon: {
 			phone: i(H),
@@ -437,12 +437,12 @@ function ve(e) {
 	return t ? e : 4;
 }
 var W = {
-	ADAPTER: te,
+	ADAPTER: ee,
 	MIPMAP_TEXTURES: M.POW2,
 	ANISOTROPIC_LEVEL: 0,
 	RESOLUTION: 1,
 	FILTER_RESOLUTION: 1,
-	FILTER_MULTISAMPLE: R.NONE,
+	FILTER_MULTISAMPLE: z.NONE,
 	SPRITE_MAX_TEXTURES: ve(32),
 	SPRITE_BATCH_SIZE: 4096,
 	RENDER_OPTIONS: {
@@ -926,10 +926,10 @@ var W = {
 		return t;
 	};
 })), Ee = /* @__PURE__ */ t(((e, t) => {
-	var n = typeof Map == "function" && Map.prototype, r = Object.getOwnPropertyDescriptor && n ? Object.getOwnPropertyDescriptor(Map.prototype, "size") : null, i = n && r && typeof r.get == "function" ? r.get : null, a = n && Map.prototype.forEach, o = n && Map.prototype.entries, s = typeof Set == "function" && Set.prototype, c = Object.getOwnPropertyDescriptor && s ? Object.getOwnPropertyDescriptor(Set.prototype, "size") : null, l = s && c && typeof c.get == "function" ? c.get : null, u = s && Set.prototype.forEach, d = s && Set.prototype.values, f = typeof WeakMap == "function" && WeakMap.prototype ? WeakMap.prototype.has : null, p = typeof WeakSet == "function" && WeakSet.prototype ? WeakSet.prototype.has : null, m = typeof WeakRef == "function" && WeakRef.prototype ? WeakRef.prototype.deref : null, h = Boolean.prototype.valueOf, g = Object.prototype.toString, _ = Function.prototype.toString, v = String.prototype.match, y = String.prototype.slice, b = String.prototype.replace, x = String.prototype.toUpperCase, S = String.prototype.toLowerCase, C = RegExp.prototype.test, w = Array.prototype.concat, T = Array.prototype.join, E = Array.prototype.slice, D = Math.floor, O = Math.max, k = Math.min, A = Math.round, j = Math.sqrt, M = typeof BigInt == "function" ? BigInt.prototype.valueOf : null, N = Object.getOwnPropertySymbols, P = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? Symbol.prototype.toString : null, F = typeof Symbol == "function" && typeof Symbol.iterator == "object", I = typeof Symbol == "function" && Symbol.toStringTag && (F ? typeof Symbol.toStringTag == "object" : typeof Symbol.toStringTag == "symbol") ? Symbol.toStringTag : null, L = Object.prototype.propertyIsEnumerable, ee = (typeof Reflect == "function" ? Reflect.getPrototypeOf : Object.getPrototypeOf) || ([].__proto__ === Array.prototype ? function(e) {
+	var n = typeof Map == "function" && Map.prototype, r = Object.getOwnPropertyDescriptor && n ? Object.getOwnPropertyDescriptor(Map.prototype, "size") : null, i = n && r && typeof r.get == "function" ? r.get : null, a = n && Map.prototype.forEach, o = n && Map.prototype.entries, s = typeof Set == "function" && Set.prototype, c = Object.getOwnPropertyDescriptor && s ? Object.getOwnPropertyDescriptor(Set.prototype, "size") : null, l = s && c && typeof c.get == "function" ? c.get : null, u = s && Set.prototype.forEach, d = s && Set.prototype.values, f = typeof WeakMap == "function" && WeakMap.prototype ? WeakMap.prototype.has : null, p = typeof WeakSet == "function" && WeakSet.prototype ? WeakSet.prototype.has : null, m = typeof WeakRef == "function" && WeakRef.prototype ? WeakRef.prototype.deref : null, h = Boolean.prototype.valueOf, g = Object.prototype.toString, _ = Function.prototype.toString, v = String.prototype.match, y = String.prototype.slice, b = String.prototype.replace, x = String.prototype.toUpperCase, S = String.prototype.toLowerCase, C = RegExp.prototype.test, w = Array.prototype.concat, T = Array.prototype.join, E = Array.prototype.slice, D = Math.floor, O = Math.max, k = Math.min, A = Math.round, j = Math.sqrt, M = typeof BigInt == "function" ? BigInt.prototype.valueOf : null, N = Object.getOwnPropertySymbols, P = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? Symbol.prototype.toString : null, F = typeof Symbol == "function" && typeof Symbol.iterator == "object", I = typeof Symbol == "function" && Symbol.toStringTag && (F ? typeof Symbol.toStringTag == "object" : typeof Symbol.toStringTag == "symbol") ? Symbol.toStringTag : null, L = Object.prototype.propertyIsEnumerable, R = (typeof Reflect == "function" ? Reflect.getPrototypeOf : Object.getPrototypeOf) || ([].__proto__ === Array.prototype ? function(e) {
 		return e.__proto__;
-	} : null), R = o && ee ? ee(o.call(/* @__PURE__ */ new Map())).next : null, z = d && ee ? ee(d.call(/* @__PURE__ */ new Set())).next : null, te = typeof Uint8Array == "function" && ee ? ee(Uint8Array.prototype) : null, ne = te && I ? je(te, I) : null, B = te ? je(te, "length") : null, re = /^\[object (?:Int8|Uint8|Uint8Clamped|Int16|Uint16|Int32|Uint32|Float16|Float32|Float64|BigInt64|BigUint64)Array\]$/, ie = { __proto__: null };
-	if (!B) for (var ae = [
+	} : null), z = o && R ? R(o.call(/* @__PURE__ */ new Map())).next : null, B = d && R ? R(d.call(/* @__PURE__ */ new Set())).next : null, ee = typeof Uint8Array == "function" && R ? R(Uint8Array.prototype) : null, te = ee && I ? je(ee, I) : null, ne = ee ? je(ee, "length") : null, re = /^\[object (?:Int8|Uint8|Uint8Clamped|Int16|Uint16|Int32|Uint32|Float16|Float32|Float64|BigInt64|BigUint64)Array\]$/, ie = { __proto__: null };
+	if (!ne) for (var ae = [
 		typeof Int8Array == "function" && Int8Array,
 		typeof Uint8Array == "function" && Uint8Array,
 		typeof Uint8ClampedArray == "function" && Uint8ClampedArray,
@@ -1020,8 +1020,8 @@ var W = {
 			k && e.length === 0 && (k.state.currentDepth = t);
 		}
 		if (typeof t == "function" && !ve(t)) {
-			var te = Ne(t), ne = j(), B = et(t, A);
-			return N(B, ne), k && B.length > 0 ? Xe(B, Ye("{", "}", "[Function" + (te ? ": " + te : " (anonymous)") + "]", " "), k) : "[Function" + (te ? ": " + te : " (anonymous)") + "]" + (B.length > 0 ? " { " + T.call(B, ", ") + " }" : "");
+			var ee = Ne(t), te = j(), ne = et(t, A);
+			return N(ne, te), k && ne.length > 0 ? Xe(ne, Ye("{", "}", "[Function" + (ee ? ": " + ee : " (anonymous)") + "]", " "), k) : "[Function" + (ee ? ": " + ee : " (anonymous)") + "]" + (ne.length > 0 ? " { " + T.call(ne, ", ") + " }" : "");
 		}
 		if (Se(t)) {
 			var re = F ? b.call(String(t), /^(Symbol\(.*\))_[^)]*$/, "$1") : P.call(t);
@@ -1047,7 +1047,7 @@ var W = {
 		}
 		if (Fe(t)) {
 			var le = [], fe = j();
-			if (R && p < i.call(t)) for (var he = o.call(t), Ce; le.length < p && !(Ce = R.call(he)).done;) le.push(A(Ce.value[0], t, !0) + " => " + A(Ce.value[1], t));
+			if (z && p < i.call(t)) for (var he = o.call(t), Ce; le.length < p && !(Ce = z.call(he)).done;) le.push(A(Ce.value[0], t, !0) + " => " + A(Ce.value[1], t));
 			else a && a.call(t, function(e, n) {
 				le.length < p && le.push(A(n, t, !0) + " => " + A(e, t));
 			});
@@ -1056,7 +1056,7 @@ var W = {
 		}
 		if (Re(t)) {
 			var Ee = [], ke = j();
-			if (z && p < l.call(t)) for (var Ae = d.call(t), je; Ee.length < p && !(je = z.call(Ae)).done;) Ee.push(A(je.value, t));
+			if (B && p < l.call(t)) for (var Ae = d.call(t), je; Ee.length < p && !(je = B.call(Ae)).done;) Ee.push(A(je.value, t));
 			else u && u.call(t, function(e) {
 				Ee.length < p && Ee.push(A(e, t));
 			});
@@ -1075,7 +1075,7 @@ var W = {
 		if (!_e(t) && !ve(t)) {
 			var Ke = j(), qe = et(t, A, p);
 			N(qe, Ke);
-			var Je = ee ? ee(t) === Object.prototype : t instanceof Object || t.constructor === Object, tt = (ee ? ee(t) === null : !(t instanceof Object)) ? "null prototype" : "", nt = !Je && I && Object(t) === t && I in t ? y.call(Oe(t), 8, -1) : tt ? "Object" : "", rt = (Je || typeof t.constructor != "function" ? "" : t.constructor.name ? t.constructor.name + " " : "") + (nt || tt ? "[" + T.call(w.call([], nt || [], tt || []), ": ") + "] " : "");
+			var Je = R ? R(t) === Object.prototype : t instanceof Object || t.constructor === Object, tt = (R ? R(t) === null : !(t instanceof Object)) ? "null prototype" : "", nt = !Je && I && Object(t) === t && I in t ? y.call(Oe(t), 8, -1) : tt ? "Object" : "", rt = (Je || typeof t.constructor != "function" ? "" : t.constructor.name ? t.constructor.name + " " : "") + (nt || tt ? "[" + T.call(w.call([], nt || [], tt || []), ": ") + "] " : "");
 			return qe.length === 0 ? rt + "{}" : k ? Xe(qe, Ye(rt + "{", "}", "", " "), k) : O ? rt + "{" + $e(qe, O) + "}" : rt + "{ " + T.call(qe, ", ") + " }";
 		}
 		return String(t);
@@ -1137,10 +1137,10 @@ var W = {
 		return g.call(e);
 	}
 	function ke(e) {
-		return ne ? !!ne.call(e) : !I && C.call(re, Oe(e));
+		return te ? !!te.call(e) : !I && C.call(re, Oe(e));
 	}
 	function Ae(e) {
-		if (B) return B.call(e);
+		if (ne) return ne.call(e);
 		var t = ie[Oe(e)];
 		return t ? t.call(e) : e.length;
 	}
@@ -1735,13 +1735,13 @@ var W = {
 		"%URIErrorPrototype%": ["URIError", "prototype"],
 		"%WeakMapPrototype%": ["WeakMap", "prototype"],
 		"%WeakSetPrototype%": ["WeakSet", "prototype"]
-	}, F = Ze(), I = at(), L = F.call(k, Array.prototype.concat), ee = F.call(O, Array.prototype.splice), R = F.call(k, String.prototype.replace), z = F.call(k, String.prototype.slice), te = F.call(k, RegExp.prototype.exec), ne = /[^%.[\]]+|\[(?:(-?\d+(?:\.\d+)?)|(["'])((?:(?!\2)[^\\]|\\.)*?)\2)\]|(?=(?:\.|\[\])(?:\.|\[\]|%$))/g, B = /\\(\\)?/g, re = function(e) {
-		var t = z(e, 0, 1), n = z(e, -1);
+	}, F = Ze(), I = at(), L = F.call(k, Array.prototype.concat), R = F.call(O, Array.prototype.splice), z = F.call(k, String.prototype.replace), B = F.call(k, String.prototype.slice), ee = F.call(k, RegExp.prototype.exec), te = /[^%.[\]]+|\[(?:(-?\d+(?:\.\d+)?)|(["'])((?:(?!\2)[^\\]|\\.)*?)\2)\]|(?=(?:\.|\[\])(?:\.|\[\]|%$))/g, ne = /\\(\\)?/g, re = function(e) {
+		var t = B(e, 0, 1), n = B(e, -1);
 		if (t === "%" && n !== "%") throw new c("invalid intrinsic syntax, expected closing `%`");
 		if (n === "%" && t !== "%") throw new c("invalid intrinsic syntax, expected opening `%`");
 		var r = [];
-		return R(e, ne, function(e, t, n, i) {
-			r[r.length] = n ? R(i, B, "$1") : t || e;
+		return z(e, te, function(e, t, n, i) {
+			r[r.length] = n ? z(i, ne, "$1") : t || e;
 		}), r;
 	}, ie = function(e, t) {
 		var n = e, r;
@@ -1759,11 +1759,11 @@ var W = {
 	t.exports = function(e, t) {
 		if (typeof e != "string" || e.length === 0) throw new l("intrinsic name must be a non-empty string");
 		if (arguments.length > 1 && typeof t != "boolean") throw new l("\"allowMissing\" argument must be a boolean");
-		if (te(/^%?[^%]*%?$/, e) === null) throw new c("`%` may not be present anywhere but at the beginning and end of the intrinsic name");
+		if (ee(/^%?[^%]*%?$/, e) === null) throw new c("`%` may not be present anywhere but at the beginning and end of the intrinsic name");
 		var n = re(e), r = n.length > 0 ? n[0] : "", i = ie("%" + r + "%", t), a = i.name, o = i.value, s = !1, u = i.alias;
-		u && (r = u[0], ee(n, L([0, 1], u)));
+		u && (r = u[0], R(n, L([0, 1], u)));
 		for (var d = 1, f = !0; d < n.length; d += 1) {
-			var p = n[d], m = z(p, 0, 1), h = z(p, -1);
+			var p = n[d], m = B(p, 0, 1), h = B(p, -1);
 			if ((m === "\"" || m === "'" || m === "`" || h === "\"" || h === "'" || h === "`") && m !== h) throw new c("property names with quotes must have matching quotes");
 			if (p !== "constructor" && f || (s = !0), r += "." + p, a = "%" + r + "%", I(M, a)) o = M[a];
 			else if (o != null) {
@@ -1883,130 +1883,168 @@ var W = {
 		WHATWG: i.WHATWG
 	};
 })), ft = /* @__PURE__ */ t(((e, t) => {
-	var n = dt(), r = ut(), i = Ge(), a = Object.prototype.hasOwnProperty, o = Array.isArray, s = r(), c = function(e, t) {
-		return s.set(e, t), e;
-	}, l = function(e) {
-		return s.has(e);
+	var n = dt(), r = ut(), i = Ge(), a = Object.prototype.hasOwnProperty, o = Array.isArray, s = Object.prototype.toString, c = r(), l = function(e, t) {
+		return c.set(e, t), e;
 	}, u = function(e) {
-		return s.get(e);
-	}, d = function(e, t) {
-		s.set(e, t);
-	}, f = r(), p = function(e, t) {
-		return f.set(e, t), e;
-	}, m = function(e) {
-		return f.has(e);
+		return c.has(e);
+	}, d = function(e) {
+		return c.get(e);
+	}, f = function(e, t) {
+		c.set(e, t);
+	}, p = r(), m = function(e, t) {
+		return p.set(e, t), e;
 	}, h = function(e) {
-		return f.get(e);
-	}, g = function() {
+		return p.has(e);
+	}, g = function(e) {
+		return p.get(e);
+	}, _ = r(), v = function(e) {
+		_.set(e, !0);
+	}, y = function(e) {
+		var t = parseInt(e, 10);
+		return String(t) === e && t >= 0;
+	}, b = function() {
 		for (var e = [], t = 0; t < 256; ++t) e[e.length] = "%" + ((t < 16 ? "0" : "") + t.toString(16)).toUpperCase();
 		return e;
-	}(), _ = function(e) {
+	}(), x = function(e) {
+		for (var t = Object.keys(e), n = [], r = 0; r < t.length; ++r) {
+			var i = parseInt(t[r], 10);
+			String(i) === t[r] && i >= 0 && i < e.length && (n[n.length] = i);
+		}
+		return n;
+	}, S = function(e) {
 		for (; e.length > 1;) {
 			var t = e.pop(), n = t.obj[t.prop];
 			if (o(n)) {
-				for (var r = [], i = 0; i < n.length; ++i) n[i] !== void 0 && (r[r.length] = n[i]);
+				for (var r = [], i = x(n), a = 0; a < i.length; ++a) n[i[a]] !== void 0 && (r[r.length] = n[i[a]]);
 				t.obj[t.prop] = r;
 			}
 		}
-	}, v = function(e, t) {
-		for (var n = t && t.plainObjects ? { __proto__: null } : {}, r = 0; r < e.length; ++r) e[r] !== void 0 && (n[r] = e[r]);
+	}, C = function(e, t) {
+		for (var n = t && t.plainObjects ? { __proto__: null } : {}, r = x(e), i = 0; i < r.length; ++i) e[r[i]] !== void 0 && (n[r[i]] = e[r[i]]);
 		return n;
-	}, y = function(e, t, n) {
+	}, w = function(e, t, n) {
 		t === "__proto__" && i ? i(e, t, {
 			configurable: !0,
 			enumerable: !0,
 			value: n,
 			writable: !0
 		}) : e[t] = n;
-	}, b = function(e, t) {
+	}, T = function(e, t) {
 		for (var n = t, r = Object.keys(e), i = 0; i < r.length; ++i) {
 			var a = parseInt(r[i], 10);
 			String(a) === r[i] && a > n && (n = a);
 		}
 		return n;
-	}, x = function(e) {
+	}, E = function(e) {
 		for (var t = 0, n = 0; n < e.length; ++n) a.call(e, n) && (t += 1);
 		return t;
-	}, S = function(e, t, n) {
+	}, D = function(e, t, n) {
 		var r = [e, t];
 		if (n && typeof n.arrayLimit == "number" && r.length > n.arrayLimit) {
 			if (n.throwOnLimitExceeded) throw RangeError("Array limit exceeded. Only " + n.arrayLimit + " element" + (n.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
-			return c(v(r, n), 1);
+			return l(C(r, n), 1);
 		}
 		return r;
-	}, C = function e(t, n, r) {
-		if (!n) return t;
-		if (typeof n != "object" && typeof n != "function") {
-			if (o(t)) {
-				var i = t.length;
-				if (r && typeof r.arrayLimit == "number" && x(t) >= r.arrayLimit) {
-					if (r.throwOnLimitExceeded) throw RangeError("Array limit exceeded. Only " + r.arrayLimit + " element" + (r.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
-					return c(v(t.concat(n), r), i);
+	}, O = function(e) {
+		return !!e && typeof e == "object" && !o(e) && s.call(e) !== "[object Object]";
+	}, k = function(e, t, n, r, i) {
+		for (var o = Object.keys(n), s = 0; s < o.length; s++) {
+			var c = o[s], l = n[c];
+			if (a.call(t, c)) {
+				var u = t[c];
+				if (u && typeof u == "object" && l && typeof l == "object") w(t, c, e(u, l, r, i));
+				else {
+					var p = d(t) + 1;
+					t[p] = l, f(t, p);
 				}
-				t[i] = n;
-			} else if (t && typeof t == "object") {
-				if (l(t)) {
-					var s = u(t) + 1;
-					t[s] = n, d(t, s);
-				} else if (r && r.strictMerge && m(t)) {
-					var f = h(t) + 1;
-					if (r.throwOnLimitExceeded && typeof r.arrayLimit == "number" && f >= r.arrayLimit) throw RangeError("Array limit exceeded. Only " + r.arrayLimit + " element" + (r.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
-					t[f] = n, p(t, f);
+			} else w(t, c, l), y(c) ? parseInt(c, 10) > d(t) && f(t, parseInt(c, 10)) : v(t);
+		}
+		return t;
+	}, A = function(e, t, n) {
+		if (!o(t)) {
+			if (!u(t) || h(e)) return;
+			if (o(e)) return l(C(e, n), e.length - 1);
+		}
+		return u(e) && !_.has(e) ? e : void 0;
+	}, j = function(e, t, n, r, i) {
+		for (var a = i.get(t) || [], o = 0; o < a.length; o++) if (a[o] === n) return t;
+		a[a.length] = n, i.set(t, a);
+		var s = e(t, n, r, i, !0);
+		return --a.length, s;
+	}, M = function e(t, n, r, i, s) {
+		if (n === void 0) return t;
+		if (n === null || typeof n != "object" && typeof n != "function" || O(n)) {
+			if (o(t)) {
+				var c = t.length;
+				if (r && typeof r.arrayLimit == "number" && t.length >= r.arrayLimit && E(t) >= r.arrayLimit) {
+					if (r.throwOnLimitExceeded) throw RangeError("Array limit exceeded. Only " + r.arrayLimit + " element" + (r.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
+					return l(C(t.concat(n), r), c);
+				}
+				t[c] = n;
+			} else if (t && typeof t == "object" && !O(t)) {
+				if (u(t)) {
+					var p = d(t) + 1;
+					t[p] = n, f(t, p);
+				} else if (r && r.strictMerge && h(t)) {
+					var _ = g(t) + 1;
+					if (r.throwOnLimitExceeded && typeof r.arrayLimit == "number" && _ >= r.arrayLimit) throw RangeError("Array limit exceeded. Only " + r.arrayLimit + " element" + (r.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
+					t[_] = n, m(t, _);
 				} else if (r && r.strictMerge) {
-					var g = S(t, n, r);
-					return o(g) ? p(g, 1) : g;
-				} else (r && (r.plainObjects || r.allowPrototypes) || !a.call(Object.prototype, n)) && (t[n] = !0);
-			} else return S(t, n, r);
+					var b = D(t, n, r);
+					return o(b) ? m(b, 1) : b;
+				} else if (O(n)) return D(t, n, r);
+				else n !== null && n !== "" && (r && (r.plainObjects || r.allowPrototypes) || !a.call(Object.prototype, n)) && (t[n] = !0);
+			} else return D(t, n, r);
 			return t;
 		}
-		if (!t || typeof t != "object") {
-			if (l(n)) {
-				for (var _ = Object.keys(n), C = r && r.plainObjects ? {
+		if (!t || typeof t != "object" || O(t)) {
+			if (u(n)) {
+				for (var x = +!!a.call(n, 0), S = Object.keys(n), M = r && r.plainObjects ? {
 					__proto__: null,
 					0: t
-				} : { 0: t }, w = 0; w < _.length; w++) {
-					var T = parseInt(_[w], 10);
-					C[T + 1] = n[_[w]];
+				} : { 0: t }, N = 0; N < S.length; N++) {
+					var P = parseInt(S[N], 10);
+					M[P + x] = n[S[N]];
 				}
-				return c(C, u(n) + 1);
+				return l(M, d(n) + x);
 			}
-			var E = [t].concat(n);
-			if (r && typeof r.arrayLimit == "number" && E.length > r.arrayLimit) {
+			var F = [t].concat(n);
+			if (r && typeof r.arrayLimit == "number" && E(F) > r.arrayLimit) {
 				if (r.throwOnLimitExceeded) throw RangeError("Array limit exceeded. Only " + r.arrayLimit + " element" + (r.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
-				return c(v(E, r), E.length - 1);
+				return l(C(F, r), F.length - 1);
 			}
-			return E;
+			return r && r.strictMerge && !o(n) && m(F, F.length - 1), F;
 		}
-		var D = t;
-		if (o(t) && !o(n) && (D = v(t, r), m(t) && p(D, t.length - 1)), o(t) && o(n)) {
-			if (n.forEach(function(n, i) {
-				if (a.call(t, i)) {
-					var o = t[i];
-					o && typeof o == "object" && n && typeof n == "object" ? t[i] = e(o, n, r) : t[t.length] = n;
-				} else t[i] = n;
-			}), r && typeof r.arrayLimit == "number" && x(t) > r.arrayLimit) {
+		if (i && !s) return j(e, t, n, r, i);
+		var I = A(t, n, r);
+		if (I) return k(e, I, n, r, i);
+		var L = o(t) && !o(n) ? C(t, r) : t;
+		if (L !== t && h(t) && m(L, t.length - 1), o(t) && o(n)) {
+			if (Object.keys(n).forEach(function(o) {
+				var s = n[o];
+				if (a.call(t, o)) {
+					var c = t[o];
+					c && typeof c == "object" && s && typeof s == "object" ? t[o] = e(c, s, r, i) : t[t.length] = s;
+				} else t[o] = s;
+			}), r && typeof r.arrayLimit == "number" && t.length > r.arrayLimit && E(t) > r.arrayLimit) {
 				if (r.throwOnLimitExceeded) throw RangeError("Array limit exceeded. Only " + r.arrayLimit + " element" + (r.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
-				return c(v(t, r), t.length - 1);
+				return l(C(t, r), t.length - 1);
 			}
 			return t;
 		}
-		return Object.keys(n).reduce(function(t, i) {
-			var o = n[i];
-			if (a.call(t, i) ? y(t, i, e(t[i], o, r)) : y(t, i, o), l(n) && !l(t) && c(t, b(t, u(n))), l(t)) {
-				var s = parseInt(i, 10);
-				String(s) === i && s >= 0 && s > u(t) && d(t, s);
-			}
-			if (m(t)) {
-				var f = parseInt(i, 10);
-				String(f) === i && f > h(t) && p(t, f);
+		return Object.keys(n).reduce(function(t, o) {
+			var s = n[o];
+			if (a.call(t, o) ? w(t, o, e(t[o], s, r, i)) : w(t, o, s), u(n) && !u(t) && l(t, T(t, d(n))), u(t) && (v(t), y(o) && parseInt(o, 10) > d(t) && f(t, parseInt(o, 10))), h(t)) {
+				var c = parseInt(o, 10);
+				String(c) === o && c > g(t) && m(t, c);
 			}
 			return t;
-		}, D);
-	}, w = function(e, t) {
+		}, L);
+	}, N = function(e, t) {
 		return Object.keys(t).reduce(function(e, n) {
-			return y(e, n, t[n]), e;
+			return w(e, n, t[n]), e;
 		}, e);
-	}, T = function(e, t, n) {
+	}, P = function(e, t, n) {
 		if (typeof e == "string" && e.indexOf("%") === -1) return e.indexOf("+") === -1 ? e : e.replace(/\+/g, " ");
 		var r = e.replace(/\+/g, " ");
 		if (n === "iso-8859-1") return r.replace(/%[0-9a-f]{2}/gi, unescape);
@@ -2015,95 +2053,115 @@ var W = {
 		} catch {
 			return r;
 		}
-	}, E = typeof Symbol == "function" && typeof Symbol.toPrimitive == "symbol", D = Array.prototype.join, O = Array.prototype.toString, k = Object.prototype.toString, A = function e(t, n) {
-		if (!t || typeof t != "object" && typeof t != "function" || E && t[Symbol.toPrimitive] != null) return t;
-		if (o(t) && t.toString === O && t.join === D) {
+	}, F = typeof Symbol == "function" && typeof Symbol.toPrimitive == "symbol", I = Array.prototype.join, L = Array.prototype.toString, R = function e(t, n) {
+		if (typeof t == "symbol") return Symbol.prototype.toString.call(t);
+		if (!t || typeof t != "object" && typeof t != "function" || F && t[Symbol.toPrimitive] != null) return t;
+		if (o(t) && t.toString === L && t.join === I) {
 			var i = n || r();
 			if (i.has(t)) return "";
 			i.set(t, !0);
-			for (var a, s = 0; s < t.length; s += 1) {
-				var c = t[s], l = e(c, i);
-				if (!a && l !== c) {
+			for (var a, c = 0; c < t.length; c += 1) {
+				var l = t[c], u = e(l, i);
+				if (!a && u !== l) {
 					a = [];
-					for (var u = 0; u < s; u += 1) a[u] = t[u];
+					for (var d = 0; d < c; d += 1) a[d] = t[d];
 				}
-				a && (a[s] = l);
+				a && (a[c] = u);
 			}
 			return i.delete(t), a || t;
 		}
 		if (typeof t.toString == "function") return t;
-		var d = t.valueOf;
-		if (typeof d == "function") {
-			var f = d.call(t);
-			if (!f || typeof f != "object" && typeof f != "function") return String(f);
+		var f = t.valueOf;
+		if (typeof f == "function") {
+			var p = f.call(t);
+			if (!p || typeof p != "object" && typeof p != "function") return String(p);
 		}
-		return k.call(t);
-	}, j = 1024;
+		return s.call(t);
+	}, z = 1024, B = /[^\w.-]/, ee = function(e) {
+		return e >= 97 && e <= 122 || e >= 65 && e <= 90 || e >= 48 && e <= 57 || e === 45 || e === 46 || e === 95;
+	}, te = function(e, t, r, i, a) {
+		if (e.length === 0 && (typeof e == "string" || o(e))) return e;
+		var s = e;
+		if (typeof e == "symbol" ? s = Symbol.prototype.toString.call(e) : typeof e != "string" && (s = String(R(e))), r === "iso-8859-1") return escape(s).replace(/%u(D[89AB][0-9A-F]{2})%u(D[C-F][0-9A-F]{2})|%u([0-9A-F]{4})/gi, function(e, t, n, r) {
+			var i;
+			return t ? i = 65536 + (parseInt(t, 16) - 55296 << 10) + (parseInt(n, 16) - 56320) : (i = parseInt(r, 16), i >= 55296 && i <= 57343 && (i = 65533)), "%26%23" + i + "%3B";
+		}).replace(/\+/g, "%2B");
+		var c = 0;
+		if (s.length > 16) c = s.search(B), c === -1 && (c = s.length);
+		else for (; c < s.length && ee(s.charCodeAt(c));) c += 1;
+		if (c === s.length) return s;
+		for (var l = s.slice(0, c), u = c; u < s.length; u += z) {
+			var d = s.slice(u, u + z);
+			if (u + z < s.length) {
+				var f = d.charCodeAt(d.length - 1);
+				f >= 55296 && f <= 56319 && (d = d.slice(0, -1), --u);
+			}
+			for (var p = s.length >= z ? [] : null, m = 0; m < d.length; ++m) {
+				var h = d.charCodeAt(m), g;
+				if (h === 45 || h === 46 || h === 95 || h === 126 && a !== n.WHATWG || h >= 48 && h <= 57 || h >= 65 && h <= 90 || h >= 97 && h <= 122 || a === n.RFC1738 && (h === 40 || h === 41) || a === n.WHATWG && h === 42) g = d.charAt(m);
+				else if (h < 128) g = b[h];
+				else if (h < 2048) g = b[192 | h >> 6] + b[128 | h & 63];
+				else if (h < 55296 || h >= 57344) g = b[224 | h >> 12] + b[128 | h >> 6 & 63] + b[128 | h & 63];
+				else {
+					var _ = d.charCodeAt(m + 1);
+					h <= 56319 && _ >= 56320 && _ <= 57343 ? (m += 1, h = 65536 + ((h & 1023) << 10 | _ & 1023), g = b[240 | h >> 18] + b[128 | h >> 12 & 63] + b[128 | h >> 6 & 63] + b[128 | h & 63]) : g = "%EF%BF%BD";
+				}
+				p ? p[p.length] = g : l += g;
+			}
+			p && (l += p.join(""));
+		}
+		return l;
+	}, ne = function(e) {
+		for (var t = [{
+			obj: { o: e },
+			prop: "o"
+		}], n = r(), i = 0; i < t.length; ++i) for (var a = t[i], o = a.obj[a.prop], s = Object.keys(o), c = 0; c < s.length; ++c) {
+			var l = s[c], u = o[l];
+			typeof u == "object" && u && !n.has(u) && (t[t.length] = {
+				obj: o,
+				prop: l
+			}, n.set(u, !0));
+		}
+		return S(t), e;
+	}, re = function(e) {
+		return Object.prototype.toString.call(e) === "[object RegExp]";
+	}, ie = function(e) {
+		return !e || typeof e != "object" ? !1 : !!(e.constructor && typeof e.constructor.isBuffer == "function" && e.constructor.isBuffer(e));
+	}, ae = function(e) {
+		return e === null || typeof e != "object" && typeof e != "function";
+	}, V = function(e, t, n) {
+		for (var r = Object.keys(n), i = 0; i < r.length; ++i) e[t + parseInt(r[i], 10)] = n[r[i]];
+		return l(e, t + d(n));
+	};
 	t.exports = {
-		arrayToObject: v,
-		assign: w,
+		arrayToObject: C,
+		assign: N,
 		combine: function(e, t, n, r, i) {
-			if (l(e)) {
+			if (u(e)) {
 				if (i) throw RangeError("Array limit exceeded. Only " + n + " element" + (n === 1 ? "" : "s") + " allowed in an array.");
-				for (var a = o(t) ? t : [t], s = u(e), f = 0; f < a.length; ++f) s += 1, e[s] = a[f];
-				return d(e, s), e;
+				if (u(t)) return V(e, d(e) + 1, t);
+				for (var a = o(t) ? t : [t], s = d(e), c = 0; c < a.length; ++c) s += 1, e[s] = a[c];
+				return f(e, s), e;
 			}
-			var p = [].concat(e, t);
-			if (p.length > n) {
+			if (u(t)) {
+				var p = [].concat(e);
+				return V(C(p, { plainObjects: r }), p.length, t);
+			}
+			var m = ae(e) && ae(t) ? [e, t] : [].concat(e, t);
+			if (m.length > n) {
 				if (i) throw RangeError("Array limit exceeded. Only " + n + " element" + (n === 1 ? "" : "s") + " allowed in an array.");
-				return c(v(p, { plainObjects: r }), p.length - 1);
+				return l(C(m, { plainObjects: r }), m.length - 1);
 			}
-			return p;
+			return m;
 		},
-		compact: function(e) {
-			for (var t = [{
-				obj: { o: e },
-				prop: "o"
-			}], n = r(), i = 0; i < t.length; ++i) for (var a = t[i], o = a.obj[a.prop], s = Object.keys(o), c = 0; c < s.length; ++c) {
-				var l = s[c], u = o[l];
-				typeof u == "object" && u && !n.has(u) && (t[t.length] = {
-					obj: o,
-					prop: l
-				}, n.set(u, !0));
-			}
-			return _(t), e;
-		},
-		decode: T,
-		encode: function(e, t, r, i, a) {
-			if (e.length === 0) return e;
-			var o = e;
-			if (typeof e == "symbol" ? o = Symbol.prototype.toString.call(e) : typeof e != "string" && (o = String(A(e))), r === "iso-8859-1") return escape(o).replace(/%u[0-9a-f]{4}/gi, function(e) {
-				return "%26%23" + parseInt(e.slice(2), 16) + "%3B";
-			}).replace(/\+/g, "%2B");
-			for (var s = "", c = 0; c < o.length; c += j) {
-				var l = o.length >= j ? o.slice(c, c + j) : o;
-				if (c + j < o.length) {
-					var u = l.charCodeAt(l.length - 1);
-					u >= 55296 && u <= 56319 && (l = l.slice(0, -1), --c);
-				}
-				for (var d = [], f = 0; f < l.length; ++f) {
-					var p = l.charCodeAt(f);
-					if (p === 45 || p === 46 || p === 95 || p === 126 && a !== n.WHATWG || p >= 48 && p <= 57 || p >= 65 && p <= 90 || p >= 97 && p <= 122 || a === n.RFC1738 && (p === 40 || p === 41) || a === n.WHATWG && p === 42) d[d.length] = l.charAt(f);
-					else if (p < 128) d[d.length] = g[p];
-					else if (p < 2048) d[d.length] = g[192 | p >> 6] + g[128 | p & 63];
-					else if (p < 55296 || p >= 57344) d[d.length] = g[224 | p >> 12] + g[128 | p >> 6 & 63] + g[128 | p & 63];
-					else {
-						var m = l.charCodeAt(f + 1);
-						p <= 56319 && m >= 56320 && m <= 57343 ? (f += 1, p = 65536 + ((p & 1023) << 10 | m & 1023), d[d.length] = g[240 | p >> 18] + g[128 | p >> 12 & 63] + g[128 | p >> 6 & 63] + g[128 | p & 63]) : d[d.length] = "%EF%BF%BD";
-					}
-				}
-				s += d.join("");
-			}
-			return s;
-		},
-		isBuffer: function(e) {
-			return !e || typeof e != "object" ? !1 : !!(e.constructor && typeof e.constructor.isBuffer == "function" && e.constructor.isBuffer(e));
-		},
-		isOverflow: l,
-		isRegExp: function(e) {
-			return Object.prototype.toString.call(e) === "[object RegExp]";
-		},
-		markOverflow: c,
+		compact: ne,
+		decode: P,
+		encode: te,
+		isBuffer: ie,
+		isOverflow: u,
+		isPrimitive: ae,
+		isRegExp: re,
+		markOverflow: l,
 		maybeMap: function(e, t) {
 			if (o(e)) {
 				for (var n = [], r = 0; r < e.length; r += 1) n[n.length] = t(e[r]);
@@ -2111,9 +2169,9 @@ var W = {
 			}
 			return t(e);
 		},
-		merge: C,
-		setProperty: y,
-		toCoercible: A
+		merge: M,
+		setProperty: w,
+		toCoercible: R
 	};
 })), pt = /* @__PURE__ */ t(((e, t) => {
 	var n = ut(), r = ft(), i = dt(), a = Object.prototype.hasOwnProperty, o = {
@@ -2129,7 +2187,22 @@ var W = {
 		}
 	}, s = Array.isArray, c = Array.prototype.push, l = function(e, t) {
 		c.apply(e, s(t) ? t : [t]);
-	}, u = Date.prototype.toISOString, d = i.default, f = {
+	}, u = Date.prototype.toISOString, d = Array.prototype.join, f = Array.prototype.toString, p = function e(t, r, i) {
+		if (t instanceof Date) return r(t);
+		if (!s(t) || t.toString !== f || t.join !== d) return t;
+		var a = i || n();
+		if (a.has(t)) return "";
+		a.set(t, !0);
+		for (var o, c = 0; c < t.length; c += 1) {
+			var l = e(t[c], r, a);
+			if (!o && l !== t[c]) {
+				o = [];
+				for (var u = 0; u < c; u += 1) o[u] = t[u];
+			}
+			o && (o[c] = l);
+		}
+		return a.delete(t), o || t;
+	}, m = i.default, h = {
 		addQueryPrefix: !1,
 		allowDots: !1,
 		allowEmptyArrays: !1,
@@ -2144,113 +2217,115 @@ var W = {
 		encoder: r.encode,
 		encodeValuesOnly: !1,
 		filter: void 0,
-		format: d,
-		formatter: i.formatters[d],
+		format: m,
+		formatter: i.formatters[m],
 		indices: !1,
 		serializeDate: function(e) {
 			return u.call(e);
 		},
 		skipNulls: !1,
 		strictNullHandling: !1
-	}, p = function(e) {
-		return typeof e == "string" || typeof e == "number" || typeof e == "boolean" || typeof e == "symbol" || typeof e == "bigint";
-	}, m = {}, h = function e(t, i, a, o, c, u, d, h, g, _, v, y, b, x, S, C, w, T, E, D) {
-		var O = t;
-		if (D > E) throw RangeError("Input depth exceeded depth option of " + E);
-		for (var k = T, A = 0, j = !1; (k = k.get(m)) !== void 0 && !j;) {
-			var M = k.get(t);
-			if (A += 1, M !== void 0) {
-				if (M === A) throw RangeError("Cyclic object value");
-				j = !0;
-			}
-			k.get(m) === void 0 && (A = 0);
-		}
-		if (O = typeof _ == "function" ? _(i, O) : O, O instanceof Date ? O = b(O) : a === "comma" && s(O) && (O = r.maybeMap(O, function(e) {
-			return e instanceof Date ? b(e) : e;
-		})), O === null) {
-			if (u) return S(g && !C ? g(i, f.encoder, w, "key", x) : i);
-			O = "";
-		}
-		if (p(O) || r.isBuffer(O)) return g ? [S(C ? i : g(i, f.encoder, w, "key", x)) + "=" + S(g(O, f.encoder, w, "value", x))] : [S(i) + "=" + S(String(O))];
-		var N = [];
-		if (O === void 0) return N;
-		var P;
-		if (a === "comma" && s(O)) C && g && (O = r.maybeMap(O, function(e) {
-			return e == null ? e : g(e, f.encoder, w, "value", x);
-		})), P = [{ value: O.length > 0 ? r.toCoercible(O).join(",") || null : void 0 }];
-		else if (s(_)) P = _;
-		else {
-			var F = Object.keys(O);
-			P = v ? F.sort(v) : F;
-		}
-		var I = String(i), L = o && s(O) && O.length === 1 ? I + "[]" : I;
-		if (c && s(O) && O.length === 0 && Object.keys(O).length === 0) return S(g && !C ? g(L, f.encoder, w, "key", x) : L) + "[]";
-		for (var ee = 0; ee < P.length; ++ee) {
-			var R = P[ee], z = typeof R == "object" && R && R.value !== void 0 ? R.value : O[R];
-			if (!(d && z === null)) {
-				var te = y && h ? String(R).replace(/\./g, "%2E") : String(R), ne = s(O) ? typeof a == "function" ? a(L, te) : L : L + (y ? "." + te : "[" + te + "]");
-				T.set(t, A);
-				var B = n();
-				B.set(m, T), l(N, e(z, ne, a, o, c, u, d, h, a === "comma" && C && s(O) ? null : g, _, v, y, b, x, S, C, w, B, E, D + 1));
-			}
-		}
-		return N;
 	}, g = function(e) {
-		if (!e) return f;
+		return typeof e == "string" || typeof e == "number" || typeof e == "boolean" || typeof e == "symbol" || typeof e == "bigint";
+	}, _ = function(e, t) {
+		return typeof t != "function" && (!e || typeof e != "object" && typeof e != "function");
+	}, v = function(e, t) {
+		return function(n, r, i, a, o) {
+			return a === "value" && n === t ? n : e(n, r, i, a, o);
+		};
+	}, y = function e(t, n, i, a, o, c, u, d, f, m, y, b, x, S, C, w, T, E, D, O) {
+		var k = t;
+		if (O > D) throw RangeError("Input depth exceeded depth option of " + D);
+		var A = _(t, m) ? void 0 : E.get(t), j = 0;
+		if (A && A.depth > 0 && (j = O - A.depth, A.step === j)) throw RangeError("Cyclic object value");
+		if (k = typeof m == "function" ? m(n, k) : k, k instanceof Date ? k = x(k) : i === "comma" && s(k) && (k = r.maybeMap(k, function(e) {
+			return p(e, x);
+		})), k === null) {
+			if (c) return C(f && !w ? f(n, h.encoder, T, "key", S) : n);
+			k = "";
+		}
+		if (g(k) || r.isBuffer(k)) return f ? [C(w ? n : f(n, h.encoder, T, "key", S)) + "=" + C(f(k, h.encoder, T, "value", S))] : [C(n) + "=" + C(String(k))];
+		var M = [];
+		if (k === void 0) return M;
+		var N;
+		if (i === "comma" && s(k)) f && (k = r.maybeMap(k, function(e) {
+			return e == null ? e : f(e, h.encoder, T, "value", S);
+		})), N = [{ value: k.length > 0 ? k.length === 1 && k[0] == null ? null : r.toCoercible(k).join(",") : void 0 }];
+		else if (s(m)) N = m;
+		else {
+			var P = Object.keys(k);
+			N = y ? P.sort(y) : P;
+		}
+		var F = String(n), I = a && s(k) && k.length === 1 ? F + "[]" : F;
+		if (o && s(k) && k.length === 0 && Object.keys(k).length === 0) return C(f && !w ? f(I, h.encoder, T, "key", S) : I) + "[]";
+		E.set(t, {
+			depth: O,
+			step: j
+		});
+		for (var L = 0; L < N.length; ++L) {
+			var R = N[L], z = typeof R == "object" && R && R.value !== void 0 ? R.value : k[R];
+			if (!(R == null || u && z === null)) {
+				var B = b && d ? String(R).replace(/\./g, "%2E") : String(R);
+				l(M, e(z, s(k) ? typeof i == "function" ? i(I, B) : I : I + (b ? "." + B : "[" + B + "]"), i, a, o, c, u, d, i === "comma" && f && s(k) ? !w && v(f, z) || null : f, m, y, b, x, S, C, w, T, E, D, O + 1));
+			}
+		}
+		return A ? E.set(t, A) : E.delete(t), M;
+	}, b = function(e) {
+		if (!e) return h;
 		if (e.allowEmptyArrays !== void 0 && typeof e.allowEmptyArrays != "boolean") throw TypeError("`allowEmptyArrays` option can only be `true` or `false`, when provided");
 		if (e.encodeDotInKeys !== void 0 && typeof e.encodeDotInKeys != "boolean") throw TypeError("`encodeDotInKeys` option can only be `true` or `false`, when provided");
 		if (e.encoder !== null && e.encoder !== void 0 && typeof e.encoder != "function") throw TypeError("Encoder has to be a function.");
-		var t = e.charset || f.charset;
+		var t = e.charset || h.charset;
 		if (e.charset !== void 0 && e.charset !== "utf-8" && e.charset !== "iso-8859-1") throw TypeError("The charset option must be either utf-8, iso-8859-1, or undefined");
 		var n = i.default;
 		if (e.format !== void 0) {
 			if (!a.call(i.formatters, e.format)) throw TypeError("Unknown format option provided.");
 			n = e.format;
 		}
-		var r = i.formatters[n], c = f.filter;
+		var r = i.formatters[n], c = h.filter;
 		(typeof e.filter == "function" || s(e.filter)) && (c = e.filter);
-		var l = a.call(o, e.arrayFormat) ? e.arrayFormat : "indices" in e ? e.indices ? "indices" : "repeat" : f.arrayFormat;
-		if ("commaRoundTrip" in e && typeof e.commaRoundTrip != "boolean") throw TypeError("`commaRoundTrip` must be a boolean, or absent");
-		var u = e.allowDots === void 0 ? e.encodeDotInKeys === !0 || f.allowDots : !!e.allowDots;
+		var l = a.call(o, e.arrayFormat) ? e.arrayFormat : "indices" in e ? e.indices ? "indices" : "repeat" : h.arrayFormat;
+		if (e.commaRoundTrip !== void 0 && typeof e.commaRoundTrip != "boolean") throw TypeError("`commaRoundTrip` must be a boolean, or absent");
+		var u = e.allowDots === void 0 ? e.encodeDotInKeys === !0 || h.allowDots : !!e.allowDots;
 		return {
-			addQueryPrefix: typeof e.addQueryPrefix == "boolean" ? e.addQueryPrefix : f.addQueryPrefix,
+			addQueryPrefix: typeof e.addQueryPrefix == "boolean" ? e.addQueryPrefix : h.addQueryPrefix,
 			allowDots: u,
-			allowEmptyArrays: typeof e.allowEmptyArrays == "boolean" ? !!e.allowEmptyArrays : f.allowEmptyArrays,
+			allowEmptyArrays: typeof e.allowEmptyArrays == "boolean" ? !!e.allowEmptyArrays : h.allowEmptyArrays,
 			arrayFormat: l,
 			charset: t,
-			charsetSentinel: typeof e.charsetSentinel == "boolean" ? e.charsetSentinel : f.charsetSentinel,
+			charsetSentinel: typeof e.charsetSentinel == "boolean" ? e.charsetSentinel : h.charsetSentinel,
 			commaRoundTrip: !!e.commaRoundTrip,
-			delimiter: e.delimiter === void 0 ? f.delimiter : e.delimiter,
-			depth: typeof e.depth == "number" ? e.depth : f.depth,
-			encode: typeof e.encode == "boolean" ? e.encode : f.encode,
-			encodeDotInKeys: typeof e.encodeDotInKeys == "boolean" ? e.encodeDotInKeys : f.encodeDotInKeys,
-			encoder: typeof e.encoder == "function" ? e.encoder : f.encoder,
-			encodeValuesOnly: typeof e.encodeValuesOnly == "boolean" ? e.encodeValuesOnly : f.encodeValuesOnly,
+			delimiter: e.delimiter === void 0 ? h.delimiter : e.delimiter,
+			depth: typeof e.depth == "number" ? e.depth : h.depth,
+			encode: typeof e.encode == "boolean" ? e.encode : h.encode,
+			encodeDotInKeys: typeof e.encodeDotInKeys == "boolean" ? e.encodeDotInKeys : h.encodeDotInKeys,
+			encoder: typeof e.encoder == "function" ? e.encoder : h.encoder,
+			encodeValuesOnly: typeof e.encodeValuesOnly == "boolean" ? e.encodeValuesOnly : h.encodeValuesOnly,
 			filter: c,
 			format: n,
 			formatter: r,
-			serializeDate: typeof e.serializeDate == "function" ? e.serializeDate : f.serializeDate,
-			skipNulls: typeof e.skipNulls == "boolean" ? e.skipNulls : f.skipNulls,
+			serializeDate: typeof e.serializeDate == "function" ? e.serializeDate : h.serializeDate,
+			skipNulls: typeof e.skipNulls == "boolean" ? e.skipNulls : h.skipNulls,
 			sort: typeof e.sort == "function" ? e.sort : null,
-			strictNullHandling: typeof e.strictNullHandling == "boolean" ? e.strictNullHandling : f.strictNullHandling
+			strictNullHandling: typeof e.strictNullHandling == "boolean" ? e.strictNullHandling : h.strictNullHandling
 		};
 	};
 	t.exports = function(e, t) {
-		var r = e, i = g(t), a, c;
+		var r = e, i = b(t), a, c;
 		typeof i.filter == "function" ? (c = i.filter, r = c("", r)) : s(i.filter) && (c = i.filter.slice(), a = c);
 		var u = [];
 		if (typeof r != "object" || !r) return "";
 		var d = o[i.arrayFormat], f = d === "comma" && i.commaRoundTrip;
 		a ||= Object.keys(r), i.sort && a.sort(i.sort);
 		for (var p = n(), m = 0; m < a.length; ++m) {
-			var _ = a[m];
-			if (_ != null) {
-				var v = r[_];
-				i.skipNulls && v === null || l(u, h(v, i.encodeDotInKeys ? String(_).replace(/\./g, "%2E") : String(_), d, f, i.allowEmptyArrays, i.strictNullHandling, i.skipNulls, i.encodeDotInKeys, i.encode ? i.encoder : null, c, i.sort, i.allowDots, i.serializeDate, i.format, i.formatter, i.encodeValuesOnly, i.charset, p, i.depth, 0));
+			var h = a[m];
+			if (h != null) {
+				var g = r[h];
+				i.skipNulls && g === null || l(u, y(g, i.encodeDotInKeys ? String(h).replace(/\./g, "%2E") : String(h), d, f, i.allowEmptyArrays, i.strictNullHandling, i.skipNulls, i.encodeDotInKeys, i.encode ? i.encoder : null, c, i.sort, i.allowDots, i.serializeDate, i.format, i.formatter, i.encodeValuesOnly, i.charset, p, i.depth, 0));
 			}
 		}
-		var y = u.join(i.delimiter), b = i.addQueryPrefix === !0 ? "?" : "";
-		return i.charsetSentinel && (i.charset === "iso-8859-1" ? b += "utf8=%26%2310003%3B" + i.delimiter : b += "utf8=%E2%9C%93" + i.delimiter), y.length > 0 ? b + y : "";
+		var _ = u.join(i.delimiter), v = i.addQueryPrefix === !0 ? "?" : "";
+		return i.charsetSentinel && (i.charset === "iso-8859-1" ? v += "utf8=%26%2310003%3B" + i.delimiter : v += "utf8=%E2%9C%93" + i.delimiter), _.length > 0 ? v + _ : "";
 	};
 })), mt = /* @__PURE__ */ t(((e, t) => {
 	var n = ut(), r = ft(), i = Object.prototype.hasOwnProperty, a = Array.isArray, o = Object.getPrototypeOf, s = String.fromCharCode, c = function(e) {
@@ -2258,30 +2333,30 @@ var W = {
 		if (a(e)) return !0;
 		var t = o(e);
 		return t === Object.prototype || t === null;
-	}, l = function(e) {
+	}, l = function(e, t) {
 		if (a(e)) {
-			var t = [];
-			return t.length = e.length, t;
+			var n = [];
+			return n.length = e.length, n;
 		}
-		return o(e) === null ? { __proto__: null } : {};
-	}, u = function(e) {
-		for (var t = n(), i = {}, a = [{
+		return t.plainObjects || o(e) === null ? { __proto__: null } : {};
+	}, u = function(e, t) {
+		for (var i = n(), a = {}, o = [{
 			source: e,
-			target: i
-		}], o = 0; o < a.length; ++o) for (var s = a[o].source, u = a[o].target, d = Object.keys(s), f = 0; f < d.length; ++f) {
-			var p = s[d[f]];
-			if (c(p)) {
-				if (!t.has(p)) {
-					var m = l(p);
-					t.set(p, m), a[a.length] = {
-						source: p,
-						target: m
+			target: a
+		}], s = 0; s < o.length; ++s) for (var u = o[s].source, d = o[s].target, f = Object.keys(u), p = 0; p < f.length; ++p) {
+			var m = u[f[p]];
+			if (c(m)) {
+				if (!i.has(m)) {
+					var h = l(m, t);
+					i.set(m, h), o[o.length] = {
+						source: m,
+						target: h
 					};
 				}
-				r.setProperty(u, d[f], t.get(p));
-			} else r.setProperty(u, d[f], p);
+				r.setProperty(d, f[p], i.get(m));
+			} else r.setProperty(d, f[p], m);
 		}
-		return i;
+		return a;
 	}, d = {
 		allowDots: !1,
 		allowEmptyArrays: !1,
@@ -2306,9 +2381,17 @@ var W = {
 		strictNullHandling: !1,
 		throwOnLimitExceeded: !1
 	}, f = function(e) {
-		return e.replace(/&#(\d+);/g, function(e, t) {
-			var n = parseInt(t, 10);
-			return n > 65535 && n <= 1114111 ? (n -= 65536, s(55296 | n >> 10, 56320 | n & 1023)) : s(n);
+		var t = !1;
+		return e.replace(/&#(\d+);(?=(?:&#(\d+);)?)/g, function(e, n, r) {
+			if (t) return t = !1, "";
+			var i = parseInt(n, 10);
+			if (i > 1114111) return "�";
+			if (i > 65535) return i -= 65536, s(55296 | i >> 10, 56320 | i & 1023);
+			if (i >= 55296 && i <= 57343) {
+				var a = r ? parseInt(r, 10) : 0;
+				return i <= 56319 && a >= 56320 && a <= 57343 ? (t = !0, s(i, a)) : "�";
+			}
+			return s(i);
 		});
 	}, p = function(e, t, n) {
 		if (e && typeof e == "string" && t.comma && e.indexOf(",") > -1) {
@@ -2320,48 +2403,14 @@ var W = {
 		}
 		if (t.throwOnLimitExceeded && n >= t.arrayLimit && n > 0) throw RangeError("Array limit exceeded. Only " + t.arrayLimit + " element" + (t.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
 		return e;
-	}, m = "utf8=%26%2310003%3B", h = "utf8=%E2%9C%93", g = function(e, t) {
-		var n = { __proto__: null }, o = t.ignoreQueryPrefix ? e.replace(/^\?/, "") : e;
-		o = o.replace(/%5B/gi, "[").replace(/%5D/gi, "]");
-		var s = t.parameterLimit === 1e400 ? void 0 : t.parameterLimit, c = o.split(t.delimiter, t.throwOnLimitExceeded && s !== void 0 ? s + 1 : s);
-		if (t.throwOnLimitExceeded && s !== void 0 && c.length > s) throw RangeError("Parameter limit exceeded. Only " + s + " parameter" + (s === 1 ? "" : "s") + " allowed.");
-		var l = -1, u, g = t.charset;
-		if (t.charsetSentinel) for (u = 0; u < c.length; ++u) c[u].indexOf("utf8=") === 0 && (c[u] === h ? g = "utf-8" : c[u] === m && (g = "iso-8859-1"), l = u, u = c.length);
-		for (u = 0; u < c.length; ++u) if (u !== l) {
-			var _ = c[u], v = _.indexOf("]="), y = v === -1 ? _.indexOf("=") : v + 1, b = y > 1 && _.slice(y - 2, y) === "[]", x, S;
-			if (y === -1 ? (x = t.decoder(_, d.decoder, g, "key"), S = t.strictNullHandling ? null : "") : (x = t.decoder(_.slice(0, y), d.decoder, g, "key"), x !== null && (S = r.maybeMap(p(_.slice(y + 1), t, a(n[x]) && (t.duplicates === "combine" || b) ? n[x].length : 0), function(e) {
-				return t.decoder(e, d.decoder, g, "value");
-			}))), S && t.interpretNumericEntities && g === "iso-8859-1" && (S = r.maybeMap(S, function(e) {
-				return e && f(String(e));
-			})), b && (S = a(S) ? [S] : S), t.comma && a(S) && S.length > t.arrayLimit && (S = r.combine([], S, t.arrayLimit, t.plainObjects, t.throwOnLimitExceeded)), x !== null) {
-				var C = i.call(n, x);
-				C && (t.duplicates === "combine" || b) ? n[x] = r.combine(n[x], S, t.arrayLimit, t.plainObjects, t.throwOnLimitExceeded) : C && t.duplicates !== "last" || (n[x] = S);
-			}
+	}, m = function(e, t, n, o) {
+		var s = a(t) ? t : [t];
+		if (n && a(e) && !r.isOverflow(t) && e.length + s.length <= o.arrayLimit) {
+			for (var c = e.length, l = 0; l < s.length; ++l) i.call(s, l) && (e[c + l] = s[l]);
+			return e.length = c + s.length, e;
 		}
-		return n;
-	}, _ = function(e) {
-		return e.charAt(0) === "[" && e.charAt(e.length - 1) === "]" ? e.slice(1, -1) : e;
-	}, v = function(e, t, n, i) {
-		var a = 0;
-		if (e.length > 0 && e[e.length - 1] === "[]") {
-			var o = e.slice(0, -1).join("");
-			a = Array.isArray(t) && t[o] ? t[o].length : 0;
-		}
-		for (var s = i ? t : p(t, n, a), c = e.length - 1; c >= 0; --c) {
-			var l, u = e[c];
-			if (u === "[]" && n.parseArrays) l = r.isOverflow(s) ? s : n.allowEmptyArrays && (s === "" || n.strictNullHandling && s === null) ? [] : r.combine([], s, n.arrayLimit, n.plainObjects, n.throwOnLimitExceeded);
-			else {
-				l = n.plainObjects ? { __proto__: null } : {};
-				var d = _(u), f = n.decodeDotInKeys ? d.replace(/%2E/gi, ".") : d, m = parseInt(f, 10), h = !isNaN(m) && u !== f && String(m) === f && m >= 0 && n.parseArrays;
-				if (!n.parseArrays && f === "") l[0] = s;
-				else if (h && m < n.arrayLimit) l = [], l[m] = s;
-				else if (h && n.throwOnLimitExceeded) throw RangeError("Array limit exceeded. Only " + n.arrayLimit + " element" + (n.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
-				else h ? (l[m] = s, r.markOverflow(l, m)) : f !== "__proto__" && (l[f] = s);
-			}
-			s = l;
-		}
-		return s;
-	}, y = function(e) {
+		return r.combine(e, t, o.arrayLimit, o.plainObjects, o.throwOnLimitExceeded);
+	}, h = "utf8=%26%2310003%3b", g = "utf8=%e2%9c%93", _ = function(e) {
 		for (var t = "", n = 0, r = 0; r < e.length; r += 1) {
 			var i = e.charCodeAt(r);
 			if (i === 91) n += 1, t += "[";
@@ -2372,9 +2421,62 @@ var W = {
 			} else t += e.charAt(r);
 		}
 		return t;
-	}, b = function(e, t) {
-		var n = t.allowDots ? y(e) : e;
-		if (t.depth <= 0) return !t.plainObjects && i.call(Object.prototype, _(n)) && !t.allowPrototypes ? void 0 : [n];
+	}, v = function(e, t) {
+		var n = { __proto__: null }, o = { __proto__: null }, s = t.ignoreQueryPrefix ? e.replace(/^\?/, "") : e, c = s;
+		s = s.replace(/%5B/gi, "[").replace(/%5D/gi, "]");
+		var l = t.parameterLimit === 1e400 ? void 0 : t.parameterLimit, u = t.throwOnLimitExceeded && l !== void 0 ? l + 1 : l, _ = s.split(t.delimiter, u), v, y = function(e) {
+			return v ||= c.split(t.delimiter, u), v.length !== _.length || v[e].indexOf("]=") !== -1;
+		};
+		if (t.throwOnLimitExceeded && l !== void 0 && _.length > l) throw RangeError("Parameter limit exceeded. Only " + l + " parameter" + (l === 1 ? "" : "s") + " allowed.");
+		var b = -1, x, S = t.charset;
+		if (t.charsetSentinel) {
+			for (x = 0; x < _.length; ++x) if (_[x].indexOf("utf8=") === 0) {
+				var C = _[x].toLowerCase();
+				C === g ? S = "utf-8" : C === h && (S = "iso-8859-1"), b = x, x = _.length;
+			}
+		}
+		for (x = 0; x < _.length; ++x) if (x !== b) {
+			var w = _[x], T = w.indexOf("="), E = w.indexOf("]="), D = E === -1 || E + 1 === T || w.lastIndexOf("[", T) === -1 && !y(x) ? T : E + 1, O = D === -1 ? w.length : D, k = O > 1 && w.slice(O - 2, O) === "[]", A, j;
+			if (D === -1) {
+				if (A = t.decoder(w, d.decoder, S, "key"), A === null) continue;
+				j = t.strictNullHandling ? null : "";
+			} else if (A = t.decoder(w.slice(0, D), d.decoder, S, "key"), A === null) continue;
+			typeof A == "string" && t.decodeDotInKeys && (A = A.replace(/%2e/g, "%2E")), D !== -1 && (j = r.maybeMap(p(w.slice(D + 1), t, a(n[A]) && (t.duplicates === "combine" || k) ? n[A].length : 0), function(e) {
+				return t.decoder(e, d.decoder, S, "value");
+			})), j && t.interpretNumericEntities && S === "iso-8859-1" && (j = r.maybeMap(j, function(e) {
+				return e && f(String(e));
+			})), k && (j = a(j) ? [j] : j), t.comma && a(j) && j.length > t.arrayLimit && (j = r.combine([], j, t.arrayLimit, t.plainObjects, t.throwOnLimitExceeded));
+			var M = i.call(n, A);
+			M && (t.duplicates === "combine" || k) ? (n[A] = m(n[A], j, n[A] === o[A], t), o[A] = n[A]) : M && t.duplicates !== "last" || (n[A] = j);
+		}
+		return n;
+	}, y = function(e) {
+		return e.charAt(0) === "[" && e.charAt(e.length - 1) === "]" ? e.slice(1, -1) : e;
+	}, b = function(e, t, n, i) {
+		var o = 0;
+		if (e.length > 0 && e[e.length - 1] === "[]") {
+			var s = e.slice(0, -1).join("");
+			o = Array.isArray(t) && t[s] ? t[s].length : 0;
+		}
+		var c = i ? t : p(t, n, o);
+		c !== t && a(c) && c.length > n.arrayLimit && (c = r.combine([], c, n.arrayLimit, n.plainObjects, n.throwOnLimitExceeded));
+		for (var l = e.length - 1; l >= 0; --l) {
+			var u, d = e[l];
+			if (d === "[]" && n.parseArrays) u = r.isOverflow(c) ? c : n.allowEmptyArrays && (c === "" || n.strictNullHandling && c === null) ? [] : r.isPrimitive(c) && n.arrayLimit >= 1 ? [c] : r.combine([], c, n.arrayLimit, n.plainObjects, n.throwOnLimitExceeded);
+			else {
+				u = n.plainObjects ? { __proto__: null } : {};
+				var f = y(d), m = n.decodeDotInKeys ? f.replace(/%2E/gi, ".") : f, h = parseInt(m, 10), g = !isNaN(h) && d !== m && String(h) === m && h >= 0 && n.parseArrays;
+				if (!n.parseArrays && m === "") u[0] = c;
+				else if (g && h < n.arrayLimit) u = [], u[h] = c;
+				else if (g && n.throwOnLimitExceeded) throw RangeError("Array limit exceeded. Only " + n.arrayLimit + " element" + (n.arrayLimit === 1 ? "" : "s") + " allowed in an array.");
+				else g ? (u[h] = c, r.markOverflow(u, h)) : m !== "__proto__" && (u[m] = c);
+			}
+			c = u;
+		}
+		return c;
+	}, x = function(e, t) {
+		var n = t.allowDots ? _(e) : e;
+		if (t.depth <= 0) return !t.plainObjects && i.call(Object.prototype, y(n)) && !t.allowPrototypes ? void 0 : [n];
 		var r = [], a = n.indexOf("["), o = a >= 0 ? n.slice(0, a) : n;
 		if (o) {
 			if (!t.plainObjects && i.call(Object.prototype, o) && !t.allowPrototypes) return;
@@ -2395,12 +2497,14 @@ var W = {
 			r[r.length] = "[" + n.slice(c) + "]";
 		}
 		return r;
-	}, x = function(e, t, n, r) {
+	}, S = function(e, t) {
+		return e !== "" && e !== "__proto__" && e.indexOf("[") === -1 && (!t.allowDots || e.indexOf(".") === -1) && (!t.decodeDotInKeys || e.indexOf("%") === -1) && (t.plainObjects || t.allowPrototypes || !i.call(Object.prototype, e));
+	}, C = function(e, t, n, r) {
 		if (e) {
-			var i = b(e, n);
-			if (i) return v(i, t, n, r);
+			var i = x(e, n);
+			if (i) return b(i, t, n, r);
 		}
-	}, S = function(e) {
+	}, w = function(e) {
 		if (!e) return d;
 		if (e.allowEmptyArrays !== void 0 && typeof e.allowEmptyArrays != "boolean") throw TypeError("`allowEmptyArrays` option can only be `true` or `false`, when provided");
 		if (e.decodeDotInKeys !== void 0 && typeof e.decodeDotInKeys != "boolean") throw TypeError("`decodeDotInKeys` option can only be `true` or `false`, when provided");
@@ -2435,13 +2539,13 @@ var W = {
 		};
 	};
 	t.exports = function(e, t) {
-		var n = S(t);
-		if (e === "" || e == null) return n.plainObjects ? { __proto__: null } : {};
-		for (var i = typeof e == "string" ? g(e, n) : u(e), a = n.plainObjects ? { __proto__: null } : {}, o = Object.keys(i), s = 0; s < o.length; ++s) {
-			var c = o[s], l = x(c, i[c], n, typeof e == "string");
-			a = r.merge(a, l, n);
+		var a = w(t);
+		if (e === "" || e == null) return a.plainObjects ? { __proto__: null } : {};
+		for (var o = typeof e == "string", s = o ? v(e, a) : u(e, a), c = a.plainObjects ? { __proto__: null } : {}, l = o ? null : n(), d = Object.keys(s), f = 0; f < d.length; ++f) {
+			var p = d[f];
+			o && S(p, a) ? c[p] = i.call(c, p) ? r.merge(c[p], s[p], a) : s[p] : c = r.merge(c, C(p, s[p], a, o), a, l);
 		}
-		return n.allowSparse === !0 ? a : r.compact(a);
+		return a.allowSparse === !0 ? c : r.compact(c);
 	};
 })), ht = /* @__PURE__ */ t(((e, t) => {
 	var n = pt(), r = mt();
@@ -2541,29 +2645,29 @@ var W = {
 				if (M && !M.match(u)) {
 					for (var N = "", P = 0, F = M.length; P < F; P++) M.charCodeAt(P) > 127 ? N += "x" : N += M[P];
 					if (!N.match(u)) {
-						var I = A.slice(0, T), L = A.slice(T + 1), ee = M.match(d);
-						ee && (I.push(ee[1]), L.unshift(ee[2])), L.length && (y = "/" + L.join(".") + y), this.hostname = I.join(".");
+						var I = A.slice(0, T), L = A.slice(T + 1), R = M.match(d);
+						R && (I.push(R[1]), L.unshift(R[2])), L.length && (y = "/" + L.join(".") + y), this.hostname = I.join(".");
 						break;
 					}
 				}
 			}
 			this.hostname = this.hostname.length > l ? "" : this.hostname.toLowerCase(), k || (this.hostname = t.toASCII(this.hostname));
-			var R = this.port ? ":" + this.port : "", z = this.hostname || "";
-			this.host = z + R, this.href += this.host, k && (this.hostname = this.hostname.substr(1, this.hostname.length - 2), y[0] !== "/" && (y = "/" + y));
+			var z = this.port ? ":" + this.port : "", B = this.hostname || "";
+			this.host = B + z, this.href += this.host, k && (this.hostname = this.hostname.substr(1, this.hostname.length - 2), y[0] !== "/" && (y = "/" + y));
 		}
 		if (!f[S]) for (var T = 0, j = o.length; T < j; T++) {
-			var te = o[T];
-			if (y.indexOf(te) !== -1) {
-				var ne = encodeURIComponent(te);
-				ne === te && (ne = escape(te)), y = y.split(te).join(ne);
+			var ee = o[T];
+			if (y.indexOf(ee) !== -1) {
+				var te = encodeURIComponent(ee);
+				te === ee && (te = escape(ee)), y = y.split(ee).join(te);
 			}
 		}
-		var B = y.indexOf("#");
-		B !== -1 && (this.hash = y.substr(B), y = y.slice(0, B));
+		var ne = y.indexOf("#");
+		ne !== -1 && (this.hash = y.substr(ne), y = y.slice(0, ne));
 		var re = y.indexOf("?");
 		if (re === -1 ? n && (this.search = "", this.query = {}) : (this.search = y.substr(re), this.query = y.substr(re + 1), n && (this.query = h.parse(this.query)), y = y.slice(0, re)), y && (this.pathname = y), m[S] && this.hostname && !this.pathname && (this.pathname = "/"), this.pathname || this.search) {
-			var R = this.pathname || "", ie = this.search || "";
-			this.path = R + ie;
+			var z = this.pathname || "", ie = this.search || "";
+			this.path = z + ie;
 		}
 		return this.href = this.format(), this;
 	}, n.prototype.format = function() {
@@ -4657,7 +4761,7 @@ var nr = {
 	}, t;
 }(Gn), ir = function() {
 	function e(e, t) {
-		this.width = Math.round(e || 100), this.height = Math.round(t || 100), this.stencil = !1, this.depth = !1, this.dirtyId = 0, this.dirtyFormat = 0, this.dirtySize = 0, this.depthTexture = null, this.colorTextures = [], this.glFramebuffers = {}, this.disposeRunner = new Pn("disposeFramebuffer"), this.multisample = R.NONE;
+		this.width = Math.round(e || 100), this.height = Math.round(t || 100), this.stencil = !1, this.depth = !1, this.dirtyId = 0, this.dirtyFormat = 0, this.dirtySize = 0, this.depthTexture = null, this.colorTextures = [], this.glFramebuffers = {}, this.disposeRunner = new Pn("disposeFramebuffer"), this.multisample = z.NONE;
 	}
 	return Object.defineProperty(e.prototype, "colorTexture", {
 		get: function() {
@@ -4717,7 +4821,7 @@ var nr = {
 			height: arguments[1],
 			scaleMode: arguments[2],
 			resolution: arguments[3]
-		}), t.width = t.width || 100, t.height = t.height || 100, t.multisample = t.multisample === void 0 ? R.NONE : t.multisample, n = e.call(this, null, t) || this, n.mipmap = M.OFF, n.valid = !0, n.clearColor = [
+		}), t.width = t.width || 100, t.height = t.height || 100, t.multisample = t.multisample === void 0 ? z.NONE : t.multisample, n = e.call(this, null, t) || this, n.mipmap = M.OFF, n.valid = !0, n.clearColor = [
 			0,
 			0,
 			0,
@@ -4935,20 +5039,20 @@ var Z = function(e) {
 		this.texturePool = {}, this.textureOptions = e || {}, this.enableFullScreen = !1, this._pixelsWidth = 0, this._pixelsHeight = 0;
 	}
 	return e.prototype.createTexture = function(e, t, n) {
-		return n === void 0 && (n = R.NONE), new lr(new ar(Object.assign({
+		return n === void 0 && (n = z.NONE), new lr(new ar(Object.assign({
 			width: e,
 			height: t,
 			resolution: 1,
 			multisample: n
 		}, this.textureOptions)));
 	}, e.prototype.getOptimalTexture = function(e, t, n, r) {
-		n === void 0 && (n = 1), r === void 0 && (r = R.NONE);
+		n === void 0 && (n = 1), r === void 0 && (r = z.NONE);
 		var i;
 		e = Math.ceil(e * n - 1e-6), t = Math.ceil(t * n - 1e-6), !this.enableFullScreen || e !== this._pixelsWidth || t !== this._pixelsHeight ? (e = zt(e), t = zt(t), i = ((e & 65535) << 16 | t & 65535) >>> 0, r > 1 && (i += r * 4294967296)) : i = r > 1 ? -r : -1, this.texturePool[i] || (this.texturePool[i] = []);
 		var a = this.texturePool[i].pop();
 		return a ||= this.createTexture(e, t, r), a.filterPoolKey = i, a.setResolution(n), a;
 	}, e.prototype.getFilterTexture = function(e, t, n) {
-		var r = this.getOptimalTexture(e.width, e.height, t || e.resolution, n || R.NONE);
+		var r = this.getOptimalTexture(e.width, e.height, t || e.resolution, n || z.NONE);
 		return r.filterFrame = e.filterFrame, r;
 	}, e.prototype.returnTexture = function(e) {
 		var t = e.filterPoolKey;
@@ -4992,10 +5096,10 @@ var Z = function(e) {
 		this.dispose(), this.data = null;
 	}, Object.defineProperty(e.prototype, "index", {
 		get: function() {
-			return this.type === z.ELEMENT_ARRAY_BUFFER;
+			return this.type === B.ELEMENT_ARRAY_BUFFER;
 		},
 		set: function(e) {
-			this.type = e ? z.ELEMENT_ARRAY_BUFFER : z.ARRAY_BUFFER;
+			this.type = e ? B.ELEMENT_ARRAY_BUFFER : B.ARRAY_BUFFER;
 		},
 		enumerable: !1,
 		configurable: !0
@@ -5050,7 +5154,7 @@ var gr = {
 	}, e.prototype.getBuffer = function(e) {
 		return this.buffers[this.getAttribute(e).buffer];
 	}, e.prototype.addIndex = function(e) {
-		return e instanceof pr || (e instanceof Array && (e = new Uint16Array(e)), e = new pr(e)), e.type = z.ELEMENT_ARRAY_BUFFER, this.indexBuffer = e, this.buffers.indexOf(e) === -1 && this.buffers.push(e), this;
+		return e instanceof pr || (e instanceof Array && (e = new Uint16Array(e)), e = new pr(e)), e.type = B.ELEMENT_ARRAY_BUFFER, this.indexBuffer = e, this.buffers.indexOf(e) === -1 && this.buffers.push(e), this;
 	}, e.prototype.getIndex = function() {
 		return this.indexBuffer;
 	}, e.prototype.interleave = function() {
@@ -5078,7 +5182,7 @@ var gr = {
 			var r = this.attributes[n];
 			t.attributes[n] = new dr(r.buffer, r.size, r.normalized, r.type, r.stride, r.start, r.instance);
 		}
-		return this.indexBuffer && (t.indexBuffer = t.buffers[this.buffers.indexOf(this.indexBuffer)], t.indexBuffer.type = z.ELEMENT_ARRAY_BUFFER), t;
+		return this.indexBuffer && (t.indexBuffer = t.buffers[this.buffers.indexOf(this.indexBuffer)], t.indexBuffer.type = B.ELEMENT_ARRAY_BUFFER), t;
 	}, e.merge = function(t) {
 		for (var n = new e(), r = [], i = [], a = [], o, s = 0; s < t.length; s++) {
 			o = t[s];
@@ -5090,7 +5194,7 @@ var gr = {
 			for (var c = 0; c < o.buffers.length; c++) r[c].set(o.buffers[c].data, a[c]), a[c] += o.buffers[c].data.length;
 		}
 		if (n.attributes = o.attributes, o.indexBuffer) {
-			n.indexBuffer = n.buffers[o.buffers.indexOf(o.indexBuffer)], n.indexBuffer.type = z.ELEMENT_ARRAY_BUFFER;
+			n.indexBuffer = n.buffers[o.buffers.indexOf(o.indexBuffer)], n.indexBuffer.type = B.ELEMENT_ARRAY_BUFFER;
 			for (var l = 0, u = 0, d = 0, f = 0, s = 0; s < o.buffers.length; s++) if (o.buffers[s] !== o.indexBuffer) {
 				f = s;
 				break;
@@ -5166,7 +5270,7 @@ var gr = {
 	}, t;
 }(yr), Sr = 0, Cr = function() {
 	function e(e, t, n) {
-		this.group = !0, this.syncUniforms = {}, this.dirtyId = 0, this.id = Sr++, this.static = !!t, this.ubo = !!n, e instanceof pr ? (this.buffer = e, this.buffer.type = z.UNIFORM_BUFFER, this.autoManage = !1, this.ubo = !0) : (this.uniforms = e, this.ubo && (this.buffer = new pr(/* @__PURE__ */ new Float32Array(1)), this.buffer.type = z.UNIFORM_BUFFER, this.autoManage = !0));
+		this.group = !0, this.syncUniforms = {}, this.dirtyId = 0, this.id = Sr++, this.static = !!t, this.ubo = !!n, e instanceof pr ? (this.buffer = e, this.buffer.type = B.UNIFORM_BUFFER, this.autoManage = !1, this.ubo = !0) : (this.uniforms = e, this.ubo && (this.buffer = new pr(/* @__PURE__ */ new Float32Array(1)), this.buffer.type = B.UNIFORM_BUFFER, this.autoManage = !0));
 	}
 	return e.prototype.update = function() {
 		this.dirtyId++, !this.autoManage && this.buffer && this.buffer.update();
@@ -5180,7 +5284,7 @@ var gr = {
 	}, e;
 }(), wr = function() {
 	function e() {
-		this.renderTexture = null, this.target = null, this.legacy = !1, this.resolution = 1, this.multisample = R.NONE, this.sourceFrame = new K(), this.destinationFrame = new K(), this.bindingSourceFrame = new K(), this.bindingDestinationFrame = new K(), this.filters = [], this.transform = null;
+		this.renderTexture = null, this.target = null, this.legacy = !1, this.resolution = 1, this.multisample = z.NONE, this.sourceFrame = new K(), this.destinationFrame = new K(), this.bindingSourceFrame = new K(), this.bindingDestinationFrame = new K(), this.filters = [], this.transform = null;
 	}
 	return e.prototype.clear = function() {
 		this.target = null, this.filters = null, this.renderTexture = null;
@@ -5255,14 +5359,14 @@ var gr = {
 	}, e.prototype.destroy = function() {
 		this.renderer = null, this.texturePool.clear(!1);
 	}, e.prototype.getOptimalFilterTexture = function(e, t, n, r) {
-		return n === void 0 && (n = 1), r === void 0 && (r = R.NONE), this.texturePool.getOptimalTexture(e, t, n, r);
+		return n === void 0 && (n = 1), r === void 0 && (r = z.NONE), this.texturePool.getOptimalTexture(e, t, n, r);
 	}, e.prototype.getFilterTexture = function(e, t, n) {
 		if (typeof e == "number") {
 			var r = e;
 			e = t, t = r;
 		}
 		e ||= this.activeState.renderTexture;
-		var i = this.texturePool.getOptimalTexture(e.width, e.height, t || e.resolution, n || R.NONE);
+		var i = this.texturePool.getOptimalTexture(e.width, e.height, t || e.resolution, n || z.NONE);
 		return i.filterFrame = e.filterFrame, i;
 	}, e.prototype.returnFilterTexture = function(e) {
 		this.texturePool.returnTexture(e);
@@ -5386,7 +5490,7 @@ var gr = {
 	}, e;
 }(), Mr = function() {
 	function e(e) {
-		this.framebuffer = e, this.stencil = null, this.dirtyId = -1, this.dirtyFormat = -1, this.dirtySize = -1, this.multisample = R.NONE, this.msaaBuffer = null, this.blitFramebuffer = null, this.mipLevel = 0;
+		this.framebuffer = e, this.stencil = null, this.dirtyId = -1, this.dirtyFormat = -1, this.dirtySize = -1, this.multisample = z.NONE, this.msaaBuffer = null, this.blitFramebuffer = null, this.mipLevel = 0;
 	}
 	return e;
 }(), Nr = new K(), Pr = function() {
@@ -5471,13 +5575,13 @@ var gr = {
 	}, e.prototype.canMultisampleFramebuffer = function(e) {
 		return this.renderer.context.webGLVersion !== 1 && e.colorTextures.length <= 1 && !e.depthTexture;
 	}, e.prototype.detectSamples = function(e) {
-		var t = this.msaaSamples, n = R.NONE;
+		var t = this.msaaSamples, n = z.NONE;
 		if (e <= 1 || t === null) return n;
 		for (var r = 0; r < t.length; r++) if (t[r] <= e) {
 			n = t[r];
 			break;
 		}
-		return n === 1 && (n = R.NONE), n;
+		return n === 1 && (n = z.NONE), n;
 	}, e.prototype.blit = function(e, t, n) {
 		var r = this, i = r.current, a = r.renderer, o = r.gl, s = r.CONTEXT_UID;
 		if (a.context.webGLVersion === 2 && i) {
@@ -6963,7 +7067,7 @@ var la = function() {
 			var n = e.getParameter(e.DRAW_FRAMEBUFFER_BINDING);
 			e.bindFramebuffer(e.DRAW_FRAMEBUFFER, null), t = e.getParameter(e.SAMPLES), e.bindFramebuffer(e.DRAW_FRAMEBUFFER, n);
 		}
-		this.multisample = t >= R.HIGH ? R.HIGH : t >= R.MEDIUM ? R.MEDIUM : t >= R.LOW ? R.LOW : R.NONE;
+		this.multisample = t >= z.HIGH ? z.HIGH : t >= z.MEDIUM ? z.MEDIUM : t >= z.LOW ? z.LOW : z.NONE;
 	}, t.prototype.addSystem = function(e, t) {
 		var n = new e(this);
 		if (this[t]) throw Error("Whoops! The name \"" + t + "\" is already in use");
@@ -7708,8 +7812,8 @@ var Ja = 1, Ya = {
 		if (e) {
 			if (e instanceof lr) a = e;
 			else {
-				var s = n.context.webGLVersion >= 2 ? n.multisample : R.NONE;
-				if (a = this.renderer.generateTexture(e, { multisample: s }), s !== R.NONE) {
+				var s = n.context.webGLVersion >= 2 ? n.multisample : z.NONE;
+				if (a = this.renderer.generateTexture(e, { multisample: s }), s !== z.NONE) {
 					var c = lr.create({
 						width: a.width,
 						height: a.height
@@ -9180,11 +9284,11 @@ function Ks(e, t) {
 		c || (a.cap === Ms.ROUND ? m += Gs(y - T * (j - M) * .5, b - E * (j - M) * .5, y - T * j, b - E * j, y + T * M, b + E * M, f, !0) + 2 : a.cap === Ms.SQUARE && (m += Ws(y, b, T, E, j, M, !0, f))), f.push(y - T * j, b - E * j), f.push(y + T * M, b + E * M);
 		for (var N = 1; N < p - 1; ++N) {
 			y = r[(N - 1) * 2], b = r[(N - 1) * 2 + 1], x = r[N * 2], S = r[N * 2 + 1], C = r[(N + 1) * 2], w = r[(N + 1) * 2 + 1], T = -(b - S), E = y - x, k = Math.sqrt(T * T + E * E), T /= k, E /= k, T *= g, E *= g, D = -(S - w), O = x - C, k = Math.sqrt(D * D + O * O), D /= k, O /= k, D *= g, O *= g;
-			var P = x - y, F = b - S, I = x - C, L = w - S, ee = P * I + F * L, R = F * I - L * P, z = R < 0;
-			if (Math.abs(R) < .001 * Math.abs(ee)) f.push(x - T * j, S - E * j), f.push(x + T * M, S + E * M), ee >= 0 && (a.join === js.ROUND ? m += Gs(x, S, x - T * j, S - E * j, x - D * j, S - O * j, f, !1) + 4 : m += 2, f.push(x - D * M, S - O * M), f.push(x + D * j, S + O * j));
+			var P = x - y, F = b - S, I = x - C, L = w - S, R = P * I + F * L, z = F * I - L * P, B = z < 0;
+			if (Math.abs(z) < .001 * Math.abs(R)) f.push(x - T * j, S - E * j), f.push(x + T * M, S + E * M), R >= 0 && (a.join === js.ROUND ? m += Gs(x, S, x - T * j, S - E * j, x - D * j, S - O * j, f, !1) + 4 : m += 2, f.push(x - D * M, S - O * M), f.push(x + D * j, S + O * j));
 			else {
-				var te = (-T + y) * (-E + S) - (-T + x) * (-E + b), ne = (-D + C) * (-O + S) - (-D + x) * (-O + w), B = (P * ne - I * te) / R, re = (L * te - F * ne) / R, ie = (B - x) * (B - x) + (re - S) * (re - S), ae = x + (B - x) * j, V = S + (re - S) * j, H = x - (B - x) * M, oe = S - (re - S) * M, U = Math.min(P * P + F * F, I * I + L * L), se = z ? j : M;
-				ie <= U + se * se * _ ? a.join === js.BEVEL || ie / _ > v ? (z ? (f.push(ae, V), f.push(x + T * M, S + E * M), f.push(ae, V), f.push(x + D * M, S + O * M)) : (f.push(x - T * j, S - E * j), f.push(H, oe), f.push(x - D * j, S - O * j), f.push(H, oe)), m += 2) : a.join === js.ROUND ? z ? (f.push(ae, V), f.push(x + T * M, S + E * M), m += Gs(x, S, x + T * M, S + E * M, x + D * M, S + O * M, f, !0) + 4, f.push(ae, V), f.push(x + D * M, S + O * M)) : (f.push(x - T * j, S - E * j), f.push(H, oe), m += Gs(x, S, x - T * j, S - E * j, x - D * j, S - O * j, f, !1) + 4, f.push(x - D * j, S - O * j), f.push(H, oe)) : (f.push(ae, V), f.push(H, oe)) : (f.push(x - T * j, S - E * j), f.push(x + T * M, S + E * M), a.join === js.ROUND ? m += z ? Gs(x, S, x + T * M, S + E * M, x + D * M, S + O * M, f, !0) + 2 : Gs(x, S, x - T * j, S - E * j, x - D * j, S - O * j, f, !1) + 2 : a.join === js.MITER && ie / _ <= v && (z ? (f.push(H, oe), f.push(H, oe)) : (f.push(ae, V), f.push(ae, V)), m += 2), f.push(x - D * j, S - O * j), f.push(x + D * M, S + O * M), m += 2);
+				var ee = (-T + y) * (-E + S) - (-T + x) * (-E + b), te = (-D + C) * (-O + S) - (-D + x) * (-O + w), ne = (P * te - I * ee) / z, re = (L * ee - F * te) / z, ie = (ne - x) * (ne - x) + (re - S) * (re - S), ae = x + (ne - x) * j, V = S + (re - S) * j, H = x - (ne - x) * M, oe = S - (re - S) * M, U = Math.min(P * P + F * F, I * I + L * L), se = B ? j : M;
+				ie <= U + se * se * _ ? a.join === js.BEVEL || ie / _ > v ? (B ? (f.push(ae, V), f.push(x + T * M, S + E * M), f.push(ae, V), f.push(x + D * M, S + O * M)) : (f.push(x - T * j, S - E * j), f.push(H, oe), f.push(x - D * j, S - O * j), f.push(H, oe)), m += 2) : a.join === js.ROUND ? B ? (f.push(ae, V), f.push(x + T * M, S + E * M), m += Gs(x, S, x + T * M, S + E * M, x + D * M, S + O * M, f, !0) + 4, f.push(ae, V), f.push(x + D * M, S + O * M)) : (f.push(x - T * j, S - E * j), f.push(H, oe), m += Gs(x, S, x - T * j, S - E * j, x - D * j, S - O * j, f, !1) + 4, f.push(x - D * j, S - O * j), f.push(H, oe)) : (f.push(ae, V), f.push(H, oe)) : (f.push(x - T * j, S - E * j), f.push(x + T * M, S + E * M), a.join === js.ROUND ? m += B ? Gs(x, S, x + T * M, S + E * M, x + D * M, S + O * M, f, !0) + 2 : Gs(x, S, x - T * j, S - E * j, x - D * j, S - O * j, f, !1) + 2 : a.join === js.MITER && ie / _ <= v && (B ? (f.push(H, oe), f.push(H, oe)) : (f.push(ae, V), f.push(ae, V)), m += 2), f.push(x - D * j, S - O * j), f.push(x + D * M, S + O * M), m += 2);
 			}
 		}
 		y = r[(p - 2) * 2], b = r[(p - 2) * 2 + 1], x = r[(p - 1) * 2], S = r[(p - 1) * 2 + 1], T = -(b - S), E = y - x, k = Math.sqrt(T * T + E * E), T /= k, E /= k, T *= g, E *= g, f.push(x - T * j, S - E * j), f.push(x + T * M, S + E * M), c || (a.cap === Ms.ROUND ? m += Gs(x - T * (j - M) * .5, S - E * (j - M) * .5, x - T * j, S - E * j, x + T * M, S + E * M, f, !1) + 2 : a.cap === Ms.SQUARE && (m += Ws(x, S, T, E, j, M, !1, f)));
@@ -11360,32 +11464,32 @@ var wl = function() {
 						program: pi.from(El, Tl),
 						uniforms: { uFWidth: 0 }
 					}), L = w.NORMAL_NPM);
-					var ee = new sl(F, I);
-					ee.blendMode = L, P = {
+					var R = new sl(F, I);
+					R.blendMode = L, P = {
 						index: 0,
 						indexCount: 0,
 						vertexCount: 0,
 						uvsCount: 0,
 						total: 0,
-						mesh: ee,
+						mesh: R,
 						vertices: null,
 						uvs: null,
 						indices: null
 					};
 				}
 				P.index = 0, P.indexCount = 0, P.vertexCount = 0, P.uvsCount = 0, P.total = 0;
-				var R = this._textureCache;
-				R[N] = R[N] || new Z(M.baseTexture), P.mesh.texture = R[N], P.mesh.tint = this._tint, A.push(P), k[N] = P;
+				var z = this._textureCache;
+				z[N] = z[N] || new Z(M.baseTexture), P.mesh.texture = z[N], P.mesh.tint = this._tint, A.push(P), k[N] = P;
 			}
 			k[N].total++;
 		}
 		for (var y = 0; y < j.length; y++) A.indexOf(j[y]) === -1 && this.removeChild(j[y].mesh);
 		for (var y = 0; y < A.length; y++) A[y].mesh.parent !== this && this.addChild(A[y].mesh);
 		for (var y in this._activePagesMeshData = A, k) {
-			var P = k[y], z = P.total;
-			if (!(P.indices?.length > 6 * z) || P.vertices.length < sl.BATCHABLE_SIZE * 2) P.vertices = new Float32Array(8 * z), P.uvs = new Float32Array(8 * z), P.indices = new Uint16Array(6 * z);
-			else for (var te = P.total, ne = P.vertices, B = te * 4 * 2; B < ne.length; B++) ne[B] = 0;
-			P.mesh.size = 6 * z;
+			var P = k[y], B = P.total;
+			if (!(P.indices?.length > 6 * B) || P.vertices.length < sl.BATCHABLE_SIZE * 2) P.vertices = new Float32Array(8 * B), P.uvs = new Float32Array(8 * B), P.indices = new Uint16Array(6 * B);
+			else for (var ee = P.total, te = P.vertices, ne = ee * 4 * 2; ne < te.length; ne++) te[ne] = 0;
+			P.mesh.size = 6 * B;
 		}
 		for (var y = 0; y < O; y++) {
 			var b = i[y], re = b.position.x + E[b.line] * (this._align === "justify" ? b.prevSpaces : 1);
@@ -12461,7 +12565,7 @@ var ou = "precision highp float;\n\nvarying vec2 vTextureCoord;\nvarying vec4 vC
 		configurable: !0
 	}), t;
 }(wi), cu = new mn();
-Dn.prototype._cacheAsBitmap = !1, Dn.prototype._cacheData = null, Dn.prototype._cacheAsBitmapResolution = null, Dn.prototype._cacheAsBitmapMultisample = R.NONE;
+Dn.prototype._cacheAsBitmap = !1, Dn.prototype._cacheData = null, Dn.prototype._cacheAsBitmapResolution = null, Dn.prototype._cacheAsBitmapMultisample = z.NONE;
 var lu = function() {
 	function e() {
 		this.textureCacheId = null, this.originalRender = null, this.originalRenderCanvas = null, this.originalCalculateBounds = null, this.originalGetLocalBounds = null, this.originalUpdateTransform = null, this.originalDestroy = null, this.originalMask = null, this.originalFilterArea = null, this.originalContainsPoint = null, this.sprite = null;

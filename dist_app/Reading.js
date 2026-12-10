@@ -3718,8 +3718,8 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 	}
 	fire(t, r) {
 		if ($.isLoading && !t.startsWith("sn:")) return;
-		let i = t.toLowerCase(), o = e.#s.exec(i)?.[0] ?? "";
-		switch (o) {
+		let i = t.toLowerCase();
+		switch (e.#s.exec(i)?.[0] ?? "") {
 			case "click":
 			case "rightclick":
 			case "middleclick":
@@ -3729,7 +3729,7 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 				if ($.evtMng.isSkipping) break;
 				if (!e.isFirstFire()) return;
 		}
-		if (o === "enter") {
+		if (i === "enter") {
 			let t = $.fcs.getFocus();
 			if (t instanceof a) {
 				e.#o = r.repeat;
@@ -3741,10 +3741,10 @@ var Zs = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Xs(), {
 				return;
 			}
 		}
-		let s = e.getEvt2Fnc(i);
-		if (!s) return;
-		let c = r.target?.ownerDocument;
-		(!e.#i.has(s) || this.isWait && (r.type !== "wheel" && r.type !== "click" || !c || c === document)) && (r.stopImmediatePropagation?.(), (r.repeat || e.#o) && e.#a.has(s) || (i.startsWith("dom=") || !$.layMng.clickTxtLay()) && s(r));
+		let o = e.getEvt2Fnc(i);
+		if (!o) return;
+		let s = r.target?.ownerDocument;
+		(!e.#i.has(o) || this.isWait && (r.type !== "wheel" && r.type !== "click" || !s || s === document)) && (r.stopImmediatePropagation?.(), (r.repeat || e.#o) && e.#a.has(o) || (i.startsWith("dom=") || !$.layMng.clickTxtLay()) && o(r));
 	}
 	static #s = /btn|\w+$/;
 	get skip_enabled() {
