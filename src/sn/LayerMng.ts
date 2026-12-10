@@ -387,12 +387,10 @@ export class LayerMng implements T_GetFrm {
 	// 非表示にした内容が画面へ反映されてから撮る。DOM（フレームの display:none）も PIXI（ctn.visible）も
 	//	次の描画まで画面は変わらず、同期的に撮ると反映前の画面が写る
 	//	（フレーム製のセーブ画面自身がしおりのサムネイルに写る）。
-	//	requestAnimationFrame を2回待つ程度（約30ms）では足りない場合があった。
-	//	主な対策は撮影側（appMain_cmn.ts の Page.captureScreenshot が描画の反映を待つ）で、
-	//	ここの待ちは余裕を見た二重の備え。待ち 0ms と 300ms の差は、mac・Windows とも各12回では
-	//	検出できなかった（0ms でも setTimeout を挟むだけで描画が追いつく）ため、安全側で300ms としている
+	//	反映を待つのは撮影側（appMain_cmn.ts の Page.captureScreenshot）。ここは setTimeout で
+	//	一度処理を返すだけにする。300ms 待っても写り込みの有無に差は出なかった（mac・Windows 各12回）
 	#capture(url: string, width: number, height: number, fnc: ()=> void) {
-		setTimeout(()=> this.sys.capturePage(url, width, height, fnc), 300);
+		setTimeout(()=> this.sys.capturePage(url, width, height, fnc), 0);
 	}
 	#snapshot4web(hArg: TArg, url: string, width: number, height: number, RPN_SNAPSHOT: string): boolean {
 		const b_color = argChk_Color(hArg, 'b_color', this.#bg_color);

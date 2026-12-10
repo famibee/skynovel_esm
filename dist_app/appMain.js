@@ -99,32 +99,38 @@ var A = class e {
 			return Promise.race([e, new Promise((e, r) => {
 				n = setTimeout(() => r(/* @__PURE__ */ Error(`${t}が時間内に返りません`)), 3e3);
 			})]).finally(() => clearTimeout(n));
-		}, m = async () => {
-			let e = t.webContents;
-			if (e.debugger.isAttached()) return console.error("capturePage: すでにデバッガが使われているので capturePage() で撮ります"), d(e.capturePage(), "capturePage()");
+		}, m = async (e) => {
+			let n = e.endsWith(".png") ? {
+				format: "png",
+				optimizeForSpeed: !0
+			} : {
+				format: "jpeg",
+				quality: 100
+			}, r = t.webContents;
+			if (r.debugger.isAttached()) return console.error("capturePage: すでにデバッガが使われているので capturePage() で撮ります"), d(r.capturePage(), "capturePage()");
 			try {
-				e.debugger.attach("1.3");
-			} catch (t) {
-				return console.error(`capturePage: デバッガを使えないので capturePage() で撮ります ${String(t)}`), d(e.capturePage(), "capturePage()");
+				r.debugger.attach("1.3");
+			} catch (e) {
+				return console.error(`capturePage: デバッガを使えないので capturePage() で撮ります ${String(e)}`), d(r.capturePage(), "capturePage()");
 			}
 			try {
-				let { data: t } = await d(e.debugger.sendCommand("Page.captureScreenshot", {
-					format: "png",
+				let { data: e } = await d(r.debugger.sendCommand("Page.captureScreenshot", {
+					...n,
 					fromSurface: !0
 				}), "Page.captureScreenshot");
-				return i.createFromBuffer(Buffer.from(t, "base64"));
-			} catch (t) {
-				return console.error(`capturePage: Page.captureScreenshot に失敗したので capturePage() で撮ります ${String(t)}`), await d(e.capturePage(), "capturePage()");
+				return i.createFromBuffer(Buffer.from(e, "base64"));
+			} catch (e) {
+				return console.error(`capturePage: Page.captureScreenshot に失敗したので capturePage() で撮ります ${String(e)}`), await d(r.capturePage(), "capturePage()");
 			} finally {
 				try {
-					e.debugger.detach();
+					r.debugger.detach();
 				} catch {}
 			}
-		}, y = Promise.resolve(), b = () => {
-			let e = y.then(m, m);
-			return y = e.catch(() => {}), e;
+		}, y = Promise.resolve(), b = (e) => {
+			let t = () => m(e), n = y.then(t, t);
+			return y = n.catch(() => {}), n;
 		};
-		u.handle("capturePage", (e, t, n, r) => b().then(async (e) => {
+		u.handle("capturePage", (e, t, n, r) => b(t).then(async (e) => {
 			if (e.isEmpty()) throw Error("撮影した画像が空です");
 			await h(t);
 			let i = e.resize({

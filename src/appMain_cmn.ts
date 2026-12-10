@@ -139,7 +139,12 @@ export class appMain_cmn {
 				new Promise<never>((_, rej)=> {tm = setTimeout(()=> rej(new Error(`${what}が時間内に返りません`)), 3000)}),
 			]).finally(()=> clearTimeout(tm));
 		};
-		const capture1 = async ()=> {
+		// 撮影結果の受け渡し形式は保存先で決める。無指定の PNG は撮影に約0.6秒かかる（2048x1536 の実測）。
+		//	.png で保存する時は劣化しない PNG のまま圧縮を軽くし、他は JPEG で受けて速くする
+		const capture1 = async (path: string)=> {
+			const opt = path.endsWith('.png')
+				? {format: 'png', optimizeForSpeed: true}
+				: {format: 'jpeg', quality: 100};
 			const wc = bw.webContents;
 			if (wc.debugger.isAttached()) {
 				console.error('capturePage: すでにデバッガが使われているので capturePage() で撮ります');
@@ -154,7 +159,7 @@ export class appMain_cmn {
 				return bounded(wc.capturePage(), 'capturePage()');
 			}
 			try {
-				const {data} = await bounded(<Promise<{data: string}>>wc.debugger.sendCommand('Page.captureScreenshot', {format: 'png', fromSurface: true}), 'Page.captureScreenshot');
+				const {data} = await bounded(<Promise<{data: string}>>wc.debugger.sendCommand('Page.captureScreenshot', {...opt, fromSurface: true}), 'Page.captureScreenshot');
 				return nativeImage.createFromBuffer(Buffer.from(data, 'base64'));
 			}
 			catch (e) {
@@ -169,12 +174,13 @@ export class appMain_cmn {
 		// 撮影は1つずつ順に行う。重なると、後の呼び出しが「デバッガ使用中」と見て、
 		//	反映前の画面を撮りうる capturePage() へ回ってしまう
 		let qCapture: Promise<unknown> = Promise.resolve();
-		const capture = ()=> {
-			const p = qCapture.then(capture1, capture1);
+		const capture = (path: string)=> {
+			const c1 = ()=> capture1(path);
+			const p = qCapture.then(c1, c1);
 			qCapture = p.catch(()=> {/* 次の撮影へ影響させない */});
 			return p;
 		};
-		ipc.handle('capturePage', (_, path: string, width: number, height: number)=> capture()
+		ipc.handle('capturePage', (_, path: string, width: number, height: number)=> capture(path)
 		.then(async ni=> {
 			if (ni.isEmpty()) throw new Error('撮影した画像が空です');	// 空の画像を保存しない
 			await ensureFile(path);	// 【必須】ディレクトリ、なければ作る

@@ -463,7 +463,7 @@ var V = class n {
 		}), !0;
 	}
 	#y(e, t, n, r) {
-		setTimeout(() => this.sys.capturePage(e, t, n, r), 300);
+		setTimeout(() => this.sys.capturePage(e, t, n, r), 0);
 	}
 	#b(e, n, r, i, a) {
 		let s = t(e, "b_color", this.#i), c = A({
