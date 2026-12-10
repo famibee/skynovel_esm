@@ -6,6 +6,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.5](https://github.com/famibee/skynovel_esm/compare/v2.5.4...v2.5.5) (2026-12-10)
+
+
+### Bug Fixes
+
+* **src/sn:** errScriptの既定throwとAlt+Enterの全画面切替を復旧 ([4f38102](https://github.com/famibee/skynovel_esm/commit/4f3810235826d2533fb8811edf6935968ac89082))
+
 ## [2.5.4](https://github.com/famibee/skynovel_esm/compare/v2.5.3...v2.5.4) (2026-12-09)
 
 
