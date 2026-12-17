@@ -110,10 +110,10 @@ var r = {
 		let a = e.#r.get(r);
 		if (!a) {
 			let { ctx: o } = e.#n();
-			a = i().then(async (e) => {
+			(a = i().then(async (e) => {
 				let r = t(e), i = await o.decodeAudioData(e);
 				return r ? n(o, i, r) : i;
-			}), a.catch(() => e.#r.delete(r)), e.#r.set(r, a);
+			})).catch(() => e.#r.delete(r)), e.#r.set(r, a);
 		}
 		return a;
 	}

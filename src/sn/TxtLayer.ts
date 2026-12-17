@@ -428,7 +428,7 @@ export class TxtLayer extends Layer {
 		else if ('b_color' in hArg) {
 			this.#b_color = argChk_Color(hArg, 'b_color', 0x000000);
 			this.#b_pic = '';	// 忘れずクリア
-			this.#remakeBackColor(alpha);
+			this.#remakeBackColor();
 		}
 
 		if (this.#b_do) {
@@ -448,16 +448,17 @@ export class TxtLayer extends Layer {
 		this.#b_do.destroy();
 		this.#b_do = undefined;
 	}
-	// 単色バック（Graphics 矩形）を今の TxtStage サイズ・指定 alpha で作り直して最背面へ。
+	// 単色バック（Graphics 矩形）を今の TxtStage サイズで作り直して最背面へ。
+	//	不透明度は呼び出し側が #b_do.alpha へ設定する。塗りにも指定すると二重に掛かる
 	//	既存 #b_do は破棄（Sprite かもしれないので #sps.destroy() でなく直接 removeChild+destroy）
-	#remakeBackColor(alpha: number): void {
+	#remakeBackColor(): void {
 		if (this.#b_do) {
 			this.ctn.removeChild(this.#b_do);
 			this.#b_do.destroy();
 		}
 		this.ctn.addChildAt(
 			(this.#b_do = new Graphics)
-			.beginFill(this.#b_color, alpha)
+			.beginFill(this.#b_color)
 			.lineStyle(undefined)
 			.drawRect(0, 0, this.#txs.getWidth, this.#txs.getHeight)
 			.endFill(), 0);
@@ -468,7 +469,7 @@ export class TxtLayer extends Layer {
 		const alpha = this.#b_alpha_isfixed
 			? this.#b_alpha
 			: g_alpha * this.#b_alpha;
-		if (this.#b_do instanceof Graphics) this.#remakeBackColor(alpha);
+		if (this.#b_do instanceof Graphics) this.#remakeBackColor();
 		if (this.#b_do) {
 			this.#b_do.visible = alpha > 0;
 				// 透明の時は表示しない。こうしないと透明テキストレイヤ下のボタンが

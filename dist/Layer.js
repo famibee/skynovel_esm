@@ -208,9 +208,9 @@ var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = o, f = class o {
 			return;
 		}
 		let { b_width: l, b_height: u } = o.#r(e, a), d = a.x;
-		"left" in r ? (d = t(r, "left", 0), d > -1 && d < 1 && (d *= i.stageW)) : "center" in r ? (d = t(r, "center", 0), d > -1 && d < 1 && (d *= i.stageW), d -= (c ? l / 3 : l) / 2) : "right" in r ? (d = t(r, "right", 0), d > -1 && d < 1 && (d *= i.stageW), d -= c ? l / 3 : l) : "s_right" in r && (d = t(r, "s_right", 0), d > -1 && d < 1 && (d *= i.stageW), d = i.stageW - d - (c ? l / 3 : l)), a.x = n(a.scale.x < 0 ? d + (c ? l / 3 : l) : d);
+		"left" in r ? (d = t(r, "left", 0)) > -1 && d < 1 && (d *= i.stageW) : "center" in r ? ((d = t(r, "center", 0)) > -1 && d < 1 && (d *= i.stageW), d -= (c ? l / 3 : l) / 2) : "right" in r ? ((d = t(r, "right", 0)) > -1 && d < 1 && (d *= i.stageW), d -= c ? l / 3 : l) : "s_right" in r && ((d = t(r, "s_right", 0)) > -1 && d < 1 && (d *= i.stageW), d = i.stageW - d - (c ? l / 3 : l)), a.x = n(a.scale.x < 0 ? d + (c ? l / 3 : l) : d);
 		let f = a.y;
-		"top" in r ? (f = t(r, "top", 0), f > -1 && f < 1 && (f *= i.stageH)) : "middle" in r ? (f = t(r, "middle", 0), f > -1 && f < 1 && (f *= i.stageH), f -= u / 2) : "bottom" in r ? (f = t(r, "bottom", 0), f > -1 && f < 1 && (f *= i.stageH), f -= u) : "s_bottom" in r && (f = t(r, "s_bottom", 0), f > -1 && f < 1 && (f *= i.stageH), f = i.stageH - f - u), a.y = n(a.scale.y < 0 ? f + u : f), s && ("left" in r || "center" in r || "right" in r || "s_right" in r || "top" in r || "middle" in r || "bottom" in r || "s_bottom" in r || o.setXYByPos(e, "c", a));
+		"top" in r ? (f = t(r, "top", 0)) > -1 && f < 1 && (f *= i.stageH) : "middle" in r ? ((f = t(r, "middle", 0)) > -1 && f < 1 && (f *= i.stageH), f -= u / 2) : "bottom" in r ? ((f = t(r, "bottom", 0)) > -1 && f < 1 && (f *= i.stageH), f -= u) : "s_bottom" in r && ((f = t(r, "s_bottom", 0)) > -1 && f < 1 && (f *= i.stageH), f = i.stageH - f - u), a.y = n(a.scale.y < 0 ? f + u : f), s && ("left" in r || "center" in r || "right" in r || "s_right" in r || "top" in r || "middle" in r || "bottom" in r || "s_bottom" in r || o.setXYByPos(e, "c", a));
 	}
 	static setXYByPos(e, t, r) {
 		if (t === "stay") return;

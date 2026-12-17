@@ -18,7 +18,10 @@ var n = class n {
 	#i = !0;
 	#a(r) {
 		let i = "";
-		return this.#i && (this.#i = !1, i = `== ${e.plat_desc} ==\n`), this.sys.appendFile(this.sys.path_downloads + "log.txt", `${i}--- ${t("-", "_", "")} [fn:${n.#e.scriptFn} line:${String(n.#e.lineNum)}] prj:${this.sys.arg.cur}\n${r.text || `(text is ${String(r.text)})`}\n`), !1;
+		return this.#i && (this.#i = !1, i = `== ${e.plat_desc} ==
+`), this.sys.appendFile(this.sys.path_downloads + "log.txt", `${i}--- ${t("-", "_", "")} [fn:${n.#e.scriptFn} line:${String(n.#e.lineNum)}] prj:${this.sys.arg.cur}
+${r.text || `(text is ${String(r.text)})`}
+`), !1;
 	}
 	#o(e) {
 		return n.myTrace(e.text || `(text is ${String(e.text)})`, "I"), !1;
@@ -46,10 +49,8 @@ var n = class n {
 	static myTrace = n.trace_beforeNew;
 	static strPos = () => n.#e.lineNum > 0 ? `(fn:${n.#e.scriptFn} line:${String(n.#e.lineNum)}) ` : "";
 	static #s = (t, r = "E") => {
-		let i = `{${r}} ` + n.strPos() + t;
-		n.#c(i, r);
-		let a;
-		switch (r) {
+		let i = `{${r}} ` + n.strPos() + t, a;
+		switch (n.#c(i, r), r) {
 			case "D":
 				a = `color:#${e.isDarkMode ? "49F" : "05A"};`;
 				break;

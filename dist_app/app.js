@@ -169,9 +169,8 @@ var p = class {
 		!e && t && (/\.swpd$/i.test(t) ? await this.#d(t) : await this.#u(t), i.debugLog && console.log("プレイデータをインポートしました"), this.fire("sn:imported", new MouseEvent("click")));
 	}).catch((e) => console.error(`[import] err: ${String(e)}`)), !1);
 	async #u(e) {
-		let t = this.flush;
+		let t = this.flush, n;
 		this.flush = () => {};
-		let n;
 		try {
 			await this.#t.invoke("unzip", e, this.$path_userdata + "storage/", {
 				name: this.arg.crypto ? "data_" : "data",
@@ -223,7 +222,8 @@ var p = class {
 				buttons: ["OK", "Cancel"],
 				defaultId: 0,
 				cancelId: 1,
-				message: `アプリ【${this.cfg.oCfg.book.title}】に更新があります。\nダウンロードしますか？`
+				message: `アプリ【${this.cfg.oCfg.book.title}】に更新があります。
+ダウンロードしますか？`
 			}, n;
 			try {
 				n = await this.#r(e + "_index.json");
@@ -240,8 +240,10 @@ var p = class {
 			buttons: ["OK"],
 			defaultId: 0,
 			cancelId: 0,
-			message: `アプリ【${this.cfg.oCfg.book.title}】の更新確認に失敗しました。\n更新サーバーに接続できません。`,
-			detail: "配布元がアップデート機能の提供を終了している可能性があります。" + (this.#e.homepage ? `\n配布元にお問い合わせください: ${this.#e.homepage}` : "")
+			message: `アプリ【${this.cfg.oCfg.book.title}】の更新確認に失敗しました。
+更新サーバーに接続できません。`,
+			detail: "配布元がアップデート機能の提供を終了している可能性があります。" + (this.#e.homepage ? `
+配布元にお問い合わせください: ${this.#e.homepage}` : "")
 		});
 		let { pub_url: n } = this.cfg.oCfg.book;
 		if (!n) return;
@@ -278,7 +280,8 @@ var p = class {
 		}
 		let c = "", l = RegExp("^" + this.#e.platform + "_"), u = Object.entries(r).filter(([e]) => l.test(e));
 		for (let [, { path: e }] of u) c += "\n- " + e;
-		n.message = `CPU = ${this.#e.arch}\nに対応するファイルが見つかりません。同じOSのファイルをすべてダウンロードしますか？`, n.detail = `${String(u.length)} 個ファイルがあります` + c;
+		n.message = `CPU = ${this.#e.arch}
+に対応するファイルが見つかりません。同じOSのファイルをすべてダウンロードしますか？`, n.detail = `${String(u.length)} 個ファイルがあります` + c;
 		let { response: d } = await this.#t.invoke("showMessageBox", n);
 		if (d > 0) return;
 		let f = (await Promise.allSettled(u.map(([e, { path: n, cn: r, sha512: i }]) => this.#_(t, e + "-" + r, n, i)))).find((e) => e.status === "rejected");
@@ -314,7 +317,8 @@ var p = class {
 	async #g(e, t) {
 		let n = this.#e.getVersion;
 		if (i.debugLog && s.myTrace(`[update_check] 現在ver=${n} 新規ver=${e}`, "D"), e === n) return i.debugLog && s.myTrace("[update_check] バージョン更新なし", "I"), !1;
-		t.detail = `現在 NOW ver ${n}\n新規 NEW ver ${e}`;
+		t.detail = `現在 NOW ver ${n}
+新規 NEW ver ${e}`;
 		let { response: r } = await this.#t.invoke("showMessageBox", t);
 		return r > 0 ? !1 : (i.debugLog && s.myTrace("[update_check] アプリダウンロード開始", "D"), !0);
 	}
@@ -327,7 +331,8 @@ var p = class {
 		i.debugLog && s.myTrace(`[update_check] pathDL=${o}`, "D"), await this.writeFile(o, new DataView(a.ab));
 	}
 	async #v(e) {
-		i.debugLog && s.myTrace("アプリファイルを保存しました", "D"), e.buttons.pop(), e.message = `アプリ【${this.cfg.oCfg.book.title}】の更新パッケージを\nダウンロードしました`, await this.#t.invoke("showMessageBox", e);
+		i.debugLog && s.myTrace("アプリファイルを保存しました", "D"), e.buttons.pop(), e.message = `アプリ【${this.cfg.oCfg.book.title}】の更新パッケージを
+ダウンロードしました`, await this.#t.invoke("showMessageBox", e);
 	}
 	window = (e) => {
 		let t = n(e, "x", Number(this.val.getVal("sys:const.sn.nativeWindow.x", 0))), a = n(e, "y", Number(this.val.getVal("sys:const.sn.nativeWindow.y", 0))), o = n(e, "w", Number(this.val.getVal("sys:const.sn.nativeWindow.w", i.stageW))), c = n(e, "h", Number(this.val.getVal("sys:const.sn.nativeWindow.h", i.stageH)));

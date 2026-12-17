@@ -86,6 +86,37 @@ test.describe('[lay b_color=]（#remakeBackColor）', ()=> {
 });
 
 
+// 舞台右下（文字の無い所）の画素の明るさ。舞台は黒、バックは白なので、不透明度×255 になる
+async function backLum(page: Page) {
+	const box = await page.locator('#skynovel_act').boundingBox();
+	if (! box) throw new Error('舞台がありません');
+	const png = await page.screenshot({clip: {x: box.x +box.width *.9, y: box.y +box.height *.9, width: 1, height: 1}});
+	return page.evaluate(async src=> {
+		const img = new Image;
+		img.src = src;
+		await img.decode();
+		const ctx = document.createElement('canvas').getContext('2d');
+		if (! ctx) throw new Error('2d コンテキストがありません');
+		ctx.drawImage(img, 0, 0);
+		return ctx.getImageData(0, 0, 1, 1).data[0] ?? -1;
+	}, 'data:image/png;base64,'+ png.toString('base64'));
+}
+const expectLum = (page: Page, alpha: number)=> expect.poll(async ()=> Math.abs(await backLum(page) -alpha *255)).toBeLessThan(4);
+
+test('[lay b_color=]の不透明度は b_alpha × Back.Alpha で、二重に掛からない', async ({page})=> {
+	await jump(page, '*backalpha');
+	await waitMes(page, 'OKbackalpha');
+	await expectLum(page, 0.7);		// [lay]で塗る経路
+
+	await clickNext(page);
+	await waitMes(page, 'OKalpha2');
+	await expectLum(page, 0.5);		// Back.Alpha 変更で塗り直す経路
+
+	await clickNext(page);
+	await waitMes(page, 'OKalpha3');
+	await expectLum(page, 0.25);	// b_alpha だけを変えても効く
+});
+
 test('[lay ffs=]が文字の font-feature-settings になる', async ({page})=> {
 	await jump(page, '*ffs');
 

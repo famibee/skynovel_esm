@@ -8,9 +8,7 @@ var s = {
 		let t = localStorage.getItem(e);
 		if (t !== null) try {
 			return JSON.parse(t);
-		} catch {
-			return;
-		}
+		} catch {}
 	},
 	set(e, t) {
 		localStorage.setItem(e, JSON.stringify(t));
@@ -18,14 +16,14 @@ var s = {
 	remove(e) {
 		localStorage.removeItem(e);
 	}
-}, c = 160, l = 500, u = new EventTarget(), d = !1;
-function f() {
+}, c = 160, l = new EventTarget(), u = !1;
+function d() {
 	let e = globalThis.outerWidth - globalThis.innerWidth > c || globalThis.outerHeight - globalThis.innerHeight > c;
-	e !== d && (d = e, e && u.dispatchEvent(new Event("open")));
+	e !== u && (u = e, e && l.dispatchEvent(new Event("open")));
 }
-globalThis.addEventListener("resize", f, { passive: !0 }), setInterval(f, l);
+globalThis.addEventListener("resize", d, { passive: !0 }), setInterval(d, 500);
 // src/sn/SysWeb.ts
-var p = class a extends e {
+var f = class a extends e {
 	static #e(e, t) {
 		let n = document.createElement("a");
 		n.href = e, n.download = t, n.click();
@@ -107,7 +105,7 @@ var p = class a extends e {
 				this.isFullScr = !!e.webkitFullscreenElement;
 			});
 		}
-		return this.cfg.oCfg.debug.devtool || this.elc.add(u, "open", () => {
+		return this.cfg.oCfg.debug.devtool || this.elc.add(l, "open", () => {
 			console.error("DevToolは禁止されています。許可する場合は【プロジェクト設定】の【devtool】をONに。"), this.main?.destroy();
 		}, {
 			once: !0,
@@ -160,6 +158,6 @@ var p = class a extends e {
 		a.#e(URL.createObjectURL(new Blob([t], { type: "text/json" })), e);
 	}
 };
-export { r as CmnLib, a as Layer, o as PlgLayer, p as SysWeb, n as argChk_Boolean, t as argChk_Num };
+export { r as CmnLib, a as Layer, o as PlgLayer, f as SysWeb, n as argChk_Boolean, t as argChk_Num };
 
 //# sourceMappingURL=web.js.map

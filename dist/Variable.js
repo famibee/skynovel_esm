@@ -291,7 +291,7 @@ var d = class e {
 			if (l = t, n) return s[a] = t, o === "@str" ? l : this.#O(l);
 			let e = "", r = a.split("."), i = r.length;
 			for (let n = 0; n < i; ++n, e += ".") {
-				if (e += r[n], !(e in s)) continue;
+				if (!((e += r[n]) in s)) continue;
 				let a;
 				try {
 					a = JSON.parse(s[e]);

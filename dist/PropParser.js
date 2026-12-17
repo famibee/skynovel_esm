@@ -308,8 +308,8 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 	static #m(e) {
 		let t, n, r = e;
 		for (;;) {
-			if (t = r.indexOf("[\""), t < 0) {
-				if (t = r.indexOf("['"), t < 0) break;
+			if ((t = r.indexOf("[\"")) < 0) {
+				if ((t = r.indexOf("['")) < 0) break;
 				n = r.indexOf("']", t + 2);
 			} else n = r.indexOf("\"]", t + 2);
 			if (n < 0) break;

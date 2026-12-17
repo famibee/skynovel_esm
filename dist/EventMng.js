@@ -337,30 +337,26 @@ function U(e) {
 	return !!e?.closest?.("select");
 }
 function W(e) {
-	return U(e.target) ? !0 : !H(e.target) || e.altKey || e.ctrlKey || e.metaKey ? !1 : V[e.target.type](e.key);
-}
-function G(e) {
-	let t = e;
-	return t?.tagName === "BUTTON" || t?.tagName === "INPUT" && I.test(t.type ?? "") ? "button" : e?.closest?.("a[href]") ? "link" : "";
-}
-function K(e) {
 	if (e.altKey || e.ctrlKey || e.metaKey) return !1;
-	let t = G(e.target);
+	let t = function(e) {
+		let t = e;
+		return t?.tagName === "BUTTON" || t?.tagName === "INPUT" && I.test(t.type ?? "") ? "button" : e?.closest?.("a[href]") ? "link" : "";
+	}(e.target);
 	return t !== "" && (e.key === "Enter" || t === "button" && e.key === " ");
 }
-function q(e) {
-	return R(e.target) && !U(e.target) ? !0 : (W(e) || K(e)) && !h.hasScenarioEvt((p.modKey(e) + e.key).toLowerCase());
+function G(e) {
+	return R(e.target) && !U(e.target) ? !0 : ((U(e.target) ? !0 : !H(e.target) || e.altKey || e.ctrlKey || e.metaKey ? !1 : V[e.target.type](e.key)) || W(e)) && !h.hasScenarioEvt((p.modKey(e) + e.key).toLowerCase());
 }
-function J(e) {
+function K(e) {
 	return R(e) || H(e);
 }
-function Y(e) {
+function q(e) {
 	return e.shiftKey && e.deltaY === 0 ? e.deltaX : Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : 0;
 }
-function X(e, t) {
+function J(e, t) {
 	return t(e) || t(e?.closest?.("label")?.control ?? null);
 }
-var Z = class l {
+var Y = class l {
 	cfg;
 	hTag;
 	appPixi;
@@ -426,7 +422,7 @@ var Z = class l {
 		});
 		let T = (e, t) => {};
 		"WheelEvent" in globalThis && (this.#e.add(a.cvs, "wheel", (e) => this.#c(e), { passive: !0 }), this.#r = (e) => this.#e.add(e, "wheel", (e) => this.#c(e), { passive: !0 }), T = (e, t) => e.add(a.cvs, "wheel", (e) => {
-			Y(e) <= 0 || (e.stopPropagation(), t(), h.resetFired());
+			q(e) <= 0 || (e.stopPropagation(), t(), h.resetFired());
 		})), g.init(t, n, a, u, p, l, this, f, T), this.#f = new C(this.#t), this.#f.start(), this.#e.add(document, "keyup", (e) => this.#a(e)), this.#e.add(globalThis, "blur", () => this.#o()), u.defTmp("const.sn.key.alternate", () => this.#A.Alt > 0), u.defTmp("const.sn.key.command", () => this.#A.Meta > 0), u.defTmp("const.sn.key.control", () => this.#A.Control > 0), u.defTmp("const.sn.key.end", () => this.#A.End > 0), u.defTmp("const.sn.key.escape", () => this.#A.Escape > 0), u.defTmp("const.sn.key.back", () => this.#A.GoBack > 0);
 	}
 	resvFlameEvent(t) {
@@ -434,20 +430,20 @@ var Z = class l {
 		n.push(this.#e.add(t, e, (e) => this.#i(e))), n.push(this.#e.add(t, "keyup", (e) => this.#a(e)));
 		let r = t.ownerDocument.defaultView;
 		r && n.push(this.#e.add(r, "blur", () => this.#o())), n.push(this.#e.add(t, "contextmenu", (e) => {
-			X(e.target, L) ? g.cancelAutoSkip() : (g.fire(this.#s(e) + "rightclick", e, !0), e.preventDefault());
+			J(e.target, L) ? g.cancelAutoSkip() : (g.fire(this.#s(e) + "rightclick", e, !0), e.preventDefault());
 		})), n.push(this.#r(t));
 		let a = (e) => {
 			let t = this.#s(e) + `${this.#n.get(e.button) ?? ""}click`;
 			g.fire(t, e, !0);
 		};
 		n.push(this.#e.add(t, i, (e) => {
-			e.button > 1 || (g.cancelAutoSkip(), e.button === 1 && !X(e.target, J) && a(e));
+			e.button > 1 || (g.cancelAutoSkip(), e.button === 1 && !J(e.target, K) && a(e));
 		}));
 		let o = !1;
 		return n.push(this.#e.add(t, "click", (e) => {
 			o = this.#w(e.target);
 		}, { capture: !0 })), n.push(this.#e.add(t, "click", (e) => {
-			s.unlock(), e.detail === 0 || e.defaultPrevented || o || X(e.target, J) || (a(e), h.resetFired());
+			s.unlock(), e.detail === 0 || e.defaultPrevented || o || J(e.target, K) || (a(e), h.resetFired());
 		})), n.push(this.#e.add(t, "pointerup", () => h.resetFired())), n.push(this.#e.add(t, "pointerout", () => h.resetFired())), n.push(this.#e.add(t, "submit", (e) => {
 			let t = e.target;
 			(e.submitter?.getAttribute("formmethod") || (t.getAttribute("method") ?? "")).toLowerCase() === "dialog" || t.getAttribute("action") || e.submitter?.getAttribute("formaction") || e.preventDefault();
@@ -460,7 +456,7 @@ var Z = class l {
 	#r = (e) => () => {};
 	#i(e) {
 		if (e.isComposing) return;
-		let t = e.key !== "Escape" && e.isTrusted && q(e);
+		let t = e.key !== "Escape" && e.isTrusted && G(e);
 		e.key in this.#A && (this.#A[e.key] = e.repeat && !t ? 2 : 1), s.unlock(), t ? g.cancelAutoSkip() : (e.preventDefault(), g.fire(p.modKey(e) + e.key, e, !0));
 	}
 	#a(e) {
@@ -480,7 +476,7 @@ var Z = class l {
 			g.cancelAutoSkip();
 			return;
 		}
-		let t = Y(e);
+		let t = q(e);
 		if (t === 0) return;
 		if (this.#l) {
 			this.#u = !0;
@@ -564,7 +560,7 @@ var Z = class l {
 	#h;
 	#g;
 	#_(e, n) {
-		let r = n instanceof f ? n.getBtnBounds() : n.getBounds();
+		let r = n instanceof f ? n.getBtnBounds() : n.getBounds(), i;
 		if (e[":タグ名"] !== "link") {
 			let e = n.parent.parent;
 			r.x += e.x, r.y += e.y;
@@ -574,7 +570,6 @@ var Z = class l {
 			return;
 		}
 		this.#m.style.cssText = e.hint_style ?? "", this.#h.style.cssText = "", this.#h.textContent = e.hint ?? "";
-		let i;
 		try {
 			i = E(e.hint_opt);
 		} catch (n) {
@@ -749,6 +744,6 @@ var Z = class l {
 		GoBack: 0
 	};
 };
-export { Z as EventMng };
+export { Y as EventMng };
 
 //# sourceMappingURL=EventMng.js.map

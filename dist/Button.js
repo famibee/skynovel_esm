@@ -15,15 +15,15 @@ var f = class f extends l {
 		e.oCfg.debug.masume && (f.#e = (e, t) => e.addChild(new c().beginFill(8926088, .2).lineStyle(1, 8926088, 1).drawRect(t.x, t.y, t.width, t.height).endFill()), f.#t = (e, t, n, r) => e.addChild(new c().beginFill(8926088, .2).lineStyle(1, 8926088, 1).drawRect(t.x, t.y, n, r).endFill()));
 	}
 	static #n(e, t, r) {
-		let i = t[r];
-		if (!i) return;
-		let a;
-		try {
-			a = JSON.parse(i);
-		} catch (e) {
-			throw e instanceof SyntaxError ? Error(n(t, r, e.message), { cause: e }) : "fn:Button.ts " + r;
+		let i = t[r], a;
+		if (i) {
+			try {
+				a = JSON.parse(i);
+			} catch (e) {
+				throw e instanceof SyntaxError ? Error(n(t, r, e.message), { cause: e }) : "fn:Button.ts " + r;
+			}
+			return Object.assign(e, a), a;
 		}
-		return Object.assign(e, a), a;
 	}
 	setText(e) {}
 	getBtnBounds = () => this.#r;

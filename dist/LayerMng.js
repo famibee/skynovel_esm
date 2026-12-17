@@ -291,7 +291,8 @@ var I = class e {
 		let m = () => {
 			this.appPixi.stage.interactive = !0;
 		};
-		return d.tween(`frm\n${n}`, t, f, p, () => {}, m, () => {}, !0, "", m), this.appPixi.stage.interactive = !1, !1;
+		return d.tween(`frm
+${n}`, t, f, p, () => {}, m, () => {}, !0, "", m), this.appPixi.stage.interactive = !1, !1;
 	}
 }, z = class {
 	oCfg;
@@ -568,7 +569,7 @@ var V = class n {
 			let o = this.#T[n];
 			if (!o) throw "[lay] 属性 dive【" + n + "】が不正です。レイヤーがありません";
 			let s = o.back, c = o.fore, l = this.#n.getChildIndex(s.ctn), u = this.#t.getChildIndex(c.ctn);
-			i = l < u ? l : u, i > this.#n.getChildIndex(r) && --i, this.#t.setChildIndex(a, i), this.#n.setChildIndex(r, i), this.#A();
+			(i = l < u ? l : u) > this.#n.getChildIndex(r) && --i, this.#t.setChildIndex(a, i), this.#n.setChildIndex(r, i), this.#A();
 		}
 		return e[":id_tag"] = n.fore.name.slice(0, -7), this.scrItr.recodeDesign(e), n.lay(e);
 	}

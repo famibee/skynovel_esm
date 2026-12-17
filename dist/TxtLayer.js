@@ -104,7 +104,7 @@ var C = "、。，．）］｝〉」』】〕”〟ぁぃぅぇぉっゃゅょ�
 					let e = _.parentElement;
 					e.classList.contains("sn_ch") ? e.parentElement.insertBefore(v, e) : e.insertBefore(v, _);
 				}
-				s += 2, s < p && (s = p), o = -1;
+				(s += 2) < p && (s = p), o = -1;
 				break;
 			}
 		} while (o < 0);
@@ -195,84 +195,74 @@ var C = "、。，．）］｝〉」』】〕”〟ぁぃぅぇぉっゃゅょ�
 function N(e, t, n, r, i, a = !0, o, s = !1) {
 	let c = {
 		mimeType: (e) => {
-			let t = m(e).toLowerCase();
-			return l()[t] || "";
+			let t = function(e) {
+				return /\.([^./]*?)$/g.exec(e)?.[1] ?? "";
+			}(e).toLowerCase();
+			return function() {
+				let e = "application/font-woff", t = "image/jpeg";
+				return {
+					woff: e,
+					woff2: e,
+					ttf: "application/font-truetype",
+					eot: "application/vnd.ms-fontobject",
+					png: "image/png",
+					jpg: t,
+					jpeg: t,
+					gif: "image/gif",
+					tiff: "image/tiff",
+					svg: "image/svg+xml"
+				};
+			}()[t] || "";
 		},
-		dataAsUrl: y,
-		isDataUrl: h,
-		resolveUrl: g,
-		getAndEncode: _,
+		dataAsUrl: function(e, t) {
+			return "data:" + t + ";base64," + e;
+		},
+		isDataUrl: function(e) {
+			return e.search(/^(data:)/) !== -1;
+		},
+		resolveUrl: function(e, t) {
+			let n = document.implementation.createHTMLDocument(), r = n.createElement("base");
+			n.head.appendChild(r);
+			let i = n.createElement("a");
+			return n.body.appendChild(i), r.href = t, i.href = e, i.href;
+		},
+		getAndEncode: function(e) {
+			return new Promise(function(t) {
+				let n = new XMLHttpRequest();
+				n.onreadystatechange = function() {
+					if (n.readyState !== 4) return;
+					if (n.status !== 200) {
+						r("cannot fetch resource: " + e + ", status: " + n.status);
+						return;
+					}
+					let i = new FileReader();
+					i.onloadend = function() {
+						i.result === null ? r("cannot encode resource: " + e) : t(i.result.toString().split(/,/)[1]);
+					}, i.readAsDataURL(n.response);
+				}, n.ontimeout = function() {
+					r("timeout of 30000ms occured while fetching resource: " + e);
+				}, n.responseType = "blob", n.timeout = 3e4, n.open("GET", e, !0), n.send();
+				function r(e) {
+					console.error(e), t("");
+				}
+			});
+		},
 		escape: (e) => e.replaceAll(/([.*+?^${}()|[\]/\\])/g, "\\$1"),
 		asArray: (e) => {
 			let t = [], n = e.length;
 			for (let r = 0; r < n; ++r) t.push(e[r]);
 			return t;
 		}
-	};
-	function l() {
-		let e = "application/font-woff", t = "image/jpeg";
-		return {
-			woff: e,
-			woff2: e,
-			ttf: "application/font-truetype",
-			eot: "application/vnd.ms-fontobject",
-			png: "image/png",
-			jpg: t,
-			jpeg: t,
-			gif: "image/gif",
-			tiff: "image/tiff",
-			svg: "image/svg+xml"
-		};
-	}
-	let u = b(), f = x();
-	function p(e) {
-		return f.resolveAll(new XMLSerializer().serializeToString(e)).then((t) => {
-			let n = document.createElement("style");
-			return e.appendChild(n), n.appendChild(document.createTextNode(t)), e;
-		});
-	}
-	function m(e) {
-		return /\.([^./]*?)$/g.exec(e)?.[1] ?? "";
-	}
-	function h(e) {
-		return e.search(/^(data:)/) !== -1;
-	}
-	function g(e, t) {
-		let n = document.implementation.createHTMLDocument(), r = n.createElement("base");
-		n.head.appendChild(r);
-		let i = n.createElement("a");
-		return n.body.appendChild(i), r.href = t, i.href = e, i.href;
-	}
-	function _(e) {
-		return new Promise(function(t) {
-			let n = new XMLHttpRequest();
-			n.onreadystatechange = r, n.ontimeout = i, n.responseType = "blob", n.timeout = 3e4, n.open("GET", e, !0), n.send();
-			function r() {
-				if (n.readyState !== 4) return;
-				if (n.status !== 200) {
-					a("cannot fetch resource: " + e + ", status: " + n.status);
-					return;
-				}
-				let r = new FileReader();
-				r.onloadend = function() {
-					r.result === null ? a("cannot encode resource: " + e) : t(r.result.toString().split(/,/)[1]);
-				}, r.readAsDataURL(n.response);
-			}
-			function i() {
-				a("timeout of 30000ms occured while fetching resource: " + e);
-			}
-			function a(e) {
-				console.error(e), t("");
-			}
-		});
-	}
-	function y(e, t) {
-		return "data:" + t + ";base64," + e;
-	}
-	function b() {
+	}, l = function() {
 		let e = /url\(['"]?([^'"]+?)['"]?\)/g;
 		return {
-			inlineAll: i,
+			inlineAll: function(e, i, a) {
+				return t(e) ? Promise.resolve(e).then(n).then((t) => {
+					let n = Promise.resolve(e);
+					for (let e of t) n = n.then((t) => r(t, e, i, a));
+					return n;
+				}) : Promise.resolve(e);
+			},
 			shouldProcess: t
 		};
 		function t(t) {
@@ -286,36 +276,19 @@ function N(e, t, n, r, i, a = !0, o, s = !1) {
 			});
 		}
 		function r(e, t, n, r) {
-			return Promise.resolve(t).then((e) => n ? c.resolveUrl(e, n) : e).then(r || c.getAndEncode).then((e) => c.dataAsUrl(e, c.mimeType(t))).then((n) => e.replace(i(t), "$1" + n + "$3"));
-			function i(e) {
+			return Promise.resolve(t).then((e) => n ? c.resolveUrl(e, n) : e).then(r || c.getAndEncode).then((e) => c.dataAsUrl(e, c.mimeType(t))).then((n) => e.replace(function(e) {
 				return RegExp("(url\\(['\"]?)(" + c.escape(e) + ")(['\"]?\\))", "g");
-			}
+			}(t), "$1" + n + "$3"));
 		}
-		function i(e, i, a) {
-			return o() ? Promise.resolve(e) : Promise.resolve(e).then(n).then((t) => {
-				let n = Promise.resolve(e);
-				for (let e of t) n = n.then((t) => r(t, e, i, a));
-				return n;
-			});
-			function o() {
-				return !t(e);
-			}
-		}
-	}
-	function x() {
+	}(), u = function() {
 		return {
-			resolveAll: e,
-			impl: { readAll: t }
+			resolveAll: function(t) {
+				return e().then((e) => Promise.allSettled(e.filter((e) => t.includes(e.family())).map((e) => e.resolve()))).then((e) => e.map((e) => e.status === "fulfilled" ? String(e.value) : "").join("\n"));
+			},
+			impl: { readAll: e }
 		};
-		function e(e) {
-			return t().then((t) => Promise.allSettled(t.filter((t) => e.includes(t.family())).map((e) => e.resolve()))).then((e) => e.map((e) => e.status === "fulfilled" ? String(e.value) : "").join("\n"));
-		}
-		function t() {
-			return Promise.resolve(c.asArray(document.styleSheets)).then(t).then(e).then((e) => e.map(n));
-			function e(e) {
-				return e.filter((e) => e.type === CSSRule.FONT_FACE_RULE).filter((e) => u.shouldProcess(e.style.getPropertyValue("src")));
-			}
-			function t(e) {
+		function e() {
+			return Promise.resolve(c.asArray(document.styleSheets)).then(function(e) {
 				let t = [];
 				for (let n of e) try {
 					if (n.href) continue;
@@ -324,12 +297,14 @@ function N(e, t, n, r, i, a = !0, o, s = !1) {
 					console.error("Error while reading CSS rules from " + n.href, String(e));
 				}
 				return t;
-			}
-			function n(e) {
+			}).then(function(e) {
+				return e.filter((e) => e.type === CSSRule.FONT_FACE_RULE).filter((e) => l.shouldProcess(e.style.getPropertyValue("src")));
+			}).then((t) => t.map(e));
+			function e(e) {
 				return {
 					resolve: function() {
 						let t = (e.parentStyleSheet || {}).href;
-						return u.inlineAll(e.cssText, t);
+						return l.inlineAll(e.cssText, t);
 					},
 					family() {
 						return String(e.style.getPropertyValue("font-family")).replaceAll(/^["']|["']$/g, "");
@@ -337,10 +312,14 @@ function N(e, t, n, r, i, a = !0, o, s = !1) {
 				};
 			}
 		}
-	}
-	let S = t.cloneNode(!0);
-	S.style.padding = "0px", S.style.paddingRight = r + "px", S.style.paddingTop = i + "px", S.style.left = "0px", S.style.top = "0px", S.style.transform = "", S.style.width = n.$width - n.pad_left - n.pad_right + "px", S.style.height = n.$height - n.pad_top - n.pad_bottom + "px", t.hidden = a;
-	let C = (e) => Promise.resolve(S.cloneNode(!0)).then((t) => e ? p(t) : t).then((e) => {
+	}(), f = t.cloneNode(!0);
+	f.style.padding = "0px", f.style.paddingRight = r + "px", f.style.paddingTop = i + "px", f.style.left = "0px", f.style.top = "0px", f.style.transform = "", f.style.width = n.$width - n.pad_left - n.pad_right + "px", f.style.height = n.$height - n.pad_top - n.pad_bottom + "px", t.hidden = a;
+	let p = (e) => Promise.resolve(f.cloneNode(!0)).then((t) => e ? function(e) {
+		return u.resolveAll(new XMLSerializer().serializeToString(e)).then((t) => {
+			let n = document.createElement("style");
+			return e.appendChild(n), n.appendChild(document.createTextNode(t)), e;
+		});
+	}(t) : t).then((e) => {
 		e.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
 		let t = new Image();
 		return t.src = `data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="${String(n.$width)}px" height="${String(n.$height)}px"><foreignObject x="0" y="0" width="100%" height="100%">${new XMLSerializer().serializeToString(e).replaceAll("%", "%25").replaceAll("#", "%23").replaceAll("\n", "%0A")}</foreignObject></svg>`, new Promise((e, n) => {
@@ -349,8 +328,8 @@ function N(e, t, n, r, i, a = !0, o, s = !1) {
 	}).then((e) => new Promise((t) => setTimeout(() => t(e), 100))).then((e) => {
 		let t = document.createElement("canvas");
 		return t.width = n.$width, t.height = n.$height, t.getContext("2d").drawImage(e, 0, 0), t;
-	}), w = (e) => !!S.textContent.trim() && e.width > 0 && e.height > 0 && e.getContext("2d").getImageData(0, 0, e.width, e.height).data.every((e, t) => t % 4 != 3 || e === 0);
-	(s ? C(!0).then((e) => w(e) ? C(!1) : e).catch(() => C(!1)) : C(!1)).then((t) => e(v.from(t))).catch((e) => {
+	}), m = (e) => !!f.textContent.trim() && e.width > 0 && e.height > 0 && e.getContext("2d").getImageData(0, 0, e.width, e.height).data.every((e, t) => t % 4 != 3 || e === 0);
+	(s ? p(!0).then((e) => m(e) ? p(!1) : e).catch(() => p(!1)) : p(!1)).then((t) => e(v.from(t))).catch((e) => {
 		d.myTrace(`goTxt() = ${String(e)}`), o?.();
 	});
 }
@@ -937,18 +916,18 @@ var P = class e extends _ {
 			if (this.#v !== t.b_pic) return this.#v = t.b_pic, this.#_ && (this.ctn.removeChild(this.#_), this.#_.destroy()), this.#k = new m(this.#v, this.ctn, (e) => {
 				this.#_ = e, e.name = "back(pic)", e.visible = r > 0, e.alpha = r, this.#y.setMySize(e.width, e.height), this.ctn.setChildIndex(e, 0), n(!0);
 			}), this.#k.ret;
-		} else "b_color" in t && (this.#m = i(t, "b_color", 0), this.#v = "", this.#M(r));
+		} else "b_color" in t && (this.#m = i(t, "b_color", 0), this.#v = "", this.#M());
 		return this.#_ && (this.#_.visible = r > 0, this.#_.alpha = r), n(!1), !1;
 	}
 	#j() {
 		this.#_ &&= (this.ctn.removeChild(this.#_), this.#_.destroy(), void 0);
 	}
-	#M(e) {
-		this.#_ && (this.ctn.removeChild(this.#_), this.#_.destroy()), this.ctn.addChildAt((this.#_ = new g()).beginFill(this.#m, e).lineStyle(void 0).drawRect(0, 0, this.#y.getWidth, this.#y.getHeight).endFill(), 0), this.#_.name = "back(color)";
+	#M() {
+		this.#_ && (this.ctn.removeChild(this.#_), this.#_.destroy()), this.ctn.addChildAt((this.#_ = new g()).beginFill(this.#m).lineStyle(void 0).drawRect(0, 0, this.#y.getWidth, this.#y.getHeight).endFill(), 0), this.#_.name = "back(color)";
 	}
 	chgBackAlpha(e) {
 		let t = this.#g ? this.#h : e * this.#h;
-		this.#_ instanceof g && this.#M(t), this.#_ && (this.#_.visible = t > 0, this.#_.alpha = t);
+		this.#_ instanceof g && this.#M(), this.#_ && (this.#_.visible = t > 0, this.#_.alpha = t);
 	}
 	#N(e) {
 		"noffs" in e && (this.#I = e.noffs ?? "", this.#L = RegExp(`[　${this.#I}]`)), "ffs" in e && (this.#P = e.ffs ?? "", this.#F = this.#P === "" ? () => "" : (e) => this.#L.test(e) ? "" : ` font-feature-settings: ${this.#P};`);
@@ -965,9 +944,8 @@ var P = class e extends _ {
 	#z = () => "";
 	#B = (e, t, n, r = "") => {
 		if (!n) return ` style='${r}'`;
-		let i = e.length * 2;
+		let i = e.length * 2, a;
 		if (i - t.length < 0) return ` style='text-align: ${n}; ${r}'`;
-		let a;
 		switch (n) {
 			case "justify":
 				a = this.#z("0", i);
@@ -988,9 +966,8 @@ var P = class e extends _ {
 	#V = "";
 	#H(e, t, n, r = "") {
 		if (!n) return ` style='${r}'`;
-		let i = e.length * 2;
+		let i = e.length * 2, a;
 		if (i - t.length < 0) return ` style='text-align: ${n}; ${r}'`;
-		let a;
 		switch (n) {
 			case "left":
 				a = "ruby-align: start;";

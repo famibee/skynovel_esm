@@ -261,7 +261,7 @@ var x = class x {
 				if (n === void 0 || n === "null") continue;
 				r = n;
 			}
-			r = this.prpPrs.getValAmpersand(r ?? ""), r === "undefined" ? n !== void 0 && (r = this.prpPrs.getValAmpersand(n), r !== "undefined" && (s[e] = r)) : s[e] = r;
+			(r = this.prpPrs.getValAmpersand(r ?? "")) === "undefined" ? n !== void 0 && (r = this.prpPrs.getValAmpersand(n)) !== "undefined" && (s[e] = r) : s[e] = r;
 		}
 		if (v.needGoTxt && this.#k.has(t)) {
 			let { promise: t, resolve: n } = Promise.withResolvers();
@@ -325,7 +325,7 @@ var x = class x {
 		let { name: t } = e;
 		if (!t) throw "nameは必須です";
 		let n = "", r = this.#e.len;
-		for (; this.#n < r && (n = this.#e.aToken[this.#n], n === ""); ++this.#n);
+		for (; this.#n < r && (n = this.#e.aToken[this.#n]) === ""; ++this.#n);
 		return e.text = n, e.cast = "str", this.hTag.let(e), this.#n += 2, this.#r += p(n), !1;
 	}
 	#I() {
@@ -687,11 +687,11 @@ var x = class x {
 		if (t in this.hTag) throw `[${t}]はタグかすでに定義済みのマクロです`;
 		if (this.#be.test(t)) throw `[${t}]はマクロ名として異常です`;
 		let n = this.#r, r = new c(this.#t, this.#n);
-		for (this.#Se += "|" + t, this.#Ce = RegExp(`\\[(${this.#Se})\\b`), this.hTag[t] = (t) => (this.#J(t), this.val.setMp({
+		for (this.#Se += "|" + t, this.#Ce = RegExp(`\\[(${this.#Se})\\b`), this.hTag[t] = ((t) => (this.#J(t), this.val.setMp({
 			...t,
 			"const.sn.macro": JSON.stringify({ name: e.name }),
 			"const.sn.me_call_scriptFn": this.#t
-		}), this.val.setVal_Nochk("mp", "const.sn.me_call_scriptFn", this.#t), this.#r = n, this.#de(r), !1); this.#n < this.#e.len; ++this.#n) {
+		}), this.val.setVal_Nochk("mp", "const.sn.me_call_scriptFn", this.#t), this.#r = n, this.#de(r), !1)); this.#n < this.#e.len; ++this.#n) {
 			this.#e.aLNum[this.#n] ||= this.#r;
 			let e = this.#e.aToken[this.#n];
 			if (e.search(this.#se) > -1) return ++this.#n, !1;
