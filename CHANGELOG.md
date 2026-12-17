@@ -6,6 +6,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.7](https://github.com/famibee/skynovel_esm/compare/v2.5.6...v2.5.7) (2026-12-17)
+
+
+### Bug Fixes
+
+* **TxtLayer:** 単色の文字レイヤ背景の不透明度が二重に掛かる件を修正 ([a726816](https://github.com/famibee/skynovel_esm/commit/a7268164b7df6d88a664e681646e89c3c3f605d1))
+
 ## [2.5.6](https://github.com/famibee/skynovel_esm/compare/v2.5.5...v2.5.6) (2026-12-10)
 
 
