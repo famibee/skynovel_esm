@@ -11,16 +11,26 @@
 自分の担当タグをコンストラクタで登録する構成。主要ファイルの役割・設計判断・起動〜
 シナリオ実行のデータフローは **[.claude/docs/ARCHITECTURE.md](.claude/docs/ARCHITECTURE.md)**。
 
+**このリポジトリは本家。新機能は追加しない。** 分家（`bluesnovel`）は本家の一部を写す先で、
+機能追加は分家側だけで完結させる。分家の新タグ・新属性を本家へ逆輸入しない。
+
+## コマンド
+
+```bash
+bun test                                # 単体テスト
+bunx tsc --noEmit --incremental false   # 型チェック（bun test では走らない）
+bun run test:e2e                        # Playwright
+bun run build                           # dist/・dist_app/ を出力
+```
+
 ## 規約
 
-- コメントは**日本語**。周囲のコメント密度に合わせる（このコードベースは特に本家との相違について厚く書く）。コミットメッセージの書式はグローバルの規約どおり。
+- コメントは**日本語**。周囲のコメント密度に合わせる。コミットメッセージの書式はグローバルの規約どおり。
 - **TODO は `.ts` で `//TODO: ` の形で**（`//` の前に空白なし、コロンの後に1個）。
   VSCode 拡張 *Todo+* がこの prefix しか拾わない。
 - **`TODO.md`** がルートの作業計画（*Todo+* のチェックボックス形式、ほぼ優先度順）。
   - セッション開始時に読む。冒頭から少しずつ進める。続きの作業、などがあればy/n確認してから着手。
-  - **完了項目は `TODO.md` から消すだけで、`CHANGELOG.md` へは移さない**。経緯はコミット
-    メッセージが代替する（`CHANGELOG.md` は release-please が自動生成しているため、
-    bluesnovel の「完了項目を日付見出し＋経緯付きで手動転記する」運用とは合わせない）。
+  - `CHANGELOG.md` は release-please が自動生成するので、手で書かない。
 
 
 ## サンプルプロジェクト tmp_esm_uc
@@ -34,7 +44,7 @@
   手元の修正を試したいのに公開版を参照している場合は、`tmp_esm_uc` を直接書き換えず、
   一時ディレクトリへコピーしてそちらの指定を `file:` に変えて `bun install` する。
 - シナリオ本体は `../tmp_esm_uc/doc/prj/` 配下（`script/*.sn`, `theme/*.sn`,
-  `frames/*.sn` など）。`src/prj_base/` は空（配布/雛形用で中身が無いことがある）。
+  `frames/*.sn` など）。
 - 起動: `../tmp_esm_uc` で `npm run web`（Web版、vite dev server）/ `npm run app`（アプリ版）。
 - **`src/sn/*.ts` を直したら必ず `bun run build`（= `bun src/build.ts`）**。
   利用側が読むのは `dist/`（Web版）と `dist_app/`（アプリ版）であって `src/` ではない。
