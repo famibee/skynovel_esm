@@ -283,7 +283,7 @@ export class TxtLayer extends Layer {
 		this.lay({style: `width: ${String(CmnLib.stageW)}px; height: ${String(CmnLib.stageH)}px; font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', '游ゴシック Medium', meiryo, sans-serif; color: white; font-size: 24px; line-height: 1.5; padding: ${String(padding)}px;`, in_style: 'default', out_style: 'default', back_clear: 'true'});
 	}
 	override destroy() {
-		if (this.#b_do) {this.ctn.removeChild(this.#b_do).destroy(); this.#b_do = undefined}
+		this.#removeBack();
 
 		TxtLayer.#log.pagebreak();
 		this.#txs.destroy();
@@ -383,7 +383,10 @@ export class TxtLayer extends Layer {
 	}
 	#$ch_out_style	= '';
 
-	#sps	= new SpritesMng;
+	// 読み込みの済んだ背景画像（b_pic=a,b なら複数枚）の持ち主
+	#b_sps		: SpritesMng | undefined	= undefined;
+	// 背景を片付けるたびに進める。読み込み中に進んだら、その画像は捨てる
+	#b_seq		= 0;
 	#drawBack(hArg: TArg, fncComp: (isStop: boolean)=> void): boolean {
 		if ('back_clear' in hArg) {
 			if (argChk_Boolean(hArg, 'back_clear', false)) {
@@ -399,30 +402,30 @@ export class TxtLayer extends Layer {
 
 		this.#b_alpha = argChk_Num(hArg, 'b_alpha', this.#b_alpha);
 		this.#b_alpha_isfixed = argChk_Boolean(hArg, 'b_alpha_isfixed', this.#b_alpha_isfixed);
-		const alpha = (this.#b_alpha_isfixed
-			? 1
-			: Number(TxtLayer.#val.getVal('sys:TextLayer.Back.Alpha'))
-		) *this.#b_alpha;
 		if (hArg.b_pic) {
 			if (this.#b_pic !== hArg.b_pic) {
 				this.#b_pic = hArg.b_pic;
-				if (this.#b_do) {
-					this.ctn.removeChild(this.#b_do);	// Graphics かも
-					this.#b_do.destroy();	// Graphics かも
-				}
-				//this.#sps.destroy();	// Graphics かもなので使用不可
-				this.#sps = new SpritesMng(this.#b_pic, this.ctn, sp=> {
+				this.#removeBack();
+				const seq = this.#b_seq;
+				const {ret} = new SpritesMng(this.#b_pic, this.ctn, sp=> {
+					if (seq !== this.#b_seq) return;
+
 					this.#b_do = sp;
-					sp.name = 'back(pic)';
-					sp.visible = alpha > 0;
-					sp.alpha = alpha;
 					//CmnLib.adjustRetinaSize(this.b_pic, sp);
 					this.#txs.setMySize(sp.width, sp.height);
 						// ちなみに左上表示位置は本レイヤと同じ
-					this.ctn.setChildIndex(sp, 0);
-					fncComp(true);
+				}, (isStop, sps)=> {
+					// 途中で sps.destroy() すると完了が通知されず、シナリオが止まる
+					if (seq !== this.#b_seq) sps.destroy();
+					else {
+						this.#b_sps = sps;
+						sps.toBottom();	// ボタンより奥へ
+						// 読み込み中に Back.Alpha が変わる事があるので、ここで読む
+						this.#applyBackAlpha();
+					}
+					fncComp(isStop);
 				});
-				return this.#sps.ret;
+				return ret;
 			}
 		}
 		else if ('b_color' in hArg) {
@@ -430,32 +433,42 @@ export class TxtLayer extends Layer {
 			this.#b_pic = '';	// 忘れずクリア
 			this.#remakeBackColor();
 		}
+		// 大きさは width・height のほか style でも変わるので、単色は毎回作り直す
+		else if (this.#b_do instanceof Graphics) this.#remakeBackColor();
 
-		if (this.#b_do) {
-			this.#b_do.visible = alpha > 0;
-				// 透明の時は表示しない。こうしないと透明テキストレイヤ下のボタンが
-				// 押せなくなる（透明だが塗りがあるという扱いなので）
-			this.#b_do.alpha = alpha;
-		}
+		this.#applyBackAlpha();
 		fncComp(false);
 
 		return false;
 	}
 	#removeBack() {
-		if (! this.#b_do) return;
-
-		this.ctn.removeChild(this.#b_do);
-		this.#b_do.destroy();
-		this.#b_do = undefined;
-	}
-	// 単色バック（Graphics 矩形）を今の TxtStage サイズで作り直して最背面へ。
-	//	不透明度は呼び出し側が #b_do.alpha へ設定する。塗りにも指定すると二重に掛かる
-	//	既存 #b_do は破棄（Sprite かもしれないので #sps.destroy() でなく直接 removeChild+destroy）
-	#remakeBackColor(): void {
-		if (this.#b_do) {
+		++this.#b_seq;
+		if (this.#b_sps) {	// 画像。重ねた分もまとめて
+			this.#b_sps.destroy();
+			this.#b_sps = undefined;
+		}
+		else if (this.#b_do) {
 			this.ctn.removeChild(this.#b_do);
 			this.#b_do.destroy();
 		}
+		this.#b_do = undefined;
+	}
+	#applyBackAlpha(g_alpha = Number(TxtLayer.#val.getVal('sys:TextLayer.Back.Alpha'))) {
+		if (! this.#b_do) return;
+
+		const alpha = (this.#b_alpha_isfixed ?1 :g_alpha) *this.#b_alpha;
+		// 重ねた画像（b_pic=a,b）は全てに掛ける
+		for (const sp of this.#b_sps?.aSprite ?? [this.#b_do]) {
+			sp.visible = alpha > 0;
+				// 透明の時は表示しない。こうしないと透明テキストレイヤ下のボタンが
+				// 押せなくなる（透明だが塗りがあるという扱いなので）
+			sp.alpha = alpha;
+		}
+	}
+	// 単色バック（Graphics 矩形）を今の TxtStage サイズで作り直して最背面へ。
+	//	不透明度は呼び出し側が #applyBackAlpha() で設定する。塗りにも指定すると二重に掛かる
+	#remakeBackColor(): void {
+		this.#removeBack();
 		this.ctn.addChildAt(
 			(this.#b_do = new Graphics)
 			.beginFill(this.#b_color)
@@ -466,16 +479,8 @@ export class TxtLayer extends Layer {
 		//cacheAsBitmap = true;	// これを有効にするとスナップショットが撮れない？？
 	}
 	chgBackAlpha(g_alpha: number): void {
-		const alpha = this.#b_alpha_isfixed
-			? this.#b_alpha
-			: g_alpha * this.#b_alpha;
 		if (this.#b_do instanceof Graphics) this.#remakeBackColor();
-		if (this.#b_do) {
-			this.#b_do.visible = alpha > 0;
-				// 透明の時は表示しない。こうしないと透明テキストレイヤ下のボタンが
-				// 押せなくなる（透明だが塗りがあるという扱いなので）
-			this.#b_do.alpha = alpha;
-		}
+		this.#applyBackAlpha(g_alpha);
 	}
 
 	#setFfs(hArg: TArg) {

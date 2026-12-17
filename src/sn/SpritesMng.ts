@@ -69,20 +69,32 @@ export class SpritesMng {
 	static	setEvtMng(evtMng: IEvtMng) {SpritesMng.#evtMng = evtMng}
 
 
-	constructor(readonly csvFn = '', readonly ctn?: Container, private fncFirstComp: IFncCompSpr = ()=> { /* empty */ }, private fncAllComp: (isStop: boolean)=> void = ()=> { /* empty */ }) {
+	constructor(readonly csvFn = '', readonly ctn?: Container, private fncFirstComp: IFncCompSpr = ()=> { /* empty */ }, private fncAllComp: (isStop: boolean, sps: SpritesMng)=> void = ()=> { /* empty */ }) {
 		if (! csvFn) return;
 
-		this.#addChild = ctn ? sp=> {ctn.addChild(sp); this.#aSp.push(sp)} : ()=> { /* empty */ };
+		this.#addChild = ctn ? sp=> {
+			ctn.addChild(sp);
+			this.#aSp.push(sp);
+			this.#aFn.push(sp.name);	// 呼び出し側が後で name を変えても引けるように
+			SpritesMng.#hLive[sp.name] = (SpritesMng.#hLive[sp.name] ?? 0) +1;
+		} : ()=> { /* empty */ };
 		this.ret = SpritesMng.#csv2Sprites(
 			csvFn,
 			sp=> this.fncFirstComp(sp),			// 差し替え考慮
-			isStop=> this.fncAllComp(isStop),	// 差し替え考慮
+			isStop=> this.fncAllComp(isStop, this),	// 差し替え考慮。完了が同期で来ると呼び出し側は戻り値が未代入なので this を渡す
 			sp=> this.#addChild(sp)				// 差し替え考慮
 		);
 	}
 	readonly ret: boolean		= false;
 	#addChild	: (sp: Sprite)=> void;
 	#aSp		: Container[]	= [];
+	#aFn		: string[]		= [];
+	get aSprite(): readonly Container[] {return this.#aSp}
+	// ファイル名ごとの表示中の数。動画要素は共有なので、使う所が無くなった時だけ止める
+	static	#hLive	: {[fn: string]: number} = {};
+
+	// 読み込んだ分を、並びを保ったまま最背面へ
+	toBottom() {this.#aSp.forEach((sp, i)=> {this.ctn?.setChildIndex(sp, i)})}
 
 	destroy() {		// これをやるためのクラス、とすら云える
 		this.fncFirstComp	= ()=> { /* empty */ };
@@ -90,16 +102,25 @@ export class SpritesMng {
 		this.#addChild		= sp=> sp.destroy();
 
 		for (const sp of this.#aSp) {
-			SpritesMng.stopVideo(sp.name);
 			// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 			sp.parent?.removeChild(sp);
 			sp.destroy();
 		}
+		for (const fn of this.#aFn) {
+			const n = (SpritesMng.#hLive[fn] ?? 1) -1;
+			if (n > 0) {SpritesMng.#hLive[fn] = n; continue}
+
+			// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+			delete SpritesMng.#hLive[fn];
+			SpritesMng.stopVideo(fn);
+		}
 		this.#aSp = [];
+		this.#aFn = [];
 	}
 
 	static	destroy() {
 		SpritesMng.#hFace	= {};
+		SpritesMng.#hLive	= {};
 
 		// 自前生成した Texture は TextureCache 外なので clearTextureCache()では
 		// 解放されない。baseTexture が全フレームを掴んだままになるので明示破棄する。

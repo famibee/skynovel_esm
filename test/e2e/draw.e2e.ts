@@ -117,6 +117,117 @@ test('[lay b_color=]の不透明度は b_alpha × Back.Alpha で、二重に掛�
 	await expectLum(page, 0.25);	// b_alpha だけを変えても効く
 });
 
+test('b_pic の読み込み中に Back.Alpha を変えると、読み込んだ画像にその値が掛かる', async ({page})=> {
+	const errs: string[] = [];
+	page.on('pageerror', e=> {errs.push(e.message)});
+	page.on('console', m=> {if (m.type() === 'error') errs.push(m.text())});
+	// 画像の応答を止めて、読み込み中の状態を作る
+	let release = ()=> { /* empty */ };
+	const held = new Promise<void>(re=> {release = re});
+	let requested = false;
+	await page.route('**/white.png', async route=> {
+		requested = true;
+		await held;
+		await route.continue();
+	});
+
+	await jump(page, '*backpic');
+	await clickNext(page);
+	await expect.poll(()=> requested).toBe(true);
+
+	await page.evaluate(()=> {
+		const val = <{setVal_Nochk(scope: string, nm: string, v: number): void}><unknown>globalThis.__sn.sys.val;
+		val.setVal_Nochk('sys', 'TextLayer.Back.Alpha', 0.4);
+	});
+	release();
+
+	await waitMes(page, 'OKbackpic2');
+	await expectLum(page, 0.4);
+	expect(errs).toEqual([]);
+});
+
+test('b_pic の読み込み中に back_clear すると、後から届く画像は表示しない', async ({page})=> {
+	let release = ()=> { /* empty */ };
+	const held = new Promise<void>(re=> {release = re});
+	let requested = false;
+	await page.route('**/white.png', async route=> {
+		requested = true;
+		await held;
+		await route.continue();
+	});
+
+	await page.evaluate(()=> {globalThis.__sn.jump('*backstale')});
+	await expect.poll(()=> requested).toBe(true);
+	await jump(page, '*backwipe');
+	await expectLum(page, 0);
+
+	const res = page.waitForResponse('**/white.png');
+	release();
+	await res;
+	await page.waitForTimeout(500);	// 読み込み完了後の処理を待つ
+	await expectLum(page, 0);
+});
+
+test('重ねた b_pic は、b_color へ切り替えると全て消える', async ({page})=> {
+	await jump(page, '*backmulti');
+	await expectLum(page, 1);
+
+	await clickNext(page);
+	await waitMes(page, 'OKbackmulti2');
+	await expectLum(page, 0);
+});
+
+test('重ねた b_pic は、ボタンより奥に表示する', async ({page})=> {
+	await jump(page, '*backbtn');
+	await expectLum(page, 0);	// 右下には黒いボタンがある
+});
+
+test('[lay width= height=]だけでも、単色の背景が大きさに追従する', async ({page})=> {
+	await jump(page, '*backsize');
+	await expectLum(page, 1);
+});
+
+test('読み込み済みの data: URI を b_pic に指定し直せる', async ({page})=> {
+	const errs: string[] = [];
+	page.on('console', m=> {if (m.type() === 'error') errs.push(m.text())});
+
+	await jump(page, '*backdata');
+	await expectLum(page, 1);
+	expect(errs).toEqual([]);
+});
+
+test('[lay style=]で大きさを変えても、単色の背景が追従する', async ({page})=> {
+	await jump(page, '*backstyle');
+	await expectLum(page, 1);
+});
+
+test('重ねた b_pic は、2枚目以降にも不透明度が掛かる', async ({page})=> {
+	await jump(page, '*backmultialpha');
+	await expectLum(page, 0);
+});
+
+test('b_pic の動画は、表裏の両方で使わなくなった時に止まる', async ({page})=> {
+	// 消す前の要素を掴んでおく（止めると辞書から外れる）
+	const paused = ()=> page.evaluate(()=> (<{__hve: HTMLVideoElement}><unknown>globalThis).__hve.paused);
+	await jump(page, '*backmovie');
+	await page.evaluate(async ()=> {
+		const path = '/src/sn/SpritesMng.ts';
+		const {SpritesMng} = <typeof import('../../src/sn/SpritesMng')>await import(/* @vite-ignore */ path);
+		const hve = SpritesMng.getHFn2VElm('movie');
+		if (! hve) throw new Error('動画がありません');
+		(<{__hve: HTMLVideoElement}><unknown>globalThis).__hve = hve;
+	});
+	await expect.poll(paused).toBe(false);
+
+	await clickNext(page);	// 裏だけ消す
+	await waitMes(page, 'OKbackmovie2');
+	expect(await paused()).toBe(false);
+
+	await clickNext(page);	// 表も消す
+	await waitMes(page, 'OKbackmovie3');
+	await expect.poll(paused).toBe(true);
+});
+
 test('[lay ffs=]が文字の font-feature-settings になる', async ({page})=> {
 	await jump(page, '*ffs');
 

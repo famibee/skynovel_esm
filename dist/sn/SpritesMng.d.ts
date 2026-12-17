@@ -14,8 +14,10 @@ export declare class SpritesMng {
     private fncAllComp;
     static init(cfg: Config, val: T_Variable, sys: SysBase, main: T_Main, sndMng: SoundMng): void;
     static setEvtMng(evtMng: IEvtMng): void;
-    constructor(csvFn?: string, ctn?: Container | undefined, fncFirstComp?: IFncCompSpr, fncAllComp?: (isStop: boolean) => void);
+    constructor(csvFn?: string, ctn?: Container | undefined, fncFirstComp?: IFncCompSpr, fncAllComp?: (isStop: boolean, sps: SpritesMng) => void);
     readonly ret: boolean;
+    get aSprite(): readonly Container[];
+    toBottom(): void;
     destroy(): void;
     static destroy(): void;
     static getHFn2VElm(fn: string): HTMLVideoElement | undefined;

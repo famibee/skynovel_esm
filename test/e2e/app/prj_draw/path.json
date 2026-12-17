@@ -1,4 +1,7 @@
 {
 	"main": {":cnt": 1, "sn": "main.sn"},
-	"e2ebar": {":cnt": 1, "ttf": "e2ebar.ttf"}
+	"e2ebar": {":cnt": 1, "ttf": "e2ebar.ttf"},
+	"white": {":cnt": 1, "png": "white.png"},
+	"white2": {":cnt": 1, "png": "white.png"},
+	"movie": {":cnt": 1, "webm": "movie.webm"}
 }
