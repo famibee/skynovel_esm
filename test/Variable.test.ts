@@ -5,14 +5,12 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
+import {beforeEach, describe, expect, it} from 'bun:test';
 import type {T_HTag} from '../src/sn/Grammar';
 import {Variable} from '../src/sn/Variable';
 import {SysTest} from './SysTest';
 import {Config} from '../src/sn/Config';
 import {creSYS_DATA} from '../src/sn/CmnInterface';
-import {GlobalRegistrator} from '@happy-dom/global-registrator';
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-if (! globalThis.document) GlobalRegistrator.register();
 
 
 let	val	: Variable;

@@ -5,6 +5,7 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
+import {expect, it} from 'bun:test';
 import {parseMp3Gapless, trimMp3Gapless} from '../src/sn/Mp3Gapless';
 
 import {readFileSync} from 'node:fs';

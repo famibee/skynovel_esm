@@ -31,9 +31,13 @@ test('計装（__probe）が生きている', async ({page})=> {
 test('errScript は既定で投げ、isThrow=false なら投げない', async ({page})=> {
 	await gotoSn(page);
 	const r = await page.evaluate(()=> {
-		const main = (<any>window).__sn.sys.main;	// eslint-disable-line @typescript-eslint/no-explicit-any
+		// 計装（__sn）の最小の型。page.evaluate の中なのでテスト側の型は渡せない
+		const {main} = (<{__sn: {sys: {main: {errScript(mes: string, isThrow?: boolean): void}}}}><unknown>window).__sn.sys;
 		const f = (isThrow?: boolean)=> {
-			try {isThrow === undefined ? main.errScript('x') : main.errScript('x', isThrow); return false}
+			try {
+				if (isThrow === undefined) main.errScript('x'); else main.errScript('x', isThrow);
+				return false;
+			}
 			catch {return true}
 		};
 		return {def: f(), no: f(false)};

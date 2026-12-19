@@ -5,6 +5,7 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
+import {beforeEach, expect, it} from 'bun:test';
 import {Config} from '../src/sn/Config';
 import {SEARCH_PATH_ARG_EXT} from '../src/sn/ConfigBase';
 import {SysTest} from './SysTest';

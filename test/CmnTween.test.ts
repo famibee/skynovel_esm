@@ -5,9 +5,7 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
-import {GlobalRegistrator} from '@happy-dom/global-registrator';
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-if (! globalThis.document) GlobalRegistrator.register();
+import {afterEach, beforeEach, expect, it} from 'bun:test';
 
 import {CmnTween} from '../src/sn/CmnTween';
 import type {IEvtMng} from '../src/sn/CmnLib';

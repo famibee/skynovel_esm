@@ -5,15 +5,13 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
+import {beforeEach, expect, it, jest} from 'bun:test';
 import type {T_HTag, TArg} from '../src/sn/Grammar';
 import {Log} from '../src/sn/Log';
 import {SysTest} from './SysTest';
 import {Config} from '../src/sn/Config';
 import {Variable} from '../src/sn/Variable';
 import {ValTest} from './ValTest';
-import {GlobalRegistrator} from '@happy-dom/global-registrator';
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-if (! globalThis.document) GlobalRegistrator.register();
 
 
 let	cfg	: Config;

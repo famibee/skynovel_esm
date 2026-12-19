@@ -5,6 +5,7 @@ This software is released under the MIT License.
 http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
+import {expect, it} from 'bun:test';
 import {parseHintOpt, flipPlace, calcPos, clampPos, calcArrowOffset} from '../src/sn/HintPos';
 
 

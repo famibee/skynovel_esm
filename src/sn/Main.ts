@@ -198,7 +198,7 @@ export class Main implements T_Main {
 	}
 
 
-	errScript = (_mes: string, _isThrow = true)=> { /* empty */ }
+	errScript: (mes: string, isThrow?: boolean)=> void = ()=> { /* empty */ }
 
 
 	resumeByJumpOrCall(hArg: TArg) {

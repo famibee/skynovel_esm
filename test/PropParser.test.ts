@@ -5,6 +5,7 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
+import {beforeEach, expect, it} from 'bun:test';
 import type {T_RET_getValName} from '../src/sn/PropParser';
 import {PropParser} from '../src/sn/PropParser';
 
@@ -624,10 +625,8 @@ it.each([
 
 
 ])('$i', ({i, o, toBeNull, toBeNaN, toBeUndefined, toBeTruthy, toThrowError})=> {
-	// eslint-disable-next-line jest/no-conditional-expect
 	if (toThrowError) {expect(()=> parser.parse(i)).toThrow(); return}
 
-	// eslint-disable-next-line jest/valid-expect
 	const ex = expect(parser.parse(i));
 	if (toBeNull) {ex.toBeNull(); return}
 	if (toBeNaN) {ex.toBeNaN(); return}

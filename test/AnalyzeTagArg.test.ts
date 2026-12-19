@@ -6,6 +6,7 @@ This software is released under the MIT License.
 http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
+import {beforeEach, expect, it} from 'bun:test';
 import {AnalyzeTagArg} from '../src/sn/AnalyzeTagArg';
 
 

@@ -458,7 +458,8 @@ export class TxtLayer extends Layer {
 
 		const alpha = (this.#b_alpha_isfixed ?1 :g_alpha) *this.#b_alpha;
 		// 重ねた画像（b_pic=a,b）は全てに掛ける
-		for (const sp of this.#b_sps?.aSprite ?? [this.#b_do]) {
+		const aSp: readonly {visible: boolean, alpha: number}[] = this.#b_sps?.aSprite ?? [this.#b_do];
+		for (const sp of aSp) {
 			sp.visible = alpha > 0;
 				// 透明の時は表示しない。こうしないと透明テキストレイヤ下のボタンが
 				// 押せなくなる（透明だが塗りがあるという扱いなので）

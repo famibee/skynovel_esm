@@ -5,6 +5,7 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
+import {beforeEach, expect, it} from 'bun:test';
 import {RubySpliter} from '../src/sn/RubySpliter';
 import type {T_PutCh} from '../src/sn/CmnInterface';
 

@@ -6,6 +6,7 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
+import {beforeEach, expect, it} from 'bun:test';
 import {Grammar, type T_HTag, REG_TAG, splitAmpersand} from '../src/sn/Grammar';
 import type {T_Config, T_Exts, T_SEARCHPATH} from '../src/sn/ConfigBase';
 import {creCFG, SEARCH_PATH_ARG_EXT} from '../src/sn/ConfigBase';
@@ -1404,7 +1405,6 @@ it('test_mth_splitAmpersand_err0', ()=> {
 		throw new Error('Error:ccc');
 	}
 	catch (s) {
-		// eslint-disable-next-line jest/no-conditional-expect
 		expect(s).toBe('「&計算」書式では「=」指定が一つか二つ必要です');
 	}
 });
@@ -1414,7 +1414,6 @@ it('test_mth_splitAmpersand_err1', ()=> {
 		throw new Error('Error:ccc');
 	}
 	catch (s) {
-		// eslint-disable-next-line jest/no-conditional-expect
 		expect(s).toBe('「&計算」書式では「&」指定が不要です');
 	}
 });

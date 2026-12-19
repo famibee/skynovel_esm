@@ -5,12 +5,10 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
+import {beforeEach, expect, it} from 'bun:test';
 import {Hyphenation, type IChRect} from '../src/sn/Hyphenation';
 
 import {Rectangle} from 'pixi.js';
-import {GlobalRegistrator} from '@happy-dom/global-registrator';
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-if (! globalThis.document) GlobalRegistrator.register();
 
 let	hyph	: Hyphenation;
 	const sx = 11;

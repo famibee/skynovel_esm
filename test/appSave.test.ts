@@ -7,6 +7,7 @@
 
 // アプリ版の[export]/[import]/[navigate_to]のうち、Electron に依らない部分
 
+import {afterEach, beforeEach, expect, it} from 'bun:test';
 import {unzipSave, zipSave} from '../src/unzipSave';
 import {chkNs} from '../src/chkNs';
 import {urlKind} from '../src/urlKind';

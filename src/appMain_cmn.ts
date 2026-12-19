@@ -67,7 +67,7 @@ export class appMain_cmn {
 		getVersion	: '',	// constructor で
 		homepage	: '',	// constructor で
 		// eslint-disable-next-line no-process-env
-		env			: {...process.env},
+		env			: <T_HINFO['env']>{...process.env},
 		platform	: process.platform,
 		arch		: process.arch,
 	};

@@ -5,9 +5,7 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
-import {GlobalRegistrator} from '@happy-dom/global-registrator';
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-if (! globalThis.document) GlobalRegistrator.register();
+import {expect, it} from 'bun:test';
 
 import {Layer} from '../src/sn/Layer';
 import type {TArg} from '../src/sn/Grammar';

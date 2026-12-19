@@ -18,7 +18,8 @@
 
 ```bash
 bun test                                # 単体テスト
-bunx tsc --noEmit --incremental false   # 型チェック（bun test では走らない）
+bun run chk:types                       # 型チェック（bun check。bun test では走らない。約0.2秒）
+bun run lint                            # bun 組み込みリンター（約1秒）。従来の ESLint は lint:eslint（約20秒）
 bun run test:e2e                        # Playwright
 bun run build                           # dist/・dist_app/ を出力
 ```

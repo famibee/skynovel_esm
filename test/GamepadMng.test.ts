@@ -5,9 +5,7 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
-import {GlobalRegistrator} from '@happy-dom/global-registrator';
-// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-if (! globalThis.document) GlobalRegistrator.register();
+import {afterEach, beforeEach, expect, it, jest} from 'bun:test';
 
 import {GamepadMng} from '../src/sn/GamepadMng';
 import type {FocusMng} from '../src/sn/FocusMng';

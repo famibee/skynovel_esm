@@ -5,6 +5,7 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
+import {afterEach, beforeEach, describe, expect, it} from 'bun:test';
 import {recoverSave, unzipSave} from '../src/unzipSave';
 
 import {existsSync} from 'node:fs';

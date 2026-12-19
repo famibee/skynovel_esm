@@ -5,6 +5,7 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
+import {expect, it} from 'bun:test';
 import {chkSha512} from '../src/sn/chkSha512';
 
 import {createHash} from 'node:crypto';
