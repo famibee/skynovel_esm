@@ -11,8 +11,8 @@
 //	マウスのdown/move/upだけで模擬する（PlaywrightはCDP経由でネイティブイベントを発行するため、
 //	TinyGestureのmousedown（要素）/mousemove・mouseup（document）リスナーがそのまま反応する）
 
-import {test, type Page} from '@playwright/test';
-import {gotoSn, waitMes, waitStop} from './snPage';
+import {expect, test, type Page} from '@playwright/test';
+import {gotoSn, mesStr, waitMes, waitStop} from './snPage';
 
 // 稼働中のキャンバス中心（ビューポート座標）。#skynovel_act は稼働中のみ存在する
 //	（#skynovel は破棄時に差し戻すクローン。snPage.ts の clickNext() 参照）
@@ -55,6 +55,71 @@ test('longpressでイベントが発火し、直後のクリックもpanendで�
 	await page.mouse.click(x, y);
 	await waitMes(page, 'つぎへ。');
 });
+
+// 押した直後にフレームが前面へ出ると、pointerup はフレーム側に届き親は受け取れない
+//	（アルバム画面をタイトルのボタンで開く場面）。残った長押しの排他フラグが
+//	次のクリックを捨てないこと
+test('pointerupを受け取れなくても、次のクリックが1回で効く', async ({page})=> {
+	await gotoSn(page, 'gesture');
+	const {x, y} = await cvsCenter(page);
+
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	await waitMes(page, 'OKlongpress');
+	await page.evaluate(()=> {
+		const f = document.createElement('iframe');
+		f.id = 'cover';
+		f.style.cssText = 'position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9999;';
+		document.body.appendChild(f);
+	});
+	await page.mouse.up();
+	await page.evaluate(()=> {document.getElementById('cover')?.remove()});
+
+	await waitStop(page);
+	await page.mouse.click(x, y);
+	await waitMes(page, 'つぎへ。');
+});
+
+// フレーム側の pointerup でも打ち切る（残ると、離した後に長押しが発火する）。
+//	実操作では離すのが長押しの時間に間に合うか負荷次第なので、イベントを続けて発行する
+test('フレームで離すと、長押しは発火しない', async ({page})=> {
+	await gotoSn(page, 'gesture');
+
+	await page.evaluate(()=> {
+		const cvs = document.querySelector('#skynovel_act');
+		const frm = <HTMLIFrameElement | null>document.getElementById('frm');
+		const body = frm?.contentDocument?.body;
+		if (! cvs || ! body) throw new Error('キャンバスかフレームがありません');
+
+		const o = {bubbles: true, button: 0};
+		cvs.dispatchEvent(new PointerEvent('pointerdown', o));
+		body.dispatchEvent(new PointerEvent('pointerup', o));
+	});
+	// 長押し（500ms）が発火しないことの確認なので、固定時間待つ
+	await page.waitForTimeout(800);
+	expect(await mesStr(page)).not.toContain('OKlongpress');
+});
+
+// pointerup を取りこぼす他の経路。残った起点や長押しタイマーが後で効かないこと
+for (const [name, type, button] of [
+	<const>['pointercancel の後は、長押しが発火しない', 'pointercancel', 0],
+	<const>['右ボタンを押すと、前の押下の長押しは打ち切る', 'pointerdown', 2],
+]) {
+	test(name, async ({page})=> {
+		await gotoSn(page, 'gesture');
+
+		await page.evaluate(([type, button])=> {
+			const cvs = document.querySelector('#skynovel_act');
+			if (! cvs) throw new Error('キャンバスがありません');
+
+			cvs.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, button: 0}));
+			cvs.dispatchEvent(new PointerEvent(type, {bubbles: true, button}));
+		}, <const>[type, button]);
+		// 長押し（500ms）が発火しないことの確認なので、固定時間待つ
+		await page.waitForTimeout(800);
+		expect(await mesStr(page)).not.toContain('OKlongpress');
+	});
+}
 
 for (const [dir, mes, dx, dy] of [
 	<const>['swipeleft',  'OKswipeleft',  -350, 0],

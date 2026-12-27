@@ -4,6 +4,8 @@
 ;	page.mouseで模擬する）
 [add_lay layer=mes class=txt]
 [current layer=mes]
+;	フレーム側で pointerup を受ける検査用（画面には出さない）
+[add_frame id=frm src=frm visible=false]
 [event key=longpress label=*hit_longpress]
 [event key=swipeleft label=*hit_swipeleft]
 [event key=swiperight label=*hit_swiperight]

@@ -248,8 +248,16 @@ export class EventMng implements IEvtMng {
 		let pressed = false;	// 長押しとクリックを排他的にする仕組み
 		let gestureStart: {x: number, y: number} | null = null;
 		let longPressTimer: ReturnType<typeof setTimeout> | undefined;
+		// 押下中の判定を打ち切る。押した直後にフレームが前面へ出ると pointerup はフレーム側に届くので、
+		//	放っておくと長押しが発火し、その排他フラグが次のクリックを捨てる
+		this.#endPress = ()=> {
+			clearTimeout(longPressTimer);
+			gestureStart = null;
+			pressed = false;
+		};
 
 		this.#elc.add(main.cvs, 'pointerdown', (e: PointerEvent)=> {
+			this.#endPress();	// 前回の pointerup がどこにも届かなかった場合
 			// 右ボタンは contextmenu（rightclick）だけ。長押しやスワイプも判定すると二重に実行する
 			if (e.button === 2) return;
 
@@ -268,6 +276,7 @@ export class EventMng implements IEvtMng {
 
 			clearTimeout(longPressTimer);
 		});
+		this.#elc.add(document, 'pointercancel', ()=> this.#endPress());
 		this.#elc.add(window, 'pointerout', ()=> ReadingState.resetFired());
 			// ポインターが要素の外に出た：押してフレームが横入りした場合など
 		// 押下の始まりで必ず落とす。キャンバス上で押した直後に[frame]が前面へ
@@ -359,6 +368,7 @@ export class EventMng implements IEvtMng {
 		val.defTmp('const.sn.key.back', ()=> this.#hDownKeys.GoBack! > eDownKeys.NO_PUSH);
 	}
 
+	#endPress = ()=> { /* empty */ };
 	resvFlameEvent(body: HTMLBodyElement): ()=> void {
 		const aOff: (()=> void)[] = [];
 		aOff.push(this.#elc.add(body, EVNM_KEY, (e: KeyboardEvent)=> this.#ev_keydown(e)));
@@ -405,7 +415,10 @@ export class EventMng implements IEvtMng {
 			fireClick(e);
 			ReadingState.resetFired();	// pointerup より後なので、ここで戻さないと次のキーを1回捨てる
 		}));
-		aOff.push(this.#elc.add(body, 'pointerup', ()=> ReadingState.resetFired()));
+		aOff.push(this.#elc.add(body, 'pointerup', ()=> {
+			this.#endPress();
+			ReadingState.resetFired();
+		}));
 		aOff.push(this.#elc.add(body, 'pointerout', ()=> ReadingState.resetFired()));
 			// ポインターが要素の外に出た：押してフレームが横入りした場合など
 		// 行き先の無いフォームは、入力欄の Enter による暗黙の送信などでフレームが再読み込みされ、

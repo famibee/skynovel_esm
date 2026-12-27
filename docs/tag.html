@@ -1262,8 +1262,8 @@ Sinusoidal.In、Sinusoidal.InOut、Sinusoidal.Out<br/>
 <tr><td>page</td><td></td><td>fore</td><td>fore、back</td><td>ページの裏表</td></tr>
 <tr class="y"><td>pic</td><td>y</td><td></td><td>画像ファイル名</td><td>表示する画像やアニメpng</td></tr>
 <tr><td>r</td><td></td><td>ルビ無し</td><td>ルビ文字列</td><td>ただしあまりに他の文字サイズと大きく異なる場合は正しい位置に表示されない</td></tr>
-<tr><td>width</td><td></td><td>画像の横サイズ（※）</td><td>1〜</td><td>表示する画像の横ドットサイズ。<br/>元のサイズと異なる場合は拡大・縮小される</td></tr>
-<tr><td>height</td><td></td><td>画像の縦サイズ（※）</td><td>1〜</td><td>保存する画像の縦ドットサイズ。<br/>元のサイズと異なる場合は拡大・縮小される</td></tr>
+<tr><td>width</td><td></td><td>本文の文字サイズ（※）</td><td>1〜</td><td>表示する画像の横ドットサイズ。<br/>元のサイズと異なる場合は拡大・縮小される</td></tr>
+<tr><td>height</td><td></td><td>本文の文字サイズ（※）</td><td>1〜</td><td>表示する画像の縦ドットサイズ。<br/>元のサイズと異なる場合は拡大・縮小される</td></tr>
 <tr><td>style</td><td></td><td>何もしない</td><td>CSS style</td><td>
 	他の文字と並べて表示したい場合は style='font-size: 60px;' などとサイズ指定する。<br/>
 	このタグによる表示のみに適用、以降は元に戻る。<br/>
@@ -1275,8 +1275,9 @@ Sinusoidal.In、Sinusoidal.InOut、Sinusoidal.Out<br/>
 </td></tr>
 <tr><td>wait</td><td></td><td>現在の文字表示速度</td><td>0〜；ミリ秒</td><td>一時的な文字表示速度。0で瞬時</td></tr>
 </table>
-<p>※省略時は画像サイズになるが、ロード完了直後に文字配置を決めるのでちらつく。それを嫌う際に指定する<br/>
-	※特にモバイルなどでゲーム画面が自動で拡大縮小される場合、省略したらその時の本文文字サイズとして扱われる。なるべくサイズ指定を推奨。</p>
+<p>※省略時は画像の元サイズではなく、本文の文字1字分の大きさで表示する（style で font-size を指定すれば、その大きさになる）。<br/>
+	※画像の元サイズで表示したい場合は width と height を指定する。<br/>
+	※AIRNovel との違い：AIRNovel は画像の元サイズで表示し、本文もその分の場所を空ける。SKYNovel は width・height を指定して大きくしても、本文側の場所は1字分のまま。</p>
 
 </p>
 <h2 id="link" class="w-heading">[link]ハイパーリンク</h2>
