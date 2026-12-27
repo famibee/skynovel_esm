@@ -1,6 +1,6 @@
 import { p as e } from "./CmnLib.js";
 // src/sn/PropParser.ts
-var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i = /^(0|[1-9][0-9]*)/, a = /^(true|false)/, o = /^[A-Za-z_][A-Za-z0-9_]*/, s = (e) => Object.prototype.toString.call(e) === "[object String]", c = (e) => Object.prototype.toString.call(e) === "[object Number]", l = {
+var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i = /^(0|[1-9][0-9]*)/, a = /^(true|false)/, o = /^[A-Za-z_][A-Za-z0-9_]*/, s = (e) => Object.prototype.toString.call(e) === "[object String]", c = {
 	"**": {
 		bp: 13,
 		right: !0
@@ -35,7 +35,7 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 		bp: 1,
 		right: !0
 	}
-}, u = class u {
+}, l = class l {
 	val;
 	#e;
 	#t;
@@ -168,7 +168,7 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 		}, s = (e) => {
 			let t = o();
 			for (;;) {
-				let i = r(), a = i && l[i.t];
+				let i = r(), a = i && c[i.t];
 				if (!a || a.bp < e) break;
 				++n;
 				let o = s(a.right ? a.bp : a.bp + 1);
@@ -179,9 +179,9 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 				];
 			}
 			return t;
-		}, c = s(0);
+		}, l = s(0);
 		if (n !== t.length) throw Error("(PropParser)余分なトークンが残っています");
-		return c;
+		return l;
 	}
 	#a(e) {
 		let n = e.replaceAll(t, (e) => "." + String(this.parse(e.slice(1, -1)))), r = this.val.getVal(n);
@@ -279,7 +279,7 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 	};
 	#l(e) {
 		let t = this.#o(e);
-		if (!c(t)) throw Error("(PropParser)引数【" + String(t) + "】が数値ではありません");
+		if (!((e) => Object.prototype.toString.call(e) === "[object Number]")(t)) throw Error("(PropParser)引数【" + String(t) + "】が数値ではありません");
 		return Number(t);
 	}
 	#u = /(\$((tmp|sys|save|mp):)?[^\s!--/:-@[-^`{-~]+|#\{[^}]+})/g;
@@ -292,10 +292,10 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 		let t = this.#f.exec(e.trim())?.groups;
 		if (!t) return null;
 		let { scope: n = "tmp", name: r, at: i = "" } = t;
-		if (!u.#p.includes(n)) throw `[変数に値セット] scopeが異常【${n}】です`;
+		if (!l.#p.includes(n)) throw `[変数に値セット] scopeが異常【${n}】です`;
 		return {
 			scope: n,
-			name: u.#m(r),
+			name: l.#m(r),
 			at: i
 		};
 	}
@@ -318,6 +318,6 @@ var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i 
 		return r;
 	}
 };
-export { u as PropParser };
+export { l as PropParser };
 
 //# sourceMappingURL=PropParser.js.map

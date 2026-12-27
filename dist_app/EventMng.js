@@ -1,6 +1,6 @@
 import { i as e, m as t, n, o as r, r as i, s as a, t as o, v as s } from "./CmnLib.js";
 import { TxtLayer as c } from "./TxtLayer.js";
-import { h as l, t as u, y as d } from "./EventListenerCtn.js";
+import { h as l, t as u, y } from "./EventListenerCtn.js";
 import { Button as f } from "./Button.js";
 import { t as p } from "./SysBase.js";
 import { n as m } from "./ConfigBase.js";
@@ -160,7 +160,9 @@ var _ = class {
 	#l(e) {
 		return e instanceof l ? !!e.parent : e.isConnected && !!e.ownerDocument.defaultView;
 	}
-}, v = [
+}, 
+// src/sn/GamepadMng.ts
+v = [
 	"",
 	"ArrowUp",
 	"",
@@ -170,17 +172,12 @@ var _ = class {
 	"",
 	"ArrowDown",
 	""
-], y = .3, b = .2, x = {
+], d = .3, b = .2, x = {
 	12: "ArrowUp",
 	13: "ArrowDown",
 	14: "ArrowLeft",
 	15: "ArrowRight"
-};
-function S(e, t, n) {
-	let r = Math.abs(e) < n ? 0 : Math.sign(e);
-	return v[((Math.abs(t) < n ? 0 : Math.sign(t)) + 1) * 3 + (r + 1)] ?? "";
-}
-var C = class {
+}, S = class {
 	fcs;
 	constructor(e) {
 		this.fcs = e;
@@ -198,7 +195,10 @@ var C = class {
 	#n = /* @__PURE__ */ new Map();
 	#r = /* @__PURE__ */ new Map();
 	#i(e) {
-		let t = this.#n.get(e.index) ?? "", n = S(e.axes[0] ?? 0, e.axes[1] ?? 0, t ? b : y);
+		let t = this.#n.get(e.index) ?? "", n = function(e, t, n) {
+			let r = Math.abs(e) < n ? 0 : Math.sign(e);
+			return v[((Math.abs(t) < n ? 0 : Math.sign(t)) + 1) * 3 + (r + 1)] ?? "";
+		}(e.axes[0] ?? 0, e.axes[1] ?? 0, t ? b : d);
 		if (n === t) return;
 		this.#n.set(e.index, n);
 		let r = `${String(e.index)}:axis`;
@@ -239,124 +239,68 @@ var C = class {
 	#f(e, t) {
 		e % 2 == 0 ? this.#c(t, "Enter") : h.resetFired();
 	}
-}, w = [
+}, 
+// src/sn/HintPos.ts
+C = [
 	"top",
 	"bottom",
 	"left",
 	"right"
-], T = {
+], w = {
 	placement: "bottom",
 	skid: 0,
 	dist: 0
 };
-function E(e) {
-	if (!e) return T;
-	let t = JSON.parse(e), n = t.placement?.split("-")[0] ?? "", r = w.includes(n) ? n : T.placement, [i, a] = (t.modifiers?.find((e) => e.name === "offset"))?.options?.offset ?? [T.skid, T.dist];
+function T(e) {
+	if (!e) return w;
+	let t = JSON.parse(e), n = t.placement?.split("-")[0] ?? "", r = C.includes(n) ? n : w.placement, [i, a] = (t.modifiers?.find((e) => e.name === "offset"))?.options?.offset ?? [w.skid, w.dist];
 	return {
 		placement: r,
 		skid: i,
 		dist: a
 	};
 }
-var D = {
+var E = {
 	top: "bottom",
 	bottom: "top",
 	left: "right",
 	right: "left"
 };
-function O(e, t, n, r, i) {
-	let a = (n) => {
-		switch (n) {
-			case "top": return e.y - r - t.height >= 0;
-			case "bottom": return e.y + e.height + r + t.height <= i.height;
-			case "left": return e.x - r - t.width >= 0;
-			case "right": return e.x + e.width + r + t.width <= i.width;
-		}
-	};
-	if (a(n)) return n;
-	let o = D[n];
-	return a(o) ? o : n;
-}
-function k(e, t, n, r, i) {
-	switch (n) {
-		case "bottom": return {
-			left: e.x + (e.width - t.width) / 2 + r,
-			top: e.y + e.height + i
-		};
-		case "top": return {
-			left: e.x + (e.width - t.width) / 2 + r,
-			top: e.y - t.height - i
-		};
-		case "right": return {
-			left: e.x + e.width + i,
-			top: e.y + (e.height - t.height) / 2 + r
-		};
-		case "left": return {
-			left: e.x - t.width - i,
-			top: e.y + (e.height - t.height) / 2 + r
-		};
-	}
-}
-function A(e, t, n) {
-	return {
-		left: Math.min(Math.max(e.left, 0), Math.max(0, n.width - t.width)),
-		top: Math.min(Math.max(e.top, 0), Math.max(0, n.height - t.height))
-	};
-}
-function j(e, t, n, r, i = 8) {
+function D(e, t, n, r, i = 8) {
 	let a = r === "top" || r === "bottom", o = a ? e.x + e.width / 2 : e.y + e.height / 2, s = a ? n.left : n.top, c = a ? t.width : t.height;
 	return Math.min(Math.max(o - s - i / 2, 0), Math.max(0, c - i));
 }
-// src/sn/Swipe.ts
-function M(e, t, n, r) {
-	let i = Math.abs(e), a = Math.abs(t), o = Math.max(25, Math.floor(.15 * n)), s = Math.max(25, Math.floor(.15 * r));
-	if (i > o && i >= a) return e < 0 ? "swipeleft" : "swiperight";
-	if (a > s && a > i) return t < 0 ? "swipeup" : "swipedown";
-}
 // src/sn/EventMng.ts
-var N = 8, P = 500, F = /^(button|checkbox|color|file|image|radio|range|reset|submit)$/, I = /^(button|image|reset|submit)$/;
-function L(e) {
-	let t = e;
-	return t ? t.isContentEditable || t.tagName === "TEXTAREA" || t.closest?.("select") ? !0 : t.tagName === "INPUT" && !F.test(t.type ?? "") : !1;
+var O = 8, k = 500, A = /^(button|checkbox|color|file|image|radio|range|reset|submit)$/, j = /^(button|image|reset|submit)$/;
+function M(e) {
+	return e ? e.isContentEditable || e.tagName === "TEXTAREA" || e.closest?.("select") ? !0 : e.tagName === "INPUT" && !A.test(e.type ?? "") : !1;
 }
-function R(e) {
-	return L(e) && !e.readOnly;
+function N(e) {
+	return M(e) && !e.readOnly;
 }
-var z = /^Arrow(Up|Down|Left|Right)$/, B = /^(Arrow(Up|Down|Left|Right)|Home|End|Page(Up|Down))$/, V = {
+var P = /^Arrow(Up|Down|Left|Right)$/, F = /^(Arrow(Up|Down|Left|Right)|Home|End|Page(Up|Down))$/, I = {
 	checkbox: (e) => e === " ",
-	radio: (e) => e === " " || z.test(e),
-	range: (e) => B.test(e),
+	radio: (e) => e === " " || P.test(e),
+	range: (e) => F.test(e),
 	color: (e) => e === " " || e === "Enter",
 	file: (e) => e === " " || e === "Enter"
 };
-function H(e) {
-	let t = e;
-	return t?.tagName === "INPUT" && (t.type ?? "") in V;
+function L(e) {
+	return e?.tagName === "INPUT" && (e.type ?? "") in I;
 }
-function U(e) {
+function R(e) {
 	return !!e?.closest?.("select");
 }
-function W(e) {
-	if (e.altKey || e.ctrlKey || e.metaKey) return !1;
-	let t = function(e) {
-		let t = e;
-		return t?.tagName === "BUTTON" || t?.tagName === "INPUT" && I.test(t.type ?? "") ? "button" : e?.closest?.("a[href]") ? "link" : "";
-	}(e.target);
-	return t !== "" && (e.key === "Enter" || t === "button" && e.key === " ");
+function z(e) {
+	return N(e) || L(e);
 }
-function G(e) {
-	return R(e.target) && !U(e.target) ? !0 : ((U(e.target) ? !0 : !H(e.target) || e.altKey || e.ctrlKey || e.metaKey ? !1 : V[e.target.type](e.key)) || W(e)) && !h.hasScenarioEvt((p.modKey(e) + e.key).toLowerCase());
-}
-function K(e) {
-	return R(e) || H(e);
-}
-function q(e) {
+function B(e) {
 	return e.shiftKey && e.deltaY === 0 ? e.deltaX : Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : 0;
 }
-function J(e, t) {
+function V(e, t) {
 	return t(e) || t(e?.closest?.("label")?.control ?? null);
 }
-var Y = class l {
+var H = class l {
 	cfg;
 	hTag;
 	appPixi;
@@ -383,26 +327,32 @@ var Y = class l {
 			let t = this.#s(e) + "rightclick";
 			g.fire(t, e, !0), e.preventDefault();
 		});
-		let v = !1, y = null, b;
+		let v = !1, d = null, b;
 		this.#e.add(a.cvs, "pointerdown", (e) => {
-			e.button !== 2 && (y = {
+			e.button !== 2 && (d = {
 				x: e.clientX,
 				y: e.clientY
 			}, b = setTimeout(() => {
 				v = !0;
 				let t = this.#s(e) + `${this.#n.get(e.button) ?? ""}longpress`;
 				g.fire(t, e, !0);
-			}, P));
+			}, k));
 		}), this.#e.add(document, "pointermove", (e) => {
-			y && (Math.max(Math.abs(e.clientX - y.x), Math.abs(e.clientY - y.y)) <= N || clearTimeout(b));
+			d && (Math.max(Math.abs(e.clientX - d.x), Math.abs(e.clientY - d.y)) <= O || clearTimeout(b));
 		}), this.#e.add(window, "pointerout", () => h.resetFired()), this.#e.add(document, "pointerdown", () => h.resetFired(), { capture: !0 }), this.#e.add(document, "pointerup", (e) => {
-			if (!y) return;
+			if (!d) return;
 			clearTimeout(b);
-			let t = e.clientX - y.x, n = e.clientY - y.y;
-			y = null;
-			let { width: r, height: i } = a.cvs.getBoundingClientRect(), o = M(t, n, r, i);
+			let t = e.clientX - d.x, n = e.clientY - d.y;
+			d = null;
+			let { width: r, height: i } = a.cvs.getBoundingClientRect(), o = (
+			// src/sn/Swipe.ts
+			function(e, t, n, r) {
+				let i = Math.abs(e), a = Math.abs(t), o = Math.max(25, Math.floor(.15 * n)), s = Math.max(25, Math.floor(.15 * r));
+				if (i > o && i >= a) return e < 0 ? "swipeleft" : "swiperight";
+				if (a > s && a > i) return t < 0 ? "swipeup" : "swipedown";
+			})(t, n, r, i);
 			if (o) g.fire(this.#s(e) + o, e, !0);
-			else if (!v && Math.abs(t) <= N && Math.abs(n) <= N && e.button <= 1) {
+			else if (!v && Math.abs(t) <= O && Math.abs(n) <= O && e.button <= 1) {
 				let t = this.#s(e) + `${this.#n.get(e.button) ?? ""}click`;
 				g.fire(t, e, !0), h.resetFired();
 			}
@@ -412,38 +362,38 @@ var Y = class l {
 		});
 		let x = () => u.setVal_Nochk("tmp", "const.sn.navigator.language", navigator.language);
 		this.#e.add(globalThis, "languagechange", (e) => {
-			x(), g.fire("sn:chgNavLang", e), d();
+			x(), g.fire("sn:chgNavLang", e), y();
 		}), x();
-		let S = (e) => {
+		let C = (e) => {
 			o.isDarkMode = e.matches, u.setVal_Nochk("tmp", "const.sn.isDarkMode", o.isDarkMode);
 		}, w = globalThis.matchMedia("(prefers-color-scheme: dark)");
-		S(w), this.#e.add(w, "change", (e) => {
-			S(e), g.fire("sn:chgDarkMode", e);
+		C(w), this.#e.add(w, "change", (e) => {
+			C(e), g.fire("sn:chgDarkMode", e);
 		});
 		let T = (e, t) => {};
 		"WheelEvent" in globalThis && (this.#e.add(a.cvs, "wheel", (e) => this.#c(e), { passive: !0 }), this.#r = (e) => this.#e.add(e, "wheel", (e) => this.#c(e), { passive: !0 }), T = (e, t) => e.add(a.cvs, "wheel", (e) => {
-			q(e) <= 0 || (e.stopPropagation(), t(), h.resetFired());
-		})), g.init(t, n, a, u, p, l, this, f, T), this.#f = new C(this.#t), this.#f.start(), this.#e.add(document, "keyup", (e) => this.#a(e)), this.#e.add(globalThis, "blur", () => this.#o()), u.defTmp("const.sn.key.alternate", () => this.#A.Alt > 0), u.defTmp("const.sn.key.command", () => this.#A.Meta > 0), u.defTmp("const.sn.key.control", () => this.#A.Control > 0), u.defTmp("const.sn.key.end", () => this.#A.End > 0), u.defTmp("const.sn.key.escape", () => this.#A.Escape > 0), u.defTmp("const.sn.key.back", () => this.#A.GoBack > 0);
+			B(e) <= 0 || (e.stopPropagation(), t(), h.resetFired());
+		})), g.init(t, n, a, u, p, l, this, f, T), this.#f = new S(this.#t), this.#f.start(), this.#e.add(document, "keyup", (e) => this.#a(e)), this.#e.add(globalThis, "blur", () => this.#o()), u.defTmp("const.sn.key.alternate", () => this.#A.Alt > 0), u.defTmp("const.sn.key.command", () => this.#A.Meta > 0), u.defTmp("const.sn.key.control", () => this.#A.Control > 0), u.defTmp("const.sn.key.end", () => this.#A.End > 0), u.defTmp("const.sn.key.escape", () => this.#A.Escape > 0), u.defTmp("const.sn.key.back", () => this.#A.GoBack > 0);
 	}
 	resvFlameEvent(t) {
 		let n = [];
 		n.push(this.#e.add(t, e, (e) => this.#i(e))), n.push(this.#e.add(t, "keyup", (e) => this.#a(e)));
 		let r = t.ownerDocument.defaultView;
 		r && n.push(this.#e.add(r, "blur", () => this.#o())), n.push(this.#e.add(t, "contextmenu", (e) => {
-			J(e.target, L) ? g.cancelAutoSkip() : (g.fire(this.#s(e) + "rightclick", e, !0), e.preventDefault());
+			V(e.target, M) ? g.cancelAutoSkip() : (g.fire(this.#s(e) + "rightclick", e, !0), e.preventDefault());
 		})), n.push(this.#r(t));
 		let a = (e) => {
 			let t = this.#s(e) + `${this.#n.get(e.button) ?? ""}click`;
 			g.fire(t, e, !0);
 		};
 		n.push(this.#e.add(t, i, (e) => {
-			e.button > 1 || (g.cancelAutoSkip(), e.button === 1 && !J(e.target, K) && a(e));
+			e.button > 1 || (g.cancelAutoSkip(), e.button === 1 && !V(e.target, z) && a(e));
 		}));
 		let o = !1;
 		return n.push(this.#e.add(t, "click", (e) => {
 			o = this.#w(e.target);
 		}, { capture: !0 })), n.push(this.#e.add(t, "click", (e) => {
-			s.unlock(), e.detail === 0 || e.defaultPrevented || o || J(e.target, K) || (a(e), h.resetFired());
+			s.unlock(), e.detail === 0 || e.defaultPrevented || o || V(e.target, z) || (a(e), h.resetFired());
 		})), n.push(this.#e.add(t, "pointerup", () => h.resetFired())), n.push(this.#e.add(t, "pointerout", () => h.resetFired())), n.push(this.#e.add(t, "submit", (e) => {
 			let t = e.target;
 			(e.submitter?.getAttribute("formmethod") || (t.getAttribute("method") ?? "")).toLowerCase() === "dialog" || t.getAttribute("action") || e.submitter?.getAttribute("formaction") || e.preventDefault();
@@ -456,7 +406,12 @@ var Y = class l {
 	#r = (e) => () => {};
 	#i(e) {
 		if (e.isComposing) return;
-		let t = e.key !== "Escape" && e.isTrusted && G(e);
+		let t = e.key !== "Escape" && e.isTrusted && (N(e.target) && !R(e.target) ? !0 : ((R(e.target) ? !0 : !L(e.target) || e.altKey || e.ctrlKey || e.metaKey ? !1 : I[e.target.type](e.key)) || function(e) {
+			var t;
+			if (e.altKey || e.ctrlKey || e.metaKey) return !1;
+			let n = (t = e.target)?.tagName === "BUTTON" || t?.tagName === "INPUT" && j.test(t.type ?? "") ? "button" : t?.closest?.("a[href]") ? "link" : "";
+			return n !== "" && (e.key === "Enter" || n === "button" && e.key === " ");
+		}(e)) && !h.hasScenarioEvt((p.modKey(e) + e.key).toLowerCase()));
 		e.key in this.#A && (this.#A[e.key] = e.repeat && !t ? 2 : 1), s.unlock(), t ? g.cancelAutoSkip() : (e.preventDefault(), g.fire(p.modKey(e) + e.key, e, !0));
 	}
 	#a(e) {
@@ -472,11 +427,11 @@ var Y = class l {
 		return (e.altKey ? "alt+" : "") + (e.ctrlKey ? "ctrl+" : "") + (e.metaKey ? "meta+" : "") + (e.shiftKey ? "shift+" : "");
 	}
 	#c(e) {
-		if (L(e.target)) {
+		if (M(e.target)) {
 			g.cancelAutoSkip();
 			return;
 		}
-		let t = q(e);
+		let t = B(e);
 		if (t === 0) return;
 		if (this.#l) {
 			this.#u = !0;
@@ -514,18 +469,18 @@ var Y = class l {
 		this.#p(l, c, e), t.on(n, (e) => {
 			e.preventDefault?.(), g.fire(c, e, !0);
 		});
-		let u = e.hint ? () => this.#_(e, t) : () => {}, d = () => {
+		let u = e.hint ? () => this.#_(e, t) : () => {}, y = () => {
 			r(), this.#m.hidden = !0;
 		}, p = () => (u(), i());
 		t.on("pointerover", p), t.on("pointerout", () => {
-			this.#t.isFocus(t) ? p() : d();
+			this.#t.isFocus(t) ? p() : y();
 		}), t.on("pointerdown", () => {
 			this.#m.hidden = !0;
 			let e = this.#t.getFocus();
 			s(), e instanceof f && e.normal();
-		}), t.on("pointerup", o.isMobile ? d : () => {
-			this.#t.isFocus(t) ? p() : d();
-		}), this.#t.add(t, p, d);
+		}), t.on("pointerup", o.isMobile ? y : () => {
+			this.#t.isFocus(t) ? p() : y();
+		}), this.#t.add(t, p, y);
 		let _ = (e, n, r) => {
 			e && (this.cfg.searchPath(e, m.SOUND), t.on(r, () => this.hTag.playse({
 				fn: e,
@@ -571,7 +526,7 @@ var Y = class l {
 		}
 		this.#m.style.cssText = e.hint_style ?? "", this.#h.style.cssText = "", this.#h.textContent = e.hint ?? "";
 		try {
-			i = E(e.hint_opt);
+			i = T(e.hint_opt);
 		} catch (n) {
 			console.error(t(e, "hint_opt", `dispHint 引数 hint_opt エラー ${n instanceof SyntaxError ? n.message : ""}`));
 			return;
@@ -586,10 +541,46 @@ var Y = class l {
 		let o = this.#m.getBoundingClientRect(), s = {
 			width: globalThis.innerWidth,
 			height: globalThis.innerHeight
-		}, c = O(a, o, i.placement, i.dist, s), l = A(k(a, o, c, i.skid, i.dist), o, s);
+		}, c = function(e, t, n, r, i) {
+			let a = (n) => {
+				switch (n) {
+					case "top": return e.y - r - t.height >= 0;
+					case "bottom": return e.y + e.height + r + t.height <= i.height;
+					case "left": return e.x - r - t.width >= 0;
+					case "right": return e.x + e.width + r + t.width <= i.width;
+				}
+			};
+			if (a(n)) return n;
+			let o = E[n];
+			return a(o) ? o : n;
+		}(a, o, i.placement, i.dist, s), l = function(e, t, n) {
+			return {
+				left: Math.min(Math.max(e.left, 0), Math.max(0, n.width - t.width)),
+				top: Math.min(Math.max(e.top, 0), Math.max(0, n.height - t.height))
+			};
+		}(function(e, t, n, r, i) {
+			switch (n) {
+				case "bottom": return {
+					left: e.x + (e.width - t.width) / 2 + r,
+					top: e.y + e.height + i
+				};
+				case "top": return {
+					left: e.x + (e.width - t.width) / 2 + r,
+					top: e.y - t.height - i
+				};
+				case "right": return {
+					left: e.x + e.width + i,
+					top: e.y + (e.height - t.height) / 2 + r
+				};
+				case "left": return {
+					left: e.x - t.width - i,
+					top: e.y + (e.height - t.height) / 2 + r
+				};
+			}
+		}(a, o, c, i.skid, i.dist), o, s);
 		this.#m.style.left = `${String(l.left)}px`, this.#m.style.top = `${String(l.top)}px`, this.#m.dataset.hintPlace = c;
-		let u = c === "top" || c === "bottom", d = `${String(j(a, o, l, c))}px`;
-		this.#g.style.left = u ? d : "", this.#g.style.top = u ? "" : d;
+		let u = c === "top" || c === "bottom", y = `${String(D(a, o, l, c))}px`;
+		this.#g.style.left = u ? y : "", this.#g.style.top = u ? "" : y;
 	}
 	hideHint() {
 		this.#m.hidden = !0;
@@ -744,6 +735,6 @@ var Y = class l {
 		GoBack: 0
 	};
 };
-export { Y as EventMng };
+export { H as EventMng };
 
 //# sourceMappingURL=EventMng.js.map

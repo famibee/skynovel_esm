@@ -49,7 +49,9 @@ var d = class e {
 		for (let t of Object.keys(this.#e).map((e) => parseInt(e)).sort((e, t) => e - t)) e += t === this.#e[t] ? "," + String(t) : "," + String(t) + "~" + String(this.#e[String(t)]);
 		return e;
 	}
-}, f = class f {
+}, 
+// src/sn/Variable.ts
+f = class f {
 	sys;
 	cfg;
 	#e = s();
@@ -324,11 +326,10 @@ var d = class e {
 		return l instanceof Function && (l = l()), o === "@str" ? l : this.#O(l);
 	}
 	#O(e) {
-		let t = e;
-		if (t === "true") return !0;
-		if (t === "false") return !1;
-		if (t === "null") return null;
-		if (t !== "undefined") return this.#k.test(t) ? parseFloat(t) : e;
+		if (e === "true") return !0;
+		if (e === "false") return !1;
+		if (e === "null") return null;
+		if (e !== "undefined") return this.#k.test(e) ? parseFloat(e) : e;
 	}
 	#k = /^-?[\d.]+$/;
 	#A() {

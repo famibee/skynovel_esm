@@ -1,4 +1,4 @@
-import { t as e, u as t } from "./CmnLib.js";
+import { t, u as e } from "./CmnLib.js";
 // src/sn/DebugMng.ts
 var n = class n {
 	sys;
@@ -6,8 +6,8 @@ var n = class n {
 	static #t;
 	static #n;
 	static #r;
-	constructor(e, t, r) {
-		this.sys = e, n.#e = r, n.#t = t, n.#n = t.title, n.myTrace = n.#s, t.log = (e) => this.#a(e), t.trace = (e) => this.#o(e), n.#r = document.createElement("span"), n.#r.hidden = !0, n.#r.textContent = "", n.#r.style.cssText = `	z-index: ${String(2 ** 53 - 1)};
+	constructor(t, e, r) {
+		this.sys = t, n.#e = r, n.#t = e, n.#n = e.title, n.myTrace = n.#s, e.log = (t) => this.#a(t), e.trace = (t) => this.#o(t), n.#r = document.createElement("span"), n.#r.hidden = !0, n.#r.textContent = "", n.#r.style.cssText = `	z-index: ${String(2 ** 53 - 1)};
 			position: absolute; left: 0; top: 0;
 			color: black;
 			background-color: rgba(255, 255, 255, 0.7);`, document.body.appendChild(n.#r);
@@ -18,19 +18,19 @@ var n = class n {
 	#i = !0;
 	#a(r) {
 		let i = "";
-		return this.#i && (this.#i = !1, i = `== ${e.plat_desc} ==
-`), this.sys.appendFile(this.sys.path_downloads + "log.txt", `${i}--- ${t("-", "_", "")} [fn:${n.#e.scriptFn} line:${String(n.#e.lineNum)}] prj:${this.sys.arg.cur}
+		return this.#i && (this.#i = !1, i = `== ${t.plat_desc} ==
+`), this.sys.appendFile(this.sys.path_downloads + "log.txt", `${i}--- ${e("-", "_", "")} [fn:${n.#e.scriptFn} line:${String(n.#e.lineNum)}] prj:${this.sys.arg.cur}
 ${r.text || `(text is ${String(r.text)})`}
 `), !1;
 	}
-	#o(e) {
-		return n.myTrace(e.text || `(text is ${String(e.text)})`, "I"), !1;
+	#o(t) {
+		return n.myTrace(t.text || `(text is ${String(t.text)})`, "I"), !1;
 	}
-	static trace_beforeNew = (t, n = "E") => {
-		let r = `{${n}} ` + t, i;
+	static trace_beforeNew = (e, n = "E") => {
+		let r = `{${n}} ` + e, i;
 		switch (n) {
 			case "D":
-				i = `color:#${e.isDarkMode ? "49F" : "05A"};`;
+				i = `color:#${t.isDarkMode ? "49F" : "05A"};`;
 				break;
 			case "W":
 				i = "color:#FF8800;";
@@ -48,11 +48,11 @@ ${r.text || `(text is ${String(r.text)})`}
 	};
 	static myTrace = n.trace_beforeNew;
 	static strPos = () => n.#e.lineNum > 0 ? `(fn:${n.#e.scriptFn} line:${String(n.#e.lineNum)}) ` : "";
-	static #s = (t, r = "E") => {
-		let i = `{${r}} ` + n.strPos() + t, a;
+	static #s = (e, r = "E") => {
+		let i = `{${r}} ` + n.strPos() + e, a;
 		switch (n.#c(i, r), r) {
 			case "D":
-				a = `color:#${e.isDarkMode ? "49F" : "05A"};`;
+				a = `color:#${t.isDarkMode ? "49F" : "05A"};`;
 				break;
 			case "W":
 				a = "color:#F80;";
@@ -62,16 +62,16 @@ ${r.text || `(text is ${String(r.text)})`}
 				break;
 			case "ET":
 			case "E":
-				if (n.#n({ text: t }), this.#t.dump_lay({}), this.#t.dump_val({}), n.#e.dumpErrForeLine(), this.#t.dump_stack({}), r === "ET") throw i;
+				if (n.#n({ text: e }), this.#t.dump_lay({}), this.#t.dump_val({}), n.#e.dumpErrForeLine(), this.#t.dump_stack({}), r === "ET") throw i;
 				console.error("%c" + i, "color:#F30;");
 				return;
 			default: a = "", i = " " + i;
 		}
 		console.info("%c" + i, a);
 	};
-	static #c = (e, t) => {
+	static #c = (t, e) => {
 		let r;
-		switch (t) {
+		switch (e) {
 			case "D":
 				r = "color:#05A;";
 				break;
@@ -87,7 +87,7 @@ ${r.text || `(text is ${String(r.text)})`}
 				break;
 			default: r = "";
 		}
-		let i = e.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+		let i = t.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 		n.#r.innerHTML += `<span style='${r}'>${i}</span><br/>`, n.#r.hidden = !1;
 	};
 };

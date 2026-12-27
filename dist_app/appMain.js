@@ -47,15 +47,8 @@ async function O(e) {
 		if (!JSON.parse(await l(e + "/data.json", "utf8"))?.sys) throw Error("セーブデータの内容がありません");
 	}
 }
-// src/chkNs.ts
-function k(e, t) {
-	let n = e?.sys;
-	if (!n) throw Error("セーブデータの内容がありません");
-	let r = n["const.sn.cfg.ns"];
-	if (r && r !== t) throw Error(`別のゲーム【プロジェクト名=${JSON.stringify(r)}】のプレイデータです`);
-}
 // src/appMain_cmn.ts
-var A = class e {
+var k = class e {
 	bw;
 	version;
 	static init(t) {
@@ -170,11 +163,16 @@ var A = class e {
 			E();
 			let { name: i, encryptionKey: a, ns: o } = r;
 			return w(t, n, (e) => {
-				k(new v({
-					cwd: e,
-					name: i,
-					...a ? { encryptionKey: a } : {}
-				}).store, o);
+				{
+					let t = new v({
+						cwd: e,
+						name: i,
+						...a ? { encryptionKey: a } : {}
+					}).store, n = o, r = t?.sys;
+					if (!r) throw Error("セーブデータの内容がありません");
+					let s = r["const.sn.cfg.ns"];
+					if (s && s !== n) throw Error(`別のゲーム【プロジェクト名=${JSON.stringify(s)}】のプレイデータです`);
+				}
 			});
 		}), u.handle("isSimpleFullScreen", () => t.simpleFullScreen), this.#t ? (u.handle("setSimpleFullScreen", (e, n) => {
 			this.#p = () => {}, t.setSimpleFullScreen(n), n || (t.setPosition(this.#r, this.#i), t.setContentSize(this.#a, this.#o)), this.#p = () => this.#m();
@@ -239,7 +237,9 @@ var A = class e {
 	sendShutdown() {}
 	sendSaveWinInf(e) {}
 	openDevTools = () => {};
-}, j = class {
+}, 
+// src/IpcMain.ts
+A = class {
 	#e = [];
 	#t = [];
 	on(e, t) {
@@ -251,15 +251,17 @@ var A = class e {
 	dispose() {
 		this.#e.forEach((e) => r.removeAllListeners(e)), this.#e = [], this.#t.forEach((e) => r.removeHandler(e)), this.#t = [];
 	}
-}, M = class {
+}, j = class {
 	send(e, t, ...n) {
 		e.send(t, ...n);
 	}
-}, N = class t extends A {
+}, 
+// src/appMain.ts
+M = class t extends k {
 	static initRenderer(n, r, i = "") {
 		let a, o = () => {};
 		try {
-			A.init(new j()), a = new e({
+			k.init(new A()), a = new e({
 				show: !1,
 				minWidth: 300,
 				minHeight: 300,
@@ -277,7 +279,7 @@ var A = class e {
 		}
 		return a;
 	}
-	#e = new M();
+	#e = new j();
 	sendShutdown() {
 		this.#e.send(this.bw.webContents, "shutdown");
 	}
@@ -285,6 +287,6 @@ var A = class e {
 		this.#e.send(this.bw.webContents, "save_win_inf", e);
 	}
 };
-export { N as appMain };
+export { M as appMain };
 
 //# sourceMappingURL=appMain.js.map

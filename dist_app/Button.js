@@ -1,39 +1,39 @@
-import { _ as e, l as t, m as n, s as r } from "./CmnLib.js";
+import { _ as e, l as t, m as n, s } from "./CmnLib.js";
 import { t as i } from "./SpritesMng.js";
-import { t as a } from "./Layer.js";
-import { _ as o, a as s, c, h as l, o as u, p as d } from "./EventListenerCtn.js";
+import { t as r } from "./Layer.js";
+import { _, a, c, h, o, p } from "./EventListenerCtn.js";
 // src/sn/Button.ts
-var f = class f extends l {
+var f = class f extends h {
 	hArg;
 	evtMng;
 	resolve;
 	canFocus;
 	static fontFamily = "'Hiragino Sans', 'Hiragino Kaku Gothic ProN', '游ゴシック Medium', meiryo, sans-serif";
 	static #e = (e, t) => {};
-	static #t = (e, t, n, r) => {};
+	static #t = (e, t, n, s) => {};
 	static init(e) {
-		e.oCfg.debug.masume && (f.#e = (e, t) => e.addChild(new c().beginFill(8926088, .2).lineStyle(1, 8926088, 1).drawRect(t.x, t.y, t.width, t.height).endFill()), f.#t = (e, t, n, r) => e.addChild(new c().beginFill(8926088, .2).lineStyle(1, 8926088, 1).drawRect(t.x, t.y, n, r).endFill()));
+		e.oCfg.debug.masume && (f.#e = (e, t) => e.addChild(new c().beginFill(8926088, .2).lineStyle(1, 8926088, 1).drawRect(t.x, t.y, t.width, t.height).endFill()), f.#t = (e, t, n, s) => e.addChild(new c().beginFill(8926088, .2).lineStyle(1, 8926088, 1).drawRect(t.x, t.y, n, s).endFill()));
 	}
-	static #n(e, t, r) {
-		let i = t[r], a;
+	static #n(e, t, s) {
+		let i = t[s], r;
 		if (i) {
 			try {
-				a = JSON.parse(i);
+				r = JSON.parse(i);
 			} catch (e) {
-				throw e instanceof SyntaxError ? Error(n(t, r, e.message), { cause: e }) : "fn:Button.ts " + r;
+				throw e instanceof SyntaxError ? Error(n(t, s, e.message), { cause: e }) : "fn:Button.ts " + s;
 			}
-			return Object.assign(e, a), a;
+			return Object.assign(e, r), r;
 		}
 	}
 	setText(e) {}
 	getBtnBounds = () => this.#r;
-	#r = new o();
+	#r = new _();
 	#i = new i();
 	#a;
-	constructor(n, o, c, l) {
-		if (super(), this.hArg = n, this.evtMng = o, this.resolve = c, this.canFocus = l, this.#a = {
+	constructor(n, _, c, h) {
+		if (super(), this.hArg = n, this.evtMng = _, this.resolve = c, this.canFocus = h, this.#a = {
 			type: "pic",
-			enabled: r(n, "enabled", !0),
+			enabled: s(n, "enabled", !0),
 			x: this.x = e(n.left ?? 0),
 			y: this.y = e(n.top ?? 0),
 			rotation: this.angle = t(n, "rotation", this.angle),
@@ -46,14 +46,14 @@ var f = class f extends l {
 			b_pic: "",
 			width: 0,
 			height: 0
-		}, this.getBtnBounds = () => (this.#r.x = this.#a.x, this.#r.y = this.#a.y, this.#r), this.#a.enabled && o.button(n, this, () => this.normal(), () => this.#s(), () => this.#c()), n.pic) {
+		}, this.getBtnBounds = () => (this.#r.x = this.#a.x, this.#r.y = this.#a.y, this.#r), this.#a.enabled && _.button(n, this, () => this.normal(), () => this.#s(), () => this.#c()), n.pic) {
 			this.#a.type = "pic", this.#i = new i(n.pic, this, (e) => {
 				this.#l(e), this.#r.width = e.width * this.#a.scale_x, this.#r.height = e.height * this.#a.scale_y;
 			}, (e) => c());
 			return;
 		}
 		if (!n.text) throw "textまたはpic属性は必須です";
-		let d = t(n, "height", 30), p = new u({
+		let p = t(n, "height", 30), d = new o({
 			align: "center",
 			dropShadow: !0,
 			dropShadowAlpha: .7,
@@ -62,40 +62,40 @@ var f = class f extends l {
 			dropShadowDistance: 0,
 			fill: this.#a.enabled ? "black" : "gray",
 			fontFamily: f.fontFamily,
-			fontSize: d,
+			fontSize: p,
 			padding: 5
-		}), m = f.#n(p, n, "style");
+		}), m = f.#n(d, n, "style");
 		m && (this.#a = {
 			...this.#a,
 			...m
 		});
-		let h = new s(n.text ?? "", p);
-		h.alpha = t(n, "alpha", h.alpha), h.width = t(n, "width", 100), h.height = n.height = d, this.setText = (e) => {
-			h.text = e;
+		let l = new a(n.text ?? "", d);
+		l.alpha = t(n, "alpha", l.alpha), l.width = t(n, "width", 100), l.height = n.height = p, this.setText = (e) => {
+			l.text = e;
 		}, this.#a = {
 			...this.#a,
 			type: "text",
-			alpha: h.alpha,
-			text: h.text,
-			width: h.width,
-			height: h.height
+			alpha: l.alpha,
+			text: l.text,
+			width: l.width,
+			height: l.height
 		};
 		let g = !1;
 		if (this.#a.width = this.width, this.#a.height = this.height, n.b_pic && (this.#a.b_pic = n.b_pic, this.#i = new i(n.b_pic, this, (e) => {
-			this.#o(e, h), this.#a.width = this.width, this.#a.height = this.height;
+			this.#o(e, l), this.#a.width = this.width, this.#a.height = this.height;
 		}, (e) => {
-			a.setBlendmode(this, n), e && c();
-		}), g = this.#i.ret), this.addChild(h), this.#r.width = h.width, this.#r.height = h.height, n.b_pic || a.setBlendmode(this, n), f.#e(this, h), !this.#a.enabled) {
+			r.setBlendmode(this, n), e && c();
+		}), g = this.#i.ret), this.addChild(l), this.#r.width = l.width, this.#r.height = l.height, n.b_pic || r.setBlendmode(this, n), f.#e(this, l), !this.#a.enabled) {
 			g || c();
 			return;
 		}
-		let _ = p.clone();
-		f.#n(_, n, "style_hover") || (_.fill = "white");
-		let v = _.clone();
+		let u = d.clone();
+		f.#n(u, n, "style_hover") || (u.fill = "white");
+		let v = u.clone();
 		f.#n(v, n, "style_clicked") || (v.dropShadow = !1), this.normal = () => {
-			h.style = p;
-		}, this.#s = () => l() ? (h.style = _, !0) : !1, this.#c = () => {
-			h.style = v;
+			l.style = d;
+		}, this.#s = () => h() ? (l.style = u, !0) : !1, this.#c = () => {
+			l.style = v;
 		}, g || c();
 	}
 	destroy() {
@@ -112,12 +112,12 @@ var f = class f extends l {
 	#c = () => {};
 	#l(n) {
 		this.#a.alpha = n.alpha = t(this.hArg, "alpha", n.alpha);
-		let r = n.width / 3, i = this.#a.enabled ? r : n.width, a = n.height, s = n.texture.baseTexture, c = new d(s, new o(0, 0, r, a)), l = new d(s, new o(r, 0, r, a)), u = new d(s, new o(r * 2, 0, r, a)), p = () => {
+		let s = n.width / 3, i = this.#a.enabled ? s : n.width, r = n.height, a = n.texture.baseTexture, c = new p(a, new _(0, 0, s, r)), h = new p(a, new _(s, 0, s, r)), o = new p(a, new _(s * 2, 0, s, r)), d = () => {
 			n.texture = c;
 		};
-		this.#a.enabled && p(), this.normal = p, this.#s = () => this.canFocus() ? (n.texture = u, !0) : !1, this.#c = () => {
-			n.texture = l;
-		}, "width" in this.hArg ? (this.#a.width = e(this.hArg.width), this.scale.x *= this.#a.width / i) : this.#a.width = i, "height" in this.hArg ? (this.#a.height = e(this.hArg.height), this.scale.y *= this.#a.height / a) : this.#a.height = a, f.#t(this, n, i, a);
+		this.#a.enabled && d(), this.normal = d, this.#s = () => this.canFocus() ? (n.texture = o, !0) : !1, this.#c = () => {
+			n.texture = h;
+		}, "width" in this.hArg ? (this.#a.width = e(this.hArg.width), this.scale.x *= this.#a.width / i) : this.#a.width = i, "height" in this.hArg ? (this.#a.height = e(this.hArg.height), this.scale.y *= this.#a.height / r) : this.#a.height = r, f.#t(this, n, i, r);
 	}
 };
 export { f as Button };

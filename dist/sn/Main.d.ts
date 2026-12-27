@@ -8,7 +8,7 @@ export declare class Main implements T_Main {
     cvs: HTMLCanvasElement;
     private constructor();
     destroy(): void;
-    errScript: (_mes: string, _isThrow?: boolean) => void;
+    errScript: (mes: string, isThrow?: boolean) => void;
     resumeByJumpOrCall(hArg: TArg): void;
     resume(): void;
     readonly stop: () => void;

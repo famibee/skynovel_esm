@@ -1,6 +1,6 @@
 import { t as e } from "./Layer.js";
 import { t } from "./CmnLib.js";
-import { p as n, s as r } from "./EventListenerCtn.js";
+import { p as n, s } from "./EventListenerCtn.js";
 // src/sn/PlgLayer.ts
 var i = class i extends e {
 	static #e;
@@ -23,12 +23,12 @@ var i = class i extends e {
 	#c = "";
 	#l = "";
 	#u = () => {
-		let e = this.ctn, { cvsScale: t, ofsLeft4elm: n, ofsTop4elm: r } = i.#t, a = `${String(n + e.position.x * t)}px`;
+		let e = this.ctn, { cvsScale: t, ofsLeft4elm: n, ofsTop4elm: s } = i.#t, a = `${String(n + e.position.x * t)}px`;
 		a !== this.#i && (this.htm.style.left = this.#i = a);
-		let o = `${String(r + e.position.y * t)}px`;
+		let o = `${String(s + e.position.y * t)}px`;
 		o !== this.#a && (this.htm.style.top = this.#a = o);
-		let s = `rotate(${String(e.angle)}deg) scale(${String(e.scale.x * t)}, ${String(e.scale.y * t)})`;
-		s !== this.#r && (this.htm.style.transform = this.#r = s);
+		let r = `rotate(${String(e.angle)}deg) scale(${String(e.scale.x * t)}, ${String(e.scale.y * t)})`;
+		r !== this.#r && (this.htm.style.transform = this.#r = r);
 		let c = `${String(e.pivot.x)}px ${String(e.pivot.y)}px`;
 		c !== this.#o && (this.htm.style.transformOrigin = this.#o = c);
 		let l = String(e.alpha);
@@ -53,10 +53,10 @@ var i = class i extends e {
 	#f(e) {
 		let t = n.from(e);
 		t.baseTexture.update();
-		let i = new r(t), a = this.htm.style, o = a.transform, s = a.display;
+		let i = new s(t), a = this.htm.style, o = a.transform, r = a.display;
 		a.transform = "none", a.display = "";
 		let c = e.getBoundingClientRect(), l = this.htm.getBoundingClientRect();
-		return a.transform = o, a.display = s, i.position.set(c.left - l.left, c.top - l.top), i.width = c.width, i.height = c.height, this.ctn.addChild(i), i;
+		return a.transform = o, a.display = r, i.position.set(c.left - l.left, c.top - l.top), i.width = c.width, i.height = c.height, this.ctn.addChild(i), i;
 	}
 	#p;
 	snapshotByCanvas(e, t, n) {

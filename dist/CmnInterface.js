@@ -1,4 +1,4 @@
-import { t as e, u as t } from "./CmnLib.js";
+import { t, u as e } from "./CmnLib.js";
 // src/sn/CmnInterface.ts
 function n() {
 	return {
@@ -21,8 +21,8 @@ function r() {
 		"const.sn.aPageLog": "[]",
 		"const.sn.nativeWindow.x": 0,
 		"const.sn.nativeWindow.y": 0,
-		"const.sn.nativeWindow.w": e.stageW,
-		"const.sn.nativeWindow.h": e.stageH,
+		"const.sn.nativeWindow.w": t.stageW,
+		"const.sn.nativeWindow.h": t.stageH,
 		"const.sn.save.place": 1,
 		"const.sn.sound.BGM.volume": 1,
 		"const.sn.sound.SE.volume": 1,
@@ -33,8 +33,8 @@ function r() {
 		"sn.auto.msecPageWait_Kidoku": 3500,
 		"sn.skip.mode": "s",
 		"sn.sound.BGM.vol_mul_talking": 1,
-		"sn.sound.global_volume": (e, t) => 1,
-		"sn.sound.movie_volume": (e, t) => 1,
+		"sn.sound.global_volume": (t, e) => 1,
+		"sn.sound.movie_volume": (t, e) => 1,
 		"sn.tagCh.canskip": !0,
 		"sn.tagCh.doWait": !0,
 		"sn.tagCh.doWait_Kidoku": !0,
@@ -45,7 +45,7 @@ function r() {
 }
 function i() {
 	return {
-		"const.Date.getDateStr": () => t(),
+		"const.Date.getDateStr": () => e(),
 		"const.Date.getTime": () => (/* @__PURE__ */ new Date()).getTime(),
 		"const.sn.bookmark.json": "[]",
 		"const.sn.config.window.width": 0,
@@ -72,7 +72,7 @@ function i() {
 		"const.sn.Math.PI": Math.PI,
 		"const.sn.navigator.language": "jp",
 		"const.sn.needClick2Play": !1,
-		"const.sn.platform": e.platform,
+		"const.sn.platform": t.platform,
 		"const.sn.screenResolutionX": screen.availWidth,
 		"const.sn.screenResolutionY": screen.availHeight,
 		"const.sn.sound.codecs": "",

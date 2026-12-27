@@ -3,7 +3,7 @@ import { t as i } from "./DebugMng.js";
 import { t as a } from "./Reading.js";
 import { t as o } from "./Config.js";
 import { n as s } from "./ConfigBase.js";
-import { C as c, i as l, x as u, y as d } from "./EventListenerCtn.js";
+import { C, i as l, x, y } from "./EventListenerCtn.js";
 // src/sn/AnalyzeTagArg.ts
 function f(e, t, n = 0, r = 0, i = 0) {
 	let a = e.slice(0, t).split("\n"), o = a.length;
@@ -31,11 +31,11 @@ var p = class {
 		let i = {}, a = e.slice(1 + t, -1);
 		for (let { groups: e, index: o, 0: s } of a.matchAll(this.#e)) {
 			if (!o) continue;
-			let { key: c, val: l, val2: u = "", literal: d } = e;
-			if (d) {
-				if (d.endsWith("=")) {
-					let e = d.length - 1, { ch: s } = f(a, o + e, t, n, r);
-					i[d.slice(0, -1)] = {
+			let { key: C, val: l, val2: x = "", literal: y } = e;
+			if (y) {
+				if (y.endsWith("=")) {
+					let e = y.length - 1, { ch: s } = f(a, o + e, t, n, r);
+					i[y.slice(0, -1)] = {
 						k_ln: n,
 						k_ch: s - e,
 						v_ln: n,
@@ -45,14 +45,14 @@ var p = class {
 				}
 				continue;
 			}
-			if (!c) continue;
-			let { ln: p, ch: m } = f(a, o, t, n, r), { ln: h, ch: g } = f(a, o + s.lastIndexOf(l ?? u) - +!l, t, n, r);
-			i[c] = {
+			if (!C) continue;
+			let { ln: p, ch: m } = f(a, o, t, n, r), { ln: h, ch: g } = f(a, o + s.lastIndexOf(l ?? x) - +!l, t, n, r);
+			i[C] = {
 				k_ln: p,
 				k_ch: m,
 				v_ln: h,
 				v_ch: g,
-				v_len: l ? l.length : u.length + 2
+				v_len: l ? l.length : x.length + 2
 			};
 		}
 		return i;
@@ -65,11 +65,13 @@ var p = class {
 	get isKomeParam() {
 		return this.#n;
 	}
-}, m = /(?<name>[^\s;\]]+)/, h = /\r\n?/g, g = /^([^\]]+?])(.*)$/s, _ = /^\[let_ml\s/, v = /^\[endlet_ml\s*]/, y = /\n/g;
+}, 
+// src/sn/Grammar.ts
+m = /(?<name>[^\s;\]]+)/, h = /\r\n?/g, g = /^([^\]]+?])(.*)$/s, _ = /^\[let_ml\s/, v = /^\[endlet_ml\s*]/, d = /\n/g;
 function b(e) {
-	return (e.match(y) ?? []).length;
+	return (e.match(d) ?? []).length;
 }
-function x(e) {
+function u(e) {
 	let t = m.exec(e.slice(1, -1))?.groups;
 	if (!t) throw `タグ記述【${e}】異常です(タグ解析)`;
 	let n = t.name;
@@ -80,7 +82,7 @@ function S(e) {
 	if (!t) throw `タグ記述【${e}】異常です(タグ解析)`;
 	return t.name;
 }
-function C(e) {
+function c(e) {
 	let t = e.replaceAll("===", "≡").replaceAll("==", "＝").replaceAll("!=", "≠").split("="), n = t.length;
 	if (n < 2 || n > 3) throw "「&計算」書式では「=」指定が一つか二つ必要です";
 	let [r, i, a] = t;
@@ -153,15 +155,15 @@ var w = class {
 		for (let n = t.len - 1; n >= 0; --n) {
 			let r = t.aToken[n];
 			if (!this.#a.test(r)) continue;
-			let [i, a] = x(r);
+			let [i, a] = u(r);
 			this.#c.parse(a);
 			let o = this.#c.hPrm.fn;
 			if (!o) continue;
-			let { val: c } = o;
-			if (!c.endsWith("*")) continue;
+			let { val: C } = o;
+			if (!C.endsWith("*")) continue;
 			t.aToken.splice(n, 1, "	", "; " + r), t.aLNum.splice(n, 1, NaN, NaN);
-			let l = i === "loadplugin" ? s.CSS : s.SN, u = this.cfg.matchPath("^" + c.slice(0, -1) + ".*", l);
-			for (let i of u) {
+			let l = i === "loadplugin" ? s.CSS : s.SN, x = this.cfg.matchPath("^" + C.slice(0, -1) + ".*", l);
+			for (let i of x) {
 				let a = r.replace(this.#o, "fn=" + decodeURIComponent(e(i[l])));
 				t.aToken.splice(n, 0, a), t.aLNum.splice(n, 0, NaN);
 			}
@@ -196,10 +198,12 @@ var w = class {
 	testNoTxt(e) {
 		return this.#u.test(e);
 	}
-}, T = /* @__PURE__ */ c({ Main: () => D }), E = "skynovel", D = class e {
+}, 
+// src/sn/Main.ts
+T = /* @__PURE__ */ C({ Main: () => D }), E = "skynovel", D = class e {
 	sys;
 	static async generate(t) {
-		u();
+		x();
 		let n = new e(t);
 		return await n.#a().catch((e) => {
 			console.error("Main.generate err e:%o", e), t.setTitleInfo(e instanceof Error ? e.message : String(e));
@@ -234,16 +238,16 @@ var w = class {
 		}
 		let s = new l(n);
 		this.#i.unshift(() => {
-			d(), this.sys.destroy(), s.destroy(!1);
+			y(), this.sys.destroy(), s.destroy(!1);
 		});
-		let { plugins: c } = s.renderer, u = c.accessibility;
-		u && (u.destroy(), delete c.accessibility), this.cvs = s.view, this.cvs.id = E + "_act", a || document.body.appendChild(this.cvs);
+		let { plugins: C } = s.renderer, x = C.accessibility;
+		x && (x.destroy(), delete C.accessibility), this.cvs = s.view, this.cvs.id = E + "_act", a || document.body.appendChild(this.cvs);
 		let f = getComputedStyle(this.cvs);
 		f.position === "static" && (this.cvs.style.position = "relative"), f.zIndex === "auto" && (this.cvs.style.zIndex = "0"), f.verticalAlign === "baseline" && (this.cvs.style.verticalAlign = "top");
 		let p = document.createElement("canvas").getContext("2d");
 		if (!p) throw "#init cc err";
 		r.cc4ColorName = p;
-		let [{ Variable: m }, { PropParser: h }, { SoundMng: g }, { ScriptIterator: _ }, { LayerMng: v }, { EventMng: y }, { Button: b }] = await Promise.all([
+		let [{ Variable: m }, { PropParser: h }, { SoundMng: g }, { ScriptIterator: _ }, { LayerMng: v }, { EventMng: d }, { Button: b }] = await Promise.all([
 			import("./Variable.js"),
 			import("./PropParser.js"),
 			import("./SoundMng.js"),
@@ -253,14 +257,14 @@ var w = class {
 			import("./Button.js")
 		]);
 		b.init(e);
-		let x = new m(this.sys, e, this.#e), S = new h(x, e.oCfg.init.escape);
-		this.#s = (e, t, n, r) => x.setVal_Nochk(e, t, n, r), this.#d = (e) => S.getValAmpersand(e), this.#f = (e) => S.parse(e), await Promise.allSettled(this.sys.init(this.#e, s, x));
-		let C = new g(e, this.#e, x, this, this.sys);
-		this.#i.unshift(() => C.destroy()), this.#t = new _(e, this.#e, this, x, S, C, this.sys), this.#i.unshift(() => this.#t.destroy());
+		let u = new m(this.sys, e, this.#e), S = new h(u, e.oCfg.init.escape);
+		this.#s = (e, t, n, r) => u.setVal_Nochk(e, t, n, r), this.#d = (e) => S.getValAmpersand(e), this.#f = (e) => S.parse(e), await Promise.allSettled(this.sys.init(this.#e, s, u));
+		let c = new g(e, this.#e, u, this, this.sys);
+		this.#i.unshift(() => c.destroy()), this.#t = new _(e, this.#e, this, u, S, c, this.sys), this.#i.unshift(() => this.#t.destroy());
 		let w = new i(this.sys, this.#e, this.#t);
 		this.#i.unshift(() => w.destroy()), this.errScript = (e, t = !0) => {
 			if (this.stop(), i.myTrace(e), r.debugLog && console.log("🍜 SKYNovel err!"), t) throw e;
-		}, this.#n = new v(e, this.#e, s, x, this, this.#t, this.sys, C, S), this.#i.unshift(() => this.#n.destroy()), this.#r = new y(e, this.#e, s, this, this.#n, x, C, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#c = !0, this.#i.unshift(() => {
+		}, this.#n = new v(e, this.#e, s, u, this, this.#t, this.sys, c, S), this.#i.unshift(() => this.#n.destroy()), this.#r = new d(e, this.#e, s, this, this.#n, u, c, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#c = !0, this.#i.unshift(() => {
 			this.stop(), this.#l = !1;
 			let e = () => !0;
 			for (let t in this.#e) this.#e[t] = e;
@@ -278,7 +282,7 @@ var w = class {
 		for (let t of e.slice(1)) console.error(t);
 		if (e.length > 0) throw e[0];
 	}
-	errScript = (e, t = !0) => {};
+	errScript = () => {};
 	resumeByJumpOrCall(e) {
 		e.url ? (this.#e.navigate_to(e), this.#t.jumpJustBefore()) : a.holdUntilWaitEnd(() => {
 			try {
@@ -319,7 +323,7 @@ var w = class {
 					if (n === 10) this.#t.addLineNum(t.length);
 					else if (n === 91) {
 						if (e = "タグ開始", this.#t.isBreak(t)) return;
-						let [n, r] = x(t);
+						let [n, r] = u(t);
 						e = `[${n}]例外`;
 						let i = b(t);
 						if (i > 0 && this.#t.addLineNum(i), await this.#t.タグ解析(n, r)) {
@@ -330,7 +334,7 @@ var w = class {
 						if (n === 38) {
 							if (!t.endsWith("&")) {
 								if (e = "変数計算", this.#t.isBreak(t)) return;
-								let n = C(t.slice(1));
+								let n = c(t.slice(1));
 								n.name = this.#d(n.name), n.text = String(this.#f(n.text)), this.#e.let(n);
 								continue;
 							}
@@ -349,6 +353,6 @@ var w = class {
 	#d = (e) => "";
 	#f;
 };
-export { D as Main, x as a, S as i, w as n, p as o, b as r, T as t };
+export { D as Main, u as a, S as i, w as n, p as o, b as r, T as t };
 
 //# sourceMappingURL=Main.js.map

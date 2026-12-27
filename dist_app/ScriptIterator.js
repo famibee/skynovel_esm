@@ -1,13 +1,13 @@
 import { a as e, d as t, l as n, s as r, t as i } from "./CmnLib.js";
 import { t as a } from "./CmnInterface.js";
 import { n as o, r as s, t as c } from "./CallStack.js";
-import { a as l, i as u, n as d, o as f, r as p } from "./Main.js";
+import { a as b, i as u, n as d, o as f, r as p } from "./Main.js";
 import { t as m } from "./RubySpliter.js";
 import { t as h } from "./DebugMng.js";
 import { n as g } from "./ConfigBase.js";
 import { n as _, r as v, t as y } from "./Reading.js";
 import "./SndBuf.js";
-import { l as b } from "./EventListenerCtn.js";
+import { l } from "./EventListenerCtn.js";
 // src/sn/ScriptIterator.ts
 var x = class x {
 	cfg;
@@ -244,16 +244,16 @@ var x = class x {
 			let t = this.prpPrs.parse(e), n = String(t);
 			if (n === "null" || n === "undefined" || !t) return !1;
 		}
-		let s = {}, c = this.#i.at(-1)?.csArg ?? o(), l = this.#i.length;
+		let s = {}, c = this.#i.at(-1)?.csArg ?? o(), b = this.#i.length;
 		if (this.#o.isKomeParam) {
-			if (l === 0) throw "属性「*」はマクロのみ有効です";
+			if (b === 0) throw "属性「*」はマクロのみ有効です";
 			s = { ...c };
 		}
 		s[":タグ名"] = t;
 		for (let [e, { val: t, def: n }] of Object.entries(a)) {
 			let r = t;
 			if (t.startsWith("%")) {
-				if (l === 0) throw "属性「%」はマクロ定義内でのみ使用できます（そのマクロの引数を示す簡略文法であるため）";
+				if (b === 0) throw "属性「%」はマクロ定義内でのみ使用できます（そのマクロの引数を示す簡略文法であるため）";
 				let t = c[r.slice(1)];
 				if (t) {
 					s[e] = t;
@@ -422,7 +422,7 @@ var x = class x {
 				continue;
 			}
 			if (i !== 91) continue;
-			let [o, s] = l(t);
+			let [o, s] = b(t);
 			if (!(o in this.hTag)) throw `未定義のタグ[${o}]です`;
 			switch (this.#o.parse(s), o) {
 				case "if":
@@ -500,7 +500,7 @@ var x = class x {
 		if (a) return this.#e = a, this.analyzeInit(), !1;
 		let o = `jumpWork fn:${e}`;
 		y.beginProc(o);
-		let s = "", c = new b();
+		let s = "", c = new l();
 		try {
 			s = this.#h(e + "@"), c.add({
 				name: e + ":base",
@@ -594,7 +594,7 @@ var x = class x {
 			}
 		}
 		o = 1;
-		let l = RegExp("^" + s.replaceAll("*", "\\*") + "(?=\\s|;|\\[|\\||$)"), u = !1;
+		let b = RegExp("^" + s.replaceAll("*", "\\*") + "(?=\\s|;|\\[|\\||$)"), u = !1;
 		for (let t = 0; t < a; ++t) {
 			e.aLNum[t] ||= o;
 			let n = e.aToken[t];
@@ -605,7 +605,7 @@ var x = class x {
 			let r = n.charCodeAt(0);
 			if (r === 10) o += n.length;
 			else if (r === 42) {
-				if (n.search(l) > -1) return {
+				if (n.search(b) > -1) return {
 					idx: t + 1,
 					ln: o
 				};
@@ -636,7 +636,7 @@ var x = class x {
 		for (let n = e.len - 1; n >= 0; --n) {
 			let r = e.aToken[n];
 			if (!this.#fe.test(r)) continue;
-			let [i, a] = l(r);
+			let [i, a] = b(r);
 			this.#o.parse(a);
 			let o = this.#o.hPrm.fn;
 			if (!o) continue;
@@ -725,17 +725,17 @@ var x = class x {
 		this.hTag.autowc(o), this.#W = [...this.#Ee.aIfStk], this.#i = [], v.stopEndTrans(), v.stopAllTw();
 		let c = this.#P.playback(this.#Ee.hPages);
 		y.isRestoring = !0;
-		let l = Promise.allSettled([...a, ...c]).then(() => {
+		let b = Promise.allSettled([...a, ...c]).then(() => {
 			y.isRestoring = !1, this.#P.cover(!1);
 		}), { index: u, fn: d } = e;
-		if (u) return i.debugLog && console.log(`📜 %cloadFromMark index:${String(u)} move!%c fn:${d ?? ""}`, "color:#3B0;", ""), l.then(() => {
+		if (u) return i.debugLog && console.log(`📜 %cloadFromMark index:${String(u)} move!%c fn:${d ?? ""}`, "color:#3B0;", ""), b.then(() => {
 			this.#te(d, "", u) || this.main.resume();
 		}).catch((e) => console.error("loadFromMark e:%o", e)), !0;
 		this.#P.cover(!0);
 		let f = String(this.val.getVal("save:const.sn.scriptFn")), p = Number(this.val.getVal("save:const.sn.scriptIdx"));
 		delete this.#le[f];
 		let { label: m } = e;
-		return l.then(m ? () => {
+		return b.then(m ? () => {
 			this.#t = f, this.#n = p, this.hTag.call({
 				...d ? { fn: d } : {},
 				label: m

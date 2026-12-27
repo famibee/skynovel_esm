@@ -1,5 +1,5 @@
 import { _ as e, l as t, p as n, s as r, t as i } from "./CmnLib.js";
-import { S as a, n as o, p as s, s as c } from "./EventListenerCtn.js";
+import { S as a, n as o, p as c, s } from "./EventListenerCtn.js";
 // src/sn/Layer.ts
 var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = o, f = class o {
 	layname = "";
@@ -10,7 +10,7 @@ var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = o, f = class o {
 	get name() {
 		return this.name_;
 	}
-	ctn = new c(s.EMPTY);
+	ctn = new s(c.EMPTY);
 	get alpha() {
 		return this.ctn.alpha;
 	}
@@ -116,8 +116,8 @@ var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = o, f = class o {
 		let { blendmode: n } = t;
 		if (!n) return;
 		let r = o.getBlendmodeNum(n);
-		e instanceof c && (e.blendMode = r);
-		for (let t of e.children) t instanceof c && (t.blendMode = r);
+		e instanceof s && (e.blendMode = r);
+		for (let t of e.children) t instanceof s && (t.blendMode = r);
 	}
 	static getBlendmodeNum(e) {
 		if (!e) return a.NORMAL;
@@ -202,20 +202,20 @@ var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = o, f = class o {
 			b_height: i === 1 ? n.height : n.height * i
 		};
 	}
-	static setXY(e, r, a, s = !1, c = !1) {
+	static setXY(e, r, a, c = !1, s = !1) {
 		if (r.pos) {
 			o.setXYByPos(e, r.pos, a);
 			return;
 		}
 		let { b_width: l, b_height: u } = o.#r(e, a), d = a.x;
-		"left" in r ? (d = t(r, "left", 0)) > -1 && d < 1 && (d *= i.stageW) : "center" in r ? ((d = t(r, "center", 0)) > -1 && d < 1 && (d *= i.stageW), d -= (c ? l / 3 : l) / 2) : "right" in r ? ((d = t(r, "right", 0)) > -1 && d < 1 && (d *= i.stageW), d -= c ? l / 3 : l) : "s_right" in r && ((d = t(r, "s_right", 0)) > -1 && d < 1 && (d *= i.stageW), d = i.stageW - d - (c ? l / 3 : l)), a.x = n(a.scale.x < 0 ? d + (c ? l / 3 : l) : d);
+		"left" in r ? (d = t(r, "left", 0)) > -1 && d < 1 && (d *= i.stageW) : "center" in r ? ((d = t(r, "center", 0)) > -1 && d < 1 && (d *= i.stageW), d -= (s ? l / 3 : l) / 2) : "right" in r ? ((d = t(r, "right", 0)) > -1 && d < 1 && (d *= i.stageW), d -= s ? l / 3 : l) : "s_right" in r && ((d = t(r, "s_right", 0)) > -1 && d < 1 && (d *= i.stageW), d = i.stageW - d - (s ? l / 3 : l)), a.x = n(a.scale.x < 0 ? d + (s ? l / 3 : l) : d);
 		let f = a.y;
-		"top" in r ? (f = t(r, "top", 0)) > -1 && f < 1 && (f *= i.stageH) : "middle" in r ? ((f = t(r, "middle", 0)) > -1 && f < 1 && (f *= i.stageH), f -= u / 2) : "bottom" in r ? ((f = t(r, "bottom", 0)) > -1 && f < 1 && (f *= i.stageH), f -= u) : "s_bottom" in r && ((f = t(r, "s_bottom", 0)) > -1 && f < 1 && (f *= i.stageH), f = i.stageH - f - u), a.y = n(a.scale.y < 0 ? f + u : f), s && ("left" in r || "center" in r || "right" in r || "s_right" in r || "top" in r || "middle" in r || "bottom" in r || "s_bottom" in r || o.setXYByPos(e, "c", a));
+		"top" in r ? (f = t(r, "top", 0)) > -1 && f < 1 && (f *= i.stageH) : "middle" in r ? ((f = t(r, "middle", 0)) > -1 && f < 1 && (f *= i.stageH), f -= u / 2) : "bottom" in r ? ((f = t(r, "bottom", 0)) > -1 && f < 1 && (f *= i.stageH), f -= u) : "s_bottom" in r && ((f = t(r, "s_bottom", 0)) > -1 && f < 1 && (f *= i.stageH), f = i.stageH - f - u), a.y = n(a.scale.y < 0 ? f + u : f), c && ("left" in r || "center" in r || "right" in r || "s_right" in r || "top" in r || "middle" in r || "bottom" in r || "s_bottom" in r || o.setXYByPos(e, "c", a));
 	}
 	static setXYByPos(e, t, r) {
 		if (t === "stay") return;
-		let { b_width: a, b_height: s } = o.#r(e, r), c;
-		c = !t || t === "c" ? i.stageW * .5 : t === "r" ? i.stageW - a * .5 : t === "l" ? a * .5 : n(t), r.x = n(c - a * .5), r.y = i.stageH - s, r.scale.x < 0 && (r.x += a), r.scale.y < 0 && (r.y += s);
+		let { b_width: a, b_height: c } = o.#r(e, r), s;
+		s = !t || t === "c" ? i.stageW * .5 : t === "r" ? i.stageW - a * .5 : t === "l" ? a * .5 : n(t), r.x = n(s - a * .5), r.y = i.stageH - c, r.scale.x < 0 && (r.x += a), r.scale.y < 0 && (r.y += c);
 	}
 	static setXYCenter(e) {
 		let t = e.getBounds();

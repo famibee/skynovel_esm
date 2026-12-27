@@ -7,7 +7,12 @@ import {defineConfig, globalIgnores} from 'eslint/config'
 import js from '@eslint/js'
 import {configs, parser, plugin} from 'typescript-eslint'
 import globals from 'globals'
-import plgImport from 'eslint-plugin-import'
+import {importX} from 'eslint-plugin-import-x'
+import plgRedos from 'eslint-plugin-redos'
+
+// recheck は JS 版で動かす（ダウンロードされる実行ファイルは使わない）
+process.env['RECHECK_SYNC_BACKEND'] ??= 'synckit';
+process.env['RECHECK_BACKEND'] ??= 'pure';
 
 // glob 確認用
 // import {glob} from 'glob'
@@ -47,8 +52,8 @@ export default defineConfig([
 		},
 		extends: [],
 	},
-	plgImport.flatConfigs.recommended,
-	plgImport.flatConfigs.typescript,
+	importX.flatConfigs.recommended,
+	importX.flatConfigs.typescript,
 	{
 		name: 'ほぼすべての ts',
 		files: ['{src,test}/**/*.ts'],
@@ -82,7 +87,7 @@ export default defineConfig([
 			'@typescript-eslint/no-unused-private-class-members': 'error',
 			'@typescript-eslint/no-useless-default-assignment': 'error',
 
-			'import/no-unresolved': 'off',
+			'import-x/no-unresolved': 'off',
 
 			// ESLintのエラールール。日本語ざっくり解説[可能性があるエラー編] https://qiita.com/M-ISO/items/f9097a75b362206c2a99
 			'no-control-regex': 'error',
@@ -129,6 +134,17 @@ export default defineConfig([
 			'no-unused-expressions': 'error',
 			'no-useless-call': 'error',
 			'no-useless-concat': 'error',
+		},
+	},
+	{
+		name: 'ReDoS（指数関数的に遅くなる正規表現）',
+		files: ['{src,test}/**/*.ts'],
+		plugins: {redos: plgRedos},
+		rules: {
+			// 解析に数秒かかるので、普段の bun run lint では切っている（lint:eslint だけで動く）
+			// 2乗どまりは許す。リテラルと、文字列定数の new RegExp() だけが対象で、
+			//	文字列を組み立てる正規表現（Grammar の字句解析など）は見ない
+			'redos/no-vulnerable': ['error', {permittableComplexities: ['polynomial'], cache: true}],
 		},
 	},
 ]);
