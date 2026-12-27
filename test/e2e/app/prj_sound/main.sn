@@ -98,6 +98,31 @@
 	OKvolume_silent[s]
 
 
+; 読み込み中やフェード中の[volume]も、鳴っている音に反映する
+*volume_loading
+	[er]
+	[playse fn=snd loop=true join=false]
+	[volume volume=0.5]
+	OKvolume_loading[s]
+
+*volume_fade
+	[er]
+	[playse fn=snd loop=true]
+	[fadese volume=0.5 time=500]
+	[volume volume=0.5]
+	[wf]
+	OKvolume_fade[s]
+
+; 止める予定のフェードは、[volume]で音が戻らない
+*volume_fadeout
+	[er]
+	[playse fn=snd loop=true]
+	[fadeoutse time=500]
+	[volume volume=0.5]
+	[wf]
+	OKvolume_fadeout[s]
+
+
 ; ---- VOICE 再生中に BGM を絞る（vol_mul_talking）----
 *downBGM
 	[er]
@@ -123,6 +148,99 @@
 	[playse buf=VOICE fn=snd2 volume=0.9]
 	[stopse buf=VOICE]
 	OKdownBGM_vol[s]
+
+
+; BGMのフェード中にVOICEが始まっても終わっても、フェードは最後まで進み[wf]が明ける
+*duck_fade_start
+	[er]
+&sys:sn.sound.BGM.vol_mul_talking = 0.2
+	[playse buf=BGM fn=snd loop=true]
+	[fadebgm volume=0.5 time=500]
+	[playse buf=VOICE fn=snd2]
+	[wf buf=BGM]
+	OKduck_fade_start[s]
+
+*duck_fade_end
+	[er]
+&sys:sn.sound.BGM.vol_mul_talking = 0.2
+	[playse buf=BGM fn=snd loop=true]
+	[playse buf=VOICE fn=snd2]
+	[fadebgm volume=0.5 time=500]
+	[stopse buf=VOICE]
+	[wf buf=BGM]
+	OKduck_fade_end[s]
+
+; VOICE再生中に始めたBGMのフェードも、絞った音量へ向かう
+*duck_fade_during
+	[er]
+&sys:sn.sound.BGM.vol_mul_talking = 0.2
+	[playse buf=BGM fn=snd loop=true]
+	[playse buf=VOICE fn=snd2]
+	[fadebgm volume=0.5 time=500]
+	[wf buf=BGM]
+	OKduck_fade_during[s]
+
+; 長いフェードや delay の最中でも、VOICEの絞りと[volume]はすぐ掛かる
+*duck_fade_long
+	[er]
+&sys:sn.sound.BGM.vol_mul_talking = 0.2
+	[playse buf=BGM fn=snd loop=true]
+	[fadebgm volume=0.5 time=1000 delay=60000]
+	[playse buf=VOICE fn=snd2]
+	OKduck_fade_long[s]
+
+*volume_fadeout_long
+	[er]
+	[playse fn=snd loop=true]
+	[fadeoutse time=60000]
+	[volume volume=0]
+	OKvolume_fadeout_long[s]
+
+; フェード中の次のフェードは、前のを打ち切って受け付ける
+*refade_stop
+	[er]
+	[playse buf=BGM fn=snd loop=true]
+	[fadebgm volume=0.5 time=60000]
+	[fadeoutbgm time=300]
+	[wb]
+	OKrefade_stop[s]
+
+*refade_now
+	[er]
+	[playse buf=BGM fn=snd loop=true]
+	[fadebgm volume=0.5 time=60000]
+	[fadebgm volume=0.2 time=0]
+	[wb]
+	OKrefade_now[s]
+
+; 読み込めないVOICEでは、BGMを絞ったままにしない
+*duck_broken
+	[er]
+&sys:sn.sound.BGM.vol_mul_talking = 0.2
+	[playse buf=BGM fn=snd loop=true]
+	[playse buf=VOICE fn=broken]
+	OKduck_broken[s]
+
+; VOICEを別のバッファへ移して止めたら、BGMの絞りを戻す
+*duck_xchg
+	[er]
+&sys:sn.sound.BGM.vol_mul_talking = 0.2
+	[playse buf=BGM fn=snd loop=true]
+	[playse buf=VOICE fn=snd2 loop=true]
+	[xchgbuf buf=VOICE buf2=SE]
+	[stopse buf=SE]
+	OKduck_xchg[s]
+
+; フェードアウト中にVOICEが終わっても、音量は戻らず止まる
+*duck_fadeout
+	[er]
+&sys:sn.sound.BGM.vol_mul_talking = 0.2
+	[playse buf=BGM fn=snd loop=true]
+	[playse buf=VOICE fn=snd2]
+	[fadeoutbgm time=500]
+	[stopse buf=VOICE]
+	[wf buf=BGM]
+	OKduck_fadeout[s]
 
 
 ; ---- バッファ交換 ----
@@ -242,3 +360,154 @@
 	[er]
 	[stop_allse]
 	[load place=2]
+
+; [wf]待ちの最中に停止されても、待ちが残らない
+*wf_stopse
+	[er]
+	[playse fn=snd loop=true]
+	[fadese volume=0.2 time=60000]
+	フェード待ち[wf canskip=false]
+	OKwf_stopse[s]
+
+; フェードアウトを取り消したら、しおりに残す
+*fade_revive
+	[er]
+	[playbgm fn=snd]
+	[fadeoutbgm time=60000]
+	[fadebgm volume=1 time=100]
+	OKfade_revive[s]
+
+; [wf]を飛ばした後も、次のフェードを受け付ける
+*wf_skip_fade
+	[er]
+	[playse fn=snd loop=true]
+	[fadese volume=0.2 time=60000]
+	飛ばせる待ち[wf canskip=true]
+	[fadeoutse time=100]
+	[wf]
+	OKwf_skip_fade[s]
+
+; 読み込めないループ音も、しおりには残す
+*loop_broken
+	[er]
+	[playse fn=broken loop=true]
+	OKloop_broken[s]
+
+; [clearsysvar]で戻した基準音量は、次のフェードで反映する
+*sys_vol_fade
+	[er]
+	[volume buf=BGM volume=0.2]
+	[playbgm fn=snd]
+	[clearsysvar]
+	[fadebgm volume=1 time=100]
+	[wb]
+	OKsys_vol_fade[s]
+
+; 読み込めないループ音も、止めれば記録から消える
+*broken_stop
+	[er]
+	[playbgm fn=broken]
+	[stopbgm]
+	OKbroken_stop[s]
+
+; [ws]を飛ばした後も、次のフェードを受け付ける
+*ws_skip_fade
+	[er]
+	[playse fn=snd]
+	再生待ち[ws stop=false canskip=true]
+	[fadeoutse time=100]
+	[wf]
+	OKws_skip_fade[s]
+
+; フェードアウト中に[load]しても、復元した音は鳴り続ける
+*load_fade
+	[er]
+	[playbgm fn=snd volume=0.8]
+&tmp:loaded = false
+	[record_place]
+	[save place=3]
+	[if exp="tmp:loaded"]OKload_fade[s][endif]
+&tmp:loaded = true
+	[fadeoutbgm time=1000]
+	[load place=3]
+
+; 読み込み中の音へのフェードも効く
+*loading_fade
+	[er]
+	[playbgm fn=snd join=false]
+	[fadeoutbgm time=100]
+	OKloading_fade[s]
+
+; 読み込み中に即時フェードしたら、先に保留したフェードは捨てる
+*loading_fade_now
+	[er]
+	[playbgm fn=snd join=false]
+	[fadeoutbgm time=200]
+	[fadebgm volume=0.8 time=0]
+	OKloading_fade_now[s]
+
+; 読み込み中のフェードは、目標音量と記録をすぐ更新する
+*loading_fade_rec
+	[er]
+	[playbgm fn=snd join=false]
+	[fadeoutbgm time=60000]
+	[fadebgm volume=0.3 time=60000]
+&tmp:vol = save:const.sn.sound.BGM.volume
+&tmp:lp = save:const.sn.loopPlaying
+	OKloading_fade_rec[s]
+
+; 読み込み中のフェードも[wb]で待つ
+*loading_fade_wait
+	[er]
+	[playbgm fn=snd join=false]
+	[fadebgm volume=0.3 time=1000]
+	[wb]
+&tmp:vol = const.sn.sound.BGM.volume
+	OKloading_fade_wait[s]
+
+; [wf]の待ち中にジャンプしても、次のフェードを受け付ける
+*wf_jump
+	[er]
+	[playse fn=snd loop=true]
+	[fadese volume=0.2 time=60000]
+	ジャンプ待ち[wf canskip=true]
+	NG[s]
+
+*wf_jump_next
+	[er]
+	[fadeoutse time=100]
+	[wf]
+	OKwf_jump_next[s]
+
+; 待ちがジャンプで中断されても、もう一度待てる
+*wf_again
+	[er]
+	[playse fn=snd loop=true]
+	[fadese volume=0.2 time=3000]
+	一度目の待ち[wf canskip=true]
+	NG[s]
+
+*wf_again_next
+	[er]
+	[wf]
+	OKwf_again_next[s]
+
+*ws_again
+	[er]
+	[playse fn=snd]
+	一度目の待ち[ws canskip=true]
+	NG[s]
+
+*ws_again_next
+	[er]
+	[ws]
+&tmp:playing = tmp:const.sn.sound.SE.playing
+	OKws_again_next[s]
+
+; 止まった後の音への volume の無い [fadese] は、何もしない
+*stopped_fade
+	[er]
+	[playse fn=snd]
+	[stopse]
+	[fadese time=500 stop=true]
+	OKstopped_fade[s]

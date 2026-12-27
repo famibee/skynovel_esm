@@ -15,7 +15,7 @@
 //	音源は尺で区別できる： snd=4秒 / snd2=2秒 / f_*=1秒
 
 import {expect, test} from '@playwright/test';
-import {glbVolume, gotoSn, jump, jumpTo, sndBufList, val} from './snPage';
+import {clickDuring, glbVolume, gotoSn, jump, jumpTo, sndBufList, val, waitMes} from './snPage';
 
 test.beforeEach(async ({page})=> {await gotoSn(page, 'sound')});
 
@@ -105,7 +105,8 @@ test.describe('フェード', ()=> {
 	test('[fadese]で目標音量まで下がり[wf]が待つ', async ({page})=> {
 		await jump(page, '*fade');
 
-		expect((await sndBufList(page))[0]?.volume).toBeCloseTo(0.2, 3);
+		// [wf]の完了は実時間のタイマー、音量はオーディオの時計で変わる。負荷で後者が遅れることがある
+		await expect.poll(async ()=> (await sndBufList(page))[0]?.volume).toBeCloseTo(0.2, 3);
 		expect(await val(page, 'save:const.sn.sound.SE.volume')).toBe(0.2);
 		expect(await playing(page, 'SE')).toBe(true);	// 0でないので鳴り続ける
 	});
@@ -147,6 +148,27 @@ test.describe('音量', ()=> {
 		expect(await loopPlaying(page)).toEqual({SE: 'snd'});
 	});
 
+	test('読み込み中の[volume]も反映する', async ({page})=> {
+		await jump(page, '*volume_loading');
+
+		await expect.poll(async ()=> (await sndBufList(page))[0]?.playing).toBe(true);
+		await expect.poll(async ()=> (await sndBufList(page))[0]?.volume).toBeCloseTo(0.5, 3);
+	});
+
+	test('フェード中の[volume]は、フェードの目標へ掛かる', async ({page})=> {
+		await jump(page, '*volume_fade');
+
+		await expect.poll(async ()=> (await sndBufList(page))[0]?.volume).toBeCloseTo(0.25, 3);
+		expect(await val(page, 'save:const.sn.sound.SE.volume')).toBe(0.5);
+	});
+
+	test('フェードアウト中の[volume]で、音は戻らない', async ({page})=> {
+		await jump(page, '*volume_fadeout');
+
+		expect(await sndBufList(page)).toEqual([]);
+		expect(await loopPlaying(page)).toEqual({});
+	});
+
 	test('VOICE終了で戻るのはBGMの音量', async ({page})=> {
 		await jump(page, '*downBGM_vol');
 
@@ -169,6 +191,76 @@ test.describe('音量', ()=> {
 		expect((await sndBufList(page))[0]?.volume).toBeCloseTo(1, 3);
 		expect(await playing(page, 'VOICE')).toBe(false);
 		expect(await playing(page, 'BGM')).toBe(true);
+	});
+});
+
+
+test.describe('BGMのフェードとVOICE', ()=> {
+	const bgmVol = async (page: Parameters<typeof val>[0])=>
+		(await sndBufList(page)).find(h=> h.src === 'snd.mp3')?.volume;
+
+	test('フェード中にVOICEが始まっても[wf]が明け、目標は絞った音量になる', async ({page})=> {
+		await jump(page, '*duck_fade_start');
+
+		await expect.poll(()=> bgmVol(page)).toBeCloseTo(0.1, 3);	// 0.5 × 0.2
+	});
+
+	test('フェード中にVOICEが終わっても[wf]が明け、目標は元の音量になる', async ({page})=> {
+		await jump(page, '*duck_fade_end');
+
+		await expect.poll(()=> bgmVol(page)).toBeCloseTo(0.5, 3);
+	});
+
+	test('VOICE再生中のBGMのフェードは、絞った音量へ向かう', async ({page})=> {
+		await jump(page, '*duck_fade_during');
+
+		await expect.poll(()=> bgmVol(page)).toBeCloseTo(0.1, 3);	// 0.5 × 0.2
+		expect(await val(page, 'save:const.sn.sound.BGM.volume')).toBe(0.5);
+	});
+
+	test('長いフェードの最中でも、VOICEの絞りはすぐ掛かる', async ({page})=> {
+		await jump(page, '*duck_fade_long');
+
+		await expect.poll(()=> bgmVol(page), {timeout: 1000}).toBeCloseTo(0.2, 3);
+	});
+
+	test('長いフェードアウト中の[volume volume=0]は、すぐ無音になる', async ({page})=> {
+		await jump(page, '*volume_fadeout_long');
+
+		await expect.poll(async ()=> (await sndBufList(page))[0]?.volume, {timeout: 1000}).toBeCloseTo(0, 3);
+	});
+
+	test('フェード中の[fadeoutbgm]で止まる', async ({page})=> {
+		await jump(page, '*refade_stop');
+
+		expect(await sndBufList(page)).toEqual([]);
+		expect(await loopPlaying(page)).toEqual({});
+	});
+
+	test('フェード中の次のフェード（time=0）が効き、[wb]も明ける', async ({page})=> {
+		await jump(page, '*refade_now');
+
+		await expect.poll(()=> bgmVol(page)).toBeCloseTo(0.2, 3);
+	});
+
+	test('読み込めないVOICEでは、BGMの絞りが戻る', async ({page})=> {
+		await jump(page, '*duck_broken');
+
+		await expect.poll(async ()=> (await sndBufList(page)).length).toBe(1);
+		await expect.poll(()=> bgmVol(page)).toBeCloseTo(1, 3);
+	});
+
+	test('[xchgbuf]で移したVOICEを止めると、BGMの絞りが戻る', async ({page})=> {
+		await jump(page, '*duck_xchg');
+
+		await expect.poll(()=> bgmVol(page)).toBeCloseTo(1, 3);
+	});
+
+	test('フェードアウト中にVOICEが終わっても、そのまま止まる', async ({page})=> {
+		await jump(page, '*duck_fadeout');
+
+		expect(await sndBufList(page)).toEqual([]);
+		expect(await loopPlaying(page)).toEqual({});
 	});
 });
 
@@ -323,4 +415,124 @@ test.describe('しおりからのBGM復元', ()=> {
 		expect(a.map(h=> h.duration).sort()).toEqual([2, 4]);
 		expect(a.every(h=> h.playing && h.loop)).toBe(true);
 	});
+});
+
+
+test('[wf]待ちの最中に停止されると、待ちが解除される', async ({page})=> {
+	await jumpTo(page, '*wf_stopse', 'フェード待ち');
+	await page.evaluate(()=> {globalThis.__sn.stopse('SE')});
+
+	await waitMes(page, 'OKwf_stopse');
+	expect(await sndBufList(page)).toEqual([]);
+});
+
+
+test('フェードアウトを別のフェードで取り消すと、しおりに残る', async ({page})=> {
+	await jump(page, '*fade_revive');
+
+	expect(await val(page, 'save:const.sn.sound.BGM.fn')).toBe('snd');
+	expect(await loopPlaying(page)).toEqual({BGM: 'snd'});
+});
+
+test('[wf]をクリックで飛ばした後も、次のフェードを受け付ける', async ({page})=> {
+	await jumpTo(page, '*wf_skip_fade', '飛ばせる待ち');
+	await clickDuring(page);
+
+	await waitMes(page, 'OKwf_skip_fade');
+	expect(await sndBufList(page)).toEqual([]);
+});
+
+test('読み込めないループ音も、しおりには残る', async ({page})=> {
+	await jump(page, '*loop_broken');
+
+	await expect.poll(async ()=> (await sndBufList(page)).length).toBe(0);
+	expect(await loopPlaying(page)).toEqual({SE: 'broken'});
+});
+
+test('[clearsysvar]で戻した基準音量は、次のフェードで反映する', async ({page})=> {
+	await jump(page, '*sys_vol_fade');
+
+	const [h] = await sndBufList(page);
+	expect(h?.volume).toBeCloseTo(1, 3);
+});
+
+
+test('読み込めないループ音を止めると、しおりの記録から消える', async ({page})=> {
+	await jump(page, '*broken_stop');
+
+	expect(await loopPlaying(page)).toEqual({});
+});
+
+test('[ws]をクリックで飛ばした後も、次のフェードを受け付ける', async ({page})=> {
+	await jumpTo(page, '*ws_skip_fade', '再生待ち');
+	await clickDuring(page);
+
+	await waitMes(page, 'OKws_skip_fade');
+	expect(await sndBufList(page)).toEqual([]);
+});
+
+test('フェードアウト中に[load]しても、復元した音は鳴り続ける', async ({page})=> {
+	await jumpTo(page, '*load_fade', 'OKload_fade');
+	await page.waitForTimeout(1500);	// フェードの長さより長く
+
+	const [h] = await sndBufList(page);
+	expect(h?.volume).toBeCloseTo(0.8, 3);
+	expect(await loopPlaying(page)).toEqual({BGM: 'snd'});
+});
+
+test('読み込み中の音へのフェードアウトも効く', async ({page})=> {
+	await jump(page, '*loading_fade');
+
+	await expect.poll(async ()=> (await sndBufList(page)).length).toBe(0);
+	expect(await loopPlaying(page)).toEqual({});
+});
+
+
+test('読み込み中の即時フェードは、保留したフェードを捨てる', async ({page})=> {
+	await jump(page, '*loading_fade_now');
+	await page.waitForTimeout(1000);
+
+	const [h] = await sndBufList(page);
+	expect(h?.volume).toBeCloseTo(0.8, 3);
+});
+
+test('読み込み中のフェードは、目標音量と記録をすぐ更新する', async ({page})=> {
+	await jump(page, '*loading_fade_rec');
+
+	expect(await val(page, 'tmp:vol')).toBe(0.3);
+	expect(JSON.parse(String(await val(page, 'tmp:lp')))).toEqual({BGM: 'snd'});
+});
+
+test('読み込み中のフェードも[wb]で待つ', async ({page})=> {
+	await jump(page, '*loading_fade_wait');
+
+	const [h] = await sndBufList(page);
+	expect(h?.volume).toBeCloseTo(0.3, 3);
+});
+
+test('[wf]の待ち中にジャンプしても、次のフェードを受け付ける', async ({page})=> {
+	await jumpTo(page, '*wf_jump', 'ジャンプ待ち');
+	await jump(page, '*wf_jump_next');
+
+	expect(await sndBufList(page)).toEqual([]);
+});
+
+
+test('[wf]がジャンプで中断されても、もう一度待てる', async ({page})=> {
+	await jumpTo(page, '*wf_again', '一度目の待ち');
+	await jump(page, '*wf_again_next');
+
+	const [h] = await sndBufList(page);
+	expect(h?.volume).toBeCloseTo(0.2, 3);
+});
+
+test('[ws]がジャンプで中断されても、もう一度待てる', async ({page})=> {
+	await jumpTo(page, '*ws_again', '一度目の待ち');
+	await jump(page, '*ws_again_next');
+
+	expect(await val(page, 'tmp:playing')).toBe(false);
+});
+
+test('止まった後の音への volume の無い[fadese]は、何もしない', async ({page})=> {
+	await jump(page, '*stopped_fade');
 });

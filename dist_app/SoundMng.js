@@ -22,7 +22,7 @@ var a = class {
 	}
 	#r(e) {
 		let { buf: t = "SE" } = e, r = "const.sn.sound." + t + ".volume", i = n(e, 1);
-		return Number(this.val.getVal("sys:" + r)) !== i && (this.val.setVal_Nochk("sys", r, i), this.val.flush(), e.time = 0, e.stop = !1, e.volume = Number(this.val.getVal("save:" + r)), this.#s(e));
+		return Number(this.val.getVal("sys:" + r)) === i || (this.val.setVal_Nochk("sys", r, i), this.val.flush(), this.#e[t]?.applyVol()), !1;
 	}
 	#i(e) {
 		return e.volume = 0, this.#o(e);
@@ -89,8 +89,8 @@ var a = class {
 		else for (let [e, t] of Object.entries(this.#e)) e in n || t.stopse();
 		return Object.entries(n).map(([t, n]) => new Promise((r) => {
 			let a = this.#e[t];
-			if (!e && a && a.fn === n && i.live.has(a)) {
-				r();
+			if (!e && a && a.fn === n && a.loop && i.live.has(a)) {
+				a.restore(Number(this.val.getVal("save:const.sn.sound." + t + ".volume", 1))), r();
 				return;
 			}
 			let o = "save:const.sn.sound." + t + ".", s = {

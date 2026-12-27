@@ -56,6 +56,11 @@ let	evtMng	: IEvtMng;
 let	hLP		: {[buf: string]: string}	= {};
 let vol_mul_talking	= 1;
 
+function	addLoopPlay(buf: string, fn: string) {
+	hLP[buf] = fn;
+	val.setVal_Nochk('save', 'const.sn.sound.'+ buf +'.fn', fn);
+	val.setVal_Nochk('save', 'const.sn.loopPlaying', JSON.stringify(hLP));
+}
 function	delLoopPlay(buf: string) {
 	// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
 	delete hLP[buf];
@@ -70,6 +75,11 @@ export	function	getVol(hArg: TArg, def: number): number {
 	if (vol < 0) return 0;
 	if (vol > 1) return 1;
 	return vol;
+}
+
+function	readVolMul(): number {
+	const v = Number(val.getVal('sys:sn.sound.BGM.vol_mul_talking') ?? 1);	// 歴史的経緯で ??
+	return v >= 0 && v <= 1 ?v :v < 0 ?0 :1;
 }
 
 export	function xchgbuf({buf: buf1 = BUF_SE, buf2 = BUF_SE}: TArg) {
@@ -106,6 +116,9 @@ export	function xchgbuf({buf: buf1 = BUF_SE, buf2 = BUF_SE}: TArg) {
 		val.setVal_Nochk('save', 'const.sn.loopPlaying', JSON.stringify(hLP));
 	}
 	val.flush();
+
+	vol_mul_talking = getSndBuf(BUF_VOICE)?.stopped === false ?readVolMul() :1;
+	for (const b of [buf1, buf2, BUF_BGM]) getSndBuf(b)?.applyVol();
 }
 
 
@@ -179,28 +192,13 @@ export class SndBuf {
 		val.setVal_Nochk('save', vn +'fn', fn);
 		const savevol = getVol(hArg, 1);
 		val.setVal_Nochk('save', vn +'volume', savevol);// 目標音量（save:）
-		let volume = savevol * Number(val.getVal('sys:'+ vn +'volume', 1, true));
-		switch (buf) {	// VOICE再生中はBGM音量を絞る
-			case BUF_VOICE:{
-				const v = vol_mul_talking = Number(val.getVal('sys:sn.sound.BGM.vol_mul_talking') ?? 1);	// 歴史的経緯で ??
-				if (v === 1) break;
-
-				const b = getSndBuf(BUF_BGM);
-				const volnBGM = 'const.sn.sound.'+ BUF_BGM +'.volume';
-				if (b) b.volume
-					= Number(val.getVal('save:'+ volnBGM, 1))
-					* Number(val.getVal('sys:'+ volnBGM, 1, true))
-					* vol_mul_talking;
-			}	break;
-
-			case BUF_BGM:	volume *= vol_mul_talking;	break;
+		if (buf === BUF_VOICE) {	// VOICE再生中はBGM音量を絞る
+			vol_mul_talking = readVolMul();
+			if (vol_mul_talking !== 1) getSndBuf(BUF_BGM)?.applyVol();
 		}
 
 		// セーブデータ系情報更新
-		if (loop) {
-			hLP[buf] = fn;
-			val.setVal_Nochk('save', 'const.sn.loopPlaying', JSON.stringify(hLP));
-		}
+		if (loop) addLoopPlay(buf, fn);
 		else delLoopPlay(buf);
 		val.setVal_Nochk('save', vn +'start_ms', start_ms);
 		val.setVal_Nochk('save', vn +'end_ms', end_ms);
@@ -227,18 +225,22 @@ export class SndBuf {
 			hArg.fnc?.();	// なにか使ってたっけ？
 		};
 
-		// 再生ノード構築：gn（自分の音量）-> [pn（パン）] -> SndCtx.master -> ctx.destination
+		// 再生ノード構築：gn（目標音量。フェード対象）-> bn（基準音量と絞り。いつでも即時）
+		//	-> [pn（パン）] -> SndCtx.master -> ctx.destination
 		const ctx = SndCtx.ctx;
 		const gn = this.gn = ctx.createGain();
-		gn.gain.value = volume;
+		gn.gain.value = savevol;
+		const bn = this.#bn = ctx.createGain();
+		bn.gain.value = this.#baseVol();
+		gn.connect(bn);
 		this.#pan = pan < -1 ? -1 : pan > 1 ? 1 : pan;
 		if (this.#pan !== 0 && typeof ctx.createStereoPanner === 'function') {
 			const pn = ctx.createStereoPanner();
 			pn.pan.value = this.#pan;
-			gn.connect(pn);
+			bn.connect(pn);
 			pn.connect(SndCtx.master);
 		}
-		else gn.connect(SndCtx.master);
+		else bn.connect(SndCtx.master);
 
 		SndBuf.live.add(this);
 
@@ -264,18 +266,22 @@ export class SndBuf {
 			if (this.#stopped) return;	// 停止済み。こちらが捨てた音なのでエラーとして見せない
 
 			errScript(`SndBuf 音声のデコードに失敗しました fn:${fn} ${String(e)}`, false);
-			this.unload();
+			// StStopを通す。unload()だけではVOICEの絞りが残る。
+			//	ループ音の記録は残し、[load]で鳴らし直せるようにする
+			this.stt = new StStop(this, true);
 		});
 	}
 	#notifyLoaded	= ()=> { /* empty */ };
 
 	readonly	src		: string;
-	readonly	gn		: GainNode;	// フェード・音量のターゲット
+	readonly	gn		: GainNode;	// 目標音量（save:）。フェードのターゲット
+	readonly	#bn		: GainNode;	// 基準音量（sys:）×VOICE再生中の絞り
 	#pan	= 0;	// クランプ済みの実効パン値（this.panは属性の生値）
 
 	// ロード中・fetch 待ちの間に stopse された事を示す。
 	// これを見ないと、解放後に再生ノードが生成・再生されてしまう
 	#stopped	= false;
+	get stopped() {return this.#stopped}
 	#ab			: AudioBuffer | undefined	= undefined;
 	#srcNode	: AudioBufferSourceNode | undefined	= undefined;
 	#endMsResolved	= 0;	// end_ms（MAX_END_MS/負値）を実尺で解決した値
@@ -334,7 +340,17 @@ export class SndBuf {
 		}
 
 		this.stt = new StPlaying(this);
+		const hArg2 = this.pendingFade;
+		if (hArg2) this.stt.fade({...hArg2, buf: this.buf});	// [xchgbuf]後の名前で
+		if (! this.waitingLoad) return;
+
+		// 読み込み中に始めた[wf]：フェードが動いていればその完了まで待つ
+		this.waitingLoad = false;
+		if (this.stt instanceof StFade) this.stt = new StWaitingFade(this, this.stt.stopOnFade);
+		else Reading.notifyEndProc(this.procID +'wf');
 	}
+	pendingFade	: TArg | undefined;	// 読み込み中に受けたフェード
+	waitingLoad	= false;			// 読み込み中のフェードを[wf]で待っている
 
 	// [fadese]。timeMs後にvolへ到達するようGainNodeを自動化し、完了時にonDoneを呼ぶ
 	startFade(vol: number, timeMs: number, delayMs: number, onDone: ()=> void) {
@@ -354,6 +370,28 @@ export class SndBuf {
 		}, delayMs + timeMs);
 	}
 
+	#baseVol(): number {
+		const v = Number(val.getVal('sys:const.sn.sound.'+ this.buf +'.volume', 1, true));
+		return this.buf === BUF_BGM ?v * vol_mul_talking :v;
+	}
+	// [volume]や、VOICEによる絞り・戻しの反映。フェードとは別のノードなので、どの状態でも即時
+	applyVol() {
+		const now = SndCtx.ctx.currentTime;
+		this.#bn.gain.cancelScheduledValues(now);
+		this.#bn.gain.setValueAtTime(this.#baseVol(), now);
+	}
+
+	// しおりの復元で同じ曲を使い続ける時。走行中のフェードを打ち切り、記録と音量を戻す
+	restore(vol: number) {
+		this.pendingFade = undefined;
+		if (this.stt instanceof StFade || this.stt instanceof StWaitingFade) this.stt = new StPlaying(this);
+		val.setVal_Nochk('save', 'const.sn.sound.'+ this.buf +'.volume', vol);
+		addLoopPlay(this.buf, this.fn);
+		val.flush();
+		this.volume = vol;
+		this.applyVol();
+	}
+
 	// 再生ノード・GainNode・タイマーを確実に解放する。停止経路は必ずここを通す
 	unload() {
 		this.#stopped = true;
@@ -367,6 +405,7 @@ export class SndBuf {
 			this.#srcNode = undefined;
 		}
 		this.gn.disconnect();
+		this.#bn.disconnect();
 	}
 
 
@@ -375,8 +414,8 @@ export class SndBuf {
 	readonly	fade= (hArg: TArg)=> this.stt.fade(hArg);
 	readonly	wf	= (hArg: TArg)=> this.stt.wf(hArg);	// 戻り値必須
 
-	get	volume() {return this.gn.gain.value}
-	set volume(v: number) {	// フェード中の呼び出しは、進行中のランプを打ち切って即時反映する
+	get	volume() {return this.gn.gain.value * this.#bn.gain.value}	// 実音量
+	set volume(v: number) {	// 目標音量。フェード中の呼び出しは、進行中のランプを打ち切って即時反映する
 		if (this.#tidFade) {clearTimeout(this.#tidFade); this.#tidFade = undefined}
 		const now = SndCtx.ctx.currentTime;
 		this.gn.gain.cancelScheduledValues(now);
@@ -413,8 +452,36 @@ class StLoading implements ISndState {
 	onfade() { /* empty */ }	// ok
 	stopse() {this.sb.stt = new StStop(this.sb)}	// ok
 	ws =()=> false;				// ok
-	fade()   { /* empty */ }	// ok
-	wf =()=> false;				// ok
+	fade(hArg: TArg) {			// 再生開始まで持っておく。目標音量と記録はすぐ更新する
+		const {sb} = this;
+		// 属性の誤りは、ここで報告する（再生開始時だとデコード失敗扱いになる）
+		const time = argChk_Num(hArg, 'time', NaN);
+		const delay = argChk_Num(hArg, 'delay', 0);
+		if (time === 0 && delay === 0 || evtMng.isSkipping) {
+			sb.pendingFade = undefined;
+			new StPlaying(sb).fade(hArg);
+			return;
+		}
+		const {buf = BUF_SE} = hArg;
+		const savevol = getVol(hArg, NaN);
+		val.setVal_Nochk('save', 'const.sn.sound.'+ buf +'.volume', savevol);
+		if (argChk_Boolean(hArg, 'stop', savevol === 0)) delLoopPlay(buf);
+		else if (sb.loop) addLoopPlay(buf, sb.fn);
+		val.flush();
+		sb.pendingFade = hArg;
+	}
+	wf(hArg: TArg) {			// 読み込み完了とフェード終了まで待つ
+		const {sb} = this;
+		if (! sb.pendingFade) return false;
+		const canskip = argChk_Boolean(hArg, 'canskip', false);
+		if (canskip && evtMng.isSkipping) return false;
+
+		sb.waitingLoad = true;
+		const fnc = ()=> { /* empty */ };
+		const skip = ()=> {sb.waitingLoad = false};
+		Reading.beginProc(sb.procID +'wf', fnc, true, canskip ?skip :undefined);
+		return true;
+	}
 }
 
 // [playse系]（ロード完了）
@@ -427,14 +494,20 @@ class StPlaying implements ISndState {
 		const {sb} = this;
 		if (sb.loop) return false;
 
-		sb.stt = new StWaitingStop(sb);
 		const canskip = argChk_Boolean(hArg, 'canskip', false);
-		const fnc = argChk_Boolean(hArg, 'stop', true)
+		const stop = argChk_Boolean(hArg, 'stop', true);
+		if (canskip && evtMng.isSkipping) {
+			if (stop) sb.stt.stopse();
+			return false;
+		}
+
+		sb.stt = new StWaitingStop(sb);
+		const fnc = stop
 			? ()=> sb.stt.stopse()
 			: ()=> { /* empty */ };
-		if (canskip && evtMng.isSkipping) {fnc(); return false}
-
-		Reading.beginProc(sb.procID +'ws', fnc, true, canskip ?fnc :undefined);
+		// クリックで飛ばしても鳴らし続けるなら、再生中へ戻して次のフェードなどを受け付ける
+		const skip = stop ?fnc :()=> {sb.stt = new StPlaying(sb)};
+		Reading.beginProc(sb.procID +'ws', fnc, true, canskip ?skip :undefined);
 		return true;
 	}
 	fade(hArg: TArg) {			// ok
@@ -443,22 +516,23 @@ class StPlaying implements ISndState {
 		const bnV = vn +'volume';
 		const savevol = getVol(hArg, NaN);
 		val.setVal_Nochk('save', bnV, savevol);	// 目標音量（save:）
-		const vol = savevol * Number(val.getVal('sys:'+ bnV, 1));
 		const stop = argChk_Boolean(hArg, 'stop', savevol === 0);
+		const {sb} = this;
 		if (stop) delLoopPlay(buf);	// fade中reloadなど、できるだけ早く情報更新か
+		else if (sb.loop) addLoopPlay(buf, sb.fn);	// 前のフェードアウトで消した記録を戻す
 		val.flush();
+		sb.applyVol();	// [clearsysvar]などで変わった基準音量を反映
 
 		const time = argChk_Num(hArg, 'time', NaN);
 		const delay = argChk_Num(hArg, 'delay', 0);
-		const {sb} = this;
 		if (time === 0 && delay === 0 || evtMng.isSkipping) {
-			sb.volume = vol;
+			sb.volume = savevol;
 			if (stop) sb.stt = new StStop(sb);
 			return;
 		}
 
 		sb.stt = new StFade(sb, stop);
-		sb.startFade(vol, time, delay, ()=> sb.stt.onfade());
+		sb.startFade(savevol, time, delay, ()=> sb.stt.onfade());
 	}
 	wf =()=> false;				// ok
 }
@@ -472,14 +546,24 @@ class StWaitingStop implements ISndState {
 		this.sb.stt = new StStop(this.sb);
 		Reading.notifyEndProc(this.sb.procID +'ws');
 	}
-	ws =()=> false;				// ok
-	fade()   { /* empty */ }	// ok
+	ws(hArg: TArg) {			// 中断された後の[ws]。待ち直す
+		this.sb.stt = new StPlaying(this.sb);
+		return this.sb.ws(hArg);
+	}
+	fade(hArg: TArg) {cutWait(this.sb, 'ws', hArg)}
 	wf =()=> false;				// ok
+}
+
+// 待ちがジャンプで中断されると状態が残る。待ちを打ち切ってフェードする
+function	cutWait(sb: SndBuf, nm: 'ws' | 'wf', hArg: TArg) {
+	sb.stt = new StPlaying(sb);
+	Reading.notifyEndProc(sb.procID + nm);
+	sb.fade(hArg);
 }
 
 // [fade系]
 class StFade implements ISndState {
-	constructor(private readonly sb: SndBuf, private readonly stopOnFade: boolean) {}
+	constructor(private readonly sb: SndBuf, readonly stopOnFade: boolean) {}
 	onend()  {this.stopse()}	// ok
 	onfade() {					// ok
 		if (this.stopOnFade) this.stopse();
@@ -487,15 +571,20 @@ class StFade implements ISndState {
 	}
 	stopse() {this.sb.stt = new StStop(this.sb)}
 	ws =()=> false;				// ok
-	fade()   { /* empty */ }	// ok
+	fade(hArg: TArg) {			// 前のフェードは打ち切る（startFade()とvolumeが完了タイマーを消す）
+		this.sb.stt = new StPlaying(this.sb);
+		this.sb.fade(hArg);
+	}
 	wf(hArg: TArg) {			// ok
 		const {sb} = this;
-		sb.stt = new StWaitingFade(sb, this.stopOnFade);
 		const canskip = argChk_Boolean(hArg, 'canskip', false);
-		if (canskip && evtMng.isSkipping) return false
+		if (canskip && evtMng.isSkipping) return false;
 
+		sb.stt = new StWaitingFade(sb, this.stopOnFade);
 		const fnc = ()=> { /* empty */ };
-		Reading.beginProc(sb.procID +'wf', fnc, true, canskip ?fnc: undefined);
+		// クリックで飛ばしてもフェードは続くので、フェード中へ戻す
+		const skip = ()=> {sb.stt = new StFade(sb, this.stopOnFade)};
+		Reading.beginProc(sb.procID +'wf', fnc, true, canskip ?skip :undefined);
 		return true;
 	}
 }
@@ -507,43 +596,53 @@ class StWaitingFade implements ISndState {
 	//	スクリプトが永久停止していた（既知バグ）。フェード完了時と同じ経路（onfade）に統合して解消
 	onend()  {this.onfade()}
 	onfade() {					// ok
-		if (this.stopOnFade) this.stopse();
-		else this.sb.stt = new StPlaying(this.sb);
+		if (this.stopOnFade) {this.stopse(); return}
 
+		this.sb.stt = new StPlaying(this.sb);
 		Reading.notifyEndProc(this.sb.procID +'wf');
 	}
-	stopse() {this.sb.stt = new StStop(this.sb)}	// ok
+	stopse() {					// ok
+		this.sb.stt = new StStop(this.sb);
+		Reading.notifyEndProc(this.sb.procID +'wf');
+	}
 
 	ws =()=> false;				// ok
-	fade()   { /* empty */ }	// ok
-	wf =()=> false;				// ok
+	fade(hArg: TArg) {cutWait(this.sb, 'wf', hArg)}
+	wf(hArg: TArg) {			// 中断された後の[wf]。待ち直す
+		this.sb.stt = new StFade(this.sb, this.stopOnFade);
+		return this.sb.wf(hArg);
+	}
 }
 
 // [stopse]
 class StStop implements ISndState {
-	constructor(sb: SndBuf) {
+	constructor(private readonly sb: SndBuf, private keepLoop = false) {
 		// セーブデータ系情報更新
-		if (sb.loop) delLoopPlay(sb.buf);
+		if (sb.loop && ! keepLoop) delLoopPlay(sb.buf);
 		const vn = 'const.sn.sound.'+ sb.buf +'.';
 		val.setVal_Nochk('tmp', vn +'playing', false);
 		val.flush();
 
 		sb.unload();	// ロード中・fetch 待ちでも確実に解放する為
+		if (sb.waitingLoad) {	// 読み込み中の[wf]を残さない
+			sb.waitingLoad = false;
+			Reading.notifyEndProc(sb.procID +'wf');
+		}
 
 		if (sb.buf !== BUF_VOICE || vol_mul_talking === 1) return;	// 絞っていなければ触らない
 		vol_mul_talking = 1;
-		const b = getSndBuf(BUF_BGM);
-		if (b) {
-			const vnBGM = 'const.sn.sound.'+ BUF_BGM +'.';
-			b.volume
-			= Number(val.getVal('save:'+ vnBGM +'volume', 1, true))	// 目標音量
-			* Number(val.getVal('sys:'+ vnBGM +'volume', 1, true));	// 基準音量
-		}
+		getSndBuf(BUF_BGM)?.applyVol();
 	}
 	onend()  { /* empty */ }	// ok
 	onfade() { /* empty */ }	// ok
-	stopse() { /* empty */ }	// ok
+	stopse() {					// 読み込み失敗で残した記録は、止められたら消す
+		if (! this.keepLoop) return;
+		this.keepLoop = false;
+		if (this.sb.loop) {delLoopPlay(this.sb.buf); val.flush()}
+	}
 	ws =()=> false;				// ok
-	fade()   { /* empty */ }	// ok
+	fade(hArg: TArg) {
+		if (this.keepLoop && argChk_Boolean(hArg, 'stop', getVol(hArg, NaN) === 0)) this.stopse();
+	}
 	wf =()=> false;				// ok
 }

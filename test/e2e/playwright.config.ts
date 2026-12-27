@@ -41,7 +41,8 @@ export default defineConfig({
 	//	PixiJS の WebGL コンテキストと（暗号化テストでは）動画デコードを抱えるため、
 	//	既定（CPU数の半分＝この機で8）だと資源が足りず Main の作り直しが完了しない。
 	//	実測：8で leak_crypto が必ず落ち、3・5では全通過。所要時間はほぼ変わらない
-	workers			: process.env.CI ? 2 : 4,
+	//	Windows は4だと初回の読込が時間切れになるので2（分家と同じ）。--workers=N で上書きできる
+	workers			: process.env.CI || process.platform === 'win32' ? 2 : 4,
 	forbidOnly		: Boolean(process.env.CI),
 	retries			: process.env.CI ? 2 : 0,
 	reporter		: process.env.CI ? 'github' : 'list',

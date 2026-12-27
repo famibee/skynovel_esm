@@ -75,11 +75,9 @@ export class SoundMng {
 		this.val.setVal_Nochk('sys', vnV, arg_vol)	// 基準音量（sys:）
 		this.val.flush();	// fadese()内で必ずしも呼ばれないので
 
-		// 再生中音声の一時的音量も変更
-		hArg.time = 0;
-		hArg.stop = false;	// 目標音量が0でも停止扱いにしない（基準音量を変えるだけ）
-		hArg.volume = Number(this.val.getVal('save:'+ vnV));	// 目標音量（save:）
-		return this.#fadese(hArg);
+		// 再生中音声の音量にも反映
+		this.#hSndBuf[buf]?.applyVol();
+		return false;
 	}
 
 	//MARK: BGM/効果音のフェードアウト（loadから使うのでマクロ化禁止）
@@ -203,7 +201,11 @@ export class SoundMng {
 			const sb = this.#hSndBuf[buf]
 			if (! all_stop_and_play && sb) {
 				// 停止済み（[stopbgm]などで解放済み）の物は同じ fn でも鳴らし直す
-				if (sb.fn === fn && SndBuf.live.has(sb)) {re(); return}
+				if (sb.fn === fn && sb.loop && SndBuf.live.has(sb)) {
+					sb.restore(Number(this.val.getVal('save:const.sn.sound.'+ buf +'.volume', 1)));
+					re();
+					return;
+				}
 				//sb.stopse({buf});	// 再生中 fn !== 再生予定 fn なら stop
 					// #playbgm()、#playse() 内で stop するので省略
 			}

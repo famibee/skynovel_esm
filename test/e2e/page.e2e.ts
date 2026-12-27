@@ -6,7 +6,7 @@
 ** ***** END LICENSE BLOCK ***** */
 
 import {expect, test, type Page} from '@playwright/test';
-import {clickNext, gotoSn, mesStr, waitMes, waitStop} from './snPage';
+import {clickNext, gotoSn, mesStr, sndBufList, waitMes, waitStop} from './snPage';
 
 // 履歴に入っている本文（タグを除く）
 const log = async (page: Page)=> page.evaluate(()=> String(globalThis.__sn.val('const.sn.log.json')));
@@ -263,4 +263,38 @@ test('読み戻り先の[s]から[reset_rec]した後は、次の読み戻りで
 	expect(await texts(page)).not.toContain('あ');
 	await key('e');
 	expect(await texts(page)).not.toContain('あ');
+});
+test('BGMのフェードアウト中に読み戻っても、BGMは鳴り続ける', async ({page})=> {
+	await page.route(/prj_page\/path\.json/, route=> route.fulfill({json: {
+		main: {':cnt': 1, sn: 'main.sn'},
+		snd	: {':cnt': 1, mp3: 'snd.mp3'},
+	}}));
+	await page.route(/prj_page\/snd\.mp3/, route=> route.fulfill({path: 'test/e2e/app/prj_sound/snd.mp3'}));
+	await page.route(/prj_page\/main\.sn/, route=> route.fulfill({body: `[add_lay layer=base class=grp]
+[add_lay layer=mes class=txt]
+[current layer=mes]
+&save:sn.doRecLog = true
+[event key=b label=*prev call=true global=true]
+[playbgm fn=snd volume=0.8]
+[record_place]
+一[p][er]
+[record_place]
+二[p]
+[fadeoutbgm time=2000]
+[s]
+*prev
+[page to=prev]
+[return]
+`}));
+	await gotoSn(page, 'page');
+	await clickNext(page);
+	await waitMes(page, '二');
+	await clickNext(page);	// [s]まで進む
+	await waitStop(page);
+	await page.keyboard.press('b');
+	await page.waitForTimeout(2500);	// フェードの長さより長く
+
+	const a = await sndBufList(page);
+	expect(a.length).toBe(1);
+	expect(a[0]?.volume).toBeCloseTo(0.8, 3);
 });

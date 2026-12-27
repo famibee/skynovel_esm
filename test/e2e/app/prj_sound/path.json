@@ -11,6 +11,10 @@
 		":cnt": 1,
 		"mp3": "snd2.mp3"
 	},
+	"broken": {
+		":cnt": 1,
+		"mp3": "broken.mp3"
+	},
 	"f_m4a": {
 		":cnt": 1,
 		"m4a": "f_m4a.m4a"

@@ -28,7 +28,12 @@ export declare class SndBuf {
     private constructor();
     readonly src: string;
     readonly gn: GainNode;
+    get stopped(): boolean;
+    pendingFade: TArg | undefined;
+    waitingLoad: boolean;
     startFade(vol: number, timeMs: number, delayMs: number, onDone: () => void): void;
+    applyVol(): void;
+    restore(vol: number): void;
     unload(): void;
     stopse(): void;
     readonly ws: (hArg: TArg) => boolean;
