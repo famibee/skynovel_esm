@@ -7,12 +7,17 @@ import type { EventMng } from './EventMng';
 import type { FocusMng } from './FocusMng';
 import type { SoundMng } from './SoundMng';
 import { EventListenerCtn } from './EventListenerCtn';
+type T_LOG = {
+    text?: string;
+};
 type IPageLog = {
     key: string;
     fn: string;
     index: number;
     mark: T_Mark;
     week: boolean;
+    nLog?: number;
+    lastLog?: T_LOG | undefined;
 };
 export declare class ReadingState {
     #private;
@@ -46,6 +51,7 @@ export declare class ReadingState {
     static readonly INI_STYPAGE = "color: yellow; text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;";
     static aKeysAtPaging: string[];
     static recodePage(week?: boolean): void;
+    static aLogOf(sLog: unknown): T_LOG[];
     static playbackPage(saPageLog: string, $styPaging: string): void;
     beginProc(): void;
     endProc(): void;

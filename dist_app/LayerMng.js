@@ -306,35 +306,41 @@ z = class {
 	#e = { text: "" };
 	#t = [];
 	constructor(e, t, n) {
-		this.oCfg = e, this.hTag = t, this.val = n, t.rec_ch = (e) => this.#n(e), t.rec_r = (e) => this.#r(e), t.reset_rec = (e) => this.#i(e), n.defTmp("const.sn.log.json", () => {
+		this.oCfg = e, this.hTag = t, this.val = n, t.rec_ch = (e) => this.#i(e), t.rec_r = (e) => this.#a(e), t.reset_rec = (e) => this.#o(e), n.defTmp("const.sn.log.json", () => {
 			this.#e.text = this.#e.text.replaceAll("</span><span class='sn_ch'>", "");
 			let e = [...this.#t, this.#e];
 			return JSON.stringify(e);
 		}), this.recText("");
 	}
 	recText(e) {
-		this.#e.text = e, this.val.setVal_Nochk("save", "const.sn.sLog", String(this.val.getVal("const.sn.log.json")));
+		this.#e.text = e, this.#n(String(this.val.getVal("const.sn.log.json")));
 	}
 	#n(e) {
+		this.val.setVal_Nochk("save", "const.sn.sLog", e), this.val.setVal_Nochk("save", "const.sn.sLogDrop", this.#r);
+	}
+	#r = 0;
+	#i(e) {
 		return this.#e = {
 			...e,
 			text: this.#e.text
-		}, e.text ? (e.record = !0, e.style ??= "", e.style += "display: none;", e.wait = 0, this.hTag.ch(e)) : (this.val.setVal_Nochk("save", "const.sn.sLog", String(this.val.getVal("const.sn.log.json"))), !1);
+		}, e.text ? (e.record = !0, e.style ??= "", e.style += "display: none;", e.wait = 0, this.hTag.ch(e)) : (this.#n(String(this.val.getVal("const.sn.log.json"))), !1);
 	}
-	#r(e) {
-		return this.#n({
+	#a(e) {
+		return this.#i({
 			...e,
 			text: "[r]"
 		});
 	}
-	#i(e) {
-		return this.#t = [], e.text ??= "", this.#e = { text: e.text }, this.val.setVal_Nochk("save", "const.sn.sLog", JSON.stringify([this.#e])), !1;
+	#o(e) {
+		return this.#r += this.#t.length + 1, this.#t = [], e.text ??= "", this.#e = { text: e.text }, this.#n(JSON.stringify([this.#e])), !1;
 	}
 	pagebreak() {
-		this.#e.text = this.#e.text.replaceAll("</span><span class='sn_ch'>", ""), this.#e.text && (this.#t.push(this.#e) > this.oCfg.log.max_len && (this.#t = this.#t.slice(-this.oCfg.log.max_len)), this.#e = { text: "" });
+		if (this.#e.text = this.#e.text.replaceAll("</span><span class='sn_ch'>", ""), !this.#e.text) return;
+		let e = this.#t.push(this.#e) - this.oCfg.log.max_len;
+		e > 0 && (this.#t = this.#t.slice(e), this.#r += e), this.#e = { text: "" };
 	}
 	playback() {
-		this.#t = JSON.parse(String(this.val.getVal("save:const.sn.sLog"))), this.#e = { text: "" };
+		this.#t = JSON.parse(String(this.val.getVal("save:const.sn.sLog"))), this.#e = { text: "" }, this.#r = Number(this.val.getVal("save:const.sn.sLogDrop") ?? 0);
 	}
 };
 // src/sn/LayerMng.ts

@@ -259,8 +259,8 @@ f = class f {
 		return e || this.#c(), this.flush(), !1;
 	}
 	#T() {
-		let e = this.#e["const.sn.mesLayer"], t = this.#e["sn.doRecLog"], n = this.#e["const.sn.sLog"], r = this.#e["const.sn.styPaging"];
-		return this.#e = this.#n.save = s(), this.setVal_Nochk("save", "const.sn.mesLayer", e), this.setVal_Nochk("save", "sn.doRecLog", t), this.setVal_Nochk("save", "const.sn.sLog", n), this.setVal_Nochk("save", "const.sn.styPaging", r), !1;
+		let e = this.#e["const.sn.mesLayer"], t = this.#e["sn.doRecLog"], n = this.#e["const.sn.sLog"], r = this.#e["const.sn.sLogDrop"], i = this.#e["const.sn.styPaging"];
+		return this.#e = this.#n.save = s(), this.setVal_Nochk("save", "const.sn.mesLayer", e), this.setVal_Nochk("save", "sn.doRecLog", t), this.setVal_Nochk("save", "const.sn.sLog", n), this.setVal_Nochk("save", "const.sn.sLogDrop", r), this.setVal_Nochk("save", "const.sn.styPaging", i), !1;
 	}
 	#E(e, t, n = !0) {
 		if (!e) throw "[変数に値セット] nameは必須です";

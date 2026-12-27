@@ -88,6 +88,7 @@ export type T_H_SAVE_DATA = {
     'const.sn.styPaging': string;
     'sn.doRecLog': boolean;
     'const.sn.sLog': string;
+    'const.sn.sLogDrop': number;
     'const.sn.loopPlaying': string;
     'const.sn.scriptFn': string;
     'const.sn.scriptIdx': number;

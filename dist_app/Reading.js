@@ -3878,22 +3878,27 @@ Q = class e {
 	static styPaging;
 	static INI_STYPAGE = "color: yellow; text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;";
 	static aKeysAtPaging = [];
-	static recodePage(e = !1) {
+	static recodePage(t = !1) {
 		if (!$.val.getVal("save:sn.doRecLog") || $.scrItr.isHalted) return;
-		let { fn: t, idx: n } = $.scrItr.nowScrIdx(), r = `${String(n - 1)}:` + t;
-		if (this.aPage.findIndex((e) => e.key === r) > -1) return;
-		A.debugLog && console.log(`📜 %crecodePage === week:${String(e)} lenPage:${String(this.lenPage)} len:${String(this.aPage.length)} POP:${String(this.aPage.at(-1)?.week)}`, "color:#3B0;"), this.aPage.at(-1)?.week && this.aPage.pop();
-		let { max_len: i } = $.cfg.oCfg.log, a = $.scrItr.nowMark();
-		a.hSave = {
-			...a.hSave,
+		let { fn: n, idx: r } = $.scrItr.nowScrIdx(), i = `${String(r - 1)}:` + n;
+		if (this.aPage.findIndex((e) => e.key === i) > -1) return;
+		A.debugLog && console.log(`📜 %crecodePage === week:${String(t)} lenPage:${String(this.lenPage)} len:${String(this.aPage.length)} POP:${String(this.aPage.at(-1)?.week)}`, "color:#3B0;"), this.aPage.at(-1)?.week && this.aPage.pop();
+		let { max_len: a } = $.cfg.oCfg.log, o = $.scrItr.nowMark(), s = e.aLogOf(o.hSave["const.sn.sLog"]), c = s.pop();
+		o.hSave = {
+			...o.hSave,
 			"const.sn.sLog": "[]"
 		}, this.aPage.push({
-			key: r,
-			week: e,
-			fn: $.val.getVal("save:const.sn.scriptFn", t),
+			key: i,
+			week: t,
+			fn: $.val.getVal("save:const.sn.scriptFn", n),
 			index: $.val.getVal("save:const.sn.scriptIdx", 0),
-			mark: a
-		}) > i && (this.aPage = this.aPage.slice(-i)), this.lenPage = this.aPage.length, A.debugLog && (console.log(`   %clenPage:${String(this.lenPage)} (base=${a.hPages.base.fore.sBkFn} 0=${a.hPages[0].fore.sBkFn} mes=${String(/color: \w+;/.exec((a.hPages.mes?.fore).txs.cssText))})%c mark:%o`, "color:#3B0;", "", a), console.table(this.aPage)), $.val.setVal_Nochk("sys", "const.sn.aPageLog", JSON.stringify(this.aPage));
+			mark: o,
+			nLog: (o.hSave["const.sn.sLogDrop"] ?? 0) + s.length,
+			lastLog: c
+		}) > a && (this.aPage = this.aPage.slice(-a)), this.lenPage = this.aPage.length, A.debugLog && (console.log(`   %clenPage:${String(this.lenPage)} (base=${o.hPages.base.fore.sBkFn} 0=${o.hPages[0].fore.sBkFn} mes=${String(/color: \w+;/.exec((o.hPages.mes?.fore).txs.cssText))})%c mark:%o`, "color:#3B0;", "", o), console.table(this.aPage)), $.val.setVal_Nochk("sys", "const.sn.aPageLog", JSON.stringify(this.aPage));
+	}
+	static aLogOf(e) {
+		return JSON.parse(e ?? "[]");
 	}
 	static playbackPage(e, t) {
 		this.aPage = JSON.parse(e), this.lenPage = this.aPage.length, this.posPage >= this.lenPage && (this.posPage = this.lenPage - 1), this.styPaging = t;
@@ -3994,7 +3999,9 @@ Q = class e {
 	}
 }, gv = class e extends Q {
 	constructor() {
-		super(), A.debugLog && console.log("📖 => %cReadingState_page", "color:#3B0;"), $.val.setVal_Nochk("tmp", "const.sn.isPaging", !0);
+		super(), A.debugLog && console.log("📖 => %cReadingState_page", "color:#3B0;");
+		let t = Q.aLogOf($.val.getVal("save:const.sn.sLog")), n = Number($.val.getVal("save:const.sn.sLogDrop") ?? 0), r = n - e.#n, i = (e) => e.map((e) => e.text ?? "").join("").replace(/<rt>.*?<\/rt>|<[^>]+>|\n/g, "");
+		(!$.val.getVal("tmp:const.sn.isPaging") || r < 0 || r > 0 && !i(t) || !i(e.#t.slice(r)).startsWith(i(t))) && (e.#t = t, e.#n = n), $.val.setVal_Nochk("tmp", "const.sn.isPaging", !0);
 	}
 	static go(t) {
 		return new e().page(t);
@@ -4002,6 +4009,12 @@ Q = class e {
 	#e = !0;
 	get skip_enabled() {
 		return this.#e;
+	}
+	static #t = [];
+	static #n = 0;
+	#r({ nLog: t = 0, lastLog: n }) {
+		let r = e.#t.slice(0, Math.max(0, t - e.#n));
+		return n?.text && t >= e.#n && r.push(n), JSON.stringify(r);
 	}
 	isWait = !1;
 	beginProc() {
@@ -4011,10 +4024,10 @@ Q = class e {
 		$.main.resume();
 	}
 	l(e) {
-		return this.#e ? Q.posPage === Q.lenPage - 1 ? (this.#t(), new pv().l(e)) : (k(e, "visible", !0) && $.layMng.breakLine(e), $.layMng.setAllStyle2TxtLay(Q.styPaging), $.goTxt(), Q.aPage[Q.posPage]?.week ? (Q.waitRsvEvent4Paging(), !0) : !1) : super.l(e);
+		return this.#e ? Q.posPage === Q.lenPage - 1 ? (this.#i(), new pv().l(e)) : (k(e, "visible", !0) && $.layMng.breakLine(e), $.layMng.setAllStyle2TxtLay(Q.styPaging), $.goTxt(), Q.aPage[Q.posPage]?.week ? (Q.waitRsvEvent4Paging(), !0) : !1) : super.l(e);
 	}
 	p(e) {
-		return this.#e ? Q.posPage === Q.lenPage - 1 ? (this.#t(), new pv().p(e)) : (k(e, "visible", !0) && $.layMng.breakPage(e), $.layMng.setAllStyle2TxtLay(Q.styPaging), $.goTxt(), Q.waitRsvEvent4Paging(), !0) : super.p(e);
+		return this.#e ? Q.posPage === Q.lenPage - 1 ? (this.#i(), new pv().p(e)) : (k(e, "visible", !0) && $.layMng.breakPage(e), $.layMng.setAllStyle2TxtLay(Q.styPaging), $.goTxt(), Q.waitRsvEvent4Paging(), !0) : super.p(e);
 	}
 	s(e) {
 		return new hv(e), !0;
@@ -4022,10 +4035,10 @@ Q = class e {
 	wait() {
 		return !1;
 	}
-	page(e) {
-		let { to: t, style: n, clear: r } = e;
-		if (n || r) return !1;
-		switch (A.debugLog && console.log(`📜 %cpage() pos:${String(Q.posPage)}%c len:${String(Q.lenPage)} to:${String(t)}`, "color:#3B0;", ""), t) {
+	page(t) {
+		let { to: n, style: r, clear: i } = t;
+		if (r || i) return !1;
+		switch (A.debugLog && console.log(`📜 %cpage() pos:${String(Q.posPage)}%c len:${String(Q.lenPage)} to:${String(n)}`, "color:#3B0;", ""), n) {
 			case "oldest":
 				if (Q.posPage === 0) return !1;
 				Q.posPage = 0;
@@ -4046,26 +4059,33 @@ Q = class e {
 				Q.posPage = Q.lenPage - 1;
 				break;
 			case "load":
-				Q.lenPage = Q.posPage + 1, Q.aPage = Q.aPage.slice(0, Q.lenPage), this.#t();
+				Q.lenPage = Q.posPage + 1, Q.aPage = Q.aPage.slice(0, Q.lenPage), this.#i();
 				break;
-			default: throw `属性to「${String(t)}」は異常です`;
+			default: throw `属性to「${String(n)}」は異常です`;
 		}
-		Q.posPage === Q.lenPage - 1 && this.#t();
-		let i = Q.aPage[Q.posPage];
-		if (!i) throw `posPage異常:${String(Q.posPage)}`;
-		let { fn: a, index: o, mark: s } = i;
+		Q.posPage === Q.lenPage - 1 && this.#i();
+		let a = Q.aPage[Q.posPage];
+		if (!a) throw `posPage異常:${String(Q.posPage)}`;
+		let { fn: o, index: s, mark: c } = a;
 		if (A.debugLog) {
 			let e = $.scrItr.nowMark(), { week: t } = Q.aPage[Q.posPage] ?? { week: !1 };
-			console.log(`   -- fn:${a} i:${String(o)} pos:${String(Q.posPage)} (base=%c${(e.hPages.base?.fore).sBkFn}%c 0=%c${(e.hPages[0]?.fore).sBkFn}%c mes=%c${String(/color: \w+;/.exec((e.hPages.mes?.fore).txs.cssText))}%c) week:${String(t)} A:${String(Q.posPage === Q.lenPage - 1)}
+			console.log(`   -- fn:${o} i:${String(s)} pos:${String(Q.posPage)} (base=%c${(e.hPages.base?.fore).sBkFn}%c 0=%c${(e.hPages[0]?.fore).sBkFn}%c mes=%c${String(/color: \w+;/.exec((e.hPages.mes?.fore).txs.cssText))}%c) week:${String(t)} A:${String(Q.posPage === Q.lenPage - 1)}
    styPaging=%c${Q.styPaging}%c
-   mark:%o`, "background-color:#3B0; color:#000;", "", "background-color:#B4F; color:#000;", "", "color:#B68;", "", Q.styPaging, "", s);
+   mark:%o`, "background-color:#3B0; color:#000;", "", "background-color:#B4F; color:#000;", "", "color:#B68;", "", Q.styPaging, "", c);
 		}
 		return $.scrItr.loadFromMark({
-			fn: a,
-			index: o
-		}, s);
+			fn: o,
+			index: s
+		}, {
+			...c,
+			hSave: {
+				...c.hSave,
+				"const.sn.sLog": this.#r(a),
+				"const.sn.sLogDrop": e.#n
+			}
+		});
 	}
-	#t() {
+	#i() {
 		$.val.setVal_Nochk("tmp", "const.sn.isPaging", !1), this.#e = !1;
 	}
 }, $ = class {

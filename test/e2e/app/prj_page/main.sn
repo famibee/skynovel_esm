@@ -1,0 +1,24 @@
+; ***** 読み戻りと[reload_script]の検査用シナリオ（page.e2e.ts が使用）*****
+[add_lay layer=base class=grp]
+[add_lay layer=mes class=txt]
+[current layer=mes]
+; [record_place]前は何もしない。起動時の位置から演じ直すと、[add_lay]が二重になる
+[reload_script]
+&save:sn.doRecLog = true
+[event key=b label=*prev call=true global=true]
+[event key=e label=*exit call=true global=true]
+[record_place]
+いち。[p]
+[er]
+[record_place]
+に。[p]
+[er]
+[record_place]
+さん。[p]
+[s]
+*prev
+[page to=prev]
+[return]
+*exit
+[page to=exit]
+[return]

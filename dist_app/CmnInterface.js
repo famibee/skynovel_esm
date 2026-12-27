@@ -10,6 +10,7 @@ function n() {
 		"const.sn.styPaging": "color: yellow; text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;",
 		"sn.doRecLog": !1,
 		"const.sn.sLog": "[]",
+		"const.sn.sLogDrop": 0,
 		"const.sn.loopPlaying": "{}",
 		"const.sn.scriptFn": "",
 		"const.sn.scriptIdx": 0

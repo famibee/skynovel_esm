@@ -22,12 +22,15 @@ import {Tw} from './CmnTween';
 import {Container} from 'pixi.js';
 
 
+type T_LOG = {text?: string};
 type IPageLog = {
 	key		: string;
 	fn		: string;
 	index	: number;
 	mark	: T_Mark;
 	week	: boolean;
+	nLog?	: number;	// 記録した時点の、書き終えた履歴の件数（削った分も数える）
+	lastLog?: T_LOG | undefined;	// その時点の書きかけの項目
 }
 
 
@@ -274,6 +277,9 @@ export class ReadingState {
 		//	mark はページ移動処理で ReadingState_page.page() での
 		//	scrItr.loadFromMark() に渡す。問題ない範囲なら変数をオミットできる
 		const mark = Reading.scrItr.nowMark();
+		// 履歴は持たせない代わりに、記録した時点の件数と書きかけの項目を控える（#sLogAt で組み直す）
+		const aLog = ReadingState.aLogOf(mark.hSave['const.sn.sLog']);
+		const lastLog = aLog.pop();
 		//	hSave は #mark や保存済みのしおりと共有しているので、書き換えずに作り直す
 		mark.hSave = {...mark.hSave, 'const.sn.sLog': '[]'};
 
@@ -281,6 +287,8 @@ export class ReadingState {
 			fn		: <string>Reading.val.getVal('save:const.sn.scriptFn', fn),
 			index	: <number>Reading.val.getVal('save:const.sn.scriptIdx', 0),
 			mark,
+			nLog	: (<number | undefined>mark.hSave['const.sn.sLogDrop'] ?? 0) + aLog.length,
+			lastLog,
 		}) > max_len) this.aPage = this.aPage.slice(-max_len);
 		this.lenPage = this.aPage.length;
 
@@ -294,6 +302,7 @@ export class ReadingState {
 
 		Reading.val.setVal_Nochk('sys', 'const.sn.aPageLog', JSON.stringify(this.aPage));
 	}
+	static	aLogOf(sLog: unknown) {return <T_LOG[]>JSON.parse(<string | undefined>sLog ?? '[]')}
 	static	playbackPage(saPageLog: string, $styPaging: string) {
 		this.aPage = <IPageLog[]>JSON.parse(saPageLog);
 		this.lenPage = this.aPage.length;
@@ -529,12 +538,35 @@ class ReadingState_page extends ReadingState {
 	private	constructor() {
 		super();
 		if (CmnLib.debugLog) console.log('📖 => %cReadingState_page', 'color:#3B0;');
+		//	[s]のページから別の枝へ進むと isPaging は立ったままなので、控えと食い違う時は取り直す
+		const now = ReadingState.aLogOf(Reading.val.getVal('save:const.sn.sLog'));
+		const drop = Number(Reading.val.getVal('save:const.sn.sLogDrop') ?? 0);
+		const off = drop - ReadingState_page.#nDropAll;
+		//	項目の分かれ方は演じ直しで変わるので、本文をつないで比べる
+		const plain = (a: T_LOG[])=> a.map(v=> v.text ?? '').join('').replace(/<rt>.*?<\/rt>|<[^>]+>|\n/g, '');
+		//	本文が空でも、捨てた後（[reset_rec]）なら古い控えは使わない
+		if (! Reading.val.getVal('tmp:const.sn.isPaging') || off < 0 || off > 0 && ! plain(now)
+		|| ! plain(ReadingState_page.#aLogAll.slice(off)).startsWith(plain(now))) {
+			ReadingState_page.#aLogAll = now;
+			ReadingState_page.#nDropAll = drop;
+		}
 		Reading.val.setVal_Nochk('tmp', 'const.sn.isPaging', true);
 	}
 	static	go(hArg: TArg) {return new ReadingState_page().page(hArg)}
 
 	#isPaging	= true;
 	override	get	skip_enabled() {return this.#isPaging}
+
+	// ページ移動に入った時の履歴。ページ記録のしおりは履歴を持たない（recodePage）ので、ここから戻す。
+	//	[s]のページを挟むとこの状態は作り直されるので、static に持つ
+	static	#aLogAll	: T_LOG[] = [];
+	static	#nDropAll	= 0;
+	#sLogAt({nLog = 0, lastLog}: IPageLog): string {
+		const a = ReadingState_page.#aLogAll.slice(0, Math.max(0, nLog - ReadingState_page.#nDropAll));
+		// 控えより古い（[reset_rec]・上限で捨てた）ページは、書きかけの項目も足さない
+		if (lastLog?.text && nLog >= ReadingState_page.#nDropAll) a.push(lastLog);
+		return JSON.stringify(a);
+	}
 
 	override	readonly	isWait	= false;
 
@@ -638,7 +670,8 @@ class ReadingState_page extends ReadingState {
 				ReadingState.posPage === ReadingState.lenPage -1
 			)}\n   styPaging=%c${ReadingState.styPaging}%c\n   mark:%o`, 'background-color:#3B0; color:#000;', '', 'background-color:#B4F; color:#000;', '', 'color:#B68;', '', ReadingState.styPaging, '', mark);
 		}
-		return Reading.scrItr.loadFromMark({fn, index}, mark);
+		// 移動先を記録した時点の履歴にする。そのページの本文は演じ直しで足される
+		return Reading.scrItr.loadFromMark({fn, index}, {...mark, hSave: {...mark.hSave, 'const.sn.sLog': this.#sLogAt(p), 'const.sn.sLogDrop': ReadingState_page.#nDropAll}});
 	}
 
 	#exit() {

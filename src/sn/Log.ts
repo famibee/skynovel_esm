@@ -56,19 +56,20 @@ export class Log implements T_LOG {
 		// 	🍊save:const.sn.sLog = 🦀const.sn.log.json	// これを起動したい
 	recText(text: string) {
 		this.#LastLog.text = text;		// 🌾 text は置換でよい
-		this.val.setVal_Nochk('save', 'const.sn.sLog',	// 🍊 リプレイ時の回復用
-			String(this.val.getVal('const.sn.log.json'))	// これを起動したい
-		);
+		this.#saveLog(String(this.val.getVal('const.sn.log.json')));	// これを起動したい
 	}
+	#saveLog(json: string) {	// 削った件数は、履歴と同じ時点の物を一緒に残す
+		this.val.setVal_Nochk('save', 'const.sn.sLog', json);	// 🍊 リプレイ時の回復用
+		this.val.setVal_Nochk('save', 'const.sn.sLogDrop', this.#nDrop);
+	}
+	#nDrop	= 0;	// 上限を超えて先頭から削った件数（読み戻りで位置を特定する）
 
 	//MARK: 履歴書き込み
 	//	🌾this.#LastLog = {...hArg, text: 🌾this.#LastLog.text};
 	#rec_ch(hArg: TArg) {
 		this.#LastLog = {...hArg, text: this.#LastLog.text};
 		if (! hArg.text) {
-			this.val.setVal_Nochk('save', 'const.sn.sLog',// 🍊 リプレイ時の回復用
-				String(this.val.getVal('const.sn.log.json'))// これを起動したい
-			);
+			this.#saveLog(String(this.val.getVal('const.sn.log.json')));
 			return false;
 		}
 
@@ -88,10 +89,11 @@ export class Log implements T_LOG {
 	//	🍚this.#aLog		= []
 	//	🍊save:const.sn.sLog= hArg.text ?[{text:"${hArg.text}"}] : []
 	#reset_rec(hArg: TArg) {
+		this.#nDrop += this.#aLog.length +1;	// 件数は戻さない。前のページへ戻っても後の履歴を混ぜない
 		this.#aLog = [];
 		hArg.text ??= '';
 		this.#LastLog = {text: hArg.text};	// 🌾
-		this.val.setVal_Nochk('save', 'const.sn.sLog', JSON.stringify([this.#LastLog]));	// 🍊 リプレイ時の回復用
+		this.#saveLog(JSON.stringify([this.#LastLog]));
 
 		return false;
 	}
@@ -104,7 +106,8 @@ export class Log implements T_LOG {
 
 		if (! this.#LastLog.text) return;	//	🌾this.#LastLog
 
-		if (this.#aLog.push(this.#LastLog) > this.oCfg.log.max_len) this.#aLog = this.#aLog.slice(-this.oCfg.log.max_len);
+		const over = this.#aLog.push(this.#LastLog) - this.oCfg.log.max_len;
+		if (over > 0) {this.#aLog = this.#aLog.slice(over); this.#nDrop += over}
 		this.#LastLog = {text: ''};		// 🌾
 	}
 
@@ -113,6 +116,7 @@ export class Log implements T_LOG {
 	playback() {
 		this.#aLog = <T_LOG_DATA[]>JSON.parse(String(this.val.getVal('save:const.sn.sLog')));		// 🍚this.#aLog	= 🍊 リプレイ時の回復用
 		this.#LastLog = {text: ''};		// 🌾
+		this.#nDrop = Number(this.val.getVal('save:const.sn.sLogDrop') ?? 0);
 	}
 
 }

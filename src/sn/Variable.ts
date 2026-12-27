@@ -490,6 +490,7 @@ export class Variable implements T_Variable {
 		const mesLayer	: string = this.#hSave['const.sn.mesLayer'];
 		const doRecLog	: boolean= this.#hSave['sn.doRecLog'];
 		const sLog		: string = this.#hSave['const.sn.sLog'];
+		const sLogDrop	: number = this.#hSave['const.sn.sLogDrop'];
 		const styPaging	: string = this.#hSave['const.sn.styPaging'];
 
 		this.#hSave = this.#hScopes.save = creSAVEDATA();
@@ -497,6 +498,7 @@ export class Variable implements T_Variable {
 		this.setVal_Nochk('save', 'const.sn.mesLayer', mesLayer);
 		this.setVal_Nochk('save', 'sn.doRecLog', doRecLog);
 		this.setVal_Nochk('save', 'const.sn.sLog', sLog);
+		this.setVal_Nochk('save', 'const.sn.sLogDrop', sLogDrop);
 		this.setVal_Nochk('save', 'const.sn.styPaging', styPaging);
 
 		return false;

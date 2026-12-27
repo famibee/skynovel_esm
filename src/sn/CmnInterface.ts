@@ -128,6 +128,7 @@ export type T_H_SAVE_DATA = {
 	'const.sn.styPaging'	: string;
 	'sn.doRecLog'			: boolean;
 	'const.sn.sLog'			: string;
+	'const.sn.sLogDrop'		: number;
 	'const.sn.loopPlaying'	: string;
 	'const.sn.scriptFn'		: string;
 	'const.sn.scriptIdx'	: number;
@@ -148,6 +149,7 @@ export function creSAVEDATA(): T_H_SAVE_DATA {return {
 		// ページ遷移中 CSS スタイル
 	'sn.doRecLog'		: false,	// テキストを履歴に記録するか
 	'const.sn.sLog'	: '[]',	// 履歴テキスト（JSON文字列）
+	'const.sn.sLogDrop'	: 0,	// 上限を超えて、履歴の先頭から削った件数
 	'const.sn.loopPlaying'	: '{}',	// ループ中のサウンドバッファ
 	'const.sn.scriptFn'	: '',	// 最後に[record_place]したスクリプト名
 	'const.sn.scriptIdx'	: 0,	// 最後に[record_place]したスクリプトインデックス（行番号ではなく内部トークン単位）
