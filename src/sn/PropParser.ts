@@ -73,7 +73,13 @@ export class PropParser implements T_PropParser {
 	constructor(private readonly val: T_Variable, ce = '\\') {
 		this.#ce = ce;
 		// (new RegExp("~")) の場合は、バックスラッシュは２つ必要
-		this.#reStr = new RegExp(`^(?:"(?:\\${ce}["'#\\n]|[^"])*"|'(?:\\${ce}["'#\\n]|[^'])*'|\\#(?:\\${ce}["'#\\n]|[^#])*\\#)`);
+		// 「エスケープ＋他種の引用符・改行」は必ず組で読む。一文字ずつにも区切れると、
+		// 閉じていない文字列で指数関数的にバックトラックし、固まる
+		const str = (q: string)=> {
+			const other = '["\'#\\n]'.replace(q, '');
+			return `${q}(?:\\${ce}["'#\\n]|(?!\\${ce}${other})[^${q}])*${q}`;
+		};
+		this.#reStr = new RegExp(`^(?:${str('"')}|${str('\'')}|${str('#')})`);
 			// https://regex101.com/r/Fs5wL3/1
 			// 15 matches (279 steps, 0.1ms) by PCRE2
 	}

@@ -703,3 +703,9 @@ it('_getValName_err0', ()=> {
 	const o = PropParser.getValName('mp:f:n');
 	expect(o).toBeNull();
 });
+
+// 指数関数的バックトラックが戻ると、ここでタイムアウトする
+it('unclosed_string_with_escapes_no_hang', ()=> {
+	const p = new PropParser(<never>{}, '\\');
+	expect(()=> p.parse('"'+ '\\\''.repeat(1000))).toThrow();
+});

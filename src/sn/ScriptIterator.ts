@@ -52,6 +52,7 @@ export class ScriptIterator {
 	#script		: Script	= {aToken: [''], len: 1, aLNum: [1]};
 
 	#scriptFn	= '';
+	#fnFailed	= '';	// 読み込みに失敗し、代わりの[s]を置いているファイル名
 	get scriptFn() {return this.#scriptFn}
 	#idxToken	= 0;
 	get idxToken() {return this.#idxToken}
@@ -1099,7 +1100,8 @@ export class ScriptIterator {
 		if (fn.includes('@')) throw '[jump系] fn には文字「@」は禁止です';
 
 		const full_path = this.#cnvSnPath(fn);
-		if (fn === this.#scriptFn) {this.analyzeInit(); return false}
+		// 失敗したファイルは読み直し、もう一度エラーを出す
+		if (fn === this.#scriptFn && fn !== this.#fnFailed) {this.analyzeInit(); return false}
 		this.#scriptFn = fn;
 		const st = this.#hScript[fn];
 		if (st) {this.#script = st; this.analyzeInit(); return false}
@@ -1285,11 +1287,17 @@ export class ScriptIterator {
 			mes = 'ScriptIterator.replaceScript_Wildcard';
 			this.#replaceScript_Wildcard(scr);
 			this.#hScript[this.#scriptFn] = this.#script = scr;
+			this.#fnFailed = '';
 		}
 		catch (e) {
 			if (e instanceof Error) mes += `例外 mes=${e.message}(${e.name})`;
 			else mes = String(e);
 			this.main.errScript(mes, false);
+			// 停止する。前のスクリプトのまま先へ進むと、[jump]を繰り返して固まる
+			this.#script = {aToken: ['[s]'], len: 1, aLNum: [1]};
+			this.#idxToken = 0;
+			this.#skipLabel = '';
+			this.#fnFailed = this.#scriptFn;
 		}
 		this.val.touchAreaKidoku(this.#scriptFn);
 	}
