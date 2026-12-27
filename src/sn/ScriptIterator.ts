@@ -52,7 +52,6 @@ export class ScriptIterator {
 	#script		: Script	= {aToken: [''], len: 1, aLNum: [1]};
 
 	#scriptFn	= '';
-	#fnFailed	= '';	// 読み込みに失敗し、代わりの[s]を置いているファイル名
 	get scriptFn() {return this.#scriptFn}
 	#idxToken	= 0;
 	get idxToken() {return this.#idxToken}
@@ -1100,8 +1099,8 @@ export class ScriptIterator {
 		if (fn.includes('@')) throw '[jump系] fn には文字「@」は禁止です';
 
 		const full_path = this.#cnvSnPath(fn);
-		// 失敗したファイルは読み直し、もう一度エラーを出す
-		if (fn === this.#scriptFn && fn !== this.#fnFailed) {this.analyzeInit(); return false}
+		// 今のファイルと同じ名前でも、キャッシュに無ければ読み直す（[load]・[reload_script]で
+		//	消した場合や、前回の読み込みに失敗した場合）
 		this.#scriptFn = fn;
 		const st = this.#hScript[fn];
 		if (st) {this.#script = st; this.analyzeInit(); return false}
@@ -1162,6 +1161,11 @@ export class ScriptIterator {
 	}
 	private	analyzeInit(): void {
 		if (CmnLib.debugLog) console.log(`📜 %c9:analyzeInit%c fn:${this.#scriptFn} lbl:${this.#skipLabel} idx:${String(this.#idxToken)}`, 'color:#3B0;', '');
+		const reseek = this.#reseekMacro;
+		if (reseek) {
+			this.#reseekMacro = undefined;
+			this.#idxToken = reseek(this.#script);
+		}
 		const o = this.#seekScript(this.#script, Boolean(this.val.getVal('mp:const.sn.macro.name')), this.#lineNum, this.#skipLabel, this.#idxToken);
 		this.#idxToken	= o.idx;
 		this.#lineNum	= o.ln;
@@ -1287,7 +1291,6 @@ export class ScriptIterator {
 			mes = 'ScriptIterator.replaceScript_Wildcard';
 			this.#replaceScript_Wildcard(scr);
 			this.#hScript[this.#scriptFn] = this.#script = scr;
-			this.#fnFailed = '';
 		}
 		catch (e) {
 			if (e instanceof Error) mes += `例外 mes=${e.message}(${e.name})`;
@@ -1297,7 +1300,7 @@ export class ScriptIterator {
 			this.#script = {aToken: ['[s]'], len: 1, aLNum: [1]};
 			this.#idxToken = 0;
 			this.#skipLabel = '';
-			this.#fnFailed = this.#scriptFn;
+			this.#reseekMacro = undefined;
 		}
 		this.val.touchAreaKidoku(this.#scriptFn);
 	}
@@ -1310,7 +1313,8 @@ export class ScriptIterator {
 		this.#idxToken	= cs.idx;
 		const st = this.#hScript[this.#scriptFn];
 		if (st) this.#script = st;
-		this.#lineNum = this.#script.aLNum[cs.idx]!;
+		// 呼び出し中にファイルが読み直されると記録が無いので、その時は数え直す
+		this.#lineNum = this.#seekScript(this.#script, false, 1, '', cs.idx).ln;
 //console.log(`fn:ScriptIterator.ts %cjump_light cs ${cs.fn}:${this.#lineNum} idx:${cs.idx}`, 'background-color:#a03b79;');
 	}
 
@@ -1429,7 +1433,20 @@ export class ScriptIterator {
 		if (this.#REG_NG4MAC_NM.test(name)) throw `[${name}]はマクロ名として異常です`;
 
 		const ln = this.#lineNum;
-		const cs = new CallStack(this.#scriptFn, this.#idxToken);
+		// 定義元が[reload_script]・[load]で読み直されたら、定義のタグ（同じ物が複数あれば
+		//	何番目か）で位置を探し直す。タグが書き換わっていれば name の直書きで探す
+		let scr = this.#script;
+		let cs = new CallStack(this.#scriptFn, this.#idxToken);
+		const tknDef = scr.aToken[this.#idxToken -1]!;
+		const nth = scr.aToken.slice(0, this.#idxToken -1).filter(t=> t === tknDef).length;
+		const reseek = (st: Script): number=> {
+			const a = st.aToken.flatMap((t, i)=> t === tknDef ?[i] :[]);
+			const i = a[nth] ?? st.aToken.findIndex(t=> this.#isMacroDef(t, name));
+			if (i < 0) this.main.errScript(`マクロ[${name}]の定義が見つかりません`);
+			scr = st;
+			cs = new CallStack(cs.fn, i +1);
+			return cs.idx;
+		};
 		this.#strStepin += '|'+ name;
 		// (new RegExp("~")) の場合は、バックスラッシュは２つ必要
 		this.#REGSTEPIN = new RegExp(`\\[(${this.#strStepin})\\b`);
@@ -1448,9 +1465,10 @@ export class ScriptIterator {
 			this.val.setVal_Nochk('mp', 'const.sn.me_call_scriptFn', this.#scriptFn);
 
 			this.#lineNum = ln;
-			this.#jump_light(cs);
+			if (this.#hScript[cs.fn] === scr) {this.#jump_light(cs); return false}
 
-			return false;
+			this.#reseekMacro = reseek;	// 読み込み後に analyzeInit() で呼ぶ
+			return this.#jumpWork(cs.fn, '', cs.idx);
 		};
 
 		for (; this.#idxToken < this.#script.len; ++this.#idxToken) {
@@ -1468,6 +1486,13 @@ export class ScriptIterator {
 			else if (uc === 91) this.#lineNum += numLF(token);	// [ タグ開始
 		}
 		throw `マクロ[${name}]定義の終端・[endmacro]がありません`;
+	}
+	#reseekMacro: ((st: Script)=> number) | undefined;
+	#isMacroDef(token: string, name: string): boolean {
+		if (! this.#REG_TOKEN_MACRO_BEGIN.test(token)) return false;
+
+		this.#alzTagArg.parse(tagToken2Name_Args(token)[1]);
+		return this.#alzTagArg.hPrm.name?.val === name;
 	}
 	#strStepin	= 'call';
 	#REGSTEPIN	= /\[(call)\b/;	// https://regex101.com/r/Lk9ASK/1
@@ -1559,16 +1584,8 @@ export class ScriptIterator {
 
 		// 起動から再読込までの間に追加・変更・削除されたファイルがあるかも、に対応
 		//	delete this.hScript[this.#scriptFn];	// これだと[reload_script]位置になる
-		// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-		delete this.#hScript[getFn(mark.hSave['const.sn.scriptFn'])];
-
-		// 派生ファイルを削除
-		const h: HScript = {};
-		for (const fn in this.#hScript) {
-			try {this.#cnvSnPath(fn +'@')}
-			catch {h[fn] = this.#hScript[fn]!}	// 派生ファイル以外を残す
-		}
-		this.#hScript = h;
+		// 全件破棄。言語を切り替えた場合、読み込み済みの全ファイルに派生ファイルの差し替えが要る
+		this.#hScript = Object.create(null);
 
 		hArg.do_rec = false;
 		return this.loadFromMark(hArg, mark, SndProcOnLoad.NO_TOUCH);

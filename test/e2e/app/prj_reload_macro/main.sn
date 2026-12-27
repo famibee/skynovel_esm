@@ -1,0 +1,18 @@
+; ***** [reload_script]後のマクロ位置の検査用シナリオ（reload.e2e.ts が使用）*****
+;	読み直しまでの間に、def.sn はテスト側で書き換わる（マクロ定義の位置がずれる）
+[add_lay layer=base class=grp]
+[add_lay layer=mes class=txt]
+[current layer=mes]
+[call fn=def]
+[m]
+[p]
+
+[record_place]
+[save place=0]
+; tmp:はしおりで巻き戻らないので、読み直しは一度だけ
+[if exp='tmp:done != 1']
+	&tmp:done = 1
+	[reload_script]
+[endif]
+[m]
+[s]
