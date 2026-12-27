@@ -36,28 +36,25 @@ bun run build                           # dist/・dist_app/ を出力
 
 ## サンプルプロジェクト tmp_esm_uc
 
-- READMEに載っている `tmp_esm_uc`（「桜の樹の下には」）は GitHub 上だけでなく、
-  **`../tmp_esm_uc`（このリポジトリの1つ上の階層）にローカルでも存在する**。
-  GitHub API を叩く前に、まずローカルを見ること。
-- **本体の参照方法（公開版か、このリポジトリの `file:` 参照か）は時期によって切り替わる**。
-  思い込まず、確認の前に `../tmp_esm_uc/package.json` の `@famibee/skynovel_esm` の指定と、
-  `node_modules` 側の中身が手元の `dist/` と一致するか（`cmp` 等）を見る。
-  手元の修正を試したいのに公開版を参照している場合は、`tmp_esm_uc` を直接書き換えず、
-  一時ディレクトリへコピーしてそちらの指定を `file:` に変えて `bun install` する。
-- シナリオ本体は `../tmp_esm_uc/doc/prj/` 配下（`script/*.sn`, `theme/*.sn`,
-  `frames/*.sn` など）。
-- 起動: `../tmp_esm_uc` で `npm run web`（Web版、vite dev server）/ `npm run app`（アプリ版）。
 - **`src/sn/*.ts` を直したら必ず `bun run build`（= `bun src/build.ts`）**。
   利用側が読むのは `dist/`（Web版）と `dist_app/`（アプリ版）であって `src/` ではない。
   ビルドを忘れると「直したのに直らない」になる。`bun run watch` で監視も可。
-  反映確認は利用側 `node_modules/@famibee/skynovel_esm/` の minify 済みコードを grep する
-  （例: `grep -o "capture[^,;)]*" dist/EventMng.js`）。
-  minify で記号やスペースが変わるので、grep パターンは緩めにすること。
-  反映されていなければ、利用側の再インストールや Vite のキャッシュ（`node_modules/.vite`）を疑う。
-- 初回アクセス時、Vite の依存最適化（optimize deps）の再読み込みが挟まると
-  シナリオの `.sn` 逐次ロードが一部止まって見えることがある（`ext_fg.sn` 等が
-  リクエストされないまま stall する）。1〜2回 reload すると解消するので、
-  発生してもエンジン側のバグと即断しない。
+- ローカルの `../tmp_esm_uc` での起動・反映確認は skill: `tmp-esm-uc`。
+
+## 共有ソース（本家・分家・拡張機能）
+
+本家 `skynovel_esm`・分家 `bluesnovel`・拡張機能 `sn_extension` は、同じ由来の ts を持つ。
+
+| 本家 | 分家 | 拡張機能 |
+|---|---|---|
+| `src/sn/Grammar.ts` | `src/sn/Grammar.ts` | `server/src/Grammar.ts` |
+| `src/sn/AnalyzeTagArg.ts` | `src/sn/AnalyzeTagArg.ts` | `src/AnalyzeTagArg.ts` |
+| `src/sn/ConfigBase.ts` | `src/sn/ConfigBase.ts` | `src/ConfigBase.ts` |
+| `src/sn/PropParser.ts`（文字列の正規表現） | `src/ts/ExprEval.ts` | 無し |
+
+- 共通部分の不具合を直すときは、他の2つに同じ不具合が無いか確かめる。直す場合は同じ内容にそろえる。
+- 他のプロジェクトを別のセッションが作業中なら、直接書き換えず `SendMessage` で協調する。
+- 意図した違い: 拡張機能の `Grammar.resolveScript()` は例外を投げず、呼び出し側で診断を出す（解析全体を止めないため）。
 
 ## mac↔Windows の2環境（Syncthing）
 
