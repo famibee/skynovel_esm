@@ -13,14 +13,7 @@
       "Bash(npx eslint *)",
       "Bash(npx tsc *)",
       "Read(//private/tmp/**)",
-      "Read(//tmp/**)",
-      "Read(//Users/ugai/Documents/MacHD2/_Famibee/**)",
-      "Read(//Users/ugai/Library/Caches/ms-playwright/**)"
-    ],
-    "additionalDirectories": [
-      "/Users/ugai/Documents/MacHD2/_Famibee/SKYNovel/bluesnovel/src/ts",
-      "/Users/ugai/Documents/MacHD2/_Famibee/SKYNovel/bluesnovel/src/sn",
-      "/Users/ugai/Documents/MacHD2/_Famibee/SKYNovel/tmp_esm_uc/doc/prj/theme"
+      "Read(//tmp/**)"
     ]
   }
 }
