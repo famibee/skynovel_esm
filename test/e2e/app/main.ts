@@ -58,6 +58,8 @@ const peekReading = <{
 	auto_enabled: boolean;
 }><unknown>Reading;
 
+let releaseHold = ()=> { /* empty */ };
+
 globalThis.__sn = {
 	sys		: peekSys,
 	isWait	: ()=> Reading.isWait,
@@ -75,7 +77,23 @@ globalThis.__sn = {
 
 	// シナリオの任意ラベルへ飛ぶ。元のギャラリーはボタンで選ばせていたが、
 	//	E2Eではこれで直接その項目だけを走らせる（[event]の発火と同じ経路）
-	jump	: label=> {peekSys.main?.resumeByJumpOrCall({label})},
+	jump	: (label, fn)=> {peekSys.main?.resumeByJumpOrCall({label, ...fn ?{fn} :{}})},
+	// 次のレイヤの復元を失敗させる（prj_halt の[page]用）
+	breakPlayback: ()=> {
+		(<{layMng: {playback: ()=> never}}><unknown>Reading).layMng.playback = ()=> {throw new Error('fail_playback')};
+	},
+	// レイヤの復元を releasePlayback() まで終わらせない
+	holdPlayback: ()=> {
+		const {layMng} = <{layMng: {playback: (h: object)=> Promise<void>[]}}><unknown>Reading;
+		const org = layMng.playback.bind(layMng);
+		const held = new Promise<void>(re=> {releaseHold = re});
+		layMng.playback = h=> [...org(h), held];
+	},
+	releasePlayback: ()=> {releaseHold()},
+	// 待ちの最中はタグを実行できないので、停止を外から呼ぶ
+	stopse	: buf=> {Reading.hTag.stopse({buf, ':タグ名': 'stopse'})},
+	// 演出の完了などと同じ再開
+	resume	: ()=> {peekSys.main?.resume()},
 
 	// 組み込み変数（'save:const.sn.…' 等、スコープ付きで渡す）
 	val		: nm=> peekSys.val.getVal(nm),

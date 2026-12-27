@@ -1,4 +1,4 @@
-import { t, u as e } from "./CmnLib.js";
+import { d as e, t } from "./CmnLib.js";
 // src/sn/DebugMng.ts
 var n = class n {
 	sys;
@@ -6,8 +6,8 @@ var n = class n {
 	static #t;
 	static #n;
 	static #r;
-	constructor(t, e, r) {
-		this.sys = t, n.#e = r, n.#t = e, n.#n = e.title, n.myTrace = n.#s, e.log = (t) => this.#a(t), e.trace = (t) => this.#o(t), n.#r = document.createElement("span"), n.#r.hidden = !0, n.#r.textContent = "", n.#r.style.cssText = `	z-index: ${String(2 ** 53 - 1)};
+	constructor(e, t, r) {
+		this.sys = e, n.#e = r, n.#t = t, n.#n = t.title, n.myTrace = n.#s, t.log = (e) => this.#a(e), t.trace = (e) => this.#o(e), n.#r = document.createElement("span"), n.#r.hidden = !0, n.#r.textContent = "", n.#r.style.cssText = `	z-index: ${String(2 ** 53 - 1)};
 			position: absolute; left: 0; top: 0;
 			color: black;
 			background-color: rgba(255, 255, 255, 0.7);`, document.body.appendChild(n.#r);
@@ -23,8 +23,8 @@ var n = class n {
 ${r.text || `(text is ${String(r.text)})`}
 `), !1;
 	}
-	#o(t) {
-		return n.myTrace(t.text || `(text is ${String(t.text)})`, "I"), !1;
+	#o(e) {
+		return n.myTrace(e.text || `(text is ${String(e.text)})`, "I"), !1;
 	}
 	static trace_beforeNew = (e, n = "E") => {
 		let r = `{${n}} ` + e, i;
@@ -69,9 +69,9 @@ ${r.text || `(text is ${String(r.text)})`}
 		}
 		console.info("%c" + i, a);
 	};
-	static #c = (t, e) => {
+	static #c = (e, t) => {
 		let r;
-		switch (e) {
+		switch (t) {
 			case "D":
 				r = "color:#05A;";
 				break;
@@ -87,7 +87,7 @@ ${r.text || `(text is ${String(r.text)})`}
 				break;
 			default: r = "";
 		}
-		let i = t.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+		let i = e.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 		n.#r.innerHTML += `<span style='${r}'>${i}</span><br/>`, n.#r.hidden = !1;
 	};
 };

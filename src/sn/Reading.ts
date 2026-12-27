@@ -77,6 +77,7 @@ export class ReadingState {
 		return ret;
 	}
 	static	pushLocalEvts(h: T_HEvt2Fnc) {this.#hLocalEvt2Fnc = h}
+	static	get localEvts(): T_HEvt2Fnc {return this.#hLocalEvt2Fnc}
 
 	static	clear_event(hArg: TArg): boolean {
 		const glb = argChk_Boolean(hArg, 'global', false);
@@ -178,8 +179,11 @@ export class ReadingState {
 	fire(rawKeY: string, e: Event) {
 		//if (this.#isDbgBreak) return;
 		// 読み込み中の入力は捨てる。予約の[jump]/[call]が読み込みに割り込むと、スクリプトが
-		//	壊れて操作を受け付けなくなる。'sn:'で始まるのは操作でなく通知なので通す
-		if (Reading.isLoading && ! rawKeY.startsWith('sn:')) return;
+		//	壊れて操作を受け付けなくなる。'sn:'で始まるのは操作でなく通知なので、済んでから受ける。
+		//	飛ばせない待ちで予約が埋まっている時の通知も、捨てずに後で受ける
+		const isNotify = rawKeY.startsWith('sn:');
+		if (isNotify && (Reading.isLoading || Reading.isHeldFull)) {Reading.fireLater(rawKeY, e); return}
+		if (Reading.isLoading) return;
 
 		// 予約実行
 		// meta, ctrl, alt などを除いたキー名
@@ -225,7 +229,8 @@ export class ReadingState {
 		e.stopImmediatePropagation?.();
 		if (((<KeyboardEvent>e).repeat || ReadingState.#isRepeatEnter)
 		&& ReadingState.#wsUrlEvt.has(ke)) return;
-		if (! key.startsWith('dom=') && Reading.layMng.clickTxtLay()) return;
+		// 文字の出現中なら瞬時表示だけにする。'sn:'は通知なので、捨てずに実行する
+		if (! key.startsWith('dom=') && ! key.startsWith('sn:') && Reading.layMng.clickTxtLay()) return;
 
 		ke(e);
 		//this.hLocalEvt2Fnc = {};	// ここで消去禁止、Main.resumeByJumpOrCall()が担当
@@ -254,6 +259,8 @@ export class ReadingState {
 	static	recodePage(week = false) {
 		if (! Reading.val.getVal('save:sn.doRecLog')) return;
 
+		// エラーで停止中の[s]や、停止中に呼んだサブルーチンは、ページではない
+		if (Reading.scrItr.isHalted) return;
 		const {fn, idx} = Reading.scrItr.nowScrIdx();
 		const key = `${String(idx -1)}:`+ fn;	// 検索時の都合で -1
 		if (this.aPage.findIndex(p=> p.key === key) > -1) return;	// 保存済
@@ -267,7 +274,8 @@ export class ReadingState {
 		//	mark はページ移動処理で ReadingState_page.page() での
 		//	scrItr.loadFromMark() に渡す。問題ない範囲なら変数をオミットできる
 		const mark = Reading.scrItr.nowMark();
-		mark.hSave['const.sn.sLog'] = '[]';
+		//	hSave は #mark や保存済みのしおりと共有しているので、書き換えずに作り直す
+		mark.hSave = {...mark.hSave, 'const.sn.sLog': '[]'};
 
 		if (this.aPage.push({key, week,
 			fn		: <string>Reading.val.getVal('save:const.sn.scriptFn', fn),
@@ -433,7 +441,10 @@ class ReadingState_go extends ReadingState {
 
 		Reading.main.resume();
 	}
-	override	fire(_KeY: string, _e: Event) { /* empty */ }	// システムボタンなど無効化
+	override	fire(KeY: string, e: Event) {	// システムボタンなど無効化
+		// しおりの復元中の通知は、ここでも捨てない
+		if (Reading.isLoading && KeY.startsWith('sn:')) Reading.fireLater(KeY, e);
+	}
 }
 
 // proc 状態
@@ -726,6 +737,7 @@ export class Reading {
 	static	#isHoldProc	= false;
 	static	#fncHeld	: (()=> void) | undefined;
 	static	get	isHolding() {return this.#isHoldProc}
+	static	get	isHeldFull() {return this.#fncHeld !== undefined}
 	static	holdUntilWaitEnd(fnc: ()=> void): boolean {
 		if (! this.#isHoldProc) return false;
 
@@ -749,7 +761,9 @@ export class Reading {
 
 	static	fire(KeY: string, e: Event, cancelAutoSkip = false) {
 		if (cancelAutoSkip) this.cancelAutoSkip();
-		ReadingState.rs.fire(KeY, e);
+		// 飛び先の誤りで例外が出ても落とす。残ると、次の Enter キーなどが捨てられる
+		try {ReadingState.rs.fire(KeY, e)}
+		catch (err) {ReadingState.resetFired(); throw err}
 	}
 
 	static	get	isSkipping() {return ReadingState.rs.skip_enabled}
@@ -815,7 +829,20 @@ export class Reading {
 	}
 	static	setFcs(fcs: FocusMng) {this.fcs = fcs}
 
+	// 読み込み中の通知は、少し後で発火し直す
+	static	readonly	#hTmLater = new Map<string, ReturnType<typeof setTimeout>>;
+	static	fireLater(KeY: string, e: Event) {
+		if (this.#hTmLater.has(KeY)) return;	// 同じ通知は、まとめて1回
+
+		this.#hTmLater.set(KeY, setTimeout(()=> {
+			this.#hTmLater.delete(KeY);
+			this.fire(KeY, e);
+		}, 50));
+	}
+
 	static	destroy() {
+		for (const tm of this.#hTmLater.values()) clearTimeout(tm);
+		this.#hTmLater.clear();
 		this.#clearProc();
 		this.isRestoring = false;
 		ReadingState.destroy();

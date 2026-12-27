@@ -2,3 +2,5 @@
 まえ。
 [endmacro]
 [return]
+*nop
+[return]

@@ -1,14 +1,14 @@
 import { n as e } from "./rolldown-runtime.js";
 import { t } from "./Layer.js";
-import { l, s, t as i } from "./CmnLib.js";
+import { c, t as n, u } from "./CmnLib.js";
 import { t as a } from "./SpritesMng.js";
 import { t as o } from "./Reading.js";
-import { f, r, s as n } from "./EventListenerCtn.js";
+import { f, r, s } from "./EventListenerCtn.js";
 // src/sn/DesignCast.ts
-var u = class {
+var i = class {
 	bg_col;
 	isLay;
-	static init(e, t, l, s, i, a) {}
+	static init(e, t, c, n, u, a) {}
 	static cvsResizeDesign() {}
 	constructor(e, t = !1) {
 		this.bg_col = e, this.isLay = t;
@@ -30,24 +30,24 @@ var u = class {
 	cvsResize() {}
 	make() {}
 	static replaceToken(e) {}
-}, d = class extends u {
+}, d = class extends i {
 	constructor(e, t) {
 		super("#29e", !0);
 	}
 	setSp(e) {}
 }, 
 // src/sn/GrpLayer.ts
-c = /* @__PURE__ */ e({ GrpLayer: () => p }), p = class e extends t {
+l = /* @__PURE__ */ e({ GrpLayer: () => p }), p = class e extends t {
 	static #e;
-	static init(t, l, s, i, o, f) {
-		e.#e = s, a.init(l, f, i, t, o);
+	static init(t, c, n, u, o, f) {
+		e.#e = n, a.init(c, f, u, t, o);
 	}
 	static destroy() {
 		a.destroy();
 	}
 	#t = new d(this.ctn, this);
 	constructor() {
-		super(), i.isDbg && (this.#n = (e) => this.#t.setSp(e), this.cvsResize = () => {
+		super(), n.isDbg && (this.#n = (e) => this.#t.setSp(e), this.cvsResize = () => {
 			super.cvsResize(), this.#t.cvsResize();
 		});
 	}
@@ -56,18 +56,18 @@ c = /* @__PURE__ */ e({ GrpLayer: () => p }), p = class e extends t {
 	#i = "";
 	#a = "";
 	lay = (e) => {
-		let t = o.procID + `GrpLayer lay name:${this.name_}`, l = this.#o(e, (e) => {
+		let t = o.procID + `GrpLayer lay name:${this.name_}`, c = this.#o(e, (e) => {
 			e && o.endProc(t);
 		});
-		return l && o.beginProc(t), l;
+		return c && o.beginProc(t), c;
 	};
-	#o(e, i) {
+	#o(e, n) {
 		let { fn: o, face: f = "" } = e;
-		if (this.#t.sethArg(e), !o) return super.lay(e), this.ctn.children.length > 0 && this.setPos(e), this.#i = "", this.#r = this.#a = f, i(!1), !1;
-		let r = "fn" in e, n = "face" in e;
-		return this.clearLay({ clear_filter: s(e, "clear_filter", !0) }), r && (this.#i = o), n && (this.#a = f), super.lay(e), e.dx = 0, e.dy = 0, this.#s.destroy(), this.#s = new a(this.#r = o + (f ? "," + f : ""), this.ctn, (s) => {
-			("width" in e || "height" in e) && (s.width = l(e, "width", 0), s.height = l(e, "height", 0)), this.#c = s.width, this.#l = s.height, t.setXY(s, e, this.ctn, !0), t.setBlendmode(this.ctn, e), this.#n(s);
-		}, (e) => i(e)), this.#s.ret;
+		if (this.#t.sethArg(e), !o) return super.lay(e), this.ctn.children.length > 0 && this.setPos(e), this.#i = "", this.#r = this.#a = f, n(!1), !1;
+		let r = "fn" in e, s = "face" in e;
+		return this.clearLay({ clear_filter: c(e, "clear_filter", !0) }), r && (this.#i = o), s && (this.#a = f), super.lay(e), e.dx = 0, e.dy = 0, this.#s.destroy(), this.#s = new a(this.#r = o + (f ? "," + f : ""), this.ctn, (c) => {
+			("width" in e || "height" in e) && (c.width = u(e, "width", 0), c.height = u(e, "height", 0)), this.#c = c.width, this.#l = c.height, t.setXY(c, e, this.ctn, !0), t.setBlendmode(this.ctn, e), this.#n(c);
+		}, (e) => n(e)), this.#s.ret;
 	}
 	#s = new a();
 	#c = 0;
@@ -78,15 +78,15 @@ c = /* @__PURE__ */ e({ GrpLayer: () => p }), p = class e extends t {
 	get height() {
 		return this.#l;
 	}
-	renderStart(l) {
-		if (l) {
+	renderStart(c) {
+		if (c) {
 			let e = this.ctn.alpha;
 			this.ctn.alpha = 1, this.ctn.alpha = e;
 			return;
 		}
 		if (this.#p++ > 0) return;
-		this.#d = new n(this.#u), this.#d.visible = !1, this.ctn.addChildAt(this.#d, 0), this.#d.position.set(-this.ctn.x, -this.ctn.y);
-		let s = t.renderGate(() => {
+		this.#d = new s(this.#u), this.#d.visible = !1, this.ctn.addChildAt(this.#d, 0), this.#d.position.set(-this.ctn.x, -this.ctn.y);
+		let n = t.renderGate(() => {
 			let t = this.ctn.alpha;
 			this.ctn.alpha = 1;
 			for (let e of this.ctn.children) e.visible = !0;
@@ -94,14 +94,14 @@ c = /* @__PURE__ */ e({ GrpLayer: () => p }), p = class e extends t {
 			for (let e of this.ctn.children) e.visible = !1;
 		}, this.containMovement);
 		this.#f = () => {
-			s(), this.#d.visible = !0;
+			n(), this.#d.visible = !0;
 		}, e.#e.ticker.add(this.#f);
 	}
 	#u = f.create({
-		width: i.stageW,
-		height: i.stageH
+		width: n.stageW,
+		height: n.stageH
 	});
-	#d = new n();
+	#d = new s();
 	#f = () => {};
 	#p = 0;
 	renderEnd() {
@@ -109,8 +109,8 @@ c = /* @__PURE__ */ e({ GrpLayer: () => p }), p = class e extends t {
 			e.#e.ticker.remove(this.#f), this.ctn.removeChild(this.#d);
 			for (let e of this.ctn.children) e.visible = !0;
 			this.#d.destroy(!0), this.#u = f.create({
-				width: i.stageW,
-				height: i.stageH
+				width: n.stageW,
+				height: n.stageH
 			});
 		}
 	}
@@ -120,7 +120,7 @@ c = /* @__PURE__ */ e({ GrpLayer: () => p }), p = class e extends t {
 	get containMovement() {
 		if (this.#r === "") return !1;
 		let e = this.ctn.children;
-		return this.#r.split(",").some((t, l) => e[l] instanceof r || a.getHFn2VElm(t));
+		return this.#r.split(",").some((t, c) => e[c] instanceof r || a.getHFn2VElm(t));
 	}
 	clearLay(e) {
 		super.clearLay(e), this.#s.destroy(), this.#i = "", this.#a = "", this.#r = "";
@@ -130,8 +130,8 @@ c = /* @__PURE__ */ e({ GrpLayer: () => p }), p = class e extends t {
 		sBkFn: this.#i,
 		sBkFace: this.#a
 	});
-	playback(e, l) {
-		super.playback(e, l), e.sBkFn === "" && e.sBkFace === "" ? (this.#i = "", this.#a = "") : l.push(new Promise((l) => this.#o({
+	playback(e, c) {
+		super.playback(e, c), e.sBkFn === "" && e.sBkFace === "" ? (this.#i = "", this.#a = "") : c.push(new Promise((c) => this.#o({
 			fn: e.sBkFn,
 			face: e.sBkFace,
 			left: e.x,
@@ -142,7 +142,7 @@ c = /* @__PURE__ */ e({ GrpLayer: () => p }), p = class e extends t {
 			scale_x: e.scale_x,
 			scale_y: e.scale_y
 		}, (t) => {
-			this.ctn.position.set(e.x, e.y), l();
+			this.ctn.position.set(e.x, e.y), c();
 		})));
 	}
 	makeDesignCast(e) {
@@ -156,6 +156,6 @@ c = /* @__PURE__ */ e({ GrpLayer: () => p }), p = class e extends t {
 	}
 	dump = () => super.dump() + `, "pic":"${this.#r}"`;
 };
-export { p as GrpLayer, u as n, c as t };
+export { p as GrpLayer, i as n, l as t };
 
 //# sourceMappingURL=GrpLayer.js.map

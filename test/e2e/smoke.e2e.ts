@@ -44,3 +44,14 @@ test('errScript は既定で投げ、isThrow=false なら投げない', async ({
 	});
 	expect(r).toEqual({def: true, no: false});
 });
+
+// 受けた側が「表示済み」と区別できる Error を投げる。文字列にすると本文だけになる
+test('errScript が投げる物は Error で、String() は本文', async ({page})=> {
+	await gotoSn(page);
+	const r = await page.evaluate(()=> {
+		try {globalThis.__sn.sys.main?.errScript('x')}
+		catch (e) {return {isError: e instanceof Error, str: String(e)}}
+		return undefined;
+	});
+	expect(r).toEqual({isError: true, str: 'x'});
+});

@@ -21,6 +21,7 @@ export type T_SYS_PEEK = {
 	};
 	main?	: {
 		resumeByJumpOrCall(hArg: {label: string}): void;
+		resume(): void;
 		errScript(mes: string, isThrow?: boolean): void;
 	};
 	decAB	: (ab: ArrayBuffer)=> Promise<unknown>;
@@ -32,9 +33,14 @@ export type T_SN = {
 	isSkipping(): boolean;
 	skip(v: boolean): void;
 	auto(v?: boolean): boolean;
-	jump(label: string): void;
+	jump(label: string, fn?: string): void;
+	breakPlayback(): void;
+	holdPlayback(): void;
+	releasePlayback(): void;
+	resume(): void;
 	val(nm: string): unknown;
 	sndBufs()	: T_SNDBUF[];
+	stopse(buf: string): void;
 	glbVolume()	: number;
 	chStyle(io: 'in' | 'out', nm: string): T_CHSTYLE | undefined;
 };

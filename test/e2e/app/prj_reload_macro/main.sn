@@ -3,16 +3,232 @@
 [add_lay layer=base class=grp]
 [add_lay layer=mes class=txt]
 [current layer=mes]
+[macro name=mm]
+	&save:flag = 1
+	[dump_stack]
+[endmacro]
+; 改行で始まる長い本文。行番号を文字数で数えないことの確認用
+[let_ml name=tmp:ml]
+ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ
+[endlet_ml]
 [call fn=def]
 [m]
+[event key=c label=*cached call=true]
 [p]
 
 [record_place]
+&tmp:idx = save:const.sn.scriptIdx
+[event key=g label=*cached call=true global=true]
+[event key=r label=*doreload global=true]
+[event key=sn:chgDarkMode label=*interrupt global=true]
+[event key=j label=*recsub call=true global=true]
+[event key=k label=*jumpsub call=true global=true]
+[event key=q label=*pagesub call=true global=true]
+[event key=h fn=main label=*cached call=true global=true]
 [save place=0]
 ; tmp:はしおりで巻き戻らないので、読み直しは一度だけ
 [if exp='tmp:done != 1']
 	&tmp:done = 1
 	[reload_script]
 [endif]
+; 定義元を先に読み直してから呼ぶ（読み込み済みの経路）
+[if exp='tmp:cached == 1']
+	[call fn=def label=*nop]
+[endif]
 [m]
+; 読み直してマクロを呼んでも、セーブポイントは[record_place]のまま
+[if exp='save:const.sn.scriptIdx == tmp:idx']
+OKidx。
+[else]
+NGidx。
+[endif]
+; [load]の呼び出し先で変えた値が、読み直しても残るか（reload.e2e.ts から）
+[if exp='tmp:loaded == 1']
+	[if exp='save:flag == 1']
+FLAGOK。
+	[elsif exp='save:flag == 2']
+FLAGSAME。
+	[else]
+FLAGNG。
+	[endif]
+[endif]
 [s]
+
+*cached
+&tmp:cached = 1
+[return]
+
+; 別ファイルの無いラベルへ飛ぶ（reload.e2e.ts から）
+*nolabel
+[jump fn=nolabel label=*nothing]
+
+; 読み込み済みのファイルの無いラベルへ飛ぶ
+*nolabel_cached
+[jump label=*nothing]
+
+; 無いラベルを呼ぶ
+*call_nolabel
+[call label=*nothing]
+*call_nolabel_file
+[call fn=nolabel label=*nothing]
+*call_badlabel
+[call label=nothing]
+*ret
+[return]
+
+; ラベル名に * が無い
+*badjump
+[jump label=nothing]
+
+; 無いファイルを指定して読み込む
+*load_nofile
+[load place=0 fn=nofile label=*x]
+
+; クリックの直後に、無いファイルを指定して読み込む
+*click_load_nofile
+まつ。
+[p]
+[load place=0 fn=nofile label=*x]
+
+; ラベル名に * が無い指定で読み込む
+*load_badlabel
+[load place=0 fn=main label=nothing]
+
+; 文字がゆっくり出る間の通知（reload.e2e.ts から）
+*slow
+&sys:sn.tagCh.msecWait = 500
+ゆっくり出る文章です。
+[p]
+[s]
+
+; クリックの直後に、読み込み済みの所で飛び先を誤る
+*click_nolabel
+まつ。
+[p]
+[jump label=*nothing]
+*click_badlabel
+まつ。
+[p]
+[jump label=nothing]
+*click_call_nofile
+まつ。
+[p]
+[call fn=nofile]
+
+; 無いファイルを呼ぶイベントを予約する
+*reg_event_nofile
+[event key=n call=true fn=nofile label=*x global=true]
+よやく。
+[s]
+
+; 呼び出し先で停止した後に、イベントで記録する
+*call_halt
+[call label=*halt_inner]
+*halt_inner
+[jump label=*nothing]
+*recsub
+[record_place]
+&tmp:rec = 1
+[return]
+
+; 停止中にイベントから呼んだサブルーチンを、[pop_stack]して抜ける
+*jumpsub
+[pop_stack clear=true]
+[jump label=*after_halt]
+*after_halt
+[record_place]
+&tmp:rec2 = 1
+[s]
+
+; url の予約を、待ちの間に何度も押す
+*url_wait
+[event key=u url='https://example.invalid/' global=true]
+&tmp:pass = 0
+&tmp:pass = tmp:pass + 1
+まつ。[p]
+&tmp:after = 1
+[s]
+
+; 演出の待ちの間に url の予約を押す
+*url_in_wait
+[event key=u url='https://example.invalid/' global=true]
+まつ。
+[wait time=4000 canskip=false]
+&tmp:waited = 1
+[s]
+
+; 無いファイルへ飛ぶ
+*nofile
+[jump fn=nofile]
+
+; 停止した後に、しおりを保存して読み直す
+*doreload
+[save place=0]
+[reload_script]
+
+; 呼び出し先でマクロを呼び、保存先ファイルを読み直す
+*load_macro
+[load place=0 fn=sub label=*callm]
+
+; 保存先と同じファイルの呼び出し先で、マクロの後に値を変える
+*load_same
+[load place=0 fn=main label=*callm_same]
+*callm_same
+[mm]
+&save:flag = 2
+[return]
+
+; 保存先を読み直さずに戻る呼び出し先
+*load_sub
+[load place=0 fn=sub label=*setflag]
+
+*reload_flag
+&tmp:loaded = 1
+[reload_script]
+
+; 無いファイルを呼ぶ
+*call_nofile
+[call fn=nofile]
+NGcall。
+[s]
+
+; 読み込み中に割り込むジャンプの飛び先
+*interrupt
+わりこみ。
+[s]
+
+; 呼び出し先で停止した後は、ページ履歴を記録しない
+*page
+&save:sn.doRecLog = true
+まえの頁。[p]
+[call label=*page_inner]
+*page_inner
+[jump label=*nothing]
+*pagesub
+よびさき。[p]
+[return]
+
+; 読めないファイルへ飛ぶ時の[dump_script]
+*dump
+[dump_script set_fnc=snDumpSet break_fnc=snDumpBreak]
+まつ。[p]
+[jump fn=nolabel]
+
+; [return]の飛び先を誤る
+*ret_nofile
+[call label=*ret_nofile_sub]
+*ret_nofile_sub
+[return fn=nofile]
+
+; 通知の回数を数える
+*dark
+[event key=sn:chgDarkMode label=*cnt_dark call=true global=true]
+&tmp:dark = 0
+[jump fn=nolabel label=*wait]
+*cnt_dark
+&tmp:dark = tmp:dark + 1
+[return]
+
+; 保存先のキャッシュが無いまま、デザイン情報を送る（dbg.e2e.ts から）
+*load_design
+[load place=0 fn=sub label=*design]

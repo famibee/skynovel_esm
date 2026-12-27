@@ -210,7 +210,11 @@ var S = class {
 	}
 	static isDarkMode = !1;
 	static cc4ColorName;
+}, C = class extends Error {
+	toString() {
+		return this.message;
+	}
 };
-export { i as _, p as a, _ as c, x as d, s as f, l as g, g as h, f as i, m as l, y as m, u as n, c as o, r as p, d as r, h as s, S as t, a as u, n as v };
+export { l as _, p as a, h as c, a as d, x as f, g, y as h, f as i, _ as l, r as m, u as n, C as o, s as p, d as r, c as s, S as t, m as u, i as v, n as y };
 
 //# sourceMappingURL=CmnLib.js.map

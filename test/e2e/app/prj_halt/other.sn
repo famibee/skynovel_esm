@@ -1,0 +1,18 @@
+*start
+よそ。[p]
+[return]
+NG。[s]
+*rec
+[record_place]
+よそ２。[s]
+
+*nestrec
+[record_place]
+[save place=7]
+[call label=*nestcall]
+NG。[s]
+; 抜けた後に呼んだ分は、別ファイルへ[jump]しても呼び元を記録する
+*nestcall
+[jump fn=main label=*nestfar]
+*justret
+[return]

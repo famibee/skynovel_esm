@@ -237,8 +237,8 @@ export class EventMng implements IEvtMng {
 		// 右クリックは contextmenu で処理。resvFlameEvent と合わせる
 		this.#elc.add(main.cvs, 'contextmenu', (e: MouseEvent)=> {
 			const nmEvt = this.#modKey4MouseEvent(e) +'rightclick';
-			Reading.fire(nmEvt, e, true);
 			e.preventDefault();		// イベント未登録時、メニューが出てしまうので
+			Reading.fire(nmEvt, e, true);
 		});
 		// その他マウス（ポインターイベント）
 		// this.#elc.add(main.cvs, EVNM_KEY, e=> {	// 通常のクリックイベント
@@ -384,8 +384,8 @@ export class EventMng implements IEvtMng {
 				return;
 			}
 
-			Reading.fire(this.#modKey4MouseEvent(e) +'rightclick', e, true);
 			e.preventDefault();		// イベント未登録時、メニューが出てしまうので
+			Reading.fire(this.#modKey4MouseEvent(e) +'rightclick', e, true);
 		}));
 		aOff.push(this.#resvFlameEvent4Wheel(body));
 		// 左クリックは、HTML側の preventDefault() を見られる click で中継する（[l][p]などの読み進みには

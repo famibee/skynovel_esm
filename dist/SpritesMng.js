@@ -1,4 +1,4 @@
-import { d as e, l as t, p as n, s as r } from "./CmnLib.js";
+import { c as e, f as t, m as n, u as r } from "./CmnLib.js";
 import { o as i, t as a } from "./Reading.js";
 import { n as o } from "./ConfigBase.js";
 import { t as d } from "./Layer.js";
@@ -174,13 +174,13 @@ var g = class g {
 		}
 		a();
 	};
-	static #y(t, n, r) {
-		let { meta: i, frames: a } = n.data = JSON.parse(t);
+	static #y(e, n, r) {
+		let { meta: i, frames: a } = n.data = JSON.parse(e);
 		if (n.type = u.TYPE.JSON, !i?.image) {
 			r();
 			return;
 		}
-		let d = e(i.image), c = g.#e.searchPath(d, o.SP_GSM);
+		let d = t(i.image), c = g.#e.searchPath(d, o.SP_GSM);
 		new l().use((e, t) => {
 			this.#n.decAB(e.data).then((n) => {
 				e.data = n, n instanceof HTMLImageElement ? (e.type = u.TYPE.IMAGE, t(), URL.revokeObjectURL(n.src)) : t();
@@ -222,17 +222,17 @@ var g = class g {
 	static getHFn2VElm(e) {
 		return g.#x[e];
 	}
-	static wv(e) {
-		let { fn: t } = e;
-		if (!t) throw "fnは必須です";
-		let n = g.#x[t];
-		if (!n || n.loop) return !1;
-		if (g.#o.isSkipping || n.ended || n.error) return g.stopVideo(t), !1;
-		let i = "wv fn:" + t, o = r(e, "stop", !0), d = () => {
-			o && g.stopVideo(t);
+	static wv(t) {
+		let { fn: n } = t;
+		if (!n) throw "fnは必須です";
+		let r = g.#x[n];
+		if (!r || r.loop) return !1;
+		if (g.#o.isSkipping || r.ended || r.error) return g.stopVideo(n), !1;
+		let i = "wv fn:" + n, o = e(t, "stop", !0), d = () => {
+			o && g.stopVideo(n);
 		};
-		a.beginProc(i, d, !0, r(e, "canskip", !0) ? d : void 0);
-		for (let e of ["ended", "error"]) n.addEventListener(e, () => a.notifyEndProc(i), {
+		a.beginProc(i, d, !0, e(t, "canskip", !0) ? d : void 0);
+		for (let e of ["ended", "error"]) r.addEventListener(e, () => a.notifyEndProc(i), {
 			once: !0,
 			passive: !0
 		});
@@ -243,14 +243,14 @@ var g = class g {
 		t && (delete g.#x[e], t.pause(), Number.isFinite(t.duration) && (t.currentTime = t.duration));
 	}
 	static add_face(e) {
-		let { name: n } = e;
-		if (!n) throw "nameは必須です";
-		if (n in g.#f) throw "一つのname（" + n + "）に対して同じ画像を複数割り当てられません";
-		let { fn: r = n } = e;
-		return g.#f[n] = {
-			fn: r,
-			dx: t(e, "dx", 0),
-			dy: t(e, "dy", 0),
+		let { name: t } = e;
+		if (!t) throw "nameは必須です";
+		if (t in g.#f) throw "一つのname（" + t + "）に対して同じ画像を複数割り当てられません";
+		let { fn: n = t } = e;
+		return g.#f[t] = {
+			fn: n,
+			dx: r(e, "dx", 0),
+			dy: r(e, "dy", 0),
 			blendmode: d.getBlendmodeNum(e.blendmode ?? "")
 		}, !1;
 	}

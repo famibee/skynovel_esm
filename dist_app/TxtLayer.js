@@ -1,5 +1,5 @@
 import { t as e } from "./Layer.js";
-import { _ as t, a as n, c as r, f as i, l as a, o, s, t as c } from "./CmnLib.js";
+import { a as t, c as n, l as r, p as i, s as a, t as o, u as s, v as c } from "./CmnLib.js";
 import { a as l, r as u, t as d } from "./Reading.js";
 import { t as f } from "./SpritesMng.js";
 import { t as v } from "./DebugMng.js";
@@ -34,7 +34,7 @@ var m = "、。，．）］｝〉」』】〕”〟ぁぃぅぇぉっゃゅょ�
 	break_fixed_top = 0;
 	bura = !1;
 	lay(e) {
-		e.kinsoku_sol && (this.#e = e.kinsoku_sol, this.#i = D(this.#e)), e.kinsoku_eol && (this.#t = e.kinsoku_eol, this.#c(), this.#a = D(this.#t)), e.kinsoku_dns && (this.#n = e.kinsoku_dns, this.#l(), this.#o = D(this.#n)), e.kinsoku_bura && (this.#r = e.kinsoku_bura, this.#c(), this.#l(), this.#s = D(this.#r)), "bura" in e && (this.bura = s(e, "bura", !1)), this.break_fixed = s(e, "break_fixed", this.break_fixed), this.break_fixed_left = a(e, "break_fixed_left", this.break_fixed_left), this.break_fixed_top = a(e, "break_fixed_top", this.break_fixed_top);
+		e.kinsoku_sol && (this.#e = e.kinsoku_sol, this.#i = D(this.#e)), e.kinsoku_eol && (this.#t = e.kinsoku_eol, this.#c(), this.#a = D(this.#t)), e.kinsoku_dns && (this.#n = e.kinsoku_dns, this.#l(), this.#o = D(this.#n)), e.kinsoku_bura && (this.#r = e.kinsoku_bura, this.#c(), this.#l(), this.#s = D(this.#r)), "bura" in e && (this.bura = n(e, "bura", !1)), this.break_fixed = n(e, "break_fixed", this.break_fixed), this.break_fixed_left = s(e, "break_fixed_left", this.break_fixed_left), this.break_fixed_top = s(e, "break_fixed_top", this.break_fixed_top);
 	}
 	#c() {
 		let e = this.#t.length, t = this.#r.length;
@@ -372,21 +372,21 @@ var N = class e extends h {
 	#u = new j();
 	noticeCompTxt = () => {};
 	#d;
-	constructor(t, r, i) {
-		super(), this.ctn = t, this.canFocus = r, this.sys = i, this.#o.classList.add("sn_tx"), this.#o.style.position = "absolute", e.#t.view.parentElement.appendChild(this.#o), this.addChild(this.#s), this.addChild(this.#c), this.#c.name = "grpDbgMasume";
-		let a = c.debugLog ? ({ ch: e, rect: { x: t, y: n, width: r, height: i } }) => console.log(`🍌 masume ch:${e} x:${String(t)} y:${String(n)} w:${String(r)} h:${String(i)}`) : () => {};
+	constructor(n, r, i) {
+		super(), this.ctn = n, this.canFocus = r, this.sys = i, this.#o.classList.add("sn_tx"), this.#o.style.position = "absolute", e.#t.view.parentElement.appendChild(this.#o), this.addChild(this.#s), this.addChild(this.#c), this.#c.name = "grpDbgMasume";
+		let a = o.debugLog ? ({ ch: e, rect: { x: t, y: n, width: r, height: i } }) => console.log(`🍌 masume ch:${e} x:${String(t)} y:${String(n)} w:${String(r)} h:${String(i)}`) : () => {};
 		this.#d = e.#e.oCfg.debug.masume ? (e) => {
 			a(e);
 			let { x: t, y: n, width: r, height: i } = e.rect;
 			this.#c.beginFill(6737151, .5).lineStyle(2, 0xff3300, 1).drawRect(t, n, r, i).endFill();
 		} : () => {}, this.noticeCompTxt = i.isApp && e.#e.oCfg.debug.dumpHtm ? () => {
-			d.notifyEndProc(n);
+			d.notifyEndProc(t);
 			let r = this.#o.innerHTML;
 			if (r === "") return;
-			let { fn: a, ln: o } = e.#i.nowScrFnLn(), s = `dumpHtm ${t.name.slice(0, -7).replaceAll(":", "=")}(fn=${a} line=${String(o)})`;
+			let { fn: a, ln: o } = e.#i.nowScrFnLn(), s = `dumpHtm ${n.name.slice(0, -7).replaceAll(":", "=")}(fn=${a} line=${String(o)})`;
 			i.outputFile(i.path_downloads + s + ".htm", `<!doctype html><html><head><meta charset=utf-8><title>${s}</title>
 <h1>${s}</h1>${r.replaceAll(/ class="sn_ch"|animation-delay: \d+ms; ?| data-add="{&quot;ch_in_style&quot;:&quot;default&quot;, &quot;ch_out_style&quot;:&quot;default&quot;}"/g, "").replaceAll(" style=\"\"", "").replaceAll(/(<\/?ruby>)/g, "\n$1\n").replaceAll(/<(br|\/span)>/g, "<$1>\n")}`);
-		} : () => d.notifyEndProc(n);
+		} : () => d.notifyEndProc(t);
 	}
 	#f = {
 		fontsize: 24,
@@ -458,53 +458,53 @@ var N = class e extends h {
 	#x = [];
 	#S = 0;
 	static #C = "<span class='sn_ch sn_ch_last'>&emsp;</span>";
-	#w(t, n) {
+	#w(t, r) {
 		e.#M.visible = !1;
-		let r = this.#x.length, i = "";
-		if (r === 0) {
-			if (e.#e.oCfg.debug.masume && (c.debugLog && console.log(`🍌 masume ${this.name} v:${String(this.visible)} l:${String(this.x)} t:${String(this.y)} a:${String(this.alpha)} pl:${String(this.#f.pad_left)} pr:${String(this.#f.pad_right)} pt:${String(this.#f.pad_top)} pb:${String(this.#f.pad_bottom)} w:${String(this.#f.$width)} h:${String(this.#f.$height)}`), this.#c.clear().beginFill(3407616, .2).lineStyle(1, 3407616, 1).drawRect(-this.#f.pad_left, -this.#f.pad_top, this.#f.$width, this.#f.$height).endFill().beginFill(13311, .2).lineStyle(2, 13311, 1).drawRect(0, 0, this.#f.$width - this.#f.pad_left - this.#f.pad_right, this.#f.$height - this.#f.pad_top - this.#f.pad_bottom).endFill()), this.#o.innerHTML = [...t].join("").replaceAll(/[\n\t]/g, "") + e.#C, !this.#u.break_fixed) {
+		let i = this.#x.length, a = "";
+		if (i === 0) {
+			if (e.#e.oCfg.debug.masume && (o.debugLog && console.log(`🍌 masume ${this.name} v:${String(this.visible)} l:${String(this.x)} t:${String(this.y)} a:${String(this.alpha)} pl:${String(this.#f.pad_left)} pr:${String(this.#f.pad_right)} pt:${String(this.#f.pad_top)} pb:${String(this.#f.pad_bottom)} w:${String(this.#f.$width)} h:${String(this.#f.$height)}`), this.#c.clear().beginFill(3407616, .2).lineStyle(1, 3407616, 1).drawRect(-this.#f.pad_left, -this.#f.pad_top, this.#f.$width, this.#f.$height).endFill().beginFill(13311, .2).lineStyle(2, 13311, 1).drawRect(0, 0, this.#f.$width - this.#f.pad_left - this.#f.pad_right, this.#f.$height - this.#f.pad_top - this.#f.pad_bottom).endFill()), this.#o.innerHTML = [...t].join("").replaceAll(/[\n\t]/g, "") + e.#C, !this.#u.break_fixed) {
 				let e = globalThis.getComputedStyle(this.#o), t = parseFloat(e.fontSize);
 				this.#_ ? (this.#u.break_fixed_left = (this.#f.$width - this.#f.pad_left - this.#f.pad_right - t * 1.5) * this.sys.cvsScale, this.#u.break_fixed_top = 0) : (this.#u.break_fixed_left = 0, this.#u.break_fixed_top = t / 2 * this.sys.cvsScale);
 			}
-		} else i = this.#o.innerHTML, --r, this.#o.getElementsByClassName("sn_ch_last").item(0)?.remove(), this.#o.querySelectorAll(":scope > br").forEach((e) => e.remove()), this.#o.insertAdjacentHTML("beforeend", t.slice(this.#S).join("").replaceAll(/[\n\t]/g, "") + e.#C);
+		} else a = this.#o.innerHTML, --i, this.#o.getElementsByClassName("sn_ch_last").item(0)?.remove(), this.#o.querySelectorAll(":scope > br").forEach((e) => e.remove()), this.#o.insertAdjacentHTML("beforeend", t.slice(this.#S).join("").replaceAll(/[\n\t]/g, "") + e.#C);
 		this.#o.querySelectorAll(".sn_ch:has(> ruby)").forEach((e) => {
 			e.style.background = "";
 		}), this.#S = t.length;
-		let a = this.sys.cvsScale, o = this.#o.getBoundingClientRect(), l = o.left + this.#f.pad_left, d = o.top + this.#f.pad_top, v;
-		if (a === 1) v = (e, t) => {
+		let s = this.sys.cvsScale, c = this.#o.getBoundingClientRect(), l = c.left + this.#f.pad_left, d = c.top + this.#f.pad_top, v;
+		if (s === 1) v = (e, t) => {
 			let n = e.getBoundingClientRect();
 			return new _(n.left - l, n.top - d, n.width, n.height + ("gjqy".includes(t) ? this.#p : 0));
 		};
 		else {
-			let e = this.sys.ofsPadLeft_Dom2PIXI + o.left * (1 - a), t = this.sys.ofsPadTop_Dom2PIXI + o.top * (1 - a);
+			let e = this.sys.ofsPadLeft_Dom2PIXI + c.left * (1 - s), t = this.sys.ofsPadTop_Dom2PIXI + c.top * (1 - s);
 			v = (n, r) => {
 				let i = n.getBoundingClientRect();
-				return new _((i.left - e) / a - l, (i.top - t) / a - d, i.width / a, (i.height + ("gjqy".includes(r) ? this.#p : 0)) / a);
+				return new _((i.left - e) / s - l, (i.top - t) / s - d, i.width / s, (i.height + ("gjqy".includes(r) ? this.#p : 0)) / s);
 			};
 		}
-		let [C, g] = this.#u.hyph(this.#o, v, this.#_, r, i);
+		let [C, g] = this.#u.hyph(this.#o, v, this.#_, i, a);
 		this.#x = C;
 		let p = u.ease(this.#P);
-		for (let t = r; t < g; ++t) {
-			let n = this.#x[t], { elm: { dataset: r, parentElement: i }, rect: a } = n, o = JSON.parse(r.arg ?? "{\"delay\": 0}"), c = JSON.parse(r.add ?? "{}"), l = e.#O[c.ch_in_style];
-			if (this.#d(n), r.cmd === "grp") {
+		for (let t = i; t < g; ++t) {
+			let r = this.#x[t], { elm: { dataset: i, parentElement: a }, rect: o } = r, s = JSON.parse(i.arg ?? "{\"delay\": 0}"), c = JSON.parse(i.add ?? "{}"), l = e.#O[c.ch_in_style];
+			if (this.#d(r), i.cmd === "grp") {
 				let e = new h();
-				this.#s.addChild(e), new f(o.pic, e, (t) => {
-					this.#E(e, o, c, a, p, l ?? {}), e.parent || e.removeChild(t);
+				this.#s.addChild(e), new f(s.pic, e, (t) => {
+					this.#E(e, s, c, o, p, l ?? {}), e.parent || e.removeChild(t);
 				});
 			}
-			if (r.lnk) {
-				let n = i.closest("[data-arg]"), r = JSON.parse(n.dataset.arg ?? "{}");
-				r.key = `lnk=[${String(t)}] ` + this.name;
-				let o = new y();
-				this.#E(o, r, c, a, p, l ?? {});
-				let u = r.style ?? "", d = u + (r.style_hover ?? ""), f = u + (r.style_clicked ?? ""), v = r.r_style ?? "", C = v + (r.r_style_hover ?? ""), _ = v + (r.r_style_clicked ?? ""), g = Array.from(n.getElementsByTagName("rt"));
+			if (i.lnk) {
+				let r = a.closest("[data-arg]"), i = JSON.parse(r.dataset.arg ?? "{}");
+				i.key = `lnk=[${String(t)}] ` + this.name;
+				let s = new y();
+				this.#E(s, i, c, o, p, l ?? {});
+				let u = i.style ?? "", d = u + (i.style_hover ?? ""), f = u + (i.style_clicked ?? ""), v = i.r_style ?? "", C = v + (i.r_style_hover ?? ""), _ = v + (i.r_style_clicked ?? ""), g = Array.from(r.getElementsByTagName("rt"));
 				for (let e of g) e.dataset.st_r_bk = e.style.cssText;
-				let h = n.style.cssText, b = (e, t) => {
-					n.style.cssText = h + e;
+				let h = r.style.cssText, b = (e, t) => {
+					r.style.cssText = h + e;
 					for (let e of g) e.style.cssText = e.dataset.st_r_bk + t;
 				};
-				s(r, "enabled", !0) ? e.#r.button(r, o, () => b(u, v), () => this.canFocus() ? (b(d, C), !0) : !1, () => b(f, _)) : b(u + (r.style_disable ?? "color: gray;"), v + (r.r_style_disable ?? "color: gray;")), this.#s.addChild(o);
+				n(i, "enabled", !0) ? e.#r.button(i, s, () => b(u, v), () => this.canFocus() ? (b(d, C), !0) : !1, () => b(f, _)) : b(u + (i.style_disable ?? "color: gray;"), v + (i.r_style_disable ?? "color: gray;")), this.#s.addChild(s);
 			}
 		}
 		let b = Array.from(this.#o.getElementsByClassName("sn_ch_yet"));
@@ -516,7 +516,7 @@ var N = class e extends h {
 			return this.#b.length > 0 && t(), !0;
 		};
 		for (let e of b) e.className = e.className.replace("sn_ch_yet sn", "go");
-		r > 0 && ++r;
+		i > 0 && ++i;
 		let x;
 		for (let e = g - 2; e >= 0; --e) {
 			let { elm: t } = this.#x[e];
@@ -525,7 +525,7 @@ var N = class e extends h {
 				break;
 			}
 		}
-		if (!x || n || r === g) {
+		if (!x || r || i === g) {
 			this.#T();
 			return;
 		}
@@ -581,25 +581,25 @@ var N = class e extends h {
 	static ch_out_style(t) {
 		return e.#j(t, e.#A, !1);
 	}
-	static #j(t, n, r) {
-		let { name: i } = t;
-		if (!i) throw "nameは必須です";
-		if (e.#k.test(i)) throw `name【${i}】に使えない文字が含まれます`;
-		if (i in n) throw `name【${i}】はすでにあります`;
+	static #j(t, r, i) {
+		let { name: a } = t;
+		if (!a) throw "nameは必須です";
+		if (e.#k.test(a)) throw `name【${a}】に使えない文字が含まれます`;
+		if (a in r) throw `name【${a}】はすでにあります`;
 		let o = String(t.x ?? "=0"), c = String(t.y ?? "=0"), l = {
-			wait: a(t, "wait", 500),
-			alpha: a(t, "alpha", 0),
+			wait: s(t, "wait", 500),
+			alpha: s(t, "alpha", 0),
 			x: o,
 			y: c,
 			nx: parseFloat(o.at(0) === "=" ? o.slice(1) : o),
 			ny: parseFloat(c.at(0) === "=" ? c.slice(1) : c),
-			scale_x: a(t, "scale_x", 1),
-			scale_y: a(t, "scale_y", 1),
-			rotate: a(t, "rotate", 0),
-			join: s(t, "join", r),
+			scale_x: s(t, "scale_x", 1),
+			scale_y: s(t, "scale_y", 1),
+			rotate: s(t, "rotate", 0),
+			join: n(t, "join", i),
 			ease: t.ease ?? "ease-out"
 		};
-		return n[i] = l, l;
+		return r[a] = l, l;
 	}
 	static #M = new h();
 	static #N = new f();
@@ -607,7 +607,7 @@ var N = class e extends h {
 		e.delBreak();
 		let n = e.#M;
 		n.visible = !1, this.addChild(n), e.#N.destroy(), e.#N = new f(t.pic, n, (e) => {
-			n.parent ? (e.x = a(t, "x", 0), e.y = a(t, "y", 0), e.width = a(t, "width", this.#f.fontsize), e.height = a(t, "height", this.#f.fontsize)) : n.removeChild(e);
+			n.parent ? (e.x = s(t, "x", 0), e.y = s(t, "y", 0), e.width = s(t, "width", this.#f.fontsize), e.height = s(t, "height", this.#f.fontsize)) : n.removeChild(e);
 		});
 	}
 	static delBreak() {
@@ -678,7 +678,7 @@ var N = class e extends h {
 	snapshot(e, t) {
 		M((n) => {
 			this.#z = y.from(n), this.#z.y -= this.#y, this.#s.addChild(this.#z), e.render(this.#z, { clear: !1 }), t();
-		}, this.#o, this.#f, this.#v, this.#y, !1, t, e.width >= c.stageW && e.height >= c.stageH);
+		}, this.#o, this.#f, this.#v, this.#y, !1, t, e.width >= o.stageW && e.height >= o.stageH);
 	}
 	snapshot_end() {
 		this.#z &&= (this.#z.destroyed || this.#z.destroy({
@@ -701,17 +701,17 @@ var N = class e extends h {
 	}
 }, 
 // src/sn/TxtLayer.ts
-P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
+P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class t extends e {
 	static #e;
 	static #t;
 	static #n;
 	static #r;
-	static init(e, t, n, r, a, s) {
-		this.#e = e, N.init(e, s), this.#t = n, this.#r = r, this.#n = a, n.setDoRecProc((e) => this.chgDoRec(e)), t.autowc = (e) => this.#p(e), t.autowc({
+	static init(e, t, n, r, o, s) {
+		this.#e = e, N.init(e, s), this.#t = n, this.#r = r, this.#n = o, n.setDoRecProc((e) => this.chgDoRec(e)), t.autowc = (e) => this.#p(e), t.autowc({
 			enabled: !1,
 			text: "",
 			time: 0
-		}), t.ch_in_style = (e) => this.#o(e), t.ch_out_style = (e) => this.#s(e), N.initChStyle(), i(), o(e.matchPath(".+", S.FONT).flatMap((e) => Object.values(e).map((e) => `
+		}), t.ch_in_style = (e) => this.#o(e), t.ch_out_style = (e) => this.#s(e), N.initChStyle(), i(), a(e.matchPath(".+", S.FONT).flatMap((e) => Object.values(e).map((e) => `
 @font-face {
 	font-family: '${String(e)}';
 	src: url('${this.#e.searchPath(String(e), S.FONT)}');
@@ -747,8 +747,8 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 		return e.startsWith("=") ? `${String(t * 100)}%` : `${String(t)}px`;
 	}
 	static #o(e) {
-		let { x: t, y: r, nx: i, ny: a, alpha: s, wait: c, ease: l, rotate: u, scale_x: d, scale_y: f } = N.ch_in_style(e), v = n.#a(t, i), C = n.#a(r, a), { name: _ = "" } = e;
-		return o(`
+		let { x: n, y: r, nx: i, ny: o, alpha: s, wait: c, ease: l, rotate: u, scale_x: d, scale_y: f } = N.ch_in_style(e), v = t.#a(n, i), C = t.#a(r, o), { name: _ = "" } = e;
+		return a(`
 .sn_ch_in_${_} {
 	position: relative;
 	display: inline-block;
@@ -766,8 +766,8 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 `), !1;
 	}
 	static #s(e) {
-		let { x: t, y: r, nx: i, ny: a, alpha: s, wait: c, ease: l, rotate: u, scale_x: d, scale_y: f } = N.ch_out_style(e), v = n.#a(t, i), C = n.#a(r, a), { name: _ = "" } = e;
-		return o(`
+		let { x: n, y: r, nx: i, ny: o, alpha: s, wait: c, ease: l, rotate: u, scale_x: d, scale_y: f } = N.ch_out_style(e), v = t.#a(n, i), C = t.#a(r, o), { name: _ = "" } = e;
+		return a(`
 .go_ch_out_${_} {
 	position: relative;
 	display: inline-block;
@@ -782,10 +782,10 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 	}
 	static #c = 10;
 	static set msecChWait(e) {
-		n.#c = e;
+		t.#c = e;
 	}
 	static get msecChWait() {
-		return n.#c;
+		return t.#c;
 	}
 	static #l;
 	static #u;
@@ -795,17 +795,17 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 	static #d = !1;
 	static #f = {};
 	static #p(e) {
-		this.#d = s(e, "enabled", this.#d), this.#t.setVal_Nochk("save", "const.sn.autowc.enabled", this.#d);
-		let { text: n } = e;
+		this.#d = n(e, "enabled", this.#d), this.#t.setVal_Nochk("save", "const.sn.autowc.enabled", this.#d);
+		let { text: t } = e;
 		if ("text" in e != "time" in e) throw "[autowc] textとtimeは同時指定必須です";
 		if (!("text" in e)) return !1;
-		if (this.#t.setVal_Nochk("save", "const.sn.autowc.text", n), !n) return this.#t.setVal_Nochk("save", "const.sn.autowc.time", ""), !1;
-		let r = n.length;
+		if (this.#t.setVal_Nochk("save", "const.sn.autowc.text", t), !t) return this.#t.setVal_Nochk("save", "const.sn.autowc.time", ""), !1;
+		let r = t.length;
 		if (this.#d && r === 0) throw "[autowc] enabled === false かつ text === \"\" は許されません";
 		let i = String(e.time).split(",");
 		if (i.length !== r) throw "[autowc] text文字数とtimeに記述された待ち時間（コンマ区切り）は同数にして下さい";
 		this.#f = {};
-		for (let e = 0; e < r; ++e) this.#f[n[e]] = t(i[e]);
+		for (let e = 0; e < r; ++e) this.#f[t[e]] = c(i[e]);
 		return this.#t.setVal_Nochk("save", "const.sn.autowc.time", e.time), !1;
 	}
 	#m = 0;
@@ -813,7 +813,7 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 	#g = !1;
 	#_ = void 0;
 	#v = "";
-	#y = new N(this.ctn, () => this.canFocus(), n.#u);
+	#y = new N(this.ctn, () => this.canFocus(), t.#u);
 	#b = new b();
 	#x = document.createElement("span");
 	static #S = {
@@ -829,14 +829,14 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 	#C = new h();
 	constructor() {
 		super(), this.ctn.addChild(this.#y), this.#b.init(this.#K), this.ctn.addChild(this.#C), this.#C.name = "cntBtn", this.lay({
-			style: `width: ${String(c.stageW)}px; height: ${String(c.stageH)}px; font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', '游ゴシック Medium', meiryo, sans-serif; color: white; font-size: 24px; line-height: 1.5; padding: 16px;`,
+			style: `width: ${String(o.stageW)}px; height: ${String(o.stageH)}px; font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', '游ゴシック Medium', meiryo, sans-serif; color: white; font-size: 24px; line-height: 1.5; padding: 16px;`,
 			in_style: "default",
 			out_style: "default",
 			back_clear: "true"
 		});
 	}
 	destroy() {
-		this.#M(), n.#r.pagebreak(), this.#y.destroy();
+		this.#M(), t.#r.pagebreak(), this.#y.destroy();
 	}
 	static destroy() {
 		this.#d = !1, this.#f = {}, this.#B = (e) => e;
@@ -862,15 +862,15 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 	procSetY(e) {
 		this.#y.lay({ y: e });
 	}
-	lay(t) {
-		if (super.lay(t), e.setXY(this.ctn, t, this.ctn), t[":id_tag"] = this.name_.slice(0, -7), b.setting(t), this.#F(t), this.#y.lay(t), "r_align" in t && (this.#U = t.r_align ?? ""), this.#V = c.isSafari ? this.#y.tategaki ? (e, t) => `text-align: start; height: ${String(t)}em; padding-top: ${e}; padding-bottom: ${e};` : (e, t) => `text-align: start; width: ${String(t)}em; padding-left: ${e}; padding-right: ${e};` : this.#y.tategaki ? (e) => `text-align: justify; text-align-last: justify; padding-top: ${e}; padding-bottom: ${e};` : (e) => `text-align: justify; text-align-last: justify; padding-left: ${e}; padding-right: ${e};`, c.isFirefox && (this.#H = this.#W), "r_style" in t) {
-			if (t.r_style) {
+	lay(n) {
+		if (super.lay(n), e.setXY(this.ctn, n, this.ctn), n[":id_tag"] = this.name_.slice(0, -7), b.setting(n), this.#F(n), this.#y.lay(n), "r_align" in n && (this.#U = n.r_align ?? ""), this.#V = o.isSafari ? this.#y.tategaki ? (e, t) => `text-align: start; height: ${String(t)}em; padding-top: ${e}; padding-bottom: ${e};` : (e, t) => `text-align: start; width: ${String(t)}em; padding-left: ${e}; padding-right: ${e};` : this.#y.tategaki ? (e) => `text-align: justify; text-align-last: justify; padding-top: ${e}; padding-bottom: ${e};` : (e) => `text-align: justify; text-align-last: justify; padding-left: ${e}; padding-right: ${e};`, o.isFirefox && (this.#H = this.#W), "r_style" in n) {
+			if (n.r_style) {
 				let e = document.createElement("span");
-				e.style.cssText = t.r_style;
+				e.style.cssText = n.r_style;
 				let r = e.style.length, i = this.#x.style;
-				for (let t = 0; t < r; ++t) {
-					let r = e.style[t];
-					if (r in n.#S) {
+				for (let n = 0; n < r; ++n) {
+					let r = e.style[n];
+					if (r in t.#S) {
 						v.myTrace(`${String(r)}は指定できません`, "W");
 						continue;
 					}
@@ -879,9 +879,9 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 				}
 			} else this.#x.style.cssText = "";
 		}
-		if ("alpha" in t) for (let e of this.#C.children) e.alpha = this.ctn.alpha;
-		this.#w(t), this.#D(t);
-		let r = d.procID + `TxtLayer lay name:${this.name_}`, i = this.#j(t, (e) => {
+		if ("alpha" in n) for (let e of this.#C.children) e.alpha = this.ctn.alpha;
+		this.#w(n), this.#D(n);
+		let r = d.procID + `TxtLayer lay name:${this.name_}`, i = this.#j(n, (e) => {
 			e && d.endProc(r);
 		});
 		return i && d.beginProc(r), i;
@@ -912,8 +912,8 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 	#k = void 0;
 	#A = 0;
 	#j(e, t) {
-		if ("back_clear" in e) return s(e, "back_clear", !1) && (this.#m = 0, this.#h = 0, this.#g = !1, this.#v = "", this.#M()), t(!1), !1;
-		if (this.#h = a(e, "b_alpha", this.#h), this.#g = s(e, "b_alpha_isfixed", this.#g), e.b_pic) {
+		if ("back_clear" in e) return n(e, "back_clear", !1) && (this.#m = 0, this.#h = 0, this.#g = !1, this.#v = "", this.#M()), t(!1), !1;
+		if (this.#h = s(e, "b_alpha", this.#h), this.#g = n(e, "b_alpha_isfixed", this.#g), e.b_pic) {
 			if (this.#v !== e.b_pic) {
 				this.#v = e.b_pic, this.#M();
 				let n = this.#A, { ret: r } = new f(this.#v, this.ctn, (e) => {
@@ -929,10 +929,10 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 	#M() {
 		++this.#A, this.#k ? (this.#k.destroy(), this.#k = void 0) : this.#_ && (this.ctn.removeChild(this.#_), this.#_.destroy()), this.#_ = void 0;
 	}
-	#N(e = Number(n.#t.getVal("sys:TextLayer.Back.Alpha"))) {
+	#N(e = Number(t.#t.getVal("sys:TextLayer.Back.Alpha"))) {
 		if (!this.#_) return;
-		let t = (this.#g ? 1 : e) * this.#h, r = this.#k?.aSprite ?? [this.#_];
-		for (let e of r) e.visible = t > 0, e.alpha = t;
+		let n = (this.#g ? 1 : e) * this.#h, r = this.#k?.aSprite ?? [this.#_];
+		for (let e of r) e.visible = n > 0, e.alpha = n;
 	}
 	#P() {
 		this.#M(), this.ctn.addChildAt((this.#_ = new g()).beginFill(this.#m).lineStyle(void 0).drawRect(0, 0, this.#y.getWidth, this.#y.getHeight).endFill(), 0), this.#_.name = "back(color)";
@@ -1015,17 +1015,17 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 	get needGoTxt() {
 		return this.#G;
 	}
-	#K = (e, r) => {
-		let i = r;
-		n.#e.oCfg.debug.putCh && console.log(`🖊 文字表示 text:\`${e}\`(${e.charCodeAt(0).toString(16)}) ruby:\`${i}\` name:\`${this.name_}\``);
-		let a = i.split("｜"), o, [s, ...l] = a, u = l.join("｜");
-		switch (a.length) {
+	#K = (e, n) => {
+		let r = n;
+		t.#e.oCfg.debug.putCh && console.log(`🖊 文字表示 text:\`${e}\`(${e.charCodeAt(0).toString(16)}) ruby:\`${r}\` name:\`${this.name_}\``);
+		let i = r.split("｜"), a, [s, ...l] = i, u = l.join("｜");
+		switch (i.length) {
 			case 1:
 				if (this.#G = !0, e === "\n") {
-					this.#X ? (this.#X = !1, o = "<ruby>&emsp;<rt>&emsp;</rt></ruby><br/>") : o = "<br/>";
+					this.#X ? (this.#X = !1, a = "<ruby>&emsp;<rt>&emsp;</rt></ruby><br/>") : a = "<br/>";
 					break;
 				}
-				this.#X && (this.#X = !1, i === "" && (i = "&emsp;")), o = this.#q(e, i, this.#U);
+				this.#X && (this.#X = !1, r === "" && (r = "&emsp;")), a = this.#q(e, r, this.#U);
 				break;
 			default: switch (s) {
 				case "start":
@@ -1036,15 +1036,15 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 				case "121":
 				case "even":
 				case "1ruby":
-					this.#X = !1, this.#G = !0, o = this.#q(e, u, s);
+					this.#X = !1, this.#G = !0, a = this.#q(e, u, s);
 					break;
 				case "gotxt":
-					this.#ee(), this.#G ? (this.isCur && n.#r.recText(this.#Z.join("").replace(/^<ruby>&emsp;<rt>&emsp;<\/rt><\/ruby>(<br\/>)+/, "").replaceAll(/style='(anim\S+ [^;]+;\s*)+/g, "style='").replaceAll(/( style=''| data-(add|arg|cmd)='[^']+'|\n+|\t+)/g, "").replaceAll(/class='sn_ch[^']+/g, "class='sn_ch").replaceAll("display: none;", "").replaceAll("class='offrec'", "style='display: none;'")), this.#y.goTxt(this.#Z, this.#Y === 0), this.#G = !1, this.#Y = 0) : this.isCur && this.#y.noticeCompTxt();
+					this.#ee(), this.#G ? (this.isCur && t.#r.recText(this.#Z.join("").replace(/^<ruby>&emsp;<rt>&emsp;<\/rt><\/ruby>(<br\/>)+/, "").replaceAll(/style='(anim\S+ [^;]+;\s*)+/g, "style='").replaceAll(/( style=''| data-(add|arg|cmd)='[^']+'|\n+|\t+)/g, "").replaceAll(/class='sn_ch[^']+/g, "class='sn_ch").replaceAll("display: none;", "").replaceAll("class='offrec'", "style='display: none;'")), this.#y.goTxt(this.#Z, this.#Y === 0), this.#G = !1, this.#Y = 0) : this.isCur && this.#y.noticeCompTxt();
 					return;
 				case "add":
 					{
-						let e = JSON.parse(u), { style: r = "", wait: i = null } = e, { cl: a, sty: o } = this.#J(!0, i ? t(i) : null);
-						this.#Z.push(`<span${a} style='${o} display: inline; ${n.#i(r)}'>`), delete e.style, this.#$(e);
+						let e = JSON.parse(u), { style: n = "", wait: r = null } = e, { cl: i, sty: a } = this.#J(!0, r ? c(r) : null);
+						this.#Z.push(`<span${i} style='${a} display: inline; ${t.#i(n)}'>`), delete e.style, this.#$(e);
 					}
 					return;
 				case "add_close":
@@ -1059,17 +1059,17 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 							return;
 						}
 						this.#X = !1, e.delay = this.#Y, e.r ??= "", e.style ??= "", e.r_style ??= "";
-						let { r, wait: i = null, r_style: a } = e, { cl: s, sty: c, lnk: l } = this.#J(!0, i ? t(i) : null);
-						o = `<span${s} style='${c} ${n.#i(e.style)}'><ruby><span data-cmd='grp' data-arg='${n.#i(JSON.stringify(e))}'${l} style='${c} display: inline;'>&emsp;</span><rt${l}${this.#H("　", r, this.#U, this.#x.style.cssText + n.#i((this.#Q.at(-1)?.o.r_style ?? "") + a))}>${e.r}</rt></ruby></span>`;
+						let { r: n, wait: r = null, r_style: i } = e, { cl: o, sty: s, lnk: l } = this.#J(!0, r ? c(r) : null);
+						a = `<span${o} style='${s} ${t.#i(e.style)}'><ruby><span data-cmd='grp' data-arg='${t.#i(JSON.stringify(e))}'${l} style='${s} display: inline;'>&emsp;</span><rt${l}${this.#H("　", n, this.#U, this.#x.style.cssText + t.#i((this.#Q.at(-1)?.o.r_style ?? "") + i))}>${e.r}</rt></ruby></span>`;
 					}
 					break;
 				case "tcy":
 					this.#X = !1, this.#G = !0;
 					{
-						let { t: r = "", r: a = "", wait: s = null, style: l = "", r_style: d = "" } = JSON.parse(u);
-						n.#t.doRecLog() && (this.#ne += e + (i ? `《${i}》` : ""), this.#re += r);
-						let f = c.isSafari ? a.replaceAll(/[A-Za-z0-9]/g, (e) => String.fromCharCode(e.charCodeAt(0) + 65248)) : a, { cl: v, sty: C, lnk: _ } = this.#J(!0, s ? t(s) : null);
-						o = `<span${v} style='${C}${this.#L(r)} ${n.#i(l)}'><ruby><span${_} style='${C} display: inline; text-combine-upright: all;'>${r}</span><rt${_}${this.#H(r, f, this.#U, this.#x.style.cssText + n.#i((this.#Q.at(-1)?.o.r_style ?? "") + d))}>${f}</rt></ruby></span>`;
+						let { t: n = "", r: i = "", wait: s = null, style: l = "", r_style: d = "" } = JSON.parse(u);
+						t.#t.doRecLog() && (this.#ne += e + (r ? `《${r}》` : ""), this.#re += n);
+						let f = o.isSafari ? i.replaceAll(/[A-Za-z0-9]/g, (e) => String.fromCharCode(e.charCodeAt(0) + 65248)) : i, { cl: v, sty: C, lnk: _ } = this.#J(!0, s ? c(s) : null);
+						a = `<span${v} style='${C}${this.#L(n)} ${t.#i(l)}'><ruby><span${_} style='${C} display: inline; text-combine-upright: all;'>${n}</span><rt${_}${this.#H(n, f, this.#U, this.#x.style.cssText + t.#i((this.#Q.at(-1)?.o.r_style ?? "") + d))}>${f}</rt></ruby></span>`;
 					}
 					break;
 				case "del":
@@ -1083,33 +1083,33 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 					{
 						let e = JSON.parse(u);
 						e[":link"] = " data-lnk='@'";
-						let { cl: r, sty: i, curpos: a } = this.#J(!1, e.wait ? t(e.wait) : null);
-						this.#Z.push(`<span${r} style='${i} display: inline; ${n.#i(e.style ?? "")}' ${a} data-arg='${n.#i(u)}'>`), delete e.style, this.#te(e);
+						let { cl: n, sty: r, curpos: i } = this.#J(!1, e.wait ? c(e.wait) : null);
+						this.#Z.push(`<span${n} style='${r} display: inline; ${t.#i(e.style ?? "")}' ${i} data-arg='${t.#i(u)}'>`), delete e.style, this.#te(e);
 					}
 					return;
 				case "endlink":
 					this.#G = !0, this.#Z.push("</span>"), this.#ee();
 					return;
-				default: this.#G = !0, o = this.#q(e, i, this.#U);
+				default: this.#G = !0, a = this.#q(e, r, this.#U);
 			}
 		}
-		this.#Z.push(n.#B(o));
+		this.#Z.push(t.#B(a));
 	};
-	#q(e, t, r) {
+	#q(e, n, r) {
 		let i = e === " " ? "&nbsp;" : e === "　" ? "&emsp;" : e;
-		n.#t.doRecLog() && (this.#ne += i + (t ? `《${t}》` : ""), e !== " " && (this.#re += e));
+		t.#t.doRecLog() && (this.#ne += i + (n ? `《${n}》` : ""), e !== " " && (this.#re += e));
 		let { cl: a, sty: o, lnk: s } = this.#J(!0, null, e);
-		return t ? `<span${a} style='${o} ${this.#L(e)}'><ruby>${Array.from(e).map((t, n) => `<span${a}${s} style='${n > 0 ? this.#J(!0, null, e).sty : o} display: inline;'>${t === " " ? "&nbsp;" : t === "　" ? "&emsp;" : t}</span>`).join("")}<rt${s}${this.#H(e, t, r, this.#x.style.cssText + n.#i(this.#Q.at(-1)?.o.r_style ?? ""))}>${t}</rt></ruby></span>` : `<span${a} style='${o} ${this.#L(e)}'${s}>${i}</span>`;
+		return n ? `<span${a} style='${o} ${this.#L(e)}'><ruby>${Array.from(e).map((t, n) => `<span${a}${s} style='${n > 0 ? this.#J(!0, null, e).sty : o} display: inline;'>${t === " " ? "&nbsp;" : t === "　" ? "&emsp;" : t}</span>`).join("")}<rt${s}${this.#H(e, n, r, this.#x.style.cssText + t.#i(this.#Q.at(-1)?.o.r_style ?? ""))}>${n}</rt></ruby></span>` : `<span${a} style='${o} ${this.#L(e)}'${s}>${i}</span>`;
 	}
-	#J(e, r, i = "\n") {
-		let a = this.#E ? r ?? this.#Q.at(0)?.o.wait ?? (n.#d ? n.#f[i.at(0) ?? ""] ?? 0 : n.msecChWait) : 0;
-		n.#l.isSkipping ? this.#Y = 0 : e && this.#E && (this.#Y += t(a));
-		let o = `data-add='{"ch_in_style":"${this.#T}", "ch_out_style":"${this.#O}"}'`;
+	#J(e, n, r = "\n") {
+		let i = this.#E ? n ?? this.#Q.at(0)?.o.wait ?? (t.#d ? t.#f[r.at(0) ?? ""] ?? 0 : t.msecChWait) : 0;
+		t.#l.isSkipping ? this.#Y = 0 : e && this.#E && (this.#Y += c(i));
+		let a = `data-add='{"ch_in_style":"${this.#T}", "ch_out_style":"${this.#O}"}'`;
 		return {
 			cl: ` class='sn_ch sn_ch_yet sn_ch_in_${this.#T}'`,
-			sty: `animation-delay: ${String(this.#Y)}ms;${n.#i(this.#Q.at(-1)?.o.style ?? "")}`,
-			lnk: (this.#Q.at(0)?.o[":link"] ?? "") + " " + o,
-			curpos: o
+			sty: `animation-delay: ${String(this.#Y)}ms;${t.#i(this.#Q.at(-1)?.o.style ?? "")}`,
+			lnk: (this.#Q.at(0)?.o[":link"] ?? "") + " " + a,
+			curpos: a
 		};
 	}
 	#Y = 0;
@@ -1137,7 +1137,7 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 	}
 	click = () => !this.ctn.interactiveChildren || !this.ctn.visible ? !1 : this.#y.skipChIn();
 	clearText() {
-		this.ctn.removeChild(this.#y), this.ctn.addChild(this.#y = this.#y.reNew()), this.#Y = 0, this.#X = !0, this.#Z = [], this.#ne = "", this.#re = "", n.#r.pagebreak();
+		this.ctn.removeChild(this.#y), this.ctn.addChild(this.#y = this.#y.reNew()), this.#Y = 0, this.#X = !0, this.#Z = [], this.#ne = "", this.#re = "", t.#r.pagebreak();
 	}
 	#ne = "";
 	#re = "";
@@ -1153,13 +1153,13 @@ P = /* @__PURE__ */ C({ TxtLayer: () => F }), F = class n extends e {
 	set enabled(e) {
 		this.ctn.interactiveChildren = e;
 	}
-	addButton = (e) => new Promise((t) => {
-		e.key = `btn=[${String(this.#C.children.length)}] ` + this.name_, e[":id_tag"] = e.key.slice(0, -7), s(e, "hint_tate", this.#y.tategaki);
-		let r = new x(e, n.#l, () => t(), () => this.canFocus());
-		r.name = JSON.stringify(e).replaceAll("'", "\\u0027").replaceAll("\"", "'"), this.#C.addChild(r);
+	addButton = (e) => new Promise((r) => {
+		e.key = `btn=[${String(this.#C.children.length)}] ` + this.name_, e[":id_tag"] = e.key.slice(0, -7), n(e, "hint_tate", this.#y.tategaki);
+		let i = new x(e, t.#l, () => r(), () => this.canFocus());
+		i.name = JSON.stringify(e).replaceAll("'", "\\u0027").replaceAll("\"", "'"), this.#C.addChild(i);
 	});
 	canFocus() {
-		return (this.ctn.interactiveChildren ?? !1) && this.ctn.visible && n.#n(this);
+		return (this.ctn.interactiveChildren ?? !1) && this.ctn.visible && t.#n(this);
 	}
 	clearLay(e) {
 		super.clearLay(e), this.clearText();

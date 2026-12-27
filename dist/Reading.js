@@ -1,4 +1,4 @@
-import { i as c, l as re, r as ae, s as O, t as i, u as a } from "./CmnLib.js";
+import { c, d as ne, i as ie, r as oe, t as i, u as a } from "./CmnLib.js";
 import { h as o, t as s } from "./EventListenerCtn.js";
 // src/sn/DebugMng.ts
 var e = class e {
@@ -20,7 +20,7 @@ var e = class e {
 	#a(t) {
 		let n = "";
 		return this.#i && (this.#i = !1, n = `== ${i.plat_desc} ==
-`), this.sys.appendFile(this.sys.path_downloads + "log.txt", `${n}--- ${a("-", "_", "")} [fn:${e.#e.scriptFn} line:${String(e.#e.lineNum)}] prj:${this.sys.arg.cur}
+`), this.sys.appendFile(this.sys.path_downloads + "log.txt", `${n}--- ${ne("-", "_", "")} [fn:${e.#e.scriptFn} line:${String(e.#e.lineNum)}] prj:${this.sys.arg.cur}
 ${t.text || `(text is ${String(t.text)})`}
 `), !1;
 	}
@@ -245,7 +245,7 @@ ee = (e, t, n) => {
 // node_modules/motion-utils/dist/es/easing/cubic-bezier.mjs
 te = (e, t, n) => e * (3 * (1 - e) * ((1 - e) * t + e * n) + e * e);
 /*#__NO_SIDE_EFFECTS__*/
-function ne(e, t, n, r) {
+function O(e, t, n, r) {
 	return e === t && n === r ? x : (i) => {
 		let a = 0, o = 1, s = i;
 		for (let t = 0;; t++) {
@@ -260,15 +260,15 @@ function ne(e, t, n, r) {
 // node_modules/motion-utils/dist/es/easing/modifiers/mirror.mjs
 var t = /*#__NO_SIDE_EFFECTS__*/ (e) => (t) => t <= .5 ? e(2 * t) / 2 : (2 - e(2 * (1 - t))) / 2, 
 // node_modules/motion-utils/dist/es/easing/modifiers/reverse.mjs
-ie = /*#__NO_SIDE_EFFECTS__*/ (e) => (t) => 1 - e(1 - t), 
+re = /*#__NO_SIDE_EFFECTS__*/ (e) => (t) => 1 - e(1 - t), 
 // node_modules/motion-utils/dist/es/easing/back.mjs
-n = /*@__PURE__*/ ne(.33, 1.53, .69, .99), oe = /*@__PURE__*/ ie(n), r = /*@__PURE__*/ t(oe), 
+n = /*@__PURE__*/ O(.33, 1.53, .69, .99), ae = /*@__PURE__*/ re(n), r = /*@__PURE__*/ t(ae), 
 // node_modules/motion-utils/dist/es/easing/anticipate.mjs
-se = (e) => e >= 1 ? 1 : (e *= 2) < 1 ? .5 * oe(e) : .5 * (2 - 2 ** (-10 * (e - 1))), 
+se = (e) => e >= 1 ? 1 : (e *= 2) < 1 ? .5 * ae(e) : .5 * (2 - 2 ** (-10 * (e - 1))), 
 // node_modules/motion-utils/dist/es/easing/circ.mjs
-ce = (e) => 1 - Math.sin(Math.acos(e)), le = /* @__PURE__ */ ie(ce), ue = /* @__PURE__ */ t(ce), 
+ce = (e) => 1 - Math.sin(Math.acos(e)), le = /* @__PURE__ */ re(ce), ue = /* @__PURE__ */ t(ce), 
 // node_modules/motion-utils/dist/es/easing/ease.mjs
-k = /*@__PURE__*/ ne(.42, 0, 1, 1), A = /*@__PURE__*/ ne(0, 0, .58, 1), de = /*@__PURE__*/ ne(.42, 0, .58, 1), 
+k = /*@__PURE__*/ O(.42, 0, 1, 1), A = /*@__PURE__*/ O(0, 0, .58, 1), de = /*@__PURE__*/ O(.42, 0, .58, 1), 
 // node_modules/motion-utils/dist/es/easing/utils/is-easing-array.mjs
 fe = /*#__NO_SIDE_EFFECTS__*/ (e) => Array.isArray(e) && typeof e[0] != "number";
 // node_modules/motion-utils/dist/es/easing/utils/get-easing-for-segment.mjs
@@ -287,7 +287,7 @@ he = {
 	circIn: ce,
 	circInOut: ue,
 	circOut: le,
-	backIn: oe,
+	backIn: ae,
 	backInOut: r,
 	backOut: n,
 	anticipate: se
@@ -295,7 +295,7 @@ he = {
 	if (/* @__PURE__ */ me(e)) {
 		typeof process < "u" && process.env.NODE_ENV !== "production" && g(e.length === 4, "Cubic bezier arrays must contain four numerical values.", "cubic-bezier-length");
 		let [t, n, r, i] = e;
-		return /* @__PURE__ */ ne(t, n, r, i);
+		return /* @__PURE__ */ O(t, n, r, i);
 	}
 	return ((e) => typeof e == "string")(e) ? (typeof process < "u" && process.env.NODE_ENV !== "production" && g(he[e] !== void 0, `Invalid easing type '${e}'`, "invalid-easing-type"), he[e]) : e;
 }, 
@@ -1802,10 +1802,10 @@ _p = {}, em = /* @__PURE__ */ new Map(), tm = (e, t, n) => {
 				let e = i.length ? { transform: [] } : {};
 				for (let t of a) e[t] = [];
 				return e;
-			}, ne = (e, n) => {
+			}, O = (e, n) => {
 				let r = ((e, t, n) => new Animation(new KeyframeEffect(e, t, n)))(t, e, n);
 				return r.oncancel = () => f === r && k(), f || ts(A, !0), f = r;
-			}, re = (e, t) => {
+			}, ne = (e, t) => {
 				let n = {}, o, s = !1, c = [], l = i.concat(a), u = {};
 				for (let r of l) {
 					let i = e[r];
@@ -1910,7 +1910,7 @@ _p = {}, em = /* @__PURE__ */ new Map(), tm = (e, t, n) => {
 					D,
 					E
 				];
-			}, ie = (e, t) => {
+			}, re = (e, t) => {
 				let n = [
 					t,
 					i + "",
@@ -1925,7 +1925,7 @@ _p = {}, em = /* @__PURE__ */ new Map(), tm = (e, t, n) => {
 				}
 				if (mm && hm(mm[0], n)) [, o, y] = mm;
 				else {
-					if (!(o = re(e))) return o;
+					if (!(o = ne(e))) return o;
 					mm || N.postRender(() => mm = void 0), mm = [
 						n,
 						o,
@@ -1934,7 +1934,7 @@ _p = {}, em = /* @__PURE__ */ new Map(), tm = (e, t, n) => {
 				}
 				let s = [...o];
 				return s[6] = { ...o[6] }, s;
-			}, ae = (e, t) => {
+			}, ie = (e, t) => {
 				let o = 1e400, s = [], c = [];
 				for (let e of n) {
 					if (e.speed < 0) return;
@@ -1970,7 +1970,7 @@ _p = {}, em = /* @__PURE__ */ new Map(), tm = (e, t, n) => {
 					s.map((e) => (e - t) / l),
 					f
 				];
-			}, oe = (e) => {
+			}, ae = (e) => {
 				x = !1, s.clear();
 				for (let t of n) s.set(t, [
 					t.at(e),
@@ -1979,8 +1979,8 @@ _p = {}, em = /* @__PURE__ */ new Map(), tm = (e, t, n) => {
 				]);
 				let t = ee(e);
 				y = !1;
-				let r = ie(t, e);
-				if (r === void 0 && (r = ae(t, e)), D(!1), r === null) return E(), !0;
+				let r = re(t, e);
+				if (r === void 0 && (r = ie(t, e)), D(!1), r === null) return E(), !0;
 				if (!r) return;
 				let [i, a, o, c, f, p, g, _] = r, v = 0;
 				if (o === 1 && f > 0) {
@@ -2002,7 +2002,7 @@ _p = {}, em = /* @__PURE__ */ new Map(), tm = (e, t, n) => {
 					t.some((e) => e !== t[0]) ? (b ||= {})[e] = t : S = !0;
 				}
 				S && E(), b && p.length > 2 && (b.offset = p, _?.some((e) => e !== "linear") && (b.easing = _)), m = i - e, h = a * o + v;
-				let C = ne(b, {
+				let C = O(b, {
 					duration: a,
 					iterations: o,
 					direction: c,
@@ -2011,13 +2011,13 @@ _p = {}, em = /* @__PURE__ */ new Map(), tm = (e, t, n) => {
 					fill: "both"
 				});
 				return f !== 1 && (C.playbackRate = f), C.startTime = M.now() + m, o < 1e400 && (C.onfinish = l), !0;
-			}, O = (e) => {
+			}, oe = (e) => {
 				s.clear();
-				let t = re(ee(M.now()), !0);
+				let t = ne(ee(M.now()), !0);
 				if (D(!1), !t) return t === null ? E() : k(!0);
 				let n = t[6];
 				n.offset = t[5], n.easing = t[7];
-				let r = ne(n, {
+				let r = O(n, {
 					duration: 1e3,
 					fill: "both"
 				});
@@ -2038,13 +2038,13 @@ _p = {}, em = /* @__PURE__ */ new Map(), tm = (e, t, n) => {
 				if (!i && fc(A)) return k(!0);
 				A.isJS && (A.isJS = !1, g = !0);
 				let a = g, o = C, c = b && f;
-				if (g = C = b = !1, i) return O(i);
+				if (g = C = b = !1, i) return oe(i);
 				if (x ||= !!c, !c && (a || x || !_p.retime?.(n, s, f, d, m, h, u, t, o))) {
 					if (o) {
 						if (t - w < 100) return k();
 						w = t;
 					}
-					if (!oe(t)) return k(!0);
+					if (!ae(t)) return k(!0);
 				} else if (d !== void 0 && !o) return;
 				le(t), n.forEach((e) => Y(e) && e.sync());
 			}, le = (e) => {
@@ -3144,7 +3144,7 @@ function m0(e, { defaultTransition: t = {}, ...n } = {}, r, i, a) {
 					let t = [...c], n = [...u];
 					y = Array.isArray(y) ? [...y] : [y];
 					let r = [...y], i = g === "reverse" || g === "mirror", a = t, o = r;
-					i && (a = [...t].reverse(), g === "reverse" && (o = [...r].reverse().map((e) => typeof e == "function" ? /* @__PURE__ */ ie(e) : e)));
+					i && (a = [...t].reverse(), g === "reverse" && (o = [...r].reverse().map((e) => typeof e == "function" ? /* @__PURE__ */ re(e) : e)));
 					for (let s = 0; s < m; s++) {
 						let l = i && s % 2 == 0, d = l ? a : t, f = l ? o : r, p = (s + 1) * (1 + e);
 						e > 0 && (c.push(c[c.length - 1]), u.push(p), y.push("linear")), c.push(...d);
@@ -3664,8 +3664,8 @@ dv = class {
 		return Object.keys(e.#e).length;
 	}
 	static setTwProp(e, t) {
-		let n = re(t, "repeat", 1);
-		return e.delay(re(t, "delay", 0)).easing(this.ease(t.ease)).repeat(n > 0 ? n - 1 : 1e400).yoyo(O(t, "yoyo", !1));
+		let n = a(t, "repeat", 1);
+		return e.delay(a(t, "delay", 0)).easing(this.ease(t.ease)).repeat(n > 0 ? n - 1 : 1e400).yoyo(c(t, "yoyo", !1));
 	}
 	static #r(e) {
 		return e < 1 / 2.75 ? 7.5625 * e * e : e < 2 / 2.75 ? 7.5625 * (e -= 1.5 / 2.75) * e + .75 : e < 2.5 / 2.75 ? 7.5625 * (e -= 2.25 / 2.75) * e + .9375 : 7.5625 * (e -= 2.625 / 2.75) * e + .984375;
@@ -3737,57 +3737,57 @@ dv = class {
 		}
 		return r;
 	}
-	static tween(e, t, n, r, a, o, s, c = !0, l = "", u) {
-		let { chain: d } = t;
-		if (d === e) throw `chain=${d} に自分自身は指定できません`;
-		let f = this.#t.isSkipping ? 0 : re(t, "time", NaN);
+	static tween(e, t, n, r, o, s, c, l = !0, u = "", d) {
+		let { chain: f } = t;
+		if (f === e) throw `chain=${f} に自分自身は指定できません`;
+		let p = this.#t.isSkipping ? 0 : a(t, "time", NaN);
 		this.#n(e);
-		let p = d ? this.#e[d] : void 0;
-		if (d && !p?.tw) throw `${d}は存在しない・または終了したトゥイーンです`;
-		let m = new dv(n).to(r, f).onUpdate((e) => a(e));
-		this.setTwProp(m, t), this.#e[e] = {
-			tw: m,
-			onEnd: s,
-			layer: l,
-			...u ? { onKill: u } : {}
+		let m = f ? this.#e[f] : void 0;
+		if (f && !m?.tw) throw `${f}は存在しない・または終了したトゥイーンです`;
+		let h = new dv(n).to(r, p).onUpdate((e) => o(e));
+		this.setTwProp(h, t), this.#e[e] = {
+			tw: h,
+			onEnd: c,
+			layer: u,
+			...d ? { onKill: d } : {}
 		};
-		let { path: h } = t, g = m;
-		if (h) {
-			i.debugLog && console.group(`🍝 [${t[":タグ名"] ?? ""}] path=${h}= start(${String(n.x)},${String(n.y)},${String(n.alpha)})`);
-			for (let { groups: e } of h.matchAll(this.#a)) {
-				let { x: r, x2: o, y: s, y2: c, o: l, o2: u, json: d } = e, p = {};
+		let { path: g } = t, _ = h;
+		if (g) {
+			i.debugLog && console.group(`🍝 [${t[":タグ名"] ?? ""}] path=${g}= start(${String(n.x)},${String(n.y)},${String(n.alpha)})`);
+			for (let { groups: e } of g.matchAll(this.#a)) {
+				let { x: r, x2: a, y: s, y2: c, o: l, o2: u, json: d } = e, f = {};
 				if (d) try {
-					p = JSON.parse(d);
+					f = JSON.parse(d);
 				} catch (e) {
 					console.error(`🍝 json=${d} ` + String(e));
 					continue;
 				}
 				else {
-					let e = r ?? o;
-					e && (p.x = e);
+					let e = r ?? a;
+					e && (f.x = e);
 					let t = s ?? c;
-					t && (p.y = t);
+					t && (f.y = t);
 					let n = l ?? u;
-					n && (p.alpha = n);
+					n && (f.alpha = n);
 				}
-				let m = this.cnvTweenArg(p, n);
+				let m = this.cnvTweenArg(f, n);
 				for (let [e, t] of Object.entries(m)) (!(e in n) || Number.isNaN(t)) && (console.error(`🍝 path= の属性 ${e} は使えないか、値が数値ではありません`), delete m[e]);
 				i.debugLog && console.info(`🍝 ${d ?? `{x:${String(r)} y:${String(s)} o:${String(l)}}`} => hTo:${JSON.stringify(m)}`);
-				let h = new dv(n).to(m, f).onUpdate((e) => a(e));
-				this.setTwProp(h, t), g.chain(h), g = h;
+				let h = new dv(n).to(m, p).onUpdate((e) => o(e));
+				this.setTwProp(h, t), _.chain(h), _ = h;
 			}
 			i.debugLog && console.groupEnd();
 		}
-		return g.onComplete(() => {
+		return _.onComplete(() => {
 			let t = this.#e[e];
-			t?.tw && (delete this.#e[e], t.tw = void 0, m.stop(), t.onEnd?.(), o(), $.notifyEndProc(pv + e));
-		}), p?.tw ? (delete p.onEnd, p.tw.follow(m)) : c && m.start(), m;
+			t?.tw && (delete this.#e[e], t.tw = void 0, h.stop(), t.onEnd?.(), s(), $.notifyEndProc(pv + e));
+		}), m?.tw ? (delete m.onEnd, m.tw.follow(h)) : l && h.start(), h;
 	}
 	static #a = /\(\s*(?:(?<x>[-=\d.]+)|(['"])(?<x2>.*?)\2)?(?:\s*,\s*(?:(?<y>[-=\d.]+)|(['"])(?<y2>.*?)\5)?(?:\s*,\s*(?:(?<o>[-=\d.]+)|(['"])(?<o2>.*?)\8))?)?|(?<json>\{[^{}]*})/g;
 	static wt(e) {
 		if (!this.#e["trans\n"]?.tw) return !1;
 		let t = () => this.stopEndTrans();
-		return $.beginProc(fv, t, !0, O(e, "canskip", !0) ? t : void 0), !0;
+		return $.beginProc(fv, t, !0, c(e, "canskip", !0) ? t : void 0), !0;
 	}
 	static stopEndTrans() {
 		this.#e[fv]?.tw?.stop().end();
@@ -3799,7 +3799,7 @@ dv = class {
 		let t = this.#o(e), n = this.#e[t]?.tw;
 		if (!n) return !1;
 		let r = () => n.end();
-		return $.beginProc(pv + t, r, !0, O(e, "canskip", !0) ? r : void 0, !0), !0;
+		return $.beginProc(pv + t, r, !0, c(e, "canskip", !0) ? r : void 0, !0), !0;
 	}
 	static #o(e) {
 		let { layer: t = "", id: n, name: r } = e, i = n ? `frm
@@ -3858,8 +3858,11 @@ Q = class e {
 	static pushLocalEvts(e) {
 		this.#n = e;
 	}
+	static get localEvts() {
+		return this.#n;
+	}
 	static clear_event(e) {
-		let t = O(e, "global", !1), n = t ? this.#r : this.#n;
+		let t = c(e, "global", !1), n = t ? this.#r : this.#n;
 		for (let [e, t] of Object.entries(n)) e.startsWith("dom=") && this.getHtmlElmList(e).el.forEach((e) => e.removeEventListener("click", t));
 		return t ? this.#r = {} : this.#n = {}, !1;
 	}
@@ -3916,7 +3919,11 @@ Q = class e {
 		this.getEvt2Fnc = (t) => this.#n[t] ?? e[t];
 	}
 	fire(t, n) {
-		if ($.isLoading && !t.startsWith("sn:")) return;
+		if (t.startsWith("sn:") && ($.isLoading || $.isHeldFull)) {
+			$.fireLater(t, n);
+			return;
+		}
+		if ($.isLoading) return;
 		let r = t.toLowerCase();
 		switch (e.#s.exec(r)?.[0] ?? "") {
 			case "click":
@@ -3933,7 +3940,7 @@ Q = class e {
 			if (t instanceof o) {
 				e.#o = n.repeat;
 				try {
-					t.emit(ae, new PointerEvent(ae));
+					t.emit(oe, new PointerEvent(oe));
 				} finally {
 					e.#o = !1;
 				}
@@ -3943,7 +3950,7 @@ Q = class e {
 		let i = e.getEvt2Fnc(r);
 		if (!i) return;
 		let a = n.target?.ownerDocument;
-		(!e.#i.has(i) || this.isWait && (n.type !== "wheel" && n.type !== "click" || !a || a === document)) && (n.stopImmediatePropagation?.(), (n.repeat || e.#o) && e.#a.has(i) || (r.startsWith("dom=") || !$.layMng.clickTxtLay()) && i(n));
+		(!e.#i.has(i) || this.isWait && (n.type !== "wheel" && n.type !== "click" || !a || a === document)) && (n.stopImmediatePropagation?.(), (n.repeat || e.#o) && e.#a.has(i) || (r.startsWith("dom=") || r.startsWith("sn:") || !$.layMng.clickTxtLay()) && i(n));
 	}
 	static #s = /btn|\w+$/;
 	get skip_enabled() {
@@ -3964,12 +3971,15 @@ Q = class e {
 	static INI_STYPAGE = "color: yellow; text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;";
 	static aKeysAtPaging = [];
 	static recodePage(e = !1) {
-		if (!$.val.getVal("save:sn.doRecLog")) return;
+		if (!$.val.getVal("save:sn.doRecLog") || $.scrItr.isHalted) return;
 		let { fn: t, idx: n } = $.scrItr.nowScrIdx(), r = `${String(n - 1)}:` + t;
 		if (this.aPage.findIndex((e) => e.key === r) > -1) return;
 		i.debugLog && console.log(`📜 %crecodePage === week:${String(e)} lenPage:${String(this.lenPage)} len:${String(this.aPage.length)} POP:${String(this.aPage.at(-1)?.week)}`, "color:#3B0;"), this.aPage.at(-1)?.week && this.aPage.pop();
 		let { max_len: a } = $.cfg.oCfg.log, o = $.scrItr.nowMark();
-		o.hSave["const.sn.sLog"] = "[]", this.aPage.push({
+		o.hSave = {
+			...o.hSave,
+			"const.sn.sLog": "[]"
+		}, this.aPage.push({
 			key: r,
 			week: e,
 			fn: $.val.getVal("save:const.sn.scriptFn", t),
@@ -3993,7 +4003,7 @@ Q = class e {
 			if (!$.skip_all && !$.scrItr.isNextKidoku) $.cancelAutoSkip();
 			else if ("ps".includes(String($.val.getVal("sys:sn.skip.mode")))) return t.time = 50, this.wait(t);
 		}
-		return O(t, "visible", !0) && ($.layMng.breakLine(t), $.goTxt()), new _v(t), !0;
+		return c(t, "visible", !0) && ($.layMng.breakLine(t), $.goTxt()), new _v(t), !0;
 	}
 	p(t) {
 		if (e.recodePage(), $.auto_enabled) return t.time = Number($.val.getVal(`sys:sn.auto.msecPageWait${$.scrItr.isKidoku ? "_Kidoku" : ""}`)), this.wait(t);
@@ -4001,25 +4011,25 @@ Q = class e {
 			if (!$.skip_all && !$.scrItr.isNextKidoku) $.cancelAutoSkip();
 			else if (String($.val.getVal("sys:sn.skip.mode")) === "s") return t.time = 50, this.wait(t);
 		}
-		return O(t, "visible", !0) && ($.layMng.breakPage(t), $.goTxt()), new _v(t), !0;
+		return c(t, "visible", !0) && ($.layMng.breakPage(t), $.goTxt()), new _v(t), !0;
 	}
 	s(t) {
 		return e.recodePage(), $.cancelAutoSkip(), new _v(t), !0;
 	}
 	wait(t) {
-		let n = re(t, "time", NaN);
+		let n = a(t, "time", NaN);
 		if ($.skip_enabled) return !$.skip_all && !$.scrItr.isNextKidoku && $.cancelAutoSkip(), !1;
-		let r = new dv({ v: 0 }), i = "wait", a = () => {
+		let r = new dv({ v: 0 }), i = "wait", o = () => {
 			r.stop(), $.notifyEndProc(i);
 		};
-		r.to({ v: 1 }, n).onComplete(a).start(), e.#e.add(r);
-		let o = O(t, "canskip", !0);
-		return $.beginProc(i, a, !0, o ? a : void 0), !0;
+		r.to({ v: 1 }, n).onComplete(o).start(), e.#e.add(r);
+		let s = c(t, "canskip", !0);
+		return $.beginProc(i, o, !0, s ? o : void 0), !0;
 	}
 	page(t) {
 		if (!("clear" in t || "to" in t || "style" in t)) throw "clear,style,to いずれかは必須です";
 		let { key: n, style: r } = t;
-		return n && (e.aKeysAtPaging = n.split(",")), r ? (e.styPaging = r, $.val.setVal_Nochk("save", "const.sn.styPaging", r)) : O(t, "clear", !1) && (e.aPage = [], e.lenPage = 0, e.posPage = 0, $.val.setVal_Nochk("sys", "const.sn.aPageLog", "[]"), $.val.setVal_Nochk("save", "const.sn.styPaging", e.INI_STYPAGE)), !1;
+		return n && (e.aKeysAtPaging = n.split(",")), r ? (e.styPaging = r, $.val.setVal_Nochk("save", "const.sn.styPaging", r)) : c(t, "clear", !1) && (e.aPage = [], e.lenPage = 0, e.posPage = 0, $.val.setVal_Nochk("sys", "const.sn.aPageLog", "[]"), $.val.setVal_Nochk("save", "const.sn.styPaging", e.INI_STYPAGE)), !1;
 	}
 	static killWaitTw() {
 		for (let e of this.#e) e.kill();
@@ -4032,7 +4042,9 @@ Q = class e {
 	constructor() {
 		super(), i.debugLog && console.log("📖 => %cReadingState_go", "color:#3B0;"), $.main.resume();
 	}
-	fire(e, t) {}
+	fire(e, t) {
+		$.isLoading && e.startsWith("sn:") && $.fireLater(e, t);
+	}
 }, gv = class extends Q {
 	constructor() {
 		super(), i.debugLog && console.log("📖 => %cReadingState_proc", "color:#3B0;");
@@ -4040,7 +4052,7 @@ Q = class e {
 }, _v = class extends Q {
 	constructor(e) {
 		super(), i.debugLog && console.log("📖 => %cReadingState_wait", "color:#3B0;");
-		let t, n = O(e, "global", !0);
+		let t, n = c(e, "global", !0);
 		switch (e[":タグ名"]) {
 			case "wait": return;
 			case "s":
@@ -4048,7 +4060,7 @@ Q = class e {
 				return;
 			case "p":
 				t = () => {
-					O(e, "er", !1) && $.hTag.er(e), new hv();
+					c(e, "er", !1) && $.hTag.er(e), new hv();
 				};
 				break;
 			default: t = () => new hv();
@@ -4091,10 +4103,10 @@ Q = class e {
 		$.main.resume();
 	}
 	l(e) {
-		return this.#e ? Q.posPage === Q.lenPage - 1 ? (this.#t(), new hv().l(e)) : (O(e, "visible", !0) && $.layMng.breakLine(e), $.layMng.setAllStyle2TxtLay(Q.styPaging), $.goTxt(), Q.aPage[Q.posPage]?.week ? (Q.waitRsvEvent4Paging(), !0) : !1) : super.l(e);
+		return this.#e ? Q.posPage === Q.lenPage - 1 ? (this.#t(), new hv().l(e)) : (c(e, "visible", !0) && $.layMng.breakLine(e), $.layMng.setAllStyle2TxtLay(Q.styPaging), $.goTxt(), Q.aPage[Q.posPage]?.week ? (Q.waitRsvEvent4Paging(), !0) : !1) : super.l(e);
 	}
 	p(e) {
-		return this.#e ? Q.posPage === Q.lenPage - 1 ? (this.#t(), new hv().p(e)) : (O(e, "visible", !0) && $.layMng.breakPage(e), $.layMng.setAllStyle2TxtLay(Q.styPaging), $.goTxt(), Q.waitRsvEvent4Paging(), !0) : super.p(e);
+		return this.#e ? Q.posPage === Q.lenPage - 1 ? (this.#t(), new hv().p(e)) : (c(e, "visible", !0) && $.layMng.breakPage(e), $.layMng.setAllStyle2TxtLay(Q.styPaging), $.goTxt(), Q.waitRsvEvent4Paging(), !0) : super.p(e);
 	}
 	s(e) {
 		return new _v(e), !0;
@@ -4160,9 +4172,9 @@ Q = class e {
 			let t = () => {
 				this.cancelAutoSkip(), Q.isFirstFire(), r(), n && this.endProc(e);
 			};
-			this.#t.add(this.main.cvs, ae, (e) => {
+			this.#t.add(this.main.cvs, oe, (e) => {
 				e.stopPropagation(), t();
-			}), this.#t.add(document, c, (e) => {
+			}), this.#t.add(document, ie, (e) => {
 				e.isComposing || (e.stopPropagation(), t());
 			}), this.procWheel4wle(this.#t, t);
 		}
@@ -4186,6 +4198,9 @@ Q = class e {
 	static get isHolding() {
 		return this.#r;
 	}
+	static get isHeldFull() {
+		return this.#i !== void 0;
+	}
 	static holdUntilWaitEnd(e) {
 		return this.#r ? (this.#i ??= e, !0) : !1;
 	}
@@ -4197,7 +4212,12 @@ Q = class e {
 		this.isLoading || (this.#e(), Q.killWaitTw());
 	}
 	static fire(e, t, n = !1) {
-		n && this.cancelAutoSkip(), Q.rs.fire(e, t);
+		n && this.cancelAutoSkip();
+		try {
+			Q.rs.fire(e, t);
+		} catch (e) {
+			throw Q.resetFired(), e;
+		}
 	}
 	static get isSkipping() {
 		return Q.rs.skip_enabled;
@@ -4245,8 +4265,15 @@ Q = class e {
 	static setFcs(e) {
 		this.fcs = e;
 	}
+	static #s = /* @__PURE__ */ new Map();
+	static fireLater(e, t) {
+		this.#s.has(e) || this.#s.set(e, setTimeout(() => {
+			this.#s.delete(e), this.fire(e, t);
+		}, 50));
+	}
 	static destroy() {
-		this.#e(), this.isRestoring = !1, Q.destroy();
+		for (let e of this.#s.values()) clearTimeout(e);
+		this.#s.clear(), this.#e(), this.isRestoring = !1, Q.destroy();
 	}
 	static cancelAutoSkip() {
 		this.tagL_enabled || (this.tagL_enabled = !0, this.val.setVal_Nochk("tmp", "sn.tagL.enabled", !0)), this.skip_enabled && (this.skip_enabled = !1, this.val.setVal_Nochk("tmp", "sn.skip.enabled", !1)), this.auto_enabled && (this.auto_enabled = !1, this.val.setVal_Nochk("tmp", "sn.auto.enabled", !1));

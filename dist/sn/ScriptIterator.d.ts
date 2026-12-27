@@ -34,12 +34,14 @@ export declare class ScriptIterator {
     setOtherObj(evtMng: EventMng, layMng: LayerMng): void;
     noticeBreak: (_goto: boolean) => void;
     dumpErrForeLine(): void;
+    jumpByRsv(hArg: TArg): boolean;
     private analyzeInit;
     nextToken: () => string;
     get isKidoku(): boolean;
     get isNextKidoku(): boolean;
     get normalWait(): number;
     loadFromMark(hArg: TArg, mark: T_Mark, snd?: SndProcOnLoad): boolean;
+    get isHalted(): boolean;
     nowScrIdx(): {
         fn: string;
         idx: number;

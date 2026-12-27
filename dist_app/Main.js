@@ -1,18 +1,18 @@
-import { d as e, h as t, s as n, t as r } from "./CmnLib.js";
-import { t as i } from "./DebugMng.js";
-import { t as a } from "./Reading.js";
-import { t as o } from "./Config.js";
-import { n as s } from "./ConfigBase.js";
-import { C, i as l, x, y } from "./EventListenerCtn.js";
+import { c as e, f as t, g as n, o as r, t as i } from "./CmnLib.js";
+import { t as a } from "./DebugMng.js";
+import { t as o } from "./Reading.js";
+import { t as s } from "./Config.js";
+import { n as c } from "./ConfigBase.js";
+import { C, i as u, x, y } from "./EventListenerCtn.js";
 // src/sn/AnalyzeTagArg.ts
-function f(e, t, n = 0, r = 0, i = 0) {
+function p(e, t, n = 0, r = 0, i = 0) {
 	let a = e.slice(0, t).split("\n"), o = a.length;
 	return {
 		ln: r + o - 1,
 		ch: o < 2 ? i + 1 + n + t : a.at(-1)?.length ?? 0
 	};
 }
-var p = class {
+var m = class {
 	#e = /;[^\n]*|(?<key>[^\s="'#|;]+)(?:\s|;[^\n]*\n)*=(?:\s|;[^\n]*\n)*(?:(?<val>[^\s"'#|;]+)|(["'#])(?<val2>.*?)\3)(?:\|(?:(?<def>[^\s"'#;]+)|(["'#])(?<def2>.*?)\6))?|(?<literal>[^\s;]+)/g;
 	parse(e) {
 		this.#t = {}, this.#n = !1;
@@ -31,11 +31,11 @@ var p = class {
 		let i = {}, a = e.slice(1 + t, -1);
 		for (let { groups: e, index: o, 0: s } of a.matchAll(this.#e)) {
 			if (!o) continue;
-			let { key: C, val: l, val2: x = "", literal: y } = e;
-			if (y) {
-				if (y.endsWith("=")) {
-					let e = y.length - 1, { ch: s } = f(a, o + e, t, n, r);
-					i[y.slice(0, -1)] = {
+			let { key: c, val: C, val2: u = "", literal: x } = e;
+			if (x) {
+				if (x.endsWith("=")) {
+					let e = x.length - 1, { ch: s } = p(a, o + e, t, n, r);
+					i[x.slice(0, -1)] = {
 						k_ln: n,
 						k_ch: s - e,
 						v_ln: n,
@@ -45,14 +45,14 @@ var p = class {
 				}
 				continue;
 			}
-			if (!C) continue;
-			let { ln: p, ch: m } = f(a, o, t, n, r), { ln: h, ch: g } = f(a, o + s.lastIndexOf(l ?? x) - +!l, t, n, r);
-			i[C] = {
-				k_ln: p,
+			if (!c) continue;
+			let { ln: y, ch: m } = p(a, o, t, n, r), { ln: h, ch: g } = p(a, o + s.lastIndexOf(C ?? u) - +!C, t, n, r);
+			i[c] = {
+				k_ln: y,
 				k_ch: m,
 				v_ln: h,
 				v_ch: g,
-				v_len: l ? l.length : x.length + 2
+				v_len: C ? C.length : u.length + 2
 			};
 		}
 		return i;
@@ -67,22 +67,22 @@ var p = class {
 	}
 }, 
 // src/sn/Grammar.ts
-m = /(?<name>[^\s;\]]+)/, h = /\r\n?/g, g = /^([^\]]+?])(.*)$/s, _ = /^\[let_ml\s/, v = /^\[endlet_ml\s*]/, d = /\n/g;
-function b(e) {
-	return (e.match(d) ?? []).length;
+h = /(?<name>[^\s;\]]+)/, g = /\r\n?/g, _ = /^([^\]]+?])(.*)$/s, v = /^\[let_ml\s/, f = /^\[endlet_ml\s*]/, b = /\n/g;
+function d(e) {
+	return (e.match(b) ?? []).length;
 }
-function u(e) {
-	let t = m.exec(e.slice(1, -1))?.groups;
+function S(e) {
+	let t = h.exec(e.slice(1, -1))?.groups;
 	if (!t) throw `タグ記述【${e}】異常です(タグ解析)`;
 	let n = t.name;
 	return [n, e.slice(1 + n.length, -1)];
 }
-function S(e) {
-	let t = m.exec(e.slice(1))?.groups;
+function l(e) {
+	let t = h.exec(e.slice(1))?.groups;
 	if (!t) throw `タグ記述【${e}】異常です(タグ解析)`;
 	return t.name;
 }
-function c(e) {
+function w(e) {
 	let t = e.replaceAll("===", "≡").replaceAll("==", "＝").replaceAll("!=", "≠").split("="), n = t.length;
 	if (n < 2 || n > 3) throw "「&計算」書式では「=」指定が一つか二つ必要です";
 	let [r, i, a] = t;
@@ -93,7 +93,7 @@ function c(e) {
 		...n === 3 ? { cast: a.replaceAll("≡", "===").replaceAll("＝", "==").replaceAll("≠", "!=").trim() } : {}
 	};
 }
-var w = class {
+var T = class {
 	cfg;
 	constructor(e) {
 		this.cfg = e, this.setEscape("");
@@ -137,13 +137,13 @@ var w = class {
 		this.#r += `${e}|`, this.#i += t, this.#n = RegExp(`(${this.#r}[^${this.#i}]+)`, "g");
 	}
 	resolveScript(e) {
-		let t = e.replaceAll(h, "\n").match(this.#e)?.flatMap((e, t, n) => {
+		let t = e.replaceAll(g, "\n").match(this.#e)?.flatMap((e, t, n) => {
 			if (e === "[") {
-				let e = 1 + b(n.slice(0, t).join("")), [r] = n.slice(t, t + 20).join("").split("\n");
+				let e = 1 + d(n.slice(0, t).join("")), [r] = n.slice(t, t + 20).join("").split("\n");
 				throw `タグが閉じていません（${String(e)}行目）【${r.slice(0, 80)}】引用符の対応も確認してください`;
 			}
 			if (!this.testTagLetml(e)) return e;
-			let r = g.exec(e);
+			let r = _.exec(e);
 			if (!r) return e;
 			let [, i, a] = r;
 			return [i, a];
@@ -156,31 +156,31 @@ var w = class {
 	}
 	#a = /^\[(call|loadplugin)\s/;
 	#o = /\bfn\s*=\s*[^\s\]]+/;
-	#s(t) {
-		for (let n = t.len - 1; n >= 0; --n) {
-			let r = t.aToken[n];
+	#s(e) {
+		for (let n = e.len - 1; n >= 0; --n) {
+			let r = e.aToken[n];
 			if (!this.#a.test(r)) continue;
-			let [i, a] = u(r);
+			let [i, a] = S(r);
 			this.#c.parse(a);
 			let o = this.#c.hPrm.fn;
 			if (!o) continue;
-			let { val: C } = o;
-			if (!C.endsWith("*")) continue;
-			t.aToken.splice(n, 1, "	", "; " + r), t.aLNum.splice(n, 1, NaN, NaN);
-			let l = i === "loadplugin" ? s.CSS : s.SN, x = this.cfg.matchPath("^" + C.slice(0, -1) + ".*", l);
-			for (let i of x) {
-				let a = r.replace(this.#o, "fn=" + decodeURIComponent(e(i[l])));
-				t.aToken.splice(n, 0, a), t.aLNum.splice(n, 0, NaN);
+			let { val: s } = o;
+			if (!s.endsWith("*")) continue;
+			e.aToken.splice(n, 1, "	", "; " + r), e.aLNum.splice(n, 1, NaN, NaN);
+			let C = i === "loadplugin" ? c.CSS : c.SN, u = this.cfg.matchPath("^" + s.slice(0, -1) + ".*", C);
+			for (let i of u) {
+				let a = r.replace(this.#o, "fn=" + decodeURIComponent(t(i[C])));
+				e.aToken.splice(n, 0, a), e.aLNum.splice(n, 0, NaN);
 			}
 		}
-		t.len = t.aToken.length;
+		e.len = e.aToken.length;
 	}
-	#c = new p();
+	#c = new m();
 	testTagLetml(e) {
-		return _.test(e);
+		return v.test(e);
 	}
 	testTagEndLetml(e) {
-		return v.test(e);
+		return f.test(e);
 	}
 	#l = void 0;
 	#u;
@@ -205,13 +205,13 @@ var w = class {
 	}
 }, 
 // src/sn/Main.ts
-T = /* @__PURE__ */ C({ Main: () => D }), E = "skynovel", D = class e {
+E = /* @__PURE__ */ C({ Main: () => O }), D = "skynovel", O = class t {
 	sys;
-	static async generate(t) {
+	static async generate(e) {
 		x();
-		let n = new e(t);
-		return await n.#a().catch((e) => {
-			console.error("Main.generate err e:%o", e), t.setTitleInfo(e instanceof Error ? e.message : String(e));
+		let n = new t(e);
+		return await n.#a().catch((t) => {
+			console.error("Main.generate err e:%o", t), e.setTitleInfo(t instanceof Error ? t.message : String(t));
 		}), n;
 	}
 	cvs;
@@ -224,35 +224,35 @@ T = /* @__PURE__ */ C({ Main: () => D }), E = "skynovel", D = class e {
 		this.sys = e;
 	}
 	async #a() {
-		let e = await o.generate(this.sys);
+		let e = await s.generate(this.sys);
 		this.sys.setMain(this, e);
-		let n = {
+		let t = {
 			width: e.oCfg.window.width,
 			height: e.oCfg.window.height,
-			backgroundColor: t(String(e.oCfg.init.bg_color)),
+			backgroundColor: n(String(e.oCfg.init.bg_color)),
 			resolution: globalThis.devicePixelRatio
-		}, a = document.getElementById(E);
-		if (a) {
-			let e = a.cloneNode(!0);
-			e.id = E, n.view = a;
-			let t = a.parentNode;
-			this.#i.unshift(() => t.appendChild(e));
+		}, o = document.getElementById(D);
+		if (o) {
+			let e = o.cloneNode(!0);
+			e.id = D, t.view = o;
+			let n = o.parentNode;
+			this.#i.unshift(() => n.appendChild(e));
 		} else {
 			let e = document.createElement("canvas");
-			e.id = E, n.view = e, document.body.appendChild(e), this.#i.unshift(() => e.remove());
+			e.id = D, t.view = e, document.body.appendChild(e), this.#i.unshift(() => e.remove());
 		}
-		let s = new l(n);
+		let c = new u(t);
 		this.#i.unshift(() => {
-			y(), this.sys.destroy(), s.destroy(!1);
+			y(), this.sys.destroy(), c.destroy(!1);
 		});
-		let { plugins: C } = s.renderer, x = C.accessibility;
-		x && (x.destroy(), delete C.accessibility), this.cvs = s.view, this.cvs.id = E + "_act", a || document.body.appendChild(this.cvs);
-		let f = getComputedStyle(this.cvs);
-		f.position === "static" && (this.cvs.style.position = "relative"), f.zIndex === "auto" && (this.cvs.style.zIndex = "0"), f.verticalAlign === "baseline" && (this.cvs.style.verticalAlign = "top");
-		let p = document.createElement("canvas").getContext("2d");
-		if (!p) throw "#init cc err";
-		r.cc4ColorName = p;
-		let [{ Variable: m }, { PropParser: h }, { SoundMng: g }, { ScriptIterator: _ }, { LayerMng: v }, { EventMng: d }, { Button: b }] = await Promise.all([
+		let { plugins: C } = c.renderer, x = C.accessibility;
+		x && (x.destroy(), delete C.accessibility), this.cvs = c.view, this.cvs.id = D + "_act", o || document.body.appendChild(this.cvs);
+		let p = getComputedStyle(this.cvs);
+		p.position === "static" && (this.cvs.style.position = "relative"), p.zIndex === "auto" && (this.cvs.style.zIndex = "0"), p.verticalAlign === "baseline" && (this.cvs.style.verticalAlign = "top");
+		let m = document.createElement("canvas").getContext("2d");
+		if (!m) throw "#init cc err";
+		i.cc4ColorName = m;
+		let [{ Variable: h }, { PropParser: g }, { SoundMng: _ }, { ScriptIterator: v }, { LayerMng: f }, { EventMng: b }, { Button: d }] = await Promise.all([
 			import("./Variable.js"),
 			import("./PropParser.js"),
 			import("./SoundMng.js"),
@@ -261,15 +261,15 @@ T = /* @__PURE__ */ C({ Main: () => D }), E = "skynovel", D = class e {
 			import("./EventMng.js"),
 			import("./Button.js")
 		]);
-		b.init(e);
-		let u = new m(this.sys, e, this.#e), S = new h(u, e.oCfg.init.escape);
-		this.#s = (e, t, n, r) => u.setVal_Nochk(e, t, n, r), this.#d = (e) => S.getValAmpersand(e), this.#f = (e) => S.parse(e), await Promise.allSettled(this.sys.init(this.#e, s, u));
-		let c = new g(e, this.#e, u, this, this.sys);
-		this.#i.unshift(() => c.destroy()), this.#t = new _(e, this.#e, this, u, S, c, this.sys), this.#i.unshift(() => this.#t.destroy());
-		let w = new i(this.sys, this.#e, this.#t);
-		this.#i.unshift(() => w.destroy()), this.errScript = (e, t = !0) => {
-			if (this.stop(), i.myTrace(e), r.debugLog && console.log("🍜 SKYNovel err!"), t) throw e;
-		}, this.#n = new v(e, this.#e, s, u, this, this.#t, this.sys, c, S), this.#i.unshift(() => this.#n.destroy()), this.#r = new d(e, this.#e, s, this, this.#n, u, c, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#c = !0, this.#i.unshift(() => {
+		d.init(e);
+		let S = new h(this.sys, e, this.#e), l = new g(S, e.oCfg.init.escape);
+		this.#s = (e, t, n, r) => S.setVal_Nochk(e, t, n, r), this.#f = (e) => l.getValAmpersand(e), this.#p = (e) => l.parse(e), await Promise.allSettled(this.sys.init(this.#e, c, S));
+		let w = new _(e, this.#e, S, this, this.sys);
+		this.#i.unshift(() => w.destroy()), this.#t = new v(e, this.#e, this, S, l, w, this.sys), this.#i.unshift(() => this.#t.destroy());
+		let T = new a(this.sys, this.#e, this.#t);
+		this.#i.unshift(() => T.destroy()), this.errScript = (e, t = !0) => {
+			if (this.stop(), a.myTrace(e), i.debugLog && console.log("🍜 SKYNovel err!"), t) throw new r(e);
+		}, this.#n = new f(e, this.#e, c, S, this, this.#t, this.sys, w, l), this.#i.unshift(() => this.#n.destroy()), this.#r = new b(e, this.#e, c, this, this.#n, S, w, this.#t, this.sys), this.#i.unshift(() => this.#r.destroy()), this.#c = !0, this.#i.unshift(() => {
 			this.stop(), this.#l = !1;
 			let e = () => !0;
 			for (let t in this.#e) this.#e[t] = e;
@@ -289,25 +289,25 @@ T = /* @__PURE__ */ C({ Main: () => D }), E = "skynovel", D = class e {
 	}
 	errScript = () => {};
 	resumeByJumpOrCall(e) {
-		e.url ? (this.#e.navigate_to(e), this.#t.jumpJustBefore()) : a.holdUntilWaitEnd(() => {
+		e.url ? (this.#e.navigate_to(e), o.isWait && this.#t.jumpJustBefore()) : o.holdUntilWaitEnd(() => {
 			try {
 				this.#o(e, !1);
 			} catch (e) {
-				this.errScript(`予約イベント例外 ${String(e)}`, !1);
+				this.#u("予約イベント例外", e);
 			}
-		}) || (a.cancelWaitProc(), this.#o(e, !0));
+		}) || (o.cancelWaitProc(), this.#o(e, !0));
 	}
-	#o(e, t) {
-		if (this.#s("tmp", "sn.eventArg", String(e.arg ?? "")), this.#s("tmp", "sn.eventLabel", e.label ?? ""), n(e, "call", !1)) {
-			if (t && this.#t.subIdxToken(), this.#e.call(e)) return;
-		} else if (this.#e.clear_event({}), this.#e.jump(e)) return;
+	#o(t, n) {
+		if (this.#s("tmp", "sn.eventArg", String(t.arg ?? "")), this.#s("tmp", "sn.eventLabel", t.label ?? ""), e(t, "call", !1)) {
+			if (n && this.#t.subIdxToken(), this.#e.call(t)) return;
+		} else if (this.#t.jumpByRsv(t)) return;
 		this.resume();
 	}
 	#s = (e, t, n, r = !1) => {};
 	#c = !1;
 	resume() {
 		this.#c && (this.#n.clearBreak(), this.#t.noticeBreak(!1), this.#r.hideHint(), queueMicrotask(() => {
-			this.#u();
+			this.#d();
 		}));
 	}
 	stop = () => {
@@ -317,7 +317,10 @@ T = /* @__PURE__ */ C({ Main: () => D }), E = "skynovel", D = class e {
 		(this.#l = e) ? this.resume() : this.stop(), this.sys.setTitleInfo(t ? ` -- ${t}中` : "");
 	}
 	#l = !0;
-	async #u() {
+	#u(e, t) {
+		t instanceof r || (String(t).startsWith("{ET}") ? (this.stop(), console.error(`${e} ${String(t)}`)) : this.errScript(`${e} ${t instanceof Error ? `mes=${t.message}(${t.name})` : String(t)}`, !1));
+	}
+	async #d() {
 		let e = "";
 		try {
 			for (; this.#l;) {
@@ -328,9 +331,9 @@ T = /* @__PURE__ */ C({ Main: () => D }), E = "skynovel", D = class e {
 					if (n === 10) this.#t.addLineNum(t.length);
 					else if (n === 91) {
 						if (e = "タグ開始", this.#t.isBreak(t)) return;
-						let [n, r] = u(t);
+						let [n, r] = S(t);
 						e = `[${n}]例外`;
-						let i = b(t);
+						let i = d(t);
 						if (i > 0 && this.#t.addLineNum(i), await this.#t.タグ解析(n, r)) {
 							this.stop();
 							return;
@@ -339,12 +342,12 @@ T = /* @__PURE__ */ C({ Main: () => D }), E = "skynovel", D = class e {
 						if (n === 38) {
 							if (!t.endsWith("&")) {
 								if (e = "変数計算", this.#t.isBreak(t)) return;
-								let n = c(t.slice(1));
-								n.name = this.#d(n.name), n.text = String(this.#f(n.text)), this.#e.let(n);
+								let n = w(t.slice(1));
+								n.name = this.#f(n.name), n.text = String(this.#p(n.text)), this.#e.let(n);
 								continue;
 							}
 							if (e = "変数操作", t.charAt(1) === "&") throw Error("「&表示&」書式では「&」指定が不要です");
-							t = String(this.#f(t.slice(1, -1)));
+							t = String(this.#p(t.slice(1, -1)));
 						} else if (n === 59) continue;
 						else if (n === 42 && t.length > 1) continue;
 						e = "文字表示", this.#n.setNormalChWait(), this.#n.currentTxtlayForeNeedErr.tagCh(t);
@@ -352,12 +355,12 @@ T = /* @__PURE__ */ C({ Main: () => D }), E = "skynovel", D = class e {
 				}
 			}
 		} catch (t) {
-			this.errScript(`${e} ${t instanceof Error ? `mes=${t.message}(${t.name})` : String(t)}`, !1);
+			this.#u(e, t);
 		}
 	}
-	#d = (e) => "";
-	#f;
+	#f = (e) => "";
+	#p;
 };
-export { D as Main, u as a, S as i, w as n, p as o, b as r, T as t };
+export { O as Main, S as a, l as i, T as n, m as o, d as r, E as t };
 
 //# sourceMappingURL=Main.js.map

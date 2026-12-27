@@ -1,4 +1,4 @@
-import { l as e, s as t, v as n } from "./CmnLib.js";
+import { c as e, u as t, y as n } from "./CmnLib.js";
 import { n as r } from "./ConfigBase.js";
 import { t as i } from "./Reading.js";
 var a = "VOICE", o = 999e3, s, c, l, u, d = {}, f = 1;
@@ -7,8 +7,8 @@ function p(e) {
 	let t = "const.sn.sound." + e + ".";
 	s.setVal_Nochk("save", t + "fn", ""), s.setVal_Nochk("save", "const.sn.loopPlaying", JSON.stringify(d)), s.flush();
 }
-function m(t, n) {
-	let r = e(t, "volume", n);
+function m(e, n) {
+	let r = t(e, "volume", n);
 	return r < 0 ? 0 : r > 1 ? 1 : r;
 }
 function h({ buf: e = "SE", buf2: t = "SE" }) {
@@ -46,7 +46,7 @@ var g = class h {
 	static setEvtMng(e) {
 		u = e;
 	}
-	static generate = (n, r, a) => new h(n, r, n.fn ?? "", i.procID, a, e(n, "start_ms", 0), e(n, "end_ms", o), e(n, "ret_ms", 0), t(n, "loop", !1), e(n, "pan", 0), e(n, "speed", 1));
+	static generate = (n, r, a) => new h(n, r, n.fn ?? "", i.procID, a, t(n, "start_ms", 0), t(n, "end_ms", o), t(n, "ret_ms", 0), e(n, "loop", !1), t(n, "pan", 0), t(n, "speed", 1));
 	static live = /* @__PURE__ */ new Set();
 	stt = new _(this);
 	buf;
@@ -200,19 +200,19 @@ var g = class h {
 	stopse() {
 		this.sb.stt = new S(this.sb);
 	}
-	ws(e) {
+	ws(t) {
 		let { sb: n } = this;
 		if (n.loop) return !1;
 		n.stt = new y(n);
-		let r = t(e, "canskip", !1), a = t(e, "stop", !0) ? () => n.stt.stopse() : () => {};
+		let r = e(t, "canskip", !1), a = e(t, "stop", !0) ? () => n.stt.stopse() : () => {};
 		return r && u.isSkipping ? (a(), !1) : (i.beginProc(n.procID + "ws", a, !0, r ? a : void 0), !0);
 	}
 	fade(n) {
 		let { buf: r = "SE" } = n, i = "const.sn.sound." + r + ".volume", a = m(n, NaN);
 		s.setVal_Nochk("save", i, a);
-		let o = a * Number(s.getVal("sys:" + i, 1)), c = t(n, "stop", a === 0);
+		let o = a * Number(s.getVal("sys:" + i, 1)), c = e(n, "stop", a === 0);
 		c && p(r), s.flush();
-		let l = e(n, "time", NaN), d = e(n, "delay", 0), { sb: f } = this;
+		let l = t(n, "time", NaN), d = t(n, "delay", 0), { sb: f } = this;
 		l === 0 && d === 0 || u.isSkipping ? (f.volume = o, c && (f.stt = new S(f))) : (f.stt = new b(f, c), f.startFade(o, l, d, () => f.stt.onfade()));
 	}
 	wf = () => !1;
@@ -248,10 +248,10 @@ var g = class h {
 	}
 	ws = () => !1;
 	fade() {}
-	wf(e) {
+	wf(t) {
 		let { sb: n } = this;
 		n.stt = new x(n, this.stopOnFade);
-		let r = t(e, "canskip", !1);
+		let r = e(t, "canskip", !1);
 		if (r && u.isSkipping) return !1;
 		let a = () => {};
 		return i.beginProc(n.procID + "wf", a, !0, r ? a : void 0), !0;

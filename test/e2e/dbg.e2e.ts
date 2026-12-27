@@ -12,28 +12,30 @@
 //	  （＝ [call] や定義が二重実行されず、例外にならない）
 
 import {test, expect} from '@playwright/test';
-import {waitMes, mesStr} from './snPage';
+import {waitMes, mesStr, waitStop, clickNext, val} from './snPage';
 
 const URL_DBG = '/test/e2e/app/index.html?prj=dbg&dip='+ encodeURIComponent('{"dbg":true,"port":3776}');
 
-async function connectDbg(page: import('@playwright/test').Page, onStop: (send: (type: string)=> void)=> void, isReplyAuth = true) {
+async function connectDbg(page: import('@playwright/test').Page, onStop: (send: (type: string, ri?: string)=> void)=> void, isReplyAuth = true) {
 	const aSnd: string[] = [];	// sn → デバッガ（[type, レイヤ名]）
 	const aErr: string[] = [];
+	const aMsg: [string, {[nm: string]: unknown}][] = [];	// 送られた中身
 	let sendAuth = ()=> { /* empty */ };	// 遅れて auth を返す用
 	page.on('pageerror', e=> {aErr.push(String(e))});
 	await page.routeWebSocket(/localhost:3776/, ws=> {
 		ws.onMessage(m=> {
-			const [type, o] = <[string, {layer?: unknown}]>JSON.parse(String(m));
+			const [type, o] = <[string, {[nm: string]: unknown}]>JSON.parse(String(m));
+			aMsg.push([type, o]);
 			aSnd.push(type === '_recodeDesign' ?`${type}:${String(o.layer)}` :type);
 			sendAuth = ()=> {
 				ws.send(JSON.stringify(['auth', {t: '', stopOnEntry: true,
 					hBreakpoint: {hFn2hLineBP: {}, aFunc: [], aData: []}}]));
 			};
 			if (type === 'hi' && isReplyAuth) setTimeout(sendAuth, 300);	// 実機のように、少し遅れて届く
-			if (type === 'stopOnEntry') onStop(t=> {ws.send(JSON.stringify([t, {ri: 'r1'}]))});
+			if (type === 'stopOnEntry') onStop((t, ri = 'r1')=> {ws.send(JSON.stringify([t, {ri}]))});
 		});
 	});
-	return {aSnd, aErr, sendAuth: ()=> {sendAuth()}};
+	return {aSnd, aErr, aMsg, sendAuth: ()=> {sendAuth()}};
 }
 
 test('デバッガ接続：冒頭で止まり、続行で[call]先の定義が一度ずつ実行される', async ({page})=> {
@@ -155,4 +157,50 @@ for (const [nm, aFunc, stopType] of <[string, {name: string}[], string][]>[
 	await waitMes(page, 'おわり');	// 切断で再開した
 	expect(aLog.filter(v=> v.includes('すでに'))).toEqual([]);
 	expect(aErr).toEqual([]);
+});
+
+// エラーで停止中は読み出し位置が負で、今のトークンが無い
+test('デバッガ接続：エラーで停止中でも、呼び出し元を含む呼び出し履歴を返す', async ({page})=> {
+	let send: (type: string, ri?: string)=> void = ()=> { /* empty */ };
+	const {aSnd, aMsg} = await connectDbg(page, s=> {send = s; setTimeout(()=> {s('continue')}, 500)});
+	const errs: string[] = [];
+	page.on('console', m=> {if (m.type() === 'error') errs.push(m.text())});
+	await page.goto(URL_DBG.replace('prj=dbg', 'prj=reload_macro'));
+	await waitMes(page, 'まえ。');
+	const names = (ri: string)=> (<{a: {nm: string}[]}><unknown>aMsg.find(([t])=> t === ri)?.[1]).a.map(v=> v.nm);
+
+	// [event]の登録を済ませてから、呼び出し先で停止
+	await clickNext(page);
+	await waitMes(page, 'OKidx。');
+	await page.evaluate(()=> {globalThis.__sn.jump('*call_halt')});
+	await expect.poll(()=> errs.join('\n')).toContain('*nothing');
+	send('stack', 'rStack');
+	await expect.poll(()=> aSnd).toContain('rStack');
+	expect(names('rStack')).toEqual(['（停止中）', '[call]']);
+
+	// 停止中にイベントで呼んだサブルーチンからも、停止位置と呼び元が見える
+	await waitStop(page);
+	await page.keyboard.press('q');
+	await waitMes(page, 'よびさき。');
+	await waitStop(page);
+	send('stack', 'rStack2');
+	await expect.poll(()=> aSnd).toContain('rStack2');
+	expect(names('rStack2').slice(1)).toEqual(['（停止中）', '[call]']);
+});
+
+// [load label=]の呼び出し先では、呼び元（保存先）のファイルがキャッシュに無い
+test('デバッガ接続：呼び元が未読込なら、別のファイルの内容をデザイン情報として送らない', async ({page})=> {
+	const {aMsg} = await connectDbg(page, s=> {setTimeout(()=> {s('continue')}, 500)});
+	await page.goto(URL_DBG.replace('prj=dbg', 'prj=reload_macro'));
+	await waitMes(page, 'まえ。');
+	await clickNext(page);	// この後の[save place=0]まで進める
+	await waitMes(page, 'OKidx。');
+	aMsg.length = 0;
+	await page.evaluate(()=> {globalThis.__sn.jump('*load_design')});
+	await expect.poll(()=> val(page, 'tmp:design')).toBeTruthy();
+
+	const aLay = aMsg.filter(([t, o])=> t === '_recodeDesign' && String(o[':token']).startsWith('[lay '));
+	expect(aLay.filter(([, o])=> String(o[':token']).includes('design_unit'))).toEqual([]);
+	expect(aMsg.filter(([t, o])=> t === '_recodeDesign' && o.design_unit)).toEqual([]);
+	expect(aLay).toHaveLength(1);	// design_unit の無い方は送る
 });

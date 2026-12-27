@@ -36,6 +36,9 @@ export function creCSArg(): ICallStackArg {return {
 export class CallStack {
 	constructor(readonly fn = '', readonly idx = 0, readonly csArg: ICallStackArg = creCSArg()) {}
 
+	isLeft = false;	// [jump]で抜けた扱い（停止中に呼んだサブルーチンだけ）
+	leftFrom: string | undefined;	// 抜けようとした時のファイル名
+
 	readonly	toString = ()=> `[fn:${this.fn}, idx:${String(this.idx)}, csArg:${JSON.stringify(this.csArg)}]`;
 
 }

@@ -1,5 +1,5 @@
 import { t as e } from "./SysBase.js";
-import { l as t, s as n, t as r, u } from "./CmnLib.js";
+import { c as t, d as n, t as r, u } from "./CmnLib.js";
 import { t as a } from "./Layer.js";
 import { t as o } from "./PlgLayer.js";
 // src/sn/localStore.ts
@@ -38,26 +38,26 @@ var d = class a extends e {
 		let n = t.cur.split("/");
 		this.#t = n.length > 2 ? n.slice(0, -2).join("/") + "/" : "", this.loaded(e, t);
 	}
-	async loaded(...[e, u]) {
-		await super.loaded(e, u), document.querySelectorAll("[data-prj]").forEach((e) => {
+	async loaded(...[e, n]) {
+		await super.loaded(e, n), document.querySelectorAll("[data-prj]").forEach((e) => {
 			let t = e.attributes.getNamedItem("data-prj");
 			t && e.addEventListener("click", () => {
 				this.runSN(t.value);
 			}, { passive: !0 });
 		}), document.querySelectorAll("[data-reload]").forEach((e) => e.addEventListener("click", () => {
 			this.run();
-		}, { passive: !0 })), u.dip && (r.hDip = JSON.parse(u.dip));
+		}, { passive: !0 })), n.dip && (r.hDip = JSON.parse(n.dip));
 		let a = new URLSearchParams(location.search), o = a.get("dip");
 		if (o && (r.hDip = {
 			...r.hDip,
 			...JSON.parse(o.replaceAll("%2C", ","))
-		}), !n(r.hDip, "oninit_run", !0)) return;
-		n(r.hDip, "dbg", !1) && (r.isDbg = !0, this.fetch = (e, t) => fetch(e, {
+		}), !t(r.hDip, "oninit_run", !0)) return;
+		t(r.hDip, "dbg", !1) && (r.isDbg = !0, this.fetch = (e, t) => fetch(e, {
 			...t,
 			mode: "cors"
-		})), this.extPort = t(r.hDip, "port", this.extPort);
+		})), this.extPort = u(r.hDip, "port", this.extPort);
 		let s = a.get("cur");
-		s && (u.cur = this.#t + s + "/"), await this.run();
+		s && (n.cur = this.#t + s + "/"), await this.run();
 	}
 	#n = ":";
 	async runSN(e) {
@@ -123,8 +123,8 @@ var d = class a extends e {
 			sys: this.data.sys,
 			mark: this.data.mark,
 			kidoku: this.data.kidoku
-		}), t = this.arg.crypto ? await this.enc(e) : e, n = new Blob([t], { type: "text/json" });
-		a.#e(URL.createObjectURL(n), (this.arg.crypto ? "" : "no_crypto_") + this.cfg.headNs + u("-", "_", "") + ".swpd"), r.debugLog && console.log("プレイデータをエクスポートしました"), setTimeout(() => this.fire("sn:exported", new MouseEvent("click")), 10);
+		}), t = this.arg.crypto ? await this.enc(e) : e, u = new Blob([t], { type: "text/json" });
+		a.#e(URL.createObjectURL(u), (this.arg.crypto ? "" : "no_crypto_") + this.cfg.headNs + n("-", "_", "") + ".swpd"), r.debugLog && console.log("プレイデータをエクスポートしました"), setTimeout(() => this.fire("sn:exported", new MouseEvent("click")), 10);
 	})().catch((e) => console.error(`プレイデータのエクスポートに失敗しました ${String(e)}`)), !1);
 	_import = () => (new Promise((e, t) => {
 		let n = document.createElement("input");
@@ -158,6 +158,6 @@ var d = class a extends e {
 		a.#e(URL.createObjectURL(new Blob([t], { type: "text/json" })), e);
 	}
 };
-export { r as CmnLib, a as Layer, o as PlgLayer, d as SysWeb, n as argChk_Boolean, t as argChk_Num };
+export { r as CmnLib, a as Layer, o as PlgLayer, d as SysWeb, t as argChk_Boolean, u as argChk_Num };
 
 //# sourceMappingURL=web.js.map

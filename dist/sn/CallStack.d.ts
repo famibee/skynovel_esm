@@ -18,5 +18,7 @@ export declare class CallStack {
     readonly idx: number;
     readonly csArg: ICallStackArg;
     constructor(fn?: string, idx?: number, csArg?: ICallStackArg);
+    isLeft: boolean;
+    leftFrom: string | undefined;
     readonly toString: () => string;
 }

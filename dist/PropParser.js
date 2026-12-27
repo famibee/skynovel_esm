@@ -1,4 +1,4 @@
-import { p as e } from "./CmnLib.js";
+import { m as e } from "./CmnLib.js";
 // src/sn/PropParser.ts
 var t = /\[[^\]]+\]/g, n = /^0x[0-9a-fA-F]+/, r = /^(0|[1-9][0-9]*)\.[0-9]+/, i = /^(0|[1-9][0-9]*)/, a = /^(true|false)/, o = /^[A-Za-z_][A-Za-z0-9_]*/, s = (e) => Object.prototype.toString.call(e) === "[object String]", c = {
 	"**": {

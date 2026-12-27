@@ -1,4 +1,4 @@
-import { t, u as e } from "./CmnLib.js";
+import { d as e, t } from "./CmnLib.js";
 // src/sn/CmnInterface.ts
 function n() {
 	return {
@@ -33,8 +33,8 @@ function r() {
 		"sn.auto.msecPageWait_Kidoku": 3500,
 		"sn.skip.mode": "s",
 		"sn.sound.BGM.vol_mul_talking": 1,
-		"sn.sound.global_volume": (t, e) => 1,
-		"sn.sound.movie_volume": (t, e) => 1,
+		"sn.sound.global_volume": (e, t) => 1,
+		"sn.sound.movie_volume": (e, t) => 1,
 		"sn.tagCh.canskip": !0,
 		"sn.tagCh.doWait": !0,
 		"sn.tagCh.doWait_Kidoku": !0,

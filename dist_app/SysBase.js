@@ -1,5 +1,5 @@
 import { n as e } from "./CmnInterface.js";
-import { i as t, s as n, t as r } from "./CmnLib.js";
+import { c as t, i as n, t as r } from "./CmnLib.js";
 import { t as i } from "./EventListenerCtn.js";
 import { n as a } from "./ConfigBase.js";
 // src/sn/SysBase.ts
@@ -149,27 +149,27 @@ var o = class o {
 	isFullScr = !1;
 	cvsResize() {
 		if (!this.main) return;
-		let e = globalThis.innerWidth, t = globalThis.innerHeight, i = this.main.cvs, a = i.parentElement !== document.body;
+		let e = globalThis.innerWidth, n = globalThis.innerHeight, i = this.main.cvs, a = i.parentElement !== document.body;
 		if (a) {
-			let n = globalThis.getComputedStyle(i);
-			e = parseFloat(n.width), t = parseFloat(n.height);
+			let t = globalThis.getComputedStyle(i);
+			e = parseFloat(t.width), n = parseFloat(t.height);
 		}
 		if (r.isMobile) {
-			let n = screen.orientation.angle % 180 == 0;
-			(n && e > t || !n && e < t) && ([e, t] = [t, e]);
+			let t = screen.orientation.angle % 180 == 0;
+			(t && e > n || !t && e < n) && ([e, n] = [n, e]);
 		}
 		let o = i.getBoundingClientRect();
-		if (n(r.hDip, "expanding", !0) || a || r.stageW > e || r.stageH > t) {
-			if (r.stageW / r.stageH <= e / t ? (this.#a = t, this.#i = r.stageW / r.stageH * t) : (this.#i = e, this.#a = r.stageH / r.stageW * e), this.#o = this.#i / r.stageW, a) this.#l = 0, this.#u = 0;
+		if (t(r.hDip, "expanding", !0) || a || r.stageW > e || r.stageH > n) {
+			if (r.stageW / r.stageH <= e / n ? (this.#a = n, this.#i = r.stageW / r.stageH * n) : (this.#i = e, this.#a = r.stageH / r.stageW * e), this.#o = this.#i / r.stageW, a) this.#l = 0, this.#u = 0;
 			else {
-				let n = 1 - this.#o;
-				r.isMobile ? (this.#l = (e - this.#i) / 2 * n, this.#u = (t - this.#a) / 2 * n) : (this.#l = o.left * n, this.#u = o.top * n);
+				let t = 1 - this.#o;
+				r.isMobile ? (this.#l = (e - this.#i) / 2 * t, this.#u = (n - this.#a) / 2 * t) : (this.#l = o.left * t, this.#u = o.top * t);
 			}
 		} else this.#i = r.stageW, this.#a = r.stageH, this.#o = 1, this.#l = 0, this.#u = 0;
 		let s = i.parentElement.style;
 		a || (s.position = "relative", s.width = `${String(this.#i)}px`, s.height = `${String(this.#a)}px`);
 		let c = i.style;
-		c.width = s.width, c.height = s.height, a ? (this.#s = o.left, this.#c = o.top) : (this.#s = 0, this.#c = 0), this.isFullScr && (this.#s += (e - this.#i) / 2, this.#c += (t - this.#a) / 2);
+		c.width = s.width, c.height = s.height, a ? (this.#s = o.left, this.#c = o.top) : (this.#s = 0, this.#c = 0), this.isFullScr && (this.#s += (e - this.#i) / 2, this.#c += (n - this.#a) / 2);
 	}
 	use4ViteElectron(e, t, n, r) {
 		return !1;
@@ -286,9 +286,9 @@ top: ${String((r.stageH - a) / 2 * this.#o + a * (i.dy ?? 0))}px;`, n.classList.
 	#g = /* @__PURE__ */ new Set();
 	#_ = (e) => {
 		if (!e.key) return this.tglFlscr_sub().catch((e) => o.tglFlscr_HdrErr(e)), !1;
-		let n = e.key.toLowerCase();
-		return this.#g.has(n) || (this.#g.add(n), this.elc.add(document, t, (e) => {
-			o.modKey(e) + e.key.toLowerCase() === n && (e.stopPropagation(), this.tglFlscr_sub().catch((e) => o.tglFlscr_HdrErr(e)));
+		let t = e.key.toLowerCase();
+		return this.#g.has(t) || (this.#g.add(t), this.elc.add(document, n, (e) => {
+			o.modKey(e) + e.key.toLowerCase() === t && (e.stopPropagation(), this.tglFlscr_sub().catch((e) => o.tglFlscr_HdrErr(e)));
 		}, { passive: !0 })), !1;
 	};
 	static tglFlscr_HdrErr(e) {

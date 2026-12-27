@@ -1,5 +1,5 @@
 import { t as e } from "./SysBase.js";
-import { _ as t, l as n, s as r, t as i, u as a } from "./CmnLib.js";
+import { c as t, d as n, t as r, u as i, v as a } from "./CmnLib.js";
 import { n as o } from "./CmnInterface.js";
 import { t as s } from "./DebugMng.js";
 import "./Config.js";
@@ -36,8 +36,8 @@ p = "doc_crypto", m = "upd_url.json", h = class extends e {
 	}]) {
 		super(e, t), this.loaded(e, t);
 	}
-	async loaded(...[e, n]) {
-		await super.loaded(e, n), this.#e = await this.#t.invoke("getInfo"), i.isPackaged = this.#e.isPackaged, this.#n.on("log", (e, t) => console.info("main: %o", t)), this.$path_downloads = this.#e.downloads.replaceAll("\\", "/") + "/", i.isDbg = !!this.#e.env.SKYNOVEL_DBG && !i.isPackaged, i.isDbg && (this.extPort = t(this.#e.env.SKYNOVEL_PORT ?? "3776")), await this.run();
+	async loaded(...[e, t]) {
+		await super.loaded(e, t), this.#e = await this.#t.invoke("getInfo"), r.isPackaged = this.#e.isPackaged, this.#n.on("log", (e, t) => console.info("main: %o", t)), this.$path_downloads = this.#e.downloads.replaceAll("\\", "/") + "/", r.isDbg = !!this.#e.env.SKYNOVEL_DBG && !r.isPackaged, r.isDbg && (this.extPort = a(this.#e.env.SKYNOVEL_PORT ?? "3776")), await this.run();
 	}
 	#e = {
 		getAppPath: "",
@@ -87,16 +87,16 @@ p = "doc_crypto", m = "upd_url.json", h = class extends e {
 		this.#a && (this.#a = !1, this.flushSub());
 	};
 	async initVal(e, t) {
-		e["const.sn.isDebugger"] = !1, this.$path_userdata = i.isDbg ? this.#e.getAppPath.slice(0, -3) + ".vscode/" : this.#e.userData.replaceAll("\\", "/") + "/", this.flushSub = (e) => {
+		e["const.sn.isDebugger"] = !1, this.$path_userdata = r.isDbg ? this.#e.getAppPath.slice(0, -3) + ".vscode/" : this.#e.userData.replaceAll("\\", "/") + "/", this.flushSub = (e) => {
 			this.#t.invoke("flush", JSON.parse(JSON.stringify(this.data)), e);
 		}, await this.#s();
-		let r = e["const.sn.isFirstBoot"] = await this.#t.invoke("Store_isEmpty");
-		r ? (this.data.sys = o(), this.data.mark = {}, this.data.kidoku = {}) : this.setData(await this.#t.invoke("Store_get"));
-		let a = n(this.data.sys, "const.sn.nativeWindow.x", 0), s = n(this.data.sys, "const.sn.nativeWindow.y", 0), c = this.data.sys["const.sn.nativeWindow.w"] || i.stageW, l = this.data.sys["const.sn.nativeWindow.h"] || i.stageH, u = !1;
+		let n = e["const.sn.isFirstBoot"] = await this.#t.invoke("Store_isEmpty");
+		n ? (this.data.sys = o(), this.data.mark = {}, this.data.kidoku = {}) : this.setData(await this.#t.invoke("Store_get"));
+		let a = i(this.data.sys, "const.sn.nativeWindow.x", 0), s = i(this.data.sys, "const.sn.nativeWindow.y", 0), c = this.data.sys["const.sn.nativeWindow.w"] || r.stageW, l = this.data.sys["const.sn.nativeWindow.h"] || r.stageH, u = !1;
 		this.#l("save_win_inf", (n, { x: r, y: i, w: a, h: o }) => {
 			this.data.sys["const.sn.nativeWindow.x"] = r, this.data.sys["const.sn.nativeWindow.y"] = i, this.data.sys["const.sn.nativeWindow.w"] = a, this.data.sys["const.sn.nativeWindow.h"] = o, e["const.sn.screenResolutionX"] = screen.availWidth, e["const.sn.screenResolutionY"] = screen.availHeight, u ? this.flush() : (u = !0, t(this.data));
 		}), await this.#t.invoke("inited", this.cfg.oCfg, {
-			c: r,
+			c: n,
 			x: a,
 			y: s,
 			w: c,
@@ -139,8 +139,8 @@ p = "doc_crypto", m = "upd_url.json", h = class extends e {
 		this.#t.invoke("remove", `${this.$path_userdata}storage/${String(e)}/`);
 	};
 	close = () => (this.#o(), this.#t.invoke("win_close"), !1);
-	_export = () => (this.#o(), this.#t.invoke("zip", this.$path_userdata + "storage/", (this.arg.crypto ? "data_" : "data") + ".json", this.$path_downloads + (this.arg.crypto ? "" : "no_crypto_") + this.cfg.headNs + a("-", "_", "") + ".spd").then(() => {
-		i.debugLog && console.log("プレイデータをエクスポートしました"), this.fire("sn:exported", new MouseEvent("click"));
+	_export = () => (this.#o(), this.#t.invoke("zip", this.$path_userdata + "storage/", (this.arg.crypto ? "data_" : "data") + ".json", this.$path_downloads + (this.arg.crypto ? "" : "no_crypto_") + this.cfg.headNs + n("-", "_", "") + ".spd").then(() => {
+		r.debugLog && console.log("プレイデータをエクスポートしました"), this.fire("sn:exported", new MouseEvent("click"));
 	}).catch((e) => console.error(`[export] err: ${String(e)}`)), !1);
 	_import = () => (this.#t.invoke("showOpenDialog", {
 		title: "play data import",
@@ -150,7 +150,7 @@ p = "doc_crypto", m = "upd_url.json", h = class extends e {
 		}],
 		properties: ["openFile"]
 	}).then(async ({ canceled: e, filePaths: [t] }) => {
-		!e && t && (/\.swpd$/i.test(t) ? await this.#d(t) : await this.#u(t), i.debugLog && console.log("プレイデータをインポートしました"), this.fire("sn:imported", new MouseEvent("click")));
+		!e && t && (/\.swpd$/i.test(t) ? await this.#d(t) : await this.#u(t), r.debugLog && console.log("プレイデータをインポートしました"), this.fire("sn:imported", new MouseEvent("click")));
 	}).catch((e) => console.error(`[import] err: ${String(e)}`)), !1);
 	async #u(e) {
 		let t = this.flush, n;
@@ -215,7 +215,7 @@ p = "doc_crypto", m = "upd_url.json", h = class extends e {
 		if (!t) throw "[update_check] urlは必須です";
 		if (!t.endsWith("/")) throw "[update_check] urlの末尾は/にして下さい";
 		return this.#p(t).then(async (e) => {
-			i.debugLog && s.myTrace(`[update_check] url=${e}`, "D");
+			r.debugLog && s.myTrace(`[update_check] url=${e}`, "D");
 			let t = {
 				title: "アプリ更新",
 				icon: this.#e.getAppPath + `/${this.arg.crypto ? p : "doc"}/icon.png`,
@@ -261,24 +261,24 @@ p = "doc_crypto", m = "upd_url.json", h = class extends e {
 		let t = this.$path_userdata + m;
 		try {
 			if (!await this.#t.invoke("existsSync", t)) return e;
-			let n = await this.readFile(t, "utf8"), { url: r } = JSON.parse(await this.dec("json", n));
-			if (!r?.endsWith("/")) throw `${m} の url が不正です（末尾/が必要）`;
-			return i.debugLog && s.myTrace(`[update_check] ${m} でURLを上書きしました url=${r}`, "D"), r;
+			let n = await this.readFile(t, "utf8"), { url: i } = JSON.parse(await this.dec("json", n));
+			if (!i?.endsWith("/")) throw `${m} の url が不正です（末尾/が必要）`;
+			return r.debugLog && s.myTrace(`[update_check] ${m} でURLを上書きしました url=${i}`, "D"), i;
 		} catch (t) {
 			return s.myTrace(`[update_check] ${m} 読込失敗、既定URLにフォールバック ${String(t)}`, "ET"), e;
 		}
 	}
 	async #m(e, t, n) {
-		i.debugLog && s.myTrace("[update_check] _index.jsonを取得しました", "D");
-		let r = JSON.parse(e.txt);
-		if (!await this.#g(r.version, n)) return;
-		let a = this.#e.platform + "_" + this.#e.arch, o = r[a];
+		r.debugLog && s.myTrace("[update_check] _index.jsonを取得しました", "D");
+		let i = JSON.parse(e.txt);
+		if (!await this.#g(i.version, n)) return;
+		let a = this.#e.platform + "_" + this.#e.arch, o = i[a];
 		if (o) {
 			let { cn: e, path: r, sha512: i } = o;
 			await this.#_(t, a + "-" + e, r, i), await this.#v(n);
 			return;
 		}
-		let c = "", l = RegExp("^" + this.#e.platform + "_"), u = Object.entries(r).filter(([e]) => l.test(e));
+		let c = "", l = RegExp("^" + this.#e.platform + "_"), u = Object.entries(i).filter(([e]) => l.test(e));
 		for (let [, { path: e }] of u) c += "\n- " + e;
 		n.message = `CPU = ${this.#e.arch}
 に対応するファイルが見つかりません。同じOSのファイルをすべてダウンロードしますか？`, n.detail = `${String(u.length)} 個ファイルがあります` + c;
@@ -289,24 +289,24 @@ p = "doc_crypto", m = "upd_url.json", h = class extends e {
 		await this.#v(n);
 	}
 	async #h(e, t) {
-		let n = await this.#r(e + `latest${i.isMac ? "-mac" : ""}.yml`);
+		let n = await this.#r(e + `latest${r.isMac ? "-mac" : ""}.yml`);
 		if (!n.ok) {
-			if (i.debugLog) throw "[update_check] .ymlが見つかりません";
+			if (r.debugLog) throw "[update_check] .ymlが見つかりません";
 			return;
 		}
-		i.debugLog && s.myTrace("[update_check] .ymlを取得しました", "D");
-		let r = n.txt, a = /version: (.+)/.exec(r)?.[1];
+		r.debugLog && s.myTrace("[update_check] .ymlを取得しました", "D");
+		let i = n.txt, a = /version: (.+)/.exec(i)?.[1];
 		if (!a) throw "[update_check] .yml に version が見つかりません";
 		if (!await this.#g(a, t)) return;
-		let o = /path: (.+)/.exec(r);
+		let o = /path: (.+)/.exec(i);
 		if (!o) throw "[update_check] path が見つかりません";
 		let [, c] = o;
 		if (!c) throw "[update_check] path が見つかりません.";
-		i.debugLog && s.myTrace(`[update_check] path=${c}`, "D");
-		let l = /sha512: (.+)/.exec(r);
+		r.debugLog && s.myTrace(`[update_check] path=${c}`, "D");
+		let l = /sha512: (.+)/.exec(i);
 		if (!l) throw "[update_check] sha512 が見つかりません";
 		let [, u] = l;
-		i.debugLog && s.myTrace(`[update_check] sha=${u ?? ""}=`, "D");
+		r.debugLog && s.myTrace(`[update_check] sha=${u ?? ""}=`, "D");
 		let [, d, f] = /(.+)(\.\w+)/.exec(c) ?? [
 			"",
 			"",
@@ -316,36 +316,36 @@ p = "doc_crypto", m = "upd_url.json", h = class extends e {
 	}
 	async #g(e, t) {
 		let n = this.#e.getVersion;
-		if (i.debugLog && s.myTrace(`[update_check] 現在ver=${n} 新規ver=${e}`, "D"), e === n) return i.debugLog && s.myTrace("[update_check] バージョン更新なし", "I"), !1;
+		if (r.debugLog && s.myTrace(`[update_check] 現在ver=${n} 新規ver=${e}`, "D"), e === n) return r.debugLog && s.myTrace("[update_check] バージョン更新なし", "I"), !1;
 		t.detail = `現在 NOW ver ${n}
 新規 NEW ver ${e}`;
-		let { response: r } = await this.#t.invoke("showMessageBox", t);
-		return r > 0 ? !1 : (i.debugLog && s.myTrace("[update_check] アプリダウンロード開始", "D"), !0);
+		let { response: i } = await this.#t.invoke("showMessageBox", t);
+		return i > 0 ? !1 : (r.debugLog && s.myTrace("[update_check] アプリダウンロード開始", "D"), !0);
 	}
-	async #_(e, t, n, r) {
-		i.debugLog && s.myTrace(`[update_check] アプリファイルDL試行... url=${e + t}`, "D");
+	async #_(e, t, n, i) {
+		r.debugLog && s.myTrace(`[update_check] アプリファイルDL試行... url=${e + t}`, "D");
 		let a = await this.#i(e + t);
 		if (!a.ok) throw `[update_check] アプリファイルが見つかりません url=${e + t}`;
-		r ? await u(a.ab, r, n) : s.myTrace(`[update_check] 配布元に sha512 の指定が無く、照合できません file=${n}`, "W");
+		i ? await u(a.ab, i, n) : s.myTrace(`[update_check] 配布元に sha512 の指定が無く、照合できません file=${n}`, "W");
 		let o = this.#e.downloads + "/" + n;
-		i.debugLog && s.myTrace(`[update_check] pathDL=${o}`, "D"), await this.writeFile(o, new DataView(a.ab));
+		r.debugLog && s.myTrace(`[update_check] pathDL=${o}`, "D"), await this.writeFile(o, new DataView(a.ab));
 	}
 	async #v(e) {
-		i.debugLog && s.myTrace("アプリファイルを保存しました", "D"), e.buttons.pop(), e.message = `アプリ【${this.cfg.oCfg.book.title}】の更新パッケージを
+		r.debugLog && s.myTrace("アプリファイルを保存しました", "D"), e.buttons.pop(), e.message = `アプリ【${this.cfg.oCfg.book.title}】の更新パッケージを
 ダウンロードしました`, await this.#t.invoke("showMessageBox", e);
 	}
 	window = (e) => {
-		let t = n(e, "x", Number(this.val.getVal("sys:const.sn.nativeWindow.x", 0))), a = n(e, "y", Number(this.val.getVal("sys:const.sn.nativeWindow.y", 0))), o = n(e, "w", Number(this.val.getVal("sys:const.sn.nativeWindow.w", i.stageW))), c = n(e, "h", Number(this.val.getVal("sys:const.sn.nativeWindow.h", i.stageH)));
-		return this.#t.invoke("window", r(e, "centering", !1), t, a, i.stageW, i.stageH).catch((e) => s.myTrace(String(e), "ET")), this.val.setVal_Nochk("sys", "const.sn.nativeWindow.x", t), this.val.setVal_Nochk("sys", "const.sn.nativeWindow.y", a), this.val.setVal_Nochk("sys", "const.sn.nativeWindow.w", o), this.val.setVal_Nochk("sys", "const.sn.nativeWindow.h", c), this.flush(), !1;
+		let n = i(e, "x", Number(this.val.getVal("sys:const.sn.nativeWindow.x", 0))), a = i(e, "y", Number(this.val.getVal("sys:const.sn.nativeWindow.y", 0))), o = i(e, "w", Number(this.val.getVal("sys:const.sn.nativeWindow.w", r.stageW))), c = i(e, "h", Number(this.val.getVal("sys:const.sn.nativeWindow.h", r.stageH)));
+		return this.#t.invoke("window", t(e, "centering", !1), n, a, r.stageW, r.stageH).catch((e) => s.myTrace(String(e), "ET")), this.val.setVal_Nochk("sys", "const.sn.nativeWindow.x", n), this.val.setVal_Nochk("sys", "const.sn.nativeWindow.y", a), this.val.setVal_Nochk("sys", "const.sn.nativeWindow.w", o), this.val.setVal_Nochk("sys", "const.sn.nativeWindow.h", c), this.flush(), !1;
 	};
 	capturePage(e, t, n, r) {
 		this.#t.invoke("capturePage", e, t, n).catch((e) => s.myTrace(`[snapshot]保存に失敗しました ${String(e)}`)).finally(r);
 	}
 	async savePic(e, t) {
 		let n = t.slice(t.indexOf(",", 20) + 1);
-		await this.ensureFile(e), await this.writeFile(e, n, { encoding: "base64" }), i.debugLog && console.log(`画像ファイル ${e} を保存しました`);
+		await this.ensureFile(e), await this.writeFile(e, n, { encoding: "base64" }), r.debugLog && console.log(`画像ファイル ${e} を保存しました`);
 	}
 };
-export { i as CmnLib, c as Layer, l as PlgLayer, h as SysApp, r as argChk_Boolean, n as argChk_Num };
+export { r as CmnLib, c as Layer, l as PlgLayer, h as SysApp, t as argChk_Boolean, i as argChk_Num };
 
 //# sourceMappingURL=app.js.map

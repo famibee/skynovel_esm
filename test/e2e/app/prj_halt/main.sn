@@ -1,0 +1,315 @@
+; ***** タグの属性の誤りで停止することの検査用シナリオ（halt.e2e.ts が使用）*****
+[add_lay layer=base class=grp]
+[add_lay layer=mes class=txt]
+[current layer=mes]
+[macro name=mm]
+[endmacro]
+[event key=g label=*sub call=true global=true]
+[event key=u label=*prev call=true global=true]
+[event key=j label=*out call=true global=true]
+[event key=m label=*ifload global=true]
+[event key=b label=*outbad call=true global=true]
+[event key=n fn=other label=*rec global=true]
+[event key=sn:chgDarkMode label=*dark call=true global=true]
+開始。[s]
+
+*sub
+SUB。[return]
+
+*s_cond
+まつ。[p]
+[s cond="1+"]
+NG。[s]
+
+*s_amp
+まつ。[p]
+[s dmy=&1+]
+NG。[s]
+
+*if_exp
+まつ。[p]
+[if exp="1+"]
+NG。
+[else]
+NG。
+[endif]
+NG。[s]
+
+*if_cond
+まつ。[p]
+[if cond="1+" exp=true]
+NG。
+[endif]
+NG。[s]
+
+*elsif_exp
+まつ。[p]
+[if exp=false]
+NG。
+[elsif exp="1+"]
+NG。
+[else]
+NG。
+[endif]
+NG。[s]
+
+; 分岐の終わりの[else]の誤り
+*else_cond
+まつ。[p]
+[if exp=true]
+[else cond="1+"]
+NG。
+[endif]
+NG。[s]
+
+*jump_cond
+まつ。[p]
+[jump cond="1+" label=*sub]
+NG。[s]
+
+*call_cond
+まつ。[p]
+[call cond="1+" label=*sub]
+NG。[s]
+
+*macro_cond
+まつ。[p]
+[mm cond="1+"]
+NG。[s]
+
+*load_cond
+まつ。[p]
+[load cond="1+"]
+NG。[s]
+
+*else_noif
+まつ。[p]
+[else]
+NG。[s]
+
+*macro_dup
+まつ。[p]
+[macro name=mm]
+NG。
+[endmacro]
+NG。[s]
+
+*l_cond
+まつ。[p]
+[l cond="1+"]
+NG。[s]
+
+*p_cond
+まつ。[p]
+[p cond="1+"]
+NG。[s]
+
+*wait_cond
+まつ。[p]
+[wait cond="1+" time=10]
+NG。[s]
+
+*wait_time
+まつ。[p]
+[wait time=abc]
+NG。[s]
+
+*waitclick_cond
+まつ。[p]
+[waitclick cond="1+"]
+NG。[s]
+
+*wt_cond
+まつ。[p]
+[wt cond="1+"]
+NG。[s]
+
+*wv_nofn
+まつ。[p]
+[wv]
+NG。[s]
+
+*outbad
+[jump fn=other label=*typo]
+
+; [if]の中から呼んだ先でしおりを取る
+*ifsave
+[if exp=true]
+[call label=*ifsub]
+あと。[p]
+[endif]
+おわり。[s]
+*ifsub
+[if exp=true]
+[record_place]
+[save place=2]
+[endif]
+[return]
+*ifload
+[load place=2]
+
+; [pop_stack]の後に取るしおり
+*popif
+[if exp=true]
+[call label=*popa]
+[endif]
+NG。[s]
+*popa
+[call label=*popb]
+[return]
+*popb
+[pop_stack]
+[if exp=true]
+[record_place]
+[save place=3]
+とった。[s]
+[endif]
+
+; 停止中に呼んだサブルーチンから、別のファイルへ抜ける
+*out
+[jump fn=other label=*start]
+
+; しおりの復元中の通知
+*notify
+[record_place]
+まつ。[p]
+[save place=1]
+[load place=1]
+NG。[s]
+*dark
+DARK。[return]
+
+; [page]の演じ直しに失敗する（halt.e2e.ts が復元を失敗させる）
+*page
+&save:sn.doRecLog = true
+まえ。[p]
+なか。[p]
+NG。[s]
+*prev
+; 失敗したのに前の位置から実行が続くと、次の行が出る
+[page to=prev]
+NG。[s]
+
+; 予約のjumpが失敗しても、ローカル予約が残る
+*evjump
+[event key=w label=*sub call=true]
+[event key=x label=*nothing]
+まつ。[s]
+
+; 改ページの記録で、保存済みのしおりの履歴が消えない
+*slog
+&save:sn.doRecLog = true
+ろぐ。[p]
+[record_place]
+[save place=4]
+つぎ。[p]
+おわり。[s]
+
+; 続けて別のスロットへ保存しても、前のスロットは変わらない
+*twosave
+[record_place]
+[save place=5 text=A]
+[save place=6 text=B]
+ほぞん。[s]
+
+; [マクロ *]は呼び出し元の予約を戻さない
+*star
+[event key=w label=*sub call=true]
+[call label=*starsub]
+NG。[s]
+*starsub
+[mm *]
+なか。[s]
+
+; 正規表現の記号を含むマクロ名
+*rgx
+[macro name=q(]
+[endmacro]
+てすと。[s]
+
+; slot0が無くても[reload_script]できる
+*noslot
+[record_place]
+[if exp='tmp:reloaded != 1']
+	&tmp:reloaded = 1
+	[reload_script]
+[endif]
+よみなおし。[s]
+
+; 読み直したら[dump_script]の全文も送り直す
+*dump
+[dump_script set_fnc=__dump]
+[record_place]
+[if exp='tmp:reloaded != 1']
+	&tmp:reloaded = 1
+	[reload_script]
+[endif]
+よみなおし。[s]
+
+; 停止中に呼んだサブルーチンの、さらに呼び先から別ファイルへ抜ける
+*nest
+[event key=w label=*nest1 call=true]
+まつ。[p]
+[s cond="1+"]
+NG。[s]
+*nest1
+[call label=*nest2]
+NG。[s]
+*nest2
+[jump fn=other label=*nestrec]
+*nestfar
+[record_place]
+[save place=8]
+とおい。[s]
+
+; 停止中のcallから同じファイル内の[jump]で抜けても、記録できる
+*floor_same
+[event key=w label=*floor_same1 call=true]
+まつ。[p]
+[s cond="1+"]
+NG。[s]
+*floor_same1
+[jump label=*floor_same2]
+*floor_same2
+[record_place]
+[if exp="! tmp:loaded"]
+	[save place=7]
+&tmp:loaded = true
+	[load place=7]
+[endif]
+[er]ぬけた。[s]
+
+; 停止中のcallの中で取ったしおりは、読み込んで[return]すると停止する
+*floor_sub
+[event key=w label=*floor_sub1 call=true]
+まつ。[p]
+[s cond="1+"]
+NG。[s]
+*floor_sub1
+[record_place]
+[if exp="! tmp:loaded"]
+	[save place=7]
+&tmp:loaded = true
+	[load place=7]
+[endif]
+[er]なか。[l]
+[return]
+
+; 抜けて1段戻った先で取ったしおりも、読み込んで[return]できる
+*floor_ret
+[event key=w label=*floor_ret1 call=true]
+まつ。[p]
+[s cond="1+"]
+NG。[s]
+*floor_ret1
+[call label=*floor_ret2]
+[record_place]
+[if exp="! tmp:loaded"]
+	[save place=7]
+&tmp:loaded = true
+	[load place=7]
+[endif]
+[er]なか。[l]
+[return]
+*floor_ret2
+[jump fn=other label=*justret]

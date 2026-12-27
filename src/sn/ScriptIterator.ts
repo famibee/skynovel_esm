@@ -8,7 +8,7 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
-import {argChk_Boolean, getFn, CmnLib, argChk_Num, RPN_COMP_CHIN} from './CmnLib';
+import {argChk_Boolean, getFn, CmnLib, argChk_Num, RPN_COMP_CHIN, ShownError} from './CmnLib';
 import type {T_HTag, TArg, Script, TTag} from './Grammar';
 import type {T_Main, T_Variable, T_Mark, T_PropParser, T_HEvt2Fnc} from './CmnInterface';
 import {creSAVEDATA} from './CmnInterface';
@@ -55,12 +55,18 @@ export class ScriptIterator {
 	get scriptFn() {return this.#scriptFn}
 	#idxToken	= 0;
 	get idxToken() {return this.#idxToken}
-	subIdxToken() {--this.#idxToken}
+	subIdxToken() {if (! this.#isSteppedBack) --this.#idxToken}	// url の予約で戻し済みなら、そのまま
 	#lineNum	= 0;
 	get lineNum() {return this.#lineNum}
 	readonly addLineNum	= (len: number)=> {this.#lineNum += len};
-	jumpJustBefore() {this.#jumpWork(this.#scriptFn, '', --this.#idxToken)}
-		// 直前にジャンプ
+	// 直前にジャンプ。url の予約は読み進めないので、同じ待ちの間に何度呼ばれても戻すのは1回だけ
+	jumpJustBefore() {
+		if (this.#isSteppedBack || this.#idxToken < 0) return;	// 停止中は戻す先が無い
+
+		this.#isSteppedBack = true;
+		this.#jumpWork(this.#scriptFn, '', --this.#idxToken);
+	}
+	#isSteppedBack	= false;
 
 
 	#aCallStk	: CallStack[]	= [];	// FILOバッファ（push/pop）
@@ -429,16 +435,16 @@ export class ScriptIterator {
 
 	#aStack(): {fn: string, ln: number, col: number, nm: string, ma: string}[] {
 		const idx_n = this.#breakState === BreakState.Breaking ?1 :0;
-		const tkn0 = this.#script.aToken[this.#idxToken -1 +idx_n]!;
+		// 停止中（負の位置）はトークンが無い
+		const tkn0 = this.#script.aToken[this.#idxToken -1 +idx_n] ?? '';
 
 		const fn0 = this.#cnvSnPath4Dbg(this.#scriptFn);
-		const tag_name0 = tagToken2Name(tkn0);
-		const nm = tag_name0 ?`[${tag_name0}]` :tkn0;
+		const tag_name0 = tkn0.startsWith('[') ?tagToken2Name(tkn0) :'';	// タグ以外は例外になる
+		const nm = this.#idxToken < 0 ?'（停止中）' :tag_name0 ?`[${tag_name0}]` :tkn0;
 //console.log(`fn:ScriptIterator.ts aStack breakState:${this.#breakState} idx:${this.#idxToken -1} idx_n:${idx_n} tkn0:${tkn0}: fn0:${fn0} nm:${nm} tkn02:${this.#script.aToken[this.#idxToken -1]}: +tkn02:${this.#script.aToken[this.#idxToken]}:`);
 //console.log(`fn:ScriptIterator.ts     a:%o anum:%o`, this.script.aToken, this.script.aLNum);
 		const ma = String(this.val.getVal('mp:const.sn.macro') ?? '{}');
-		if (this.#idxToken === 0) return [{fn: fn0, ln: 1, col: 1, nm, ma}];
-
+		// 停止中（負の位置）も、呼び出し元は残っている
 		const lc0 = this.#cnvIdx2lineCol(this.#script, this.#idxToken);// -1不要
 //console.log(`fn:ScriptIterator.ts     ln:${lc0.ln} col:${lc0.col_s} col2:${this.#script.aLNum[this.#idxToken -1]}`);
 		const a = [{fn: fn0, ln: lc0.ln, col: lc0.col_s +1, nm, ma}];
@@ -447,13 +453,18 @@ export class ScriptIterator {
 
 		for (let i=len -1; i>=0; --i) {
 			const cs = this.#aCallStk[i]!;
+			// エラーで停止した位置から呼んだ分
+			if (cs.idx < 0) {
+				a.push({fn: this.#cnvSnPath4Dbg(cs.fn), ln: 1, col: 1, nm: '（停止中）', ma: cs.csArg[':hMp']['const.sn.macro']});
+				continue;
+			}
 			const st = this.#hScript[cs.fn];
 			if (! st) continue;
 			const tkn = st.aToken[cs.idx -1];
 			if (! tkn) continue;
 			const lc = this.#cnvIdx2lineCol(st, cs.idx);	// -1不要
 
-			const tag_name = tagToken2Name(tkn);
+			const tag_name = tkn.startsWith('[') ?tagToken2Name(tkn) :'';
 			a.push({
 				fn	: this.#cnvSnPath4Dbg(cs.fn),
 				ln	: lc.ln,
@@ -474,6 +485,28 @@ export class ScriptIterator {
 		// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
 		if (! tag_fnc) throw `未定義のタグ【${tag_name}】です`;
 
+		// 分岐や移動、停止を決めるタグは、属性の誤りでも停止する（[s]と同じ）。投げるだけだと
+		//	読み込みの待ちなどで再開した時に次のタグから実行し、予約イベントも受けない
+		try {return await this.#execTag(tag_name, args, tag_fnc)}
+		catch (e) {
+			if (this.#idxToken < 0 || ! this.#setHaltTag.has(tag_name)) throw e;	// 停止済みも含む
+
+			// '{ET}'と表示済みの分以外は、どのタグの誤りかを付ける
+			this.#failJump(e instanceof ShownError || String(e).startsWith('{ET}')
+				?e
+				:`[${tag_name}]例外 ${
+					e instanceof Error ?`mes=${e.message}(${e.name})` :String(e)
+				}`);
+		}
+	}
+	// 属性の誤りで停止するタグ。定義したマクロも足す
+	readonly	#setHaltTag = new Set([
+		'if', 'elsif', 'else', 's', 'l', 'p', 'waitclick',
+		'wait', 'wt', 'wv', 'wait_tsy', 'wb', 'wf', 'wl', 'ws', 'wq',	// 待ち
+		'jump', 'call', 'return', 'endmacro', 'load', 'reload_script',
+		'macro',	// 定義を読み飛ばす前に投げると、本文を実行してしまう
+	]);
+	async #execTag(tag_name: string, args: string, tag_fnc: (o: any)=> boolean): Promise<boolean> {
 		this.#alzTagArg.parse(args);
 		this.#procDebugtag(tag_name);
 
@@ -493,7 +526,8 @@ export class ScriptIterator {
 		const len = this.#aCallStk.length;
 		if (this.#alzTagArg.isKomeParam) {
 			if (len === 0) throw '属性「*」はマクロのみ有効です';
-			hArg = {...csa};
+			// ':'で始まるキーはコールスタックの管理用。引き継ぐと、呼び出し元の予約が早く戻る
+			hArg = Object.fromEntries(Object.entries(csa).filter(([k])=> ! k.startsWith(':')));
 		}
 		hArg[':タグ名'] = tag_name;
 	// #region タグ位置のコールスタック情報を埋め込むコード（デバッグ用）
@@ -730,7 +764,7 @@ export class ScriptIterator {
 											// トランス終了待ち
 			'wait_tsy'	: o=> this.hTag.stop_tsy(o),	// トゥイーン終了待ち
 			// 'wv',		：タグ内部で処理	// 動画再生終了待ち
-			'wait'			: ()=> false,	// ウェイトを入れる
+			'wait'			: o=> {argChk_Num(o, 'time', NaN); return false},	// ウェイトを入れる。誤りは出す
 			// 'playbgm',	：スルー不可		// BGM の演奏
 			// 'playse',	：タグ内部で処理	// 効果音の再生
 			'wb'	: ()=> this.hTag.stopfadese({buf: BUF_BGM}),
@@ -791,14 +825,11 @@ export class ScriptIterator {
 
 	//MARK: スタックのダンプ
 	#dump_stack() {
-		if (this.#idxToken === 0) {
-			console.group(`🥟 [dump_stack] スクリプト現在地 fn:${this.#scriptFn} line:1 col:0`);
-			console.groupEnd();
-			return false;
-		}
-
+		// 停止中（負の位置）も、呼び出し元は残っている
 		const lc0 = this.#cnvIdx2lineCol(this.#script, this.#idxToken);
-		const now = `スクリプト現在地 fn:${this.#scriptFn} line:${String(lc0.ln)} col:${String(lc0.col_s +1)}`;
+		const now = `スクリプト現在地 fn:${this.#scriptFn} ${
+			this.#idxToken < 0 ?'（停止中）' :`line:${String(lc0.ln)} col:${String(lc0.col_s +1)}`
+		}`;
 		console.group(`🥟 [dump_stack] ${now}`);
 		const len = this.#aCallStk.length;
 		if (len > 0) {
@@ -813,8 +844,8 @@ export class ScriptIterator {
 				const call_nm = cs.csArg[':タグ名'] ?? '';
 				const lc = this.#cnvIdx2lineCol(this.#hScript[cs.fn], cs.idx);
 				console.info(
-					`${String(len -i)}つ前のコール元 fn:${cs.fn} line:${
-						String(lc.ln)} col:${String(lc.col_s +1)
+					`${String(len -i)}つ前のコール元 fn:${cs.fn} ${
+						cs.idx < 0 ?'（停止中）' :`line:${String(lc.ln)} col:${String(lc.col_s +1)}`
 					}${
 						from_macro_nm ?'（['+ from_macro_nm +']マクロ内）' :' '
 					}で [${call_nm} ...]をコール`
@@ -827,9 +858,17 @@ export class ScriptIterator {
 	}
 	#cnvIdx2lineCol(st: Script | undefined, idx: number): {ln: number, col_s: number, col_e: number} {
 		const ret = {ln: 1, col_s: 0, col_e: 0};
-		if (! st) return ret;
+		// 停止中（負の位置）や、読み直して短くなったファイルの位置は変換できない
+		if (! st || idx <= 0 || idx > st.aToken.length) return ret;
 
 		let i = idx -1;
+		// 読み直したファイルは、通っていない所の行番号が無いので数える
+		if (! st.aLNum[i]) for (let j=0, ln=1; j<=i; ++j) {
+			ln = st.aLNum[j] ||= ln;	// ??はNaN不可
+
+			const tkn = st.aToken[j]!;
+			ln += numLF(tkn);
+		}
 		const lN = ret.ln = st.aLNum[i]!;
 		while (st.aLNum[i] === lN) {
 			const tkn = st.aToken[i]!;
@@ -862,10 +901,11 @@ export class ScriptIterator {
 
 		this.noticeBreak = (goto: boolean)=> {
 			if (this.#fnLastBreak !== this.#scriptFn) {
-				this.#fnLastBreak = this.#scriptFn;
-				this.#fncSet(
-					this.#hScrCache4Dump[this.#scriptFn] ??= this.#script.aToken.join('')
-				);
+				// 読めなかったファイルの仮のスクリプトは控えない
+				const isLoaded = this.#scriptFn in this.#hScript;
+				this.#fnLastBreak = isLoaded ?this.#scriptFn :'';
+				const txt = ()=> this.#script.aToken.join('');
+				this.#fncSet(isLoaded ?this.#hScrCache4Dump[this.#scriptFn] ??= txt() :txt());
 			}
 			this.#fncBreak(this.#lineNum, goto);
 		};
@@ -892,14 +932,15 @@ export class ScriptIterator {
 
 	#dumpErrLine = 5;
 	dumpErrForeLine() {
-		if (this.#idxToken === 0) {
+		if (this.#idxToken <= 0) {
 			console.group(`🥟 Error line (from 0 rows before) fn:${this.#scriptFn}`);
 			console.groupEnd();
 			return;
 		}
 
 		let s = '';
-		for (let i=this.#idxToken -1; i>=0; --i) {
+		// 読み直して短くなったファイルでは、位置が範囲の外のことがある
+		for (let i=Math.min(this.#idxToken, this.#script.aToken.length) -1; i>=0; --i) {
 			s = String(this.#script.aToken[i]) + s;
 			if (numLF(s) >= this.#dumpErrLine) break;
 		}
@@ -956,7 +997,7 @@ export class ScriptIterator {
 			if (! tkn) continue;
 
 			const uc = tkn.charCodeAt(0);	// TokenTopUnicode
-			if (uc === 10) {this.#lineNum += tkn.length; continue}	// \n 改行
+			this.#lineNum += numLF(tkn);	// 改行、[let_ml]の本文、複数行のタグ
 			if (uc !== 91) continue;	// [ タグ開始以外
 
 			const [tag_name, args] = tagToken2Name_Args(tkn);
@@ -1006,12 +1047,18 @@ export class ScriptIterator {
 		if (! argChk_Boolean(hArg, 'count', false)) this.#eraseKidoku();
 
 		const {fn} = hArg;
-		if (fn) this.#cnvSnPath(fn);	// chk only
+		this.#chkCallArg(fn, hArg.label);	// コールスタックを積む前に
 		this.#callSub({...hArg}, ReadingState.popLocalEvts());
 			// ':hEvt1Time'の扱いだけは[macro]と異なる
+		this.#csCalling = this.#aCallStk.at(-1);
 
 		if (argChk_Boolean(hArg, 'clear_local_event', false)) this.hTag.clear_event({});
 		return this.#jumpWork(fn, hArg.label);
+	}
+	// 投げる時は停止してから（そのままだと、後で再開した時に次のタグから実行する）
+	#chkCallArg(fn: string | undefined, label: string | undefined) {
+		if (fn) try {this.#cnvSnPath(fn)} catch (e) {this.#failJump(e)}
+		this.#chkJumpArg(fn, label);
 	}
 	#callSub(hArg: TArg, hEvt1Time?: T_HEvt2Fnc) {
 		const csa: ICallStackArg = {
@@ -1020,7 +1067,8 @@ export class ScriptIterator {
 			':hMp'		: this.val.cloneMp(),
 			':lenIfStk'	: this.#aIfStk.length,
 		};
-		this.#script.aLNum[this.#idxToken] = this.#lineNum;	// 戻ったときの行番号
+		// 戻ったときの行番号。[load label=]からの呼び出しでは、#script が #scriptFn の物でないので書かない
+		if (this.#hScript[this.#scriptFn] === this.#script) this.#script.aLNum[this.#idxToken] = this.#lineNum;
 		if (! this.#resvToken) {csa[':resvToken'] = ''; this.#clearResvToken()}
 		this.#aCallStk.push(new CallStack(this.#scriptFn, this.#idxToken, csa));
 		this.#aIfStk.unshift(-1);	// 最初に要素を追加
@@ -1028,11 +1076,47 @@ export class ScriptIterator {
 
 	//MARK: シナリオジャンプ
 	#jump(hArg: TArg) {
+		this.#chkCallArg(hArg.fn, hArg.label);	// 位置を書き換える前なら、該当行が表示できる
 		if (! argChk_Boolean(hArg, 'count', true)) this.#eraseKidoku();
 
+		this.#leaveHaltedCall(hArg.fn);
 		this.#aIfStk[0] = -1;
 		return this.#jumpWork(hArg.fn, hArg.label);
 	}
+
+	// 予約イベントのjump。ローカル予約は消すが、飛べずに停止したら戻す（残りの予約で抜けられるように）
+	jumpByRsv(hArg: TArg): boolean {
+		this.#evtBeforeRsv = ReadingState.localEvts;
+		this.hTag.clear_event({});
+		return this.hTag.jump(hArg);
+	}
+	#evtBeforeRsv: T_HEvt2Fnc | undefined;
+	// 飛べた時の後始末
+	#jumped() {
+		this.#csCalling = undefined;
+		this.#aLeaving = [];
+		this.#evtBeforeRsv = undefined;
+	}
+
+	// 停止中に呼んだサブルーチンから、別のファイルへ[jump]したら抜けたとみなす（同じファイル内は、
+	//	サブルーチン内の移動と区別できない）。項目は残すので、[return]すれば停止位置へ戻る
+	#leaveHaltedCall(fn: string | undefined) {
+		const i = this.#aCallStk.findLastIndex(cs=> cs.idx < 0);
+		const cs = this.#aCallStk[i];
+		// 移動に失敗すると#scriptFnは飛び先のままなので、抜けようとした時のファイル名と比べる
+		if (! fn || ! cs || cs.isLeft || fn === (cs.leftFrom ?? this.#scriptFn)) return;
+
+		cs.leftFrom ??= this.#scriptFn;
+		// 内側の項目にも付ける（残ると、それが呼び元になる）。抜けた後に呼んだ分には付けない
+		this.#aLeaving = this.#aCallStk.slice(i);
+		for (const c of this.#aLeaving) c.isLeft = true;
+	}
+	// 抜ける途中の項目。移動に失敗したら印を外す
+	#aLeaving: CallStack[] = [];
+	#lenLeft(): number {return this.#aCallStk.findLastIndex(cs=> cs.isLeft) +1}
+	// 停止位置から呼んだ項目と抜けた項目は「床」。しおりや履歴の位置は、これより上で調べる
+	//	（しおりには床があることを残し、読み込んだら停止位置へ戻る項目を1つ積み直す）
+	#lenFloor(): number {return this.#aCallStk.findLastIndex(cs=> cs.idx < 0 || cs.isLeft) +1}
 
 	//MARK: コールスタック破棄
 	#pop_stack(hArg: TArg) {
@@ -1040,6 +1124,8 @@ export class ScriptIterator {
 		else if (! this.#aCallStk.pop()) throw 'スタックが空です';
 		this.#clearResvToken();
 		this.#aIfStk = [-1];
+		// 残った項目の深さも合わせる。大きいままだと、呼び先で開いた[if]が呼び元の分になる
+		for (const cs of this.#aCallStk) cs.csArg[':lenIfStk'] = 1;
 		this.val.setMp(creMP());
 
 		return false;
@@ -1047,6 +1133,8 @@ export class ScriptIterator {
 
 	//MARK: サブルーチンから戻る
 	#return(hArg: TArg) {
+		// 位置を書き換える前なら、該当行が表示できる
+		if (hArg.fn || hArg.label) this.#chkCallArg(hArg.fn, hArg.label);
 		const cs = this.#aCallStk.pop();
 		if (! cs) throw 'スタックが空です';
 		const csa = cs.csArg;
@@ -1070,9 +1158,18 @@ export class ScriptIterator {
 		const {fn, label} = hArg;
 		if (fn || label) return this.#jumpWork(fn, label);
 
-		if (cs.fn in this.#hScript) {this.#jump_light(cs); return false}
-		return this.#jumpWork(cs.fn, '', cs.idx);	// 確実にスクリプトロードなので
+		// [load label=]の呼び出し先から保存先へ戻る時は、記録し直す
+		const isLoadReturn = cs === this.#csLoadReturn;
+		if (cs.fn in this.#hScript) {
+			this.#jump_light(cs);
+			// 呼び出し先で読み直された場合は、読み込みを通らないのでここで記録する
+			if (isLoadReturn) this.hTag.record_place({});
+			return false;
+		}
+		return this.#jumpWork(cs.fn, '', cs.idx, ! isLoadReturn);	// 確実にスクリプトロードなので
 	}
+	// [load label=]が積んだコールスタックの項目。同じファイルへの他の[return]と区別する
+	#csLoadReturn	: CallStack | undefined;
 
 	#resvToken	= '';
 	#clearResvToken() {
@@ -1082,11 +1179,14 @@ export class ScriptIterator {
 
 
 	#skipLabel = '';
-	#jumpWork(fn = '', label = '', idx = 0): boolean {
+	// isResume：マクロ呼び出しや[return]で、続きへ戻るための読み込み
+	#jumpWork(fn = '', label = '', idx = 0, isResume = false): boolean {
 		if (CmnLib.debugLog) console.log(`📜 %c1:jumpWork%c fn:${fn} lbl:${label} idx:${String(idx)}`, 'color:#3B0;', '');
-		if (! fn && ! label) this.main.errScript('[jump系] fnまたはlabelは必須です');
+		this.#chkJumpArg(fn, label);
+		// 読み込み中に別のジャンプが割り込んでも、そちらでは使わない
+		const reseekMacro = this.#reseekMacro;
+		this.#reseekMacro = undefined;
 		if (label) {
-			if (! label.startsWith('*')) this.main.errScript('[jump系] labelは*で始まります');
 			this.#skipLabel = label;
 			if (! this.#skipLabel.startsWith('**')) this.#idxToken = idx;
 		}
@@ -1095,16 +1195,24 @@ export class ScriptIterator {
 			this.#idxToken = idx;
 		}
 
-		if (! fn) {this.analyzeInit(); return false}
-		if (fn.includes('@')) throw '[jump系] fn には文字「@」は禁止です';
-
-		const full_path = this.#cnvSnPath(fn);
+		if (! fn) {this.#analyzeInitOrHalt(); return false}
+		// 位置は書き換えた後なので、投げる時は停止してから
+		let full_path: string;
+		try {
+			if (fn.includes('@')) throw '[jump系] fn には文字「@」は禁止です';
+			full_path = this.#cnvSnPath(fn);
+		} catch (e) {this.#failJump(e)}
 		// 今のファイルと同じ名前でも、キャッシュに無ければ読み直す（[load]・[reload_script]で
 		//	消した場合や、前回の読み込みに失敗した場合）
 		this.#scriptFn = fn;
 		const st = this.#hScript[fn];
-		if (st) {this.#script = st; this.analyzeInit(); return false}
+		if (st) {this.#script = st; this.#reseekMacro = reseekMacro; this.#analyzeInitOrHalt(); return false}
+		// 読めずに停止した位置へ[return]で戻る時は、読み直さない
+		if (idx < 0 && ! label) {this.#setStubScript(); return false}
 
+		// 読み込み中に別のジャンプが割り込むと書き換わるので、控えておく
+		const idxLoad = this.#idxToken;
+		const skipLabel = this.#skipLabel;
 		const RPN_JUMPWORK = `jumpWork fn:${fn}`;
 		Reading.beginProc(RPN_JUMPWORK);
 		let fp_diff = '';
@@ -1118,6 +1226,7 @@ export class ScriptIterator {
 			// 派生ファイルはない
 			ldr.add({name: fn, url: full_path});
 		}
+		let isDecFailed = false;
 		ldr.use((res, next)=> {
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
 			this.sys.dec(res.extension, res.data).then(d=> {
@@ -1125,39 +1234,83 @@ export class ScriptIterator {
 				next();
 			})
 			.catch((e: unknown)=> {
+				isDecFailed = true;
 				this.main.errScript(`[jump系]snロード失敗です fn:${res.name} ${String(e)}`, false);
 				next();
 			});
 		})
 		.load((_ldr, hRes)=> {
 			Reading.endProc(RPN_JUMPWORK);
-			if (fp_diff) {	// 派生ファイルが存在する場合
-				const scrBase: string = hRes[fn +':base']!.data;
-				const scrDiff: string = hRes[fn]!.data;
-				const aBase: string[] = scrBase.split('\n');
-				const aDiff: string[] = scrDiff.split('\n');
-				const lenB = aBase.length;
-				const lenD = aDiff.length;
-				// 【派生スクリプト】の空行へ、【基底スクリプト】の同じ行の内容をコピー
-				for (let i=0; i<lenD && i<lenB; ++i) aDiff[i] ||= aBase[i] ?? '';
+			// ここは上の endProc() で再開を予約した後。例外を外へ出すと、飛び先が定まらないまま
+			//	実行が続く（読み込めない派生ファイル、無いラベル、読み直しで消えたマクロ定義など）
+			try {
+				// 復号前の中身は実行しない。表示は済んでいる
+				if (isDecFailed) throw new ShownError(`snロード失敗です fn:${fn}`);
+				if (fp_diff) {	// 派生ファイルが存在する場合
+					const scrBase: string = hRes[fn +':base']!.data;
+					const scrDiff: string = hRes[fn]!.data;
+					const aBase: string[] = scrBase.split('\n');
+					const aDiff: string[] = scrDiff.split('\n');
+					const lenB = aBase.length;
+					const lenD = aDiff.length;
+					// 【派生スクリプト】の空行へ、【基底スクリプト】の同じ行の内容をコピー
+					for (let i=0; i<lenD && i<lenB; ++i) aDiff[i] ||= aBase[i] ?? '';
 
-				// 【接尾辞つきファイル】として扱う
-				hRes[fn]!.data = aDiff.join('\n');
-				// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-				delete hRes[fn +':base'];
+					// 【接尾辞つきファイル】として扱う
+					hRes[fn]!.data = aDiff.join('\n');
+					// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+					delete hRes[fn +':base'];
+				}
+
+
+				this.#scriptFn = fn;
+				this.#idxToken = idxLoad;
+				this.#skipLabel = skipLabel;
+				this.nextToken = this.#nextToken_Proc;
+				this.#lineNum = 1;
+
+				// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+				if (! this.#resolveScript(hRes[fn]!.data)) return;
+				this.#reseekMacro = reseekMacro;
+				this.analyzeInit();
+				this.#jumped();
+				// 続きへ戻るだけの時は、[record_place]した位置を変えない。飛び先が無い時も残さないよう、
+				//	analyzeInit() の後に、読み込んだ時の位置で記録する
+				if (! isResume) {
+					const idxTo = this.#idxToken;
+					this.#idxToken = idxLoad;
+					this.hTag.record_place({});
+					this.#idxToken = idxTo;
+					this.#markBoot ??= this.#mark;	// 最初は起動時の読み込み
+				}
+			} catch (e) {
+				// 読めていなければ、表示の前に置き換える（前のファイルの内容を出さない）
+				if (! this.#hScript[fn]) this.#setStubScript();
+				// ダンプの表示で例外が出ても停止する
+				try {
+					// '{ET}'はタイトルとダンプに表示済みで、コンソールには出ていない
+					if (String(e).startsWith('{ET}')) console.error(String(e));
+					else if (! (e instanceof ShownError)) this.main.errScript(`[jump系]例外 fn:${fn} ${
+						e instanceof Error ?`mes=${e.message}(${e.name})` :String(e)
+					}`, false);
+				}
+				finally {this.#halt()}
 			}
-
-
-			this.nextToken = this.#nextToken_Proc;
-			this.#lineNum = 1;
-
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-			this.#resolveScript(hRes[fn]!.data);
-			this.hTag.record_place({});
-			this.analyzeInit();
 		});
 
 		return true;
+	}
+	#chkJumpArg(fn = '', label = '') {
+		const mes = ! fn && ! label ?'[jump系] fnまたはlabelは必須です'
+			:label && ! label.startsWith('*') ?'[jump系] labelは*で始まります'
+			:'';
+		if (mes) this.#failJump(mes);	// そのままだと、後で再開した時に次のタグから実行する
+	}
+	// 飛び先が無ければ停止してから投げ直す。そのままだと、後で再開した時にファイルの冒頭などから実行する
+	#analyzeInitOrHalt() {
+		try {this.analyzeInit()}
+		catch (e) {this.#failJump(e)}
+		this.#jumped();
 	}
 	private	analyzeInit(): void {
 		if (CmnLib.debugLog) console.log(`📜 %c9:analyzeInit%c fn:${this.#scriptFn} lbl:${this.#skipLabel} idx:${String(this.#idxToken)}`, 'color:#3B0;', '');
@@ -1174,9 +1327,11 @@ export class ScriptIterator {
 	// シナリオ解析処理ループ・冒頭処理
 	nextToken = ()=> '';	// 初期化前に終了した場合向け
 	#nextToken_Proc(): string {
+		if (this.#idxToken < 0) return '[s]';	// 停止中（#halt()）
 		if (this.#errOverScr()) return '';
 
 		this.#recordKidoku();
+		this.#isSteppedBack = false;
 
 		// トークンの行番号更新
 		this.#script.aLNum[this.#idxToken] ||= this.#lineNum;	// ??はNaN不可
@@ -1189,8 +1344,9 @@ export class ScriptIterator {
 	#dbgToken = (_token: string)=> { /* empty */ };
 	#errOverScr(): boolean {
 		if (this.#idxToken < this.#script.len) return false;
-		this.main.errScript('スクリプト終端です errOverScr');
-		return true;
+		const mes = 'スクリプト終端です errOverScr';
+		this.main.errScript(mes, false);
+		throw new ShownError(mes);	// 受けた側で、もう一度表示しない
 	}
 
 
@@ -1202,6 +1358,7 @@ export class ScriptIterator {
 		const len = st.aToken.length;
 		let ln = iln, skipLabel = iskipLabel;
 		if (! skipLabel) {	// ラベルジャンプ以外（先頭から開始）
+			if (idx < 0) return {idx, ln};	// 停止位置へ戻る
 			if (this.#errOverScr()) return {idx, ln};
 
 			if (! st.aLNum[idx]) {	// NaN、undefined は falsy
@@ -1211,8 +1368,7 @@ export class ScriptIterator {
 					st.aLNum[j] ||= ln;	// ??はNaN不可
 
 					const tkn = st.aToken[j]!;
-					if (tkn.startsWith('\n')) ln += tkn.length;	// \n 改行
-					else ln += numLF(tkn);
+					ln += numLF(tkn);	// [let_ml]の本文は改行で始まることがある
 				}
 				st.aLNum[idx] = ln;
 			}
@@ -1226,11 +1382,12 @@ export class ScriptIterator {
 		const a_skipLabel = skipLabel.match(this.#REG_NONAME_LABEL);
 		if (a_skipLabel) {
 			skipLabel = a_skipLabel[1]!;
+			if (idx < 0) DebugMng.myTrace('[jump系] 停止中は無名ラベルへ飛べません', 'ET');
 			let i = idx;
 			switch (a_skipLabel[2]) {
 			case 'before':
 				while (st.aToken[--i] !== skipLabel) {
-					if (i === 0) DebugMng.myTrace(`[jump系 無名ラベルbefore] 
+					if (i <= 0) DebugMng.myTrace(`[jump系 無名ラベルbefore] 
 						${String(ln)} 行目以前で ${inMacro ?'マクロ内に' :''} ラベル【 ${skipLabel} 】がありません`, 'ET');
 					if (inMacro && st.aToken[i]!.search(this.#REG_TOKEN_MACRO_BEGIN) > -1) DebugMng.myTrace('[jump系 無名ラベルbefore] マクロ内にラベル【'+ skipLabel +'】がありません', 'ET');
 				}
@@ -1283,7 +1440,7 @@ export class ScriptIterator {
 	}
 
 	#hScript	: HScript	= Object.create(null);	//{} シナリオキャッシュ
-	#resolveScript(txt: string) {
+	#resolveScript(txt: string): boolean {	// false：読めずに停止した
 		let mes = '';
 		try {
 			mes = 'ScriptIterator.resolveScript';
@@ -1291,18 +1448,78 @@ export class ScriptIterator {
 			mes = 'ScriptIterator.replaceScript_Wildcard';
 			this.#replaceScript_Wildcard(scr);
 			this.#hScript[this.#scriptFn] = this.#script = scr;
+			// 読み直した分は、[dump_script]の表示も送り直す。読み込みの前に捨てると、待つ間の
+			//	stop()で古い内容がまた控えられる
+			// eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+			delete this.#hScrCache4Dump[this.#scriptFn];
+			this.#fnLastBreak = '';
 		}
 		catch (e) {
 			if (e instanceof Error) mes += `例外 mes=${e.message}(${e.name})`;
 			else mes = String(e);
+			// 先に置き換える。errScript() の停止通知で、前の内容が新しいファイル名の分として出ない
+			this.#setStubScript();
 			this.main.errScript(mes, false);
-			// 停止する。前のスクリプトのまま先へ進むと、[jump]を繰り返して固まる
-			this.#script = {aToken: ['[s]'], len: 1, aLNum: [1]};
-			this.#idxToken = 0;
-			this.#skipLabel = '';
-			this.#reseekMacro = undefined;
+			this.#halt();
+			return false;
 		}
 		this.val.touchAreaKidoku(this.#scriptFn);
+		return true;
+	}
+	// 呼び出し先へ飛んでいる途中の、コールスタックの項目
+	#csCalling: CallStack | undefined;
+	// 呼び出し先へ飛べなかった時は、積んだ項目を捨てる。残すと、セーブポイントが呼び出し元のままになる
+	#dropCallFrame() {
+		const cs = this.#csCalling;
+		this.#csCalling = undefined;
+		if (! cs || this.#aCallStk.at(-1) !== cs) return;
+
+		this.#aCallStk.pop();
+		this.#aIfStk.shift();
+		this.val.setMp(cs.csArg[':hMp']);
+		const hEvt = cs.csArg[':hEvt1Time'];
+		if (hEvt) ReadingState.pushLocalEvts(hEvt);
+	}
+	// 今のファイルのスクリプトが読めなかった時に置く仮の物。残すと、前のファイルの内容を
+	//	新しいファイル名で実行してしまう
+	#setStubScript() {
+		this.#script = {aToken: ['[s]'], len: 1, aLNum: [1]};
+		this.val.touchAreaKidoku(this.#scriptFn);	// 無いと、イベントなどで例外が出る
+	}
+	// 読み込みを伴わずに失敗した時は、停止して[s]を実行する。そのままだとクリック直後などは
+	//	予約イベントを受けない。読み込み後の失敗では、再開が予約済みなので #halt() だけでよい
+	#haltAndWait() {
+		this.#halt();
+		// 新しい #main() は、投げた例外を古い #main() が受けるより先に走ることがある。
+		//	位置が負なので、[s]を実行するだけ
+		this.main.resume();
+	}
+	// 飛び先の誤り。イベントから呼ばれた時は受ける所が無いので、ここで表示する。停止する前に
+	//	表示するので、位置を書き換える前の失敗（指定の誤りなど）では該当行も出る
+	#failJump(e: unknown): never {
+		// '{ET}'はタイトルとダンプに表示済みで、コンソールへは受けた側が出す
+		const isTraced = String(e).startsWith('{ET}');
+		try {
+			if (! isTraced && ! (e instanceof ShownError)) this.main.errScript(String(e), false);
+		}
+		finally {this.#haltAndWait()}	// ダンプの表示で例外が出ても停止する
+		throw isTraced ?e :new ShownError(String(e));
+	}
+	// 停止する。前の位置のまま先へ進むと、[jump]を繰り返して固まる。
+	//	読み出し位置を負にする間は、何度再開しても[s]。停止中にイベントを呼んで[return]した時も
+	//	この位置へ戻る。[jump]などで位置が変われば抜ける。ファイル名はそのまま（しおりなどで使う）
+	#halt() {
+		this.#dropCallFrame();
+		if (this.#evtBeforeRsv) {
+			ReadingState.pushLocalEvts(this.#evtBeforeRsv);
+			this.#evtBeforeRsv = undefined;
+		}
+		for (const cs of this.#aLeaving) cs.isLeft = false;
+		this.#aLeaving = [];
+		this.#idxToken = -1;
+		this.#skipLabel = '';
+		this.#reseekMacro = undefined;
+		this.#clearResvToken();
 	}
 
 	#jump_light(cs: CallStack) {
@@ -1313,8 +1530,11 @@ export class ScriptIterator {
 		this.#idxToken	= cs.idx;
 		const st = this.#hScript[this.#scriptFn];
 		if (st) this.#script = st;
-		// 呼び出し中にファイルが読み直されると記録が無いので、その時は数え直す
-		this.#lineNum = this.#seekScript(this.#script, false, 1, '', cs.idx).ln;
+		// 呼び出し中にファイルが読み直されると記録が無いので、その時は数え直す。
+		//	戻り先が終端の時は、次の読み出しでエラーになる
+		const {aLNum, len} = this.#script;
+		if (aLNum[cs.idx]) this.#lineNum = aLNum[cs.idx]!;
+		else if (cs.idx < len) this.#lineNum = this.#seekScript(this.#script, false, 1, '', cs.idx).ln;
 //console.log(`fn:ScriptIterator.ts %cjump_light cs ${cs.fn}:${this.#lineNum} idx:${cs.idx}`, 'background-color:#a03b79;');
 	}
 
@@ -1359,7 +1579,7 @@ export class ScriptIterator {
 		const ar = this.val.touchAreaKidoku(this.#scriptFn);
 
 		// マクロ内やサブルーチンではisKidokuを変更させない
-		if (this.#aCallStk.length > 0) {ar.record(this.#idxToken); return}
+		if (this.#aCallStk.length > this.#lenFloor()) {ar.record(this.#idxToken); return}
 
 		this.#isKidoku = ar.search(this.#idxToken);
 		this.val.setVal_Nochk('tmp', 'const.sn.isKidoku', this.#isKidoku);
@@ -1381,8 +1601,8 @@ export class ScriptIterator {
 		let fn	= this.#scriptFn;
 		let idx	= this.#idxToken;
 		let len	= this.#script.len;
-		if (this.#aCallStk.length > 0) {
-			const cs = this.#aCallStk[0]!;
+		const cs = this.#aCallStk[this.#lenFloor()];
+		if (cs) {
 			fn  = cs.fn;
 			idx = cs.idx;
 			const st = this.#hScript[fn];
@@ -1442,16 +1662,20 @@ export class ScriptIterator {
 		const reseek = (st: Script): number=> {
 			const a = st.aToken.flatMap((t, i)=> t === tknDef ?[i] :[]);
 			const i = a[nth] ?? st.aToken.findIndex(t=> this.#isMacroDef(t, name));
-			if (i < 0) this.main.errScript(`マクロ[${name}]の定義が見つかりません`);
+			if (i < 0) throw `マクロ[${name}]の定義が見つかりません`;
 			scr = st;
 			cs = new CallStack(cs.fn, i +1);
 			return cs.idx;
 		};
-		this.#strStepin += '|'+ name;
+		this.#strStepin += '|'+ name.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		this.#setHaltTag.add(name);
 		// (new RegExp("~")) の場合は、バックスラッシュは２つ必要
-		this.#REGSTEPIN = new RegExp(`\\[(${this.#strStepin})\\b`);
+		// \b は日本語の名前や記号で終わる名前に使えない
+		this.#REGSTEPIN = new RegExp(`\\[(${this.#strStepin})(?=[\\s;\\]]|$)`);
 		this.hTag[<keyof T_HTag>name] = hArgM=> {
 			// hArgM.design_unit = hArg.design_unit;
+				// design_unit を引き継いでいない疑いがあるが、デザインモードと同じく凍結（再検討しない）。
+				//	6976bdb「howler@2.2.4 へ」でコメントアウトされた。影響は未確認
 			this.#callSub(hArgM);
 
 			// AIRNovelの仕様：親マクロが子マクロコール時、*がないのに値を引き継ぐ
@@ -1468,7 +1692,8 @@ export class ScriptIterator {
 			if (this.#hScript[cs.fn] === scr) {this.#jump_light(cs); return false}
 
 			this.#reseekMacro = reseek;	// 読み込み後に analyzeInit() で呼ぶ
-			return this.#jumpWork(cs.fn, '', cs.idx);
+			this.#csCalling = this.#aCallStk.at(-1);
+			return this.#jumpWork(cs.fn, '', cs.idx, true);
 		};
 
 		for (; this.#idxToken < this.#script.len; ++this.#idxToken) {
@@ -1481,9 +1706,7 @@ export class ScriptIterator {
 				return false;
 			}
 
-			const uc = token.charCodeAt(0);	// TokenTopUnicode
-			if (uc === 10) this.#lineNum += token.length;	// \n 改行
-			else if (uc === 91) this.#lineNum += numLF(token);	// [ タグ開始
+			this.#lineNum += numLF(token);	// 改行、[let_ml]の本文、複数行のタグ
 		}
 		throw `マクロ[${name}]定義の終端・[endmacro]がありません`;
 	}
@@ -1495,7 +1718,7 @@ export class ScriptIterator {
 		return this.#alzTagArg.hPrm.name?.val === name;
 	}
 	#strStepin	= 'call';
-	#REGSTEPIN	= /\[(call)\b/;	// https://regex101.com/r/Lk9ASK/1
+	#REGSTEPIN	= /\[(call)(?=[\s;\]]|$)/;	// https://regex101.com/r/Lk9ASK/1
 
 
 	//MARK: しおりの読込
@@ -1533,10 +1756,17 @@ export class ScriptIterator {
 
 		this.#aIfStk = [...this.#mark.aIfStk];
 		this.#aCallStk = [];
+		// 停止位置を床にしていたしおりは、[return]で停止するようにする
+		if (this.val.getVal('save:const.sn.haltFloor')) this.#aCallStk.push(new CallStack(
+			String(this.val.getVal('save:const.sn.scriptFn')), -1, {':hMp': creMP(), ':lenIfStk': 1},
+		));
 		CmnTween.stopEndTrans();	// 実行中の[trans]/[quake]は終了状態まで進めて後始末する
 		CmnTween.stopAllTw();
 
-		const aPrmPlayback = this.#layMng.playback(this.#mark.hPages);
+		// 変数などは移動先の物に書き換わっているので、失敗したら停止する（[page]の演じ直しも）
+		let aPrmPlayback: Promise<void>[];
+		try {aPrmPlayback = this.#layMng.playback(this.#mark.hPages)}
+		catch (e) {this.#failJump(e)}
 		Reading.isRestoring = true;	// 上が例外なら立てない
 		const p = Promise.allSettled([...ap, ...aPrmPlayback])
 		.then(()=> {
@@ -1551,7 +1781,7 @@ export class ScriptIterator {
 				// if (ret)		// 中で非同期で endProc() を呼ぶのでまかせる
 				// if (! ret)	// 同期でなにもせずすぐ返る
 			})
-			.catch((e: unknown)=> console.error('loadFromMark e:%o', e));
+			.catch((e: unknown)=> this.#haltOnLoadErr(e));
 			return true;
 		}
 
@@ -1562,25 +1792,48 @@ export class ScriptIterator {
 		delete this.#hScript[fn2];	// 必ずスクリプトを再読込。吉里吉里に動作を合わせる
 		const {label} = hArg;
 		p.then(label ?()=> {
+			// 指定の誤りは、保存先へ移る前に調べて、[load]を書いた側の位置で表示する
+			this.#chkCallArg(fn, label);
 			this.#scriptFn = fn2;
 			this.#idxToken = idx;
-			if (! this.hTag.call({
+			const isAsync = this.hTag.call({
 				...fn ?{fn} :{},
 				label,
-			})) this.main.resume();
+			});
+			this.#csLoadReturn = this.#aCallStk[0];
+			if (! isAsync) this.main.resume();
 		}
 		: ()=> {
 			if (! this.#jumpWork(fn2, '', idx)) this.main.resume();
 		})
-		.catch((e: unknown)=> console.error('loadFromMark e:%o', e));
+		.catch((e: unknown)=> this.#haltOnLoadErr(e));
 
 		return true;
+	}
+	// [load]の飛び先へ行けなかった時は停止する。そのままだと、保存先のファイル名と位置で
+	//	前のスクリプトを実行する
+	#haltOnLoadErr(e: unknown) {
+		const isHalted = this.#idxToken < 0;	// #failJump() で停止済み。二重に再開しない
+		try {
+			if (String(e).startsWith('{ET}')) console.error(String(e));
+			else if (! (e instanceof ShownError)) this.main.errScript(`[load]例外 ${
+				e instanceof Error ?`mes=${e.message}(${e.name})` :String(e)
+			}`, false);
+		}
+		finally {
+			if (! isHalted) {
+				if (! this.#hScript[this.#scriptFn]) this.#setStubScript();
+				this.#haltAndWait();
+			}
+		}
 	}
 
 	//MARK: スクリプト再読込
 	#reload_script(hArg: TArg) {	// 最後の[record_place]から再開
-		const mark = this.val.getMark(0);
-		if (! mark) return false;
+		// slot0 ではなく #mark。slot0 は保存していなければ無く、内容も違いうる
+		const mark = this.nowMark();
+		// [record_place]前。起動時に記録した位置から演じ直すと、[add_lay]などが二重になる
+		if (! mark.hSave['const.sn.scriptFn'] || this.#markBoot?.hSave === mark.hSave) return false;
 
 		// 起動から再読込までの間に追加・変更・削除されたファイルがあるかも、に対応
 		//	delete this.hScript[this.#scriptFn];	// これだと[reload_script]位置になる
@@ -1598,26 +1851,39 @@ export class ScriptIterator {
 		hPages	: {},
 		aIfStk	: [-1],
 	};
+	#markBoot	: T_Mark | undefined;	// 起動時の読み込みで記録した物
 	#record_place = ()=> {
+		if (this.#idxToken < 0) return false;	// 停止した位置は、読み込んでも進めないので記録しない
 		const {fn, idx} = this.nowScrIdx();
 		this.val.setVal_Nochk('save', 'const.sn.scriptFn', fn);
 		this.val.setVal_Nochk('save', 'const.sn.scriptIdx', idx);
+		// 一番外側の呼び元の[if]だけを残す。呼び先で開いた[if]は、復元後は要らない
+		const len = this.#lenFloor();
+		this.val.setVal_Nochk('save', 'const.sn.haltFloor', len > 0);
+		const cs = this.#aCallStk[len];
+		const aIf = this.#aIfStk.slice(cs ?-cs.csArg[':lenIfStk'] :0);
 		this.#mark = {
 			hSave	: this.val.cloneSave(),
 			hPages	: this.#layMng.record(),
-			aIfStk	: this.#aIfStk.slice(this.#aCallStk.length),
+			// 抜けた項目があれば、今いる階層の分（手前の壁 -1 まで）だけ
+			aIfStk	: len ?aIf.slice(0, aIf.indexOf(-1) +1) :aIf,
 		};
 
 		return false;
 	}
+	// エラーで停止中か。停止中にイベントから呼んだサブルーチンや、呼び出し先で停止した後も含む
+	//	（覚えが無ければ[save]せず、ページも覚えない）
+	get isHalted(): boolean {
+		return this.#idxToken < 0
+		|| this.#aCallStk.slice(this.#lenLeft()).some(cs=> cs.idx < 0);
+	}
 	nowScrIdx(): {fn: string, idx: number} {
-		const len = this.#aCallStk.length;
-		if (len === 0) return {
+		const cs = this.#aCallStk[this.#lenFloor()];
+		if (! cs) return {
 			fn	: this.#scriptFn,
 			idx	: this.#idxToken,
 		};
 
-		const cs = this.#aCallStk[0]!;
 		return {
 			fn	: cs.fn,
 			idx	: cs.idx,
@@ -1645,8 +1911,8 @@ export class ScriptIterator {
 		delete hArg[':タグ名'];
 		delete hArg.place;
 		hArg.text = hArg.text ?? '';
-		this.#mark.json = hArg;
-		this.val.setMark(place, this.#mark);
+		// #mark に書くと、前に同じ状態を保存したスロットの内容も変わる
+		this.val.setMark(place, {...this.#mark, json: hArg});
 
 		const now_sp = Number(this.val.getVal('sys:const.sn.save.place'));
 		if (place === now_sp) this.val.setVal_Nochk('sys', 'const.sn.save.place', now_sp +1);
@@ -1659,10 +1925,9 @@ export class ScriptIterator {
 		let fn: string;
 		let idx: number;
 
-		const len = this.#aCallStk.length;
-		if (hArg.design_unit && len > 0) {
+		const cs = this.#aCallStk[this.#lenFloor()];
+		if (hArg.design_unit && cs) {
 			// デザインモードでこのマクロへの引数変更とするか（内部をサーチさせない）
-			const cs = this.#aCallStk[0]!;
 			fn = cs.fn;
 			idx = cs.idx;
 		}
@@ -1671,7 +1936,10 @@ export class ScriptIterator {
 			idx = this.#idxToken;
 		}
 		hArg[':path']	= this.#cnvSnPath4Dbg(fn);
-		const scr = this.#hScript[fn]!;
+		// 読み込めずに停止している時は、仮のスクリプト。呼び元のファイルがキャッシュに無い時は、
+		//	別のファイルの内容を送ってしまうので送らない
+		const scr = this.#hScript[fn] ?? (fn === this.#scriptFn ?this.#script :undefined);
+		if (! scr) return;
 		const lc = this.#cnvIdx2lineCol(scr, idx);
 		hArg[':ln']		= lc.ln;
 		hArg[':col_s']	= lc.col_s;

@@ -1,4 +1,4 @@
-import { _ as e, l as t, p as n, s as r, t as i } from "./CmnLib.js";
+import { c as e, m as t, t as n, u as r, v as i } from "./CmnLib.js";
 import { S as a, n as o, p as c, s } from "./EventListenerCtn.js";
 // src/sn/Layer.ts
 var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = o, f = class o {
@@ -56,55 +56,55 @@ var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = o, f = class o {
 	}
 	procSetY(e) {}
 	destroy() {}
-	lay(e) {
+	lay(t) {
 		let n = this.ctn;
-		return "alpha" in e && (n.alpha = t(e, "alpha", 1)), o.setBlendmode(n, e), ("pivot_x" in e || "pivot_y" in e) && n.pivot.set(t(e, "pivot_x", n.pivot.x), t(e, "pivot_y", n.pivot.y)), "rotation" in e && (n.angle = t(e, "rotation", 0)), ("scale_x" in e || "scale_y" in e) && n.scale.set(t(e, "scale_x", n.scale.x), t(e, "scale_y", n.scale.y)), "visible" in e && (n.visible = r(e, "visible", !0)), "filter" in e && (n.filters = [o.bldFilters(e)], this.aFltHArg = [e]), !1;
+		return "alpha" in t && (n.alpha = r(t, "alpha", 1)), o.setBlendmode(n, t), ("pivot_x" in t || "pivot_y" in t) && n.pivot.set(r(t, "pivot_x", n.pivot.x), r(t, "pivot_y", n.pivot.y)), "rotation" in t && (n.angle = r(t, "rotation", 0)), ("scale_x" in t || "scale_y" in t) && n.scale.set(r(t, "scale_x", n.scale.x), r(t, "scale_y", n.scale.y)), "visible" in t && (n.visible = e(t, "visible", !0)), "filter" in t && (n.filters = [o.bldFilters(t)], this.aFltHArg = [t]), !1;
 	}
 	aFltHArg = [];
-	static bldFilters(e) {
-		let { filter: t = "" } = e, n = o.hBldFilter[t];
-		if (!n) throw "filter が異常です";
-		let i = n(e);
-		i.enabled = r(e, "enable_filter", !0);
-		let { blendmode: a } = e;
+	static bldFilters(t) {
+		let { filter: n = "" } = t, r = o.hBldFilter[n];
+		if (!r) throw "filter が異常です";
+		let i = r(t);
+		i.enabled = e(t, "enable_filter", !0);
+		let { blendmode: a } = t;
 		return a && (i.blendMode = o.getBlendmodeNum(a)), i;
 	}
 	static hBldFilter = {
-		blur: (n) => {
-			let i = new l(t(n, "strength", 8), t(n, "quality", 4), "resolution" in n ? t(n, "resolution", 0) : void 0, t(n, "kernel_size", 5));
-			return i.blurX = e(t(n, "blur_x", 2)), i.blurY = e(t(n, "blur_y", 2)), i.repeatEdgePixels = r(n, "repeat_edge_pixels", !1), i;
+		blur: (t) => {
+			let n = new l(r(t, "strength", 8), r(t, "quality", 4), "resolution" in t ? r(t, "resolution", 0) : void 0, r(t, "kernel_size", 5));
+			return n.blurX = i(r(t, "blur_x", 2)), n.blurY = i(r(t, "blur_y", 2)), n.repeatEdgePixels = e(t, "repeat_edge_pixels", !1), n;
 		},
-		noise: (e) => new d(t(e, "noise", .5), "seed" in e ? t(e, "seed", 0) : void 0),
-		color_matrix: (n) => {
-			let r = new u();
-			r.alpha = e(t(n, "alpha", 1));
-			let { matrix: i = "" } = n;
-			if (i) {
-				let t = i.split(","), n = t.length;
-				if (n !== 20) throw `matrix の個数（${String(n)}）が 20 ではありません`;
-				for (let i = 0; i < n; ++i) r.matrix[i] = e(t[i]);
-			} else r.matrix[0] = e(t(n, "rtor", 1)), r.matrix[1] = e(t(n, "gtor", 0)), r.matrix[2] = e(t(n, "btor", 0)), r.matrix[3] = e(t(n, "ator", 0)), r.matrix[4] = e(t(n, "pr", 0)), r.matrix[5] = e(t(n, "rtog", 0)), r.matrix[6] = e(t(n, "gtog", 1)), r.matrix[7] = e(t(n, "btog", 0)), r.matrix[8] = e(t(n, "atog", 0)), r.matrix[9] = e(t(n, "pg", 0)), r.matrix[10] = e(t(n, "rtob", 0)), r.matrix[11] = e(t(n, "gtob", 0)), r.matrix[12] = e(t(n, "btob", 1)), r.matrix[13] = e(t(n, "atob", 0)), r.matrix[14] = e(t(n, "pb", 0)), r.matrix[15] = e(t(n, "rtoa", 0)), r.matrix[16] = e(t(n, "gtoa", 0)), r.matrix[17] = e(t(n, "btoa", 0)), r.matrix[18] = e(t(n, "atoa", 1)), r.matrix[19] = e(t(n, "pa", 0));
-			return r;
+		noise: (e) => new d(r(e, "noise", .5), "seed" in e ? r(e, "seed", 0) : void 0),
+		color_matrix: (e) => {
+			let t = new u();
+			t.alpha = i(r(e, "alpha", 1));
+			let { matrix: n = "" } = e;
+			if (n) {
+				let e = n.split(","), r = e.length;
+				if (r !== 20) throw `matrix の個数（${String(r)}）が 20 ではありません`;
+				for (let n = 0; n < r; ++n) t.matrix[n] = i(e[n]);
+			} else t.matrix[0] = i(r(e, "rtor", 1)), t.matrix[1] = i(r(e, "gtor", 0)), t.matrix[2] = i(r(e, "btor", 0)), t.matrix[3] = i(r(e, "ator", 0)), t.matrix[4] = i(r(e, "pr", 0)), t.matrix[5] = i(r(e, "rtog", 0)), t.matrix[6] = i(r(e, "gtog", 1)), t.matrix[7] = i(r(e, "btog", 0)), t.matrix[8] = i(r(e, "atog", 0)), t.matrix[9] = i(r(e, "pg", 0)), t.matrix[10] = i(r(e, "rtob", 0)), t.matrix[11] = i(r(e, "gtob", 0)), t.matrix[12] = i(r(e, "btob", 1)), t.matrix[13] = i(r(e, "atob", 0)), t.matrix[14] = i(r(e, "pb", 0)), t.matrix[15] = i(r(e, "rtoa", 0)), t.matrix[16] = i(r(e, "gtoa", 0)), t.matrix[17] = i(r(e, "btoa", 0)), t.matrix[18] = i(r(e, "atoa", 1)), t.matrix[19] = i(r(e, "pa", 0));
+			return t;
 		},
-		black_and_white: o.#e((e, t) => e.blackAndWhite(r(t, "multiply", !1))),
-		brightness: o.#e((e, n) => e.brightness(t(n, "b", .5), r(n, "multiply", !1))),
-		browni: o.#e((e, t) => e.browni(r(t, "multiply", !0))),
-		color_tone: o.#e((e, n) => e.colorTone(t(n, "desaturation", .5), t(n, "toned", .5), t(n, "light_color", 0xffe580), t(n, "dark_color", 0xffe580), r(n, "multiply", !1))),
-		contrast: o.#e((e, n) => e.contrast(t(n, "amount", .5), r(n, "multiply", !1))),
-		grayscale: o.#e((e, n) => e.grayscale(t(n, "scale", .5), r(n, "multiply", !1))),
-		hue: o.#e((e, n) => e.hue(t(n, "f_rotation", 90), r(n, "multiply", !1))),
-		kodachrome: o.#e((e, t) => e.kodachrome(r(t, "multiply", !0))),
-		lsd: o.#e((e, t) => e.lsd(r(t, "multiply", !1))),
-		negative: o.#e((e, t) => e.negative(r(t, "multiply", !1))),
-		night: o.#e((e, n) => e.night(t(n, "intensity", .5), r(n, "multiply", !1))),
-		polaroid: o.#e((e, t) => e.polaroid(r(t, "multiply", !1))),
-		predator: o.#e((e, n) => e.predator(t(n, "amount", .5), r(n, "multiply", !1))),
-		saturate: o.#e((e, n) => e.saturate(t(n, "amount", .5), r(n, "multiply", !1))),
-		sepia: o.#e((e, t) => e.sepia(r(t, "multiply", !1))),
-		technicolor: o.#e((e, t) => e.technicolor(r(t, "multiply", !0))),
-		tint: o.#e((e, n) => e.tint(t(n, "f_color", 8947848), r(n, "multiply", !1))),
-		to_bgr: o.#e((e, t) => e.toBGR(r(t, "multiply", !1))),
-		vintage: o.#e((e, t) => e.vintage(r(t, "multiply", !0)))
+		black_and_white: o.#e((t, n) => t.blackAndWhite(e(n, "multiply", !1))),
+		brightness: o.#e((t, n) => t.brightness(r(n, "b", .5), e(n, "multiply", !1))),
+		browni: o.#e((t, n) => t.browni(e(n, "multiply", !0))),
+		color_tone: o.#e((t, n) => t.colorTone(r(n, "desaturation", .5), r(n, "toned", .5), r(n, "light_color", 0xffe580), r(n, "dark_color", 0xffe580), e(n, "multiply", !1))),
+		contrast: o.#e((t, n) => t.contrast(r(n, "amount", .5), e(n, "multiply", !1))),
+		grayscale: o.#e((t, n) => t.grayscale(r(n, "scale", .5), e(n, "multiply", !1))),
+		hue: o.#e((t, n) => t.hue(r(n, "f_rotation", 90), e(n, "multiply", !1))),
+		kodachrome: o.#e((t, n) => t.kodachrome(e(n, "multiply", !0))),
+		lsd: o.#e((t, n) => t.lsd(e(n, "multiply", !1))),
+		negative: o.#e((t, n) => t.negative(e(n, "multiply", !1))),
+		night: o.#e((t, n) => t.night(r(n, "intensity", .5), e(n, "multiply", !1))),
+		polaroid: o.#e((t, n) => t.polaroid(e(n, "multiply", !1))),
+		predator: o.#e((t, n) => t.predator(r(n, "amount", .5), e(n, "multiply", !1))),
+		saturate: o.#e((t, n) => t.saturate(r(n, "amount", .5), e(n, "multiply", !1))),
+		sepia: o.#e((t, n) => t.sepia(e(n, "multiply", !1))),
+		technicolor: o.#e((t, n) => t.technicolor(e(n, "multiply", !0))),
+		tint: o.#e((t, n) => t.tint(r(n, "f_color", 8947848), e(n, "multiply", !1))),
+		to_bgr: o.#e((t, n) => t.toBGR(e(n, "multiply", !1))),
+		vintage: o.#e((t, n) => t.vintage(e(n, "multiply", !0)))
 	};
 	static #e(e) {
 		return (t) => {
@@ -155,8 +155,8 @@ var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = o, f = class o {
 	setDomZ(e) {}
 	transBake() {}
 	transUnbake() {}
-	clearLay(e) {
-		this.ctn.alpha = 1, this.ctn.blendMode = a.NORMAL, this.ctn.pivot.set(0, 0), this.ctn.angle = 0, this.ctn.scale.set(1, 1), r(e, "clear_filter", !1) && (this.ctn.filters = null, this.aFltHArg = []);
+	clearLay(t) {
+		this.ctn.alpha = 1, this.ctn.blendMode = a.NORMAL, this.ctn.pivot.set(0, 0), this.ctn.angle = 0, this.ctn.scale.set(1, 1), e(t, "clear_filter", !1) && (this.ctn.filters = null, this.aFltHArg = []);
 	}
 	copy(e, t) {
 		let n = this.name_;
@@ -202,24 +202,24 @@ var { BlurFilter: l, ColorMatrixFilter: u, NoiseFilter: d } = o, f = class o {
 			b_height: i === 1 ? n.height : n.height * i
 		};
 	}
-	static setXY(e, r, a, c = !1, s = !1) {
-		if (r.pos) {
-			o.setXYByPos(e, r.pos, a);
+	static setXY(e, i, a, c = !1, s = !1) {
+		if (i.pos) {
+			o.setXYByPos(e, i.pos, a);
 			return;
 		}
 		let { b_width: l, b_height: u } = o.#r(e, a), d = a.x;
-		"left" in r ? (d = t(r, "left", 0)) > -1 && d < 1 && (d *= i.stageW) : "center" in r ? ((d = t(r, "center", 0)) > -1 && d < 1 && (d *= i.stageW), d -= (s ? l / 3 : l) / 2) : "right" in r ? ((d = t(r, "right", 0)) > -1 && d < 1 && (d *= i.stageW), d -= s ? l / 3 : l) : "s_right" in r && ((d = t(r, "s_right", 0)) > -1 && d < 1 && (d *= i.stageW), d = i.stageW - d - (s ? l / 3 : l)), a.x = n(a.scale.x < 0 ? d + (s ? l / 3 : l) : d);
+		"left" in i ? (d = r(i, "left", 0)) > -1 && d < 1 && (d *= n.stageW) : "center" in i ? ((d = r(i, "center", 0)) > -1 && d < 1 && (d *= n.stageW), d -= (s ? l / 3 : l) / 2) : "right" in i ? ((d = r(i, "right", 0)) > -1 && d < 1 && (d *= n.stageW), d -= s ? l / 3 : l) : "s_right" in i && ((d = r(i, "s_right", 0)) > -1 && d < 1 && (d *= n.stageW), d = n.stageW - d - (s ? l / 3 : l)), a.x = t(a.scale.x < 0 ? d + (s ? l / 3 : l) : d);
 		let f = a.y;
-		"top" in r ? (f = t(r, "top", 0)) > -1 && f < 1 && (f *= i.stageH) : "middle" in r ? ((f = t(r, "middle", 0)) > -1 && f < 1 && (f *= i.stageH), f -= u / 2) : "bottom" in r ? ((f = t(r, "bottom", 0)) > -1 && f < 1 && (f *= i.stageH), f -= u) : "s_bottom" in r && ((f = t(r, "s_bottom", 0)) > -1 && f < 1 && (f *= i.stageH), f = i.stageH - f - u), a.y = n(a.scale.y < 0 ? f + u : f), c && ("left" in r || "center" in r || "right" in r || "s_right" in r || "top" in r || "middle" in r || "bottom" in r || "s_bottom" in r || o.setXYByPos(e, "c", a));
+		"top" in i ? (f = r(i, "top", 0)) > -1 && f < 1 && (f *= n.stageH) : "middle" in i ? ((f = r(i, "middle", 0)) > -1 && f < 1 && (f *= n.stageH), f -= u / 2) : "bottom" in i ? ((f = r(i, "bottom", 0)) > -1 && f < 1 && (f *= n.stageH), f -= u) : "s_bottom" in i && ((f = r(i, "s_bottom", 0)) > -1 && f < 1 && (f *= n.stageH), f = n.stageH - f - u), a.y = t(a.scale.y < 0 ? f + u : f), c && ("left" in i || "center" in i || "right" in i || "s_right" in i || "top" in i || "middle" in i || "bottom" in i || "s_bottom" in i || o.setXYByPos(e, "c", a));
 	}
-	static setXYByPos(e, t, r) {
-		if (t === "stay") return;
-		let { b_width: a, b_height: c } = o.#r(e, r), s;
-		s = !t || t === "c" ? i.stageW * .5 : t === "r" ? i.stageW - a * .5 : t === "l" ? a * .5 : n(t), r.x = n(s - a * .5), r.y = i.stageH - c, r.scale.x < 0 && (r.x += a), r.scale.y < 0 && (r.y += c);
+	static setXYByPos(e, r, i) {
+		if (r === "stay") return;
+		let { b_width: a, b_height: c } = o.#r(e, i), s;
+		s = !r || r === "c" ? n.stageW * .5 : r === "r" ? n.stageW - a * .5 : r === "l" ? a * .5 : t(r), i.x = t(s - a * .5), i.y = n.stageH - c, i.scale.x < 0 && (i.x += a), i.scale.y < 0 && (i.y += c);
 	}
 	static setXYCenter(e) {
 		let t = e.getBounds();
-		e.x = (i.stageW - t.width) * .5, e.y = (i.stageH - t.height) * .5;
+		e.x = (n.stageW - t.width) * .5, e.y = (n.stageH - t.height) * .5;
 	}
 };
 export { f as t };

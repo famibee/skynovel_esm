@@ -1,0 +1,13 @@
+*callm
+[mm]
+[return]
+*badload
+[load place=0 fn=main label=nothing]
+*setflag
+&save:flag = 1
+[return]
+*design
+[lay layer=mes alpha=1 design_unit=true]
+[lay layer=mes alpha=1]
+&tmp:design = 1
+[return]

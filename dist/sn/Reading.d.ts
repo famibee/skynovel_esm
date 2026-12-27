@@ -25,6 +25,7 @@ export declare class ReadingState {
     static clear_eventer(rawKeY: string, glb: boolean, key: string): void;
     static popLocalEvts(): T_HEvt2Fnc;
     static pushLocalEvts(h: T_HEvt2Fnc): void;
+    static get localEvts(): T_HEvt2Fnc;
     static clear_event(hArg: TArg): boolean;
     static getHtmlElmList(KeY: string): {
         el: NodeListOf<HTMLElement>;
@@ -67,6 +68,7 @@ export declare class Reading {
     static notifyEndProc(proc_id: string): void;
     static endProc(proc_id: string): void;
     static get isHolding(): boolean;
+    static get isHeldFull(): boolean;
     static holdUntilWaitEnd(fnc: () => void): boolean;
     static get procID(): string;
     static cancelWaitProc(): void;
@@ -94,6 +96,7 @@ export declare class Reading {
     static fcs: FocusMng;
     static init(cfg: Config, hTag: T_HTag, main: T_Main, val: T_Variable, scrItr: ScriptIterator, layMng: LayerMng, evtMng: EventMng, sndMng: SoundMng, procWheel4wle: (elc: EventListenerCtn, onIntr: () => void) => void): void;
     static setFcs(fcs: FocusMng): void;
+    static fireLater(KeY: string, e: Event): void;
     static destroy(): void;
     static cancelAutoSkip(): void;
 }

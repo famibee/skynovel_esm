@@ -228,3 +228,8 @@ export class CmnLib {
 	static	cc4ColorName: CanvasRenderingContext2D;
 
 }
+
+// 表示済みの例外。受けた側は表示しない
+export class ShownError extends Error {
+	override toString() {return this.message}
+}

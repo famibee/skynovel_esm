@@ -5,7 +5,7 @@
 	http://opensource.org/licenses/mit-license.php
 ** ***** END LICENSE BLOCK ***** */
 
-import {CmnLib, argChk_Boolean, parseColor} from './CmnLib';
+import {CmnLib, argChk_Boolean, parseColor, ShownError} from './CmnLib';
 import type {T_HTag, TArg} from './Grammar';
 import type {T_Main, Scope, T_VAL_BSNU, T_VAL_DATA} from './CmnInterface';
 import type {SysBase} from './SysBase';
@@ -162,7 +162,7 @@ export class Main implements T_Main {
 			this.stop();
 			DebugMng.myTrace(mes);
 			if (CmnLib.debugLog) console.log('🍜 SKYNovel err!');
-			if (isThrow) throw mes;
+			if (isThrow) throw new ShownError(mes);	// 受けた側で、もう一度表示しない
 		}
 
 		// レイヤ共通、文字レイヤ、画像レイヤ
@@ -204,14 +204,15 @@ export class Main implements T_Main {
 	resumeByJumpOrCall(hArg: TArg) {
 		if (hArg.url) {
 			this.#hTag.navigate_to(hArg);
-			this.#scrItr.jumpJustBefore();
+			// 演出や読み込みの待ちの間は戻さない（明けた後に、待ちタグをもう一度実行してしまう）
+			if (Reading.isWait) this.#scrItr.jumpJustBefore();
 			return;
 		}
 
 		// 飛ばせない待ちの間なら、明けてから。待ちは終わっているので[return]は次のタグへ戻す
 		if (Reading.holdUntilWaitEnd(()=> {
 			try {this.#jumpOrCall(hArg, false)}
-			catch (e) {this.errScript(`予約イベント例外 ${String(e)}`, false)}
+			catch (e) {this.#errCaught('予約イベント例外', e)}
 		})) return;
 
 		Reading.cancelWaitProc();
@@ -227,8 +228,7 @@ export class Main implements T_Main {
 			if (this.#hTag.call(hArg)) return;
 		}
 		else {
-			this.#hTag.clear_event({});
-			if (this.#hTag.jump(hArg)) return;
+			if (this.#scrItr.jumpByRsv(hArg)) return;
 		}
 		this.resume();
 	}
@@ -260,6 +260,21 @@ export class Main implements T_Main {
 	}
 	// oxlint-disable-next-line no-unused-private-class-members
 	#isLoop = true;
+
+	// 受けた例外の表示。表示済みの物は繰り返さない
+	#errCaught(hd: string, e: unknown) {
+		if (e instanceof ShownError) return;
+		// '{ET}'はタイトルとダンプに表示済みで、コンソールには出ていない
+		if (String(e).startsWith('{ET}')) {
+			this.stop();	// [dump_script]の表示へ、停止位置を知らせる
+			console.error(`${hd} ${String(e)}`);
+			return;
+		}
+
+		this.errScript(`${hd} ${
+			e instanceof Error ?`mes=${e.message}(${e.name})` :String(e)
+		}`, false);
+	}
 
 	//MARK: メイン処理（シナリオ解析）
 	async #main() {
@@ -319,9 +334,7 @@ export class Main implements T_Main {
 				tl.tagCh(token);
 			}
 		} catch (e) {
-			this.errScript(`${errHd} ${
-				e instanceof Error ?`mes=${e.message}(${e.name})` :String(e)
-			}`, false);
+			this.#errCaught(errHd, e);
 		}
 	}
 		#getValAmpersand	= (_v: string)=> '';

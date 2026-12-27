@@ -49,4 +49,7 @@ export declare class CmnLib {
     static isDarkMode: boolean;
     static cc4ColorName: CanvasRenderingContext2D;
 }
+export declare class ShownError extends Error {
+    toString(): string;
+}
 export {};

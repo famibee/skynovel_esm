@@ -1,4 +1,6 @@
 {
 	"main": {":cnt": 1, "sn": "main.sn"},
-	"def": {":cnt": 1, "sn": "def.sn"}
+	"def": {":cnt": 1, "sn": "def.sn"},
+	"nolabel": {":cnt": 1, "sn": "nolabel.sn"},
+	"sub": {":cnt": 1, "sn": "sub.sn"}
 }
