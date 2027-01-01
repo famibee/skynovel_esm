@@ -20,7 +20,7 @@
 ![npm type definitions](https://img.shields.io/npm/types/@famibee/skynovel_esm)
 
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/famibee/skynovel_esm)](https://www.npmjs.com/package/@famibee/skynovel_esm)
-![Release package](https://github.com/famibee/skynovel_esm/workflows/Release%20package/badge.svg)
+![Publish](https://github.com/famibee/skynovel_esm/actions/workflows/publish.yml/badge.svg)
 ![GitHub Release Date](https://img.shields.io/github/release-date/famibee/skynovel_esm)
 
 ![NodeJs](https://img.shields.io/badge/Node%20js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
@@ -65,7 +65,7 @@ npm: https://www.npmjs.com/package/@famibee/skynovel_esm
 
 ---
 ## 拡張機能 / Extension
- - [SKYNovel - Visual Studio Marketplace](https://marketplace.visualstudio.com/itesm?itemName=famibee.skynovel)
+ - [BlueSNovel / SKYNovel（GitHub Releases の vsix）](https://github.com/famibee/bluesnovel-vsce/releases)
 
 ---
 ## License ... [MIT](LICENSE)
