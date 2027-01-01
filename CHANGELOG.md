@@ -6,6 +6,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.9](https://github.com/famibee/skynovel_esm/compare/v2.5.8...v2.5.9) (2027-01-01)
+
+
+### Bug Fixes
+
+* **EventMng:** フレームが前面に出た直後の、次のクリックが効かないのを修正 ([4b425f3](https://github.com/famibee/skynovel_esm/commit/4b425f305c117d4b72ff9708f16e86a5d33a5d6d))
+* **Grammar:** 閉じていないタグなどで固まる不具合を修正 ([daa6c17](https://github.com/famibee/skynovel_esm/commit/daa6c170a4d9af365941571ade37b06a6a52e3ef))
+* **Reading:** 読み戻りで履歴が消えるのを直す ([49a60a3](https://github.com/famibee/skynovel_esm/commit/49a60a3652c714723bf8d45e615a5ed8bc14cff8))
+* **ScriptIterator:** [reload_script]で編集や言語の切り替えが反映されないのを修正 ([710d427](https://github.com/famibee/skynovel_esm/commit/710d4274091c2172dad6c80fb4d082b16048c2de))
+* **ScriptIterator:** 誤りがあれば停止し、停止・しおり・予約まわりの不具合を直す ([cdc58c3](https://github.com/famibee/skynovel_esm/commit/cdc58c36f8f191c2cc0ec13e7ffc955e59b5b17e))
+* **SndBuf:** [volume]・VOICEの絞り・フェードまわりの不具合を直す ([a435ad8](https://github.com/famibee/skynovel_esm/commit/a435ad8c91fd5a7f7cd6adb916e21436a5527796))
+
 ## [2.5.8](https://github.com/famibee/skynovel_esm/compare/v2.5.7...v2.5.8) (2026-12-17)
 
 
